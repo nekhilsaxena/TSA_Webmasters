@@ -3,7 +3,7 @@
 // toward the pointer (hold the right button or Shift to look farther).
 import * as THREE from 'three';
 import { STOPS, zoneOf as layoutZone, waypoints } from './layout.js'; // positions and routes come from the plan
-import { floorAt, groundY, clearance, free, nearestFree, findPath, rayToFloor } from './walkmap.js';
+import { floorAt, groundY, fieldAt, fieldNormal, free, nearestFree, findPath, rayToFloor, warmGrid } from './walkmap.js';
 
 const EYE = 1.62;
 const WALK = 2.0, STRAFE = 1.4, TURN = 1.6;   // m/s, m/s, rad/s
@@ -88,15 +88,20 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
   const moveFns = new Set(), arriveFns = new Set();
   let shift = 0, shiftTarget = 0;
   const { stops, order } = buildStops(exhibits, hero);
+  warmGrid(); // fill the click-to-walk route grid in idle time
   let here = 'entrance';
   let away = false;                 // walked off the current stop (the tour label then reads "Near")
   let lastWing = 1;
   let lastNow = performance.now();
   const motion = { gliding: false, walking: false, vel: new THREE.Vector3(), yawRate: 0, pitchRate: 0 };
-  // Walking state: held keys, walk pad buttons, smoothed speeds
-  const held = new Map(), pad = new Set();   // held: key code -> walk action
-  const walk = { f: 0, s: 0, t: 0, idle: 1, lastSide: 1 };
+  // Walking state: held keys (code -> action), how many inputs hold each action, smoothed speeds
+  const held = new Map(), pad = new Set();
+  const acts = { f: 0, b: 0, l: 0, r: 0, sl: 0, sr: 0 };
+  const walk = { f: 0, s: 0, t: 0, idle: 1 };
   let paused = false;
+  const N = { x: 0, z: 0 };          // scratch normal (no allocation per frame)
+  const prevPos = new THREE.Vector3();
+  const POSE = { yaw: 0, pitch: 0 }, POSE2 = { yaw: 0, pitch: 0 };
 
   function apply() {
     camera.position.copy(pos);
@@ -121,22 +126,44 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       if (curve && !(len > 1e-4)) {
         pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); resolve(); return;
       }
-      const dur = duration ?? (ground ? THREE.MathUtils.clamp(500 + len * 260, 700, 5200) : THREE.MathUtils.clamp(1000 + len * 26, 1150, 2500));
+      let dur = duration ?? THREE.MathUtils.clamp(1000 + len * 26, 1150, 2500);
+      let prof = null;
+      if (ground && curve) {
+        // A walk: ease in over ~0.25 s, stroll, ease out over ~0.4 s (the same feel as walking with keys)
+        const ta = 0.25, td = 0.4;
+        let v = THREE.MathUtils.clamp(len / 4, WALK, 4.2);
+        if (len < v * (ta + td) / 2) v = (2 * len) / (ta + td);
+        prof = { v, ta, td, T: len / v + (ta + td) / 2 };
+        dur = prof.T * 1000;
+      }
       tween?.resolve?.();
-      tween = { t0: performance.now(), dur: curve ? dur : 700, curve, len, ground, to: toPos.clone(), fromYaw: yaw, toYaw: a.yaw, fromPitch: pitch, toPitch: a.pitch, resolve };
+      tween = { t0: performance.now(), dur: curve ? dur : 700, curve, len, ground, prof, to: toPos.clone(), fromYaw: yaw, toYaw: a.yaw, fromPitch: pitch, toPitch: a.pitch, resolve };
     });
   }
+  /** The visitor takes over mid-glide: keep the current speed and let walking ease it from there. */
   function cancelGlide() {
     if (!tween) return;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    walk.f = THREE.MathUtils.clamp(motion.vel.x * fx + motion.vel.z * fz, -6, 6);
+    walk.s = THREE.MathUtils.clamp(motion.vel.x * -fz + motion.vel.z * fx, -6, 6);
+    walk.t = THREE.MathUtils.clamp(motion.yawRate, -2.5, 2.5);
     const r = tween.resolve; tween = null; away = true; r();
+  }
+  // Arc length walked after t seconds of a ground glide (smoothstep speed ramps at both ends)
+  const S = (u) => u * u * u - (u * u * u * u) / 2;
+  function walked(p, len, t) {
+    if (t <= 0) return 0;
+    if (t >= p.T) return len;
+    if (t < p.ta) return p.v * p.ta * S(t / p.ta);
+    if (t > p.T - p.td) return len - p.v * p.td * S((p.T - t) / p.td);
+    return p.v * p.ta / 2 + p.v * (t - p.ta);
   }
   // Pose at eased progress e along the current tween
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
-  function pose(tw, e, outPos) {
+  function pose(tw, e, outPos, out) {
     e = THREE.MathUtils.clamp(e, 0, 1);
     if (tw.curve) tw.curve.getPointAt(e, outPos);
     else outPos.copy(tw.to);   // turning in place
-    if (tw.ground && tw.curve) outPos.y += (groundY(outPos.x, outPos.z) + EYE - outPos.y) * smooth(0, 0.2, e); // follow stairs
     let y = tw.fromYaw + wrapAngle(tw.toYaw - tw.fromYaw) * e;
     let p = tw.fromPitch + (tw.toPitch - tw.fromPitch) * e;
     if (tw.len > 3) {
@@ -149,67 +176,79 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       const p1 = tw.fromPitch + (-0.04 - tw.fromPitch) * a;
       p = p1 + (tw.toPitch - p1) * b;
     }
-    return { yaw: y, pitch: p };
+    out.yaw = y; out.pitch = p;
+    return out;
   }
 
   /* ---------- Walking with collision ---------- */
-  const input = (k) => pad.has(k) || [...held.values()].includes(k);
-  // Try the move, then the same move turned up to 75 degrees either way (shortened), so walls slide
-  const SLIDE = [0.26, 0.52, 0.79, 1.05, 1.31];
-  function canStep(x, z) {
-    const y1 = floorAt(x, z);
-    if (y1 == null) return false;
-    const y0 = floorAt(pos.x, pos.z);
-    if (y0 != null && Math.abs(y1 - y0) > 0.3) return false;
-    const c1 = clearance(x, z);
-    if (c1 >= 0) return true;
-    return c1 > clearance(pos.x, pos.z) + 1e-5; // already overlapping something: only step out of it
-  }
+  const input = (k) => acts[k] > 0 || pad.has(k);
+  /**
+   * Collide and slide: take the step; if it would end inside a wall or object, keep only the part of it that
+   * runs along the surface (the field's normal), then ease back out to the surface. Corners stop the step.
+   */
+  const SOFT = 0.14;   // within this much of a surface, the part of a step heading into it fades out (no hard bump)
   function step(sx, sz) {
-    if (canStep(pos.x + sx, pos.z + sz)) { pos.x += sx; pos.z += sz; return true; }
-    for (const a of SLIDE) {
-      for (const side of [walk.lastSide, -walk.lastSide]) {
-        const c = Math.cos(a), s = Math.sin(a * side);
-        const dx = (sx * c - sz * s) * c, dz = (sx * s + sz * c) * c;
-        if (canStep(pos.x + dx, pos.z + dz)) { pos.x += dx; pos.z += dz; walk.lastSide = side; return true; }
+    const f0 = fieldAt(pos.x, pos.z);
+    let nx = pos.x + sx, nz = pos.z + sz;
+    let f = fieldAt(nx, nz);
+    if (f >= 0 && f < SOFT && fieldNormal(nx, nz, N)) {
+      const d = sx * N.x + sz * N.z;
+      if (d < 0) {
+        const k = 1 - f / SOFT;
+        sx -= d * N.x * k; sz -= d * N.z * k;
+        nx = pos.x + sx; nz = pos.z + sz;
+        f = fieldAt(nx, nz);
       }
     }
-    return false;
+    if (f < 0 && f < f0) {
+      if (!fieldNormal(nx, nz, N)) return false;
+      const d = sx * N.x + sz * N.z;
+      if (d < 0) { sx -= d * N.x; sz -= d * N.z; }
+      nx = pos.x + sx; nz = pos.z + sz;
+      for (let i = 0; i < 3; i++) {
+        f = fieldAt(nx, nz);
+        if (f >= 0 || !fieldNormal(nx, nz, N)) break;
+        nx += N.x * (-f + 1e-4); nz += N.z * (-f + 1e-4);
+      }
+      f = fieldAt(nx, nz);
+      const moved = Math.hypot(nx - pos.x, nz - pos.z), want = Math.hypot(sx, sz);
+      if ((f < 0 && f < f0 - 1e-5) || moved > want * 1.5 + 0.004) return false; // a corner, or a push that would jerk
+    }
+    // Never step off the edge of a stair
+    const y0 = floorAt(pos.x, pos.z), y1 = floorAt(nx, nz);
+    if (y0 != null && y1 != null && Math.abs(y1 - y0) > 0.3) return false;
+    pos.x = nx; pos.z = nz;
+    return true;
   }
   function moveBy(mx, mz) {
     const len = Math.hypot(mx, mz);
     if (len < 1e-7) return;
-    if (floorAt(pos.x, pos.z) == null) {
-      // Off the plan (a glide was cut short at an odd spot): hop onto the nearest standing spot
-      const p = nearestFree(pos.x, pos.z, 2.5);
-      if (p) { pos.x = p.x; pos.z = p.z; }
-      return;
-    }
-    const n = Math.ceil(len / 0.05);
+    const n = Math.ceil(len / 0.04);
     for (let i = 0; i < n; i++) if (!step(mx / n, mz / n)) break;
   }
+  const TAU = 0.05, TAU_TURN = 0.07;   // ease time constants: about 150 ms to full speed or to a stop
   function walkUpdate(dt) {
     const f = (input('f') ? 1 : 0) - (input('b') ? 1 : 0);
     const t = (input('l') ? 1 : 0) - (input('r') ? 1 : 0);
     const s = (input('sr') ? 1 : 0) - (input('sl') ? 1 : 0);
     if (paused) { walk.f = walk.s = walk.t = 0; return false; }
-    if ((f || t || s) && tween) cancelGlide(); // the visitor takes over
+    if ((f || t || s) && tween) cancelGlide(); // the visitor takes over, at the glide's current speed
+    if (tween) { walk.idle += dt; return false; }
     const calm = isCalm();
-    const k = calm ? 1 : 1 - Math.exp(-dt * 6), kt = calm ? 1 : 1 - Math.exp(-dt * 8);
+    const k = calm ? 1 : 1 - Math.exp(-dt / TAU), kt = calm ? 1 : 1 - Math.exp(-dt / TAU_TURN);
     walk.f += (f * WALK - walk.f) * k;
     walk.s += (s * STRAFE - walk.s) * k;
     walk.t += (t * TURN - walk.t) * kt;
-    if (!f && Math.abs(walk.f) < 0.02) walk.f = 0;
-    if (!s && Math.abs(walk.s) < 0.02) walk.s = 0;
-    if (!t && Math.abs(walk.t) < 0.02) walk.t = 0;
-    const moving = !!(walk.f || walk.s || walk.t);
-    if (!moving || tween) { walk.idle += dt; return false; }
+    if (!f && Math.abs(walk.f) < 0.01) walk.f = 0;
+    if (!s && Math.abs(walk.s) < 0.01) walk.s = 0;
+    if (!t && Math.abs(walk.t) < 0.01) walk.t = 0;
+    if (!(walk.f || walk.s || walk.t)) { walk.idle += dt; return false; }
     walk.idle = 0;
     away = true;
     yaw += walk.t * dt;
-    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     const x0 = pos.x, z0 = pos.z;
-    moveBy((fx * walk.f + rx * walk.s) * dt, (fz * walk.f + rz * walk.s) * dt);
+    moveBy((fx * walk.f - fz * walk.s) * dt, (fz * walk.f + fx * walk.s) * dt);
     motion.vel.set((pos.x - x0) / dt, 0, (pos.z - z0) / dt);
     // Level the head while walking
     if (walk.f || walk.s) pitch += (0 - pitch) * (calm ? 1 : 1 - Math.exp(-dt * 1.6));
@@ -236,19 +275,37 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     const walking = walkUpdate(dt);
     motion.walking = walking;
     motion.gliding = !!tween && !tween.ground;   // blur for tour glides only
-    if (tween) {
+    if (tween && tween.prof) {
+      // A click-to-walk: follow the route at walking pace, face the way you go, ride the floor
+      const tw = tween, p = tw.prof;
+      const t = Math.max(0, (now - tw.t0) / 1000);
+      prevPos.copy(pos);
+      tw.curve.getPointAt(THREE.MathUtils.clamp(walked(p, tw.len, t) / tw.len, 0, 1), tmpP);
+      pos.x = tmpP.x; pos.z = tmpP.z;
+      const gy = floorAt(pos.x, pos.z) ?? groundY(pos.x, pos.z);
+      pos.y += (gy + EYE - pos.y) * (1 - Math.exp(-dt / 0.1));
+      tw.curve.getTangentAt(THREE.MathUtils.clamp((walked(p, tw.len, t) + 0.5) / tw.len, 0, 1), tmpT);
+      if (tmpT.x * tmpT.x + tmpT.z * tmpT.z > 1e-6) {
+        const want = Math.atan2(-tmpT.x, -tmpT.z), prevYaw = yaw;
+        yaw += wrapAngle(want - yaw) * (1 - Math.exp(-dt / 0.22));
+        motion.yawRate = (yaw - prevYaw) / dt;
+      }
+      pitch += (-0.03 - pitch) * (1 - Math.exp(-dt / 0.3));
+      motion.vel.subVectors(pos, prevPos).divideScalar(dt);
+      if (t >= p.T) { pos.y = gy + EYE; const r = tw.resolve; tween = null; r(); }
+    } else if (tween) {
       // The frame timestamp can be a little earlier than the glide's start time, so clamp to 0..1;
       // a negative position on the curve indexes point -1 and throws inside three.js.
       let t = THREE.MathUtils.clamp((now - tween.t0) / tween.dur, 0, 1);
       if (!Number.isFinite(t)) t = 1;
       if (freezeAt != null) t = Math.min(t, freezeAt);
       const e = ease(t);
-      const o = pose(tween, e, pos);
+      const o = pose(tween, e, pos, POSE);
       yaw = o.yaw; pitch = o.pitch;
       // Analytic velocity (so a frozen debug glide still reports its speed)
       const h = 1 / 120;
       const t2 = Math.min(1, t + h / (tween.dur / 1000));
-      const o2 = pose(tween, ease(t2), tmpP);
+      const o2 = pose(tween, ease(t2), tmpP, POSE2);
       const span = Math.max(1e-4, (t2 - t) * tween.dur / 1000);
       motion.vel.subVectors(tmpP, pos).divideScalar(span);
       motion.yawRate = wrapAngle(o2.yaw - yaw) / span;
@@ -260,9 +317,9 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       // The eye rides the floor while walking (and settles for a moment after)
       if (walk.idle < 0.8) {
         const gy = floorAt(pos.x, pos.z) ?? groundY(pos.x, pos.z);
-        pos.y += (gy + EYE - pos.y) * (isCalm() ? 1 : 1 - Math.exp(-dt * 10));
+        pos.y += (gy + EYE - pos.y) * (isCalm() ? 1 : 1 - Math.exp(-dt / 0.1));
       }
-      if (walk.idle >= 0.35 && walk.idle - dt < 0.35) settle();
+      if (walk.idle >= 0.3 && walk.idle - dt < 0.3) settle();
     }
     // Gentle look: ease toward the pointer target, recentre when it leaves
     const calm = isCalm();
@@ -270,12 +327,11 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     lookYaw += ((calm ? 0 : lookTY) - lookYaw) * k;
     lookPitch += ((calm ? 0 : lookTP) - lookPitch) * k;
     // Exhibit shifts to the left third while a panel is open
-    const ks = calm ? 1 : 0.12;
+    const ks = calm ? 1 : 1 - Math.exp(-dt * 7.7);
     shift += (shiftTarget - shift) * ks;
     if (Math.abs(shift - shiftTarget) < 0.001) shift = shiftTarget;
-    const w = dom.clientWidth, hh = dom.clientHeight;
     if (shift > 0.0005) {
-      const narrow = w < 760;
+      const w = dom.clientWidth, hh = dom.clientHeight, narrow = w < 760;
       camera.setViewOffset(w, hh, narrow ? 0 : w * 0.22 * shift, narrow ? hh * 0.26 * shift : 0, w, hh);
     } else if (camera.view?.enabled) camera.clearViewOffset();
     apply();
@@ -323,7 +379,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
   };
   window.addEventListener('pointerup', endSwipe);
   window.addEventListener('pointercancel', endSwipe);
-  window.addEventListener('blur', () => { held.clear(); pad.clear(); turning = null; });
+  window.addEventListener('blur', () => { releaseAll(); turning = null; });
 
   /* ---------- Stops ---------- */
   function resolveId(id) {
@@ -390,13 +446,17 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     const code = KEYS[e.code] ? e.code : KEY_NAMES[e.key?.toLowerCase?.()] || e.key;
     const act = KEYS[code];
     if (!act) return false;
-    held.set(code, act);
+    if (!held.has(code)) { held.set(code, act); acts[act]++; } // key repeat changes nothing
     return true;
   }
   function handleKeyUp(e) {
     const code = KEYS[e.code] ? e.code : KEY_NAMES[e.key?.toLowerCase?.()] || e.key;
-    return held.delete(code);
+    const act = held.get(code);
+    if (!act) return false;
+    held.delete(code); acts[act]--;
+    return true;
   }
+  function releaseAll() { held.clear(); pad.clear(); for (const k in acts) acts[k] = 0; }
 
   const api = {
     goTo: (id) => goTo(id),
@@ -425,12 +485,12 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     /** Hold or release a walk pad direction: 'f', 'b', 'l', 'r', 'sl', 'sr'. */
     press(dir, on) { if (on) pad.add(dir); else pad.delete(dir); },
     /** Stop walking and ignore walk input (while a room panel is open). */
-    pause(on) { paused = !!on; held.clear(); pad.clear(); },
+    pause(on) { paused = !!on; releaseAll(); },
     /** Where a pick ray meets walkable floor, or null. */
     floorTarget(ray, maxDist) {
       const p = rayToFloor(ray, maxDist);
       if (!p) return null;
-      const q = nearestFree(p.x, p.z, 0.6);
+      const q = nearestFree(p.x, p.z, 1.0);
       return q ? { x: q.x, y: groundY(q.x, q.z), z: q.z } : null;
     },
     canStand: (x, z) => free(x, z),

@@ -6,6 +6,7 @@ import { createRenderer, createScene, buildBuilding, buildDesk, setPortalProgres
 import { buildBlackBox } from './blackbox.js';
 import { buildExhibits, animateExhibits } from './exhibits.js';
 import { createNav, SPOTS, zoneOf } from './nav.js'; // [nav] guided stops
+import { zoneAt } from './walkmap.js'; // [walk] cheap zone check for the render loop
 import { createBlur } from './blur.js'; // [nav] glide motion blur
 import { createHUD } from './hud.js';
 import { buildDecor, showZone } from './decor.js';
@@ -229,19 +230,23 @@ async function boot() {
 
   const clock = new THREE.Clock();
   let lastZone = 'lobby';
+  let zoneSeen = null, wasMoving = false; // [walk]
   let mapTick = 0;
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
     const calm = isCalm();
     nav.update(now);
-    if (needPick || (pointer && nav.moving)) { // [walk] re-pick while the view moves
+    // [walk] No raycasting while the view moves (it stutters walking): hide the hover marks, re-pick once it stops
+    const moving = nav.moving;
+    if (moving !== wasMoving) { wasMoving = moving; if (moving) { if (!clickWalk) showRing(null); hud.showTip(null); } else needPick = true; }
+    if (needPick && !moving) {
       needPick = false;
       let a = null, under = null;
       if (pointer && pointer.type !== 'touch') {
         const hit = pickAt(pointer.x, pointer.y);
         a = hit.action;
-        if (!openId && !nav.busy) under = floorUnder(hit); // [walk] gold ring where a click would walk
+        if (!openId) under = floorUnder(hit); // [walk] gold ring where a click would walk
         if (a?.type === 'floor') a = null;
       }
       if (!clickWalk) showRing(under); // [walk] keep the clicked ring while walking there
@@ -256,8 +261,10 @@ async function boot() {
     animateExhibits(exhibits, t, dt, calm);
     box.update(dt, calm);
     if (++mapTick % 3 === 0) {
-      const z = zoneOf(nav.pos);
-      if (z && z !== lastZone) { lastZone = z; hud.setZone(z); showZone(exhibits, z); } // draw only what this area can see
+      const z = zoneAt(nav.pos.x, nav.pos.z); // [walk] allocation-free zone check
+      // [walk] change zone only once two checks in a row agree, so a doorway never flickers between areas
+      if (z && z !== lastZone && z === zoneSeen) { lastZone = z; hud.setZone(z); showZone(exhibits, z); } // draw only what this area can see
+      zoneSeen = z;
       hud.setYou(nav.pos.x, nav.pos.z, nav.yaw);
     }
     blur.render(); // [nav] sharp when still, motion blur while gliding
@@ -267,7 +274,22 @@ async function boot() {
   const view = params.get('view');
   const startId = () => nav.resolveId(view) || 'rotunda'; // [nav] start at a tour stop
   const startSpot = () => nav.stop(startId());
-  window.__museum = { nav, exhibits, box, P, renderer }; // handy in the console
+  window.__museum = { nav, exhibits, box, P, renderer, camera, scene }; // handy in the console ([walk] camera, scene for tests)
+  // [walk] Pre-warm while the title card shows: compile every shader and upload every texture once,
+  // so walking into a wing (where showZone reveals its exhibits) never stalls on first sight.
+  try {
+    const hidden = [];
+    scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }); // the floor ring, badges, arcs too
+    renderer.compile(scene, camera);
+    for (const o of hidden) o.visible = false;
+    const seen = new Set();
+    scene.traverse((o) => {
+      for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'alphaMap', 'bumpMap']) {
+        const tex = m[k];
+        if (tex?.isTexture && !seen.has(tex)) { seen.add(tex); renderer.initTexture(tex); }
+      }
+    });
+  } catch { /* a warm-up is only an optimisation */ }
   progress('Ready', 1);
   document.documentElement.dataset.museum = 'ready';
 

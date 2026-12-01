@@ -4,7 +4,7 @@
 // Regions say where the visitor's centre may be (already kept BODY away from walls), each with a floor
 // height. Obstacles (columns, plinths, pedestals, furniture) are subtracted. Levels never overlap in plan,
 // so the floor height is a function of x and z alone.
-import { ROT, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS } from './layout.js';
+import { ROT, VEST, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS } from './layout.js';
 
 export const BODY = 0.3;                 // the visitor's radius (m)
 const PI = Math.PI;
@@ -124,10 +124,23 @@ export function groundY(x, z) {
   if (L.z < H1.z1 && Math.abs(L.x) < H1.stair.hw + 0.5) return vaultY(L.x, L.z);
   return 0;
 }
+// Obstacles bucketed on a coarse 4 m grid, so a query only looks at the few nearby
+const BK = 4, BX = -56, BZ = -40, BNX = 28, BNZ = 23;
+const BUCKETS = Array.from({ length: BNX * BNZ }, () => []);
+for (const o of OBS) {
+  const r = o.b + BODY + 0.5;
+  for (let j = Math.max(0, Math.floor((o.z - r - BZ) / BK)); j <= Math.min(BNZ - 1, Math.floor((o.z + r - BZ) / BK)); j++) {
+    for (let i = Math.max(0, Math.floor((o.x - r - BX) / BK)); i <= Math.min(BNX - 1, Math.floor((o.x + r - BX) / BK)); i++) BUCKETS[j * BNX + i].push(o);
+  }
+}
+const NONE = [];
 /** Distance from the visitor's edge to the nearest obstacle (negative when overlapping). */
 export function clearance(x, z) {
   let best = Infinity;
-  for (const o of OBS) {
+  const i = Math.floor((x - BX) / BK), j = Math.floor((z - BZ) / BK);
+  const list = i < 0 || j < 0 || i >= BNX || j >= BNZ ? NONE : BUCKETS[j * BNX + i];
+  for (let k = 0; k < list.length; k++) {
+    const o = list[k];
     const dx = x - o.x, dz = z - o.z, lim = o.b + BODY + 0.5;
     if (dx > lim || dx < -lim || dz > lim || dz < -lim) continue;
     let d;
@@ -142,6 +155,45 @@ export function clearance(x, z) {
 }
 /** Can the visitor stand here (with `margin` metres to spare around obstacles)? */
 export function free(x, z, margin = 0) { return floorAt(x, z) != null && clearance(x, z) >= margin; }
+
+/**
+ * Room to spare at a point, in metres: positive where the visitor can stand, negative inside a wall or object.
+ * A smooth-ish field (union of regions, minus obstacles), so walking can slide along its gradient. No allocation.
+ */
+export function fieldAt(x, z) {
+  let inside = -Infinity;
+  for (const g of REG) {
+    toLocal(g.f, x, z);
+    const d = g.k === 0 ? Math.min(L.x - g.x0, g.x1 - L.x, L.z - g.z0, g.z1 - L.z) : Math.sqrt(g.r2) - Math.hypot(L.x - g.cx, L.z - g.cz);
+    if (d > inside) inside = d;
+  }
+  const c = clearance(x, z);
+  return c < inside ? c : inside;
+}
+/** Unit direction that leads out of walls and objects at (x, z), written into out {x, z}. Returns false if flat. */
+export function fieldNormal(x, z, out) {
+  const h = 0.02;
+  const gx = fieldAt(x + h, z) - fieldAt(x - h, z), gz = fieldAt(x, z + h) - fieldAt(x, z - h);
+  const len = Math.hypot(gx, gz);
+  if (len < 1e-6) return false;
+  out.x = gx / len; out.z = gz / len;
+  return true;
+}
+
+/** Which area a point is in: 'lobby', 1, 2, 3, 4 or null. Same rules as layout.js zoneOf, without allocating. */
+const LZ = { x: 0, z: 0 };
+export function zoneAt(x, z) {
+  if (Math.hypot(x, z) <= ROT.r + 0.35) return 'lobby';
+  for (const n of [1, 2, 3, 4]) {
+    const l = toLocal(FR[n], x, z, LZ), H = HALL[n];
+    if (l.z > 1.2) continue;
+    if (n === 4) { if ((Math.abs(l.x) <= H.hw && l.z >= H.landing) || (Math.abs(l.x) <= H.lab.hw && l.z >= H.lab.z1)) return 4; continue; }
+    if (Math.abs(l.x) <= VEST.hw + 0.1 && l.z >= VEST.z1 - 0.1) return n;
+    if (n === 2 && Math.hypot(l.x, l.z - H.c) <= H.R + 0.2) return n;
+    if (n !== 2 && Math.abs(l.x) <= H.hw && l.z >= H.z1 - 10) return n;
+  }
+  return null;
+}
 
 /** The nearest spot within maxR where the visitor can stand, or null. */
 export function nearestFree(x, z, maxR = 1.2, margin = 0) {
@@ -287,6 +339,17 @@ export function findPath(from, to) {
     k = j;
   }
   return out;
+}
+
+/** Fill in the route grid a slice at a time while the browser is idle, so the first click never waits on it. */
+export function warmGrid() {
+  let i = 0;
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 6 }), 50));
+  const work = (deadline) => {
+    while (i < N && deadline.timeRemaining() > 1.5) { const end = Math.min(N, i + 600); for (; i < end; i++) open(i); }
+    if (i < N) idle(work);
+  };
+  idle(work);
 }
 
 /** Debug and minimap helpers. */
