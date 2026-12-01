@@ -1,0 +1,55 @@
+/* Freeplay: one question at a time beside the wing's object, with a streak counter */
+.fp { padding-block: var(--s-8) var(--s-6); }
+.fp-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end;
+  gap: var(--s-5);
+  margin-bottom: var(--s-6);
+}
+.fp-intro { margin-top: var(--s-2); color: var(--ink-soft); max-width: 44ch; }
+
+/* The counter: a small sign plate, like a gallery's visitor tally */
+.fp-board { display: flex; margin: 0; border-radius: var(--r-sign); overflow: hidden; background: var(--ink); color: var(--paper-lift); }
+.fp-board__item { display: grid; justify-items: center; padding: var(--s-2) var(--s-5); min-width: 6rem; }
+.fp-board__item--best { background: var(--wing); color: var(--wing-ink); }
+.fp-board dt { font-size: var(--t-xs); font-weight: 600; opacity: 0.8; }
+.fp-board dd { margin: 0; font-family: var(--font-wall); font-size: var(--t-xl); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+
+.fp-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); gap: var(--s-6); align-items: stretch; }
+.fp-card {
+  background: var(--paper-lift);
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-plinth);
+  padding: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  border-top: 6px solid var(--wing);
+}
+.fp-source { font-size: var(--t-sm); font-weight: 700; margin-bottom: var(--s-4); color: var(--wing); }
+.fp-source span { font-weight: 400; color: var(--ink-faint); }
+.fp-after { display: grid; gap: var(--s-4); }
+.fp-after[hidden] { display: none; }
+
+/* The wing's object on its wing color, swapped with each question */
+.fp-object {
+  position: relative;
+  display: grid; place-items: center;
+  min-height: 18rem;
+  padding: var(--s-5);
+  background: var(--wing);
+  border-radius: var(--r-paper);
+  overflow: hidden;
+}
+.fp-object img { width: 100%; max-width: 20rem; height: auto; object-fit: contain; }
+.fp-object--plain::before {
+  /* a plinth outline when the render isn't there yet */
+  content: "";
+  width: 46%; aspect-ratio: 1 / 1.1;
+  border: 1.5px solid rgba(241, 236, 227, 0.4);
+  border-bottom-width: 10px;
+}
+.fp-object__wing { position: absolute; left: var(--s-4); bottom: var(--s-3); font-weight: 700; font-size: var(--t-sm); color: var(--wing-ink); }
+
+@media (max-width: 820px) {
+  .fp-stage { grid-template-columns: 1fr; }
+  .fp-object { min-height: 9rem; }
+  .fp-object img { max-height: 9rem; width: auto; }
+  .fp-object--plain::before { width: 5rem; }
+}
