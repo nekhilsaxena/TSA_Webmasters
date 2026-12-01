@@ -207,3 +207,24 @@ Visitor opens items, flags some, presses "Close the case", sees what they got ri
 ```
 
 "Check" shows every rule as met or not with its text. Completes when at least `passAt` rules pass (default: all).
+
+## The Lab, Tool Gallery, achievements (added 2026-11-30)
+
+**The Lab** is a second floor reached by a grand staircase from the rotunda. Its stations are `L.1`–`L.5` (`data/museum.json` → `lab`), wing number `4` (amethyst, `--wing-4`, `[data-wing="4"]`). Station files are `data/lab/L.<n>.json` and use the room file shape, so the room panel runs them unchanged (`glassbox:open` with `{ id: "L.3" }`; panel.js loads `data/lab/` for ids starting with `L.`). Every model trains in the visitor's browser. Nothing is uploaded.
+
+| Station | Widget type | Owner |
+| --- | --- | --- |
+| L.1 Teach a camera | `trainer` (webcam or drawing pad → MobileNet features → k-nearest neighbors, TensorFlow.js) | vision agent |
+| L.2 Break it on purpose | `trainer` with `"mode": "bias"` | vision agent |
+| L.3 Ghostwriter | `textgen` (word-level Markov model trained on the visitor's text, with temperature) | text agent |
+| L.4 One neuron, learning | `perceptron` (click points, train with gradient descent) | text agent |
+| L.5 The feed | `feed` (rate items, collaborative filtering recommends the next one) | text agent |
+
+**Tool Gallery** (`II.T`, in Wing II) is `data/rooms/II.T.json`, a room file whose widget type is `gallery`, with content from `data/tools.json`.
+
+**Achievements**: `js/achievements.js` owns definitions, unlocks, tiers and secret badges. Storage key `glassbox.achievements`. It listens to:
+- `P.onChange` (progress), `glassbox:open` / `glassbox:close` (room panel), `glassbox:settings`, and `museumNav.onArrive` when present.
+- `glassbox:answer` `{ room, correct, source: "room" | "freeplay" }`, dispatched by panel.js and freeplay.js.
+- `glassbox:secret` `{ id }`, dispatched by hidden clickables in the 3D museum. Secret ids: `oculus` (click the light beam in the rotunda), `hidden-duck` (a small rubber duck hidden in the Reading Room), `big-gear` (click the large gear in the Hall of Machines 3 times), `gavel` (click the judge's gavel in the Hall of Justice), `lab-window` (click the window at the top of the Lab stairs).
+- `glassbox:train` `{ station, examples }`, dispatched by Lab widgets when a model is trained.
+Unlocks dispatch `glassbox:achievement` `{ id, tier }`.

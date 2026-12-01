@@ -172,6 +172,7 @@ function answer(i) {
   if (!right && i >= 0) game.buttons[i].dataset.result = 'wrong';
 
   M.record(q.room, right);
+  window.dispatchEvent(new CustomEvent('glassbox:answer', { detail: { room: q.room, correct: right, source: 'freeplay' } }));
   game.results.push(right);
   game.streak = right ? game.streak + 1 : 0;
   let gained = 0;

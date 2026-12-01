@@ -120,6 +120,17 @@ export const updateTrip = (id, patch) => run((c) => c.from('trips').update(patch
 export const deleteTrip = (id) => run((c) => c.from('trips').delete().eq('id', id));
 export const roster = (tripId) => run((c) => c.from('visitors').select('id, nickname, progress, updated_at').eq('trip_id', tripId).order('nickname'));
 export const removeVisitor = (id) => run((c) => c.from('visitors').delete().eq('id', id));
+
+/* ---------- Class leaderboard and class goal ---------- */
+/** Nicknames, XP and rooms for one trip, highest first. Students on the trip, its teacher, or anyone for the demo. */
+export const board = (tripId) => run((c) => c.rpc('trip_board', { p_trip: tripId }));
+/** { total, goal, visitors }: rooms finished by the whole class, against the trip's target. */
+export async function classGoal(tripId) {
+  const rows = await run((c) => c.rpc('trip_goal', { p_trip: tripId }));
+  return rows?.[0] || { total: 0, goal: 50, visitors: 0 };
+}
+/** A student can hide their own row from the class board. */
+export const setShowOnBoard = (visitorId, show) => run((c) => c.from('visitors').update({ show_on_board: !!show }).eq('id', visitorId));
 export const exhibits = (tripId) => run((c) => c.from('exhibits').select('id, title, data, approved, created_at, visitors(nickname)').eq('trip_id', tripId).order('created_at', { ascending: false }));
 export const reviewExhibit = (id, approved) => run((c) => c.from('exhibits').update({ approved }).eq('id', id));
 

@@ -23,6 +23,7 @@
   --wing-1: #11654A;       /* How It Works: emerald */
   --wing-2: #1F3C86;       /* Learning With It: sapphire */
   --wing-3: #8A1C2E;       /* Living With It: garnet */
+  --wing-4: #5B2E86;       /* The Lab (upstairs): amethyst */
   --wing: var(--ink);      /* the current wing, switched by [data-wing] */
   --wing-ink: #F3ECDD;     /* text on a wing color */
   --wing-text: var(--wing);/* the wing color when used as text (lightened on walnut) */
@@ -104,6 +105,7 @@
 [data-wing="1"] { --wing: var(--wing-1); --wing-text: var(--wing-1); }
 [data-wing="2"] { --wing: var(--wing-2); --wing-text: var(--wing-2); }
 [data-wing="3"] { --wing: var(--wing-3); --wing-text: var(--wing-3); }
+[data-wing="4"] { --wing: var(--wing-4); --wing-text: var(--wing-4); }
 
 html[data-calm] { --motion: 0; }
 @media (prefers-reduced-motion: reduce) {
