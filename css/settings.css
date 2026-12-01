@@ -35,8 +35,8 @@ html[data-spacing="relaxed"], html[data-spacing="relaxed"] * {
   --leading-sign: 1.4 !important;
 }
 html[data-spacing="relaxed"] body :is(p, li, dd, dt, td, th, label, blockquote, figcaption, legend, summary, a, button, input, select, textarea, span) {
-  letter-spacing: 0.12em !important;
-  word-spacing: 0.16em !important;
+  letter-spacing: 0.07em !important;
+  word-spacing: 0.2em !important;
 }
 html[data-spacing="relaxed"] body :is(p, li, dd, blockquote, figcaption, label) { line-height: 1.85 !important; }
 html[data-spacing="relaxed"] body p + p { margin-top: 1.5em; }
