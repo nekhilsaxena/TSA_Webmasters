@@ -56,7 +56,7 @@ function waiting(museum, left) {
     })),
     h('div', { class: 'btn-row' },
       h('a', { class: 'btn', href: 'passport.html' }, 'Back to my passport'),
-      h('a', { class: 'btn btn--ghost', href: 'index.html#wings' }, 'Pick a wing'))));
+      h('a', { class: 'btn btn--ghost', href: 'index.html' }, 'Walk into a wing'))));
 }
 
 /* ---------- The certificate ---------- */
