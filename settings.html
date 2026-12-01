@@ -72,10 +72,10 @@
           <fieldset class="set-field">
             <legend>Reading font</legend>
             <div class="set-choices set-choices--fonts">
-              <label class="set-choice"><input type="radio" name="font" value="default"><span><strong>Default</strong><small>Libre Caslon, the museum's book face</small></span></label>
-              <label class="set-choice"><input type="radio" name="font" value="lexend"><span><strong>Lexend</strong><small>Designed for reading fluency</small></span></label>
+              <label class="set-choice"><input type="radio" name="font" value="default"><span><strong>Default</strong><small>The museum's book face</small></span></label>
+              <label class="set-choice"><input type="radio" name="font" value="lexend"><span><strong>Lexend</strong><small>Built for easy reading</small></span></label>
               <label class="set-choice"><input type="radio" name="font" value="atkinson"><span><strong>Atkinson Hyperlegible</strong><small>Clear letter shapes for low vision</small></span></label>
-              <label class="set-choice"><input type="radio" name="font" value="opendyslexic"><span><strong>OpenDyslexic</strong><small>Weighted letters some dyslexic readers prefer</small></span></label>
+              <label class="set-choice"><input type="radio" name="font" value="opendyslexic"><span><strong>OpenDyslexic</strong><small>Weighted letters for dyslexia</small></span></label>
             </div>
           </fieldset>
 
@@ -96,17 +96,17 @@
               <label class="set-pill"><input type="radio" name="spacing" value="normal"><span>Normal</span></label>
               <label class="set-pill"><input type="radio" name="spacing" value="relaxed"><span>Relaxed</span></label>
             </div>
-            <p class="set-hint">More room between letters, words and lines (British Dyslexia Association guidance).</p>
+            <p class="set-hint">More room between letters, words and lines.</p>
           </fieldset>
         </section>
 
         <section class="set-group" aria-labelledby="g-seeing">
           <h2 class="set-group__title" id="g-seeing">Seeing</h2>
           <div class="set-checks">
-            <label class="set-check"><input type="checkbox" name="contrast"><span><strong>High contrast</strong><small>Darker text and borders, solid panels, no see-through glass</small></span></label>
-            <label class="set-check"><input type="checkbox" name="cbWings"><span><strong>Color-blind friendly wings</strong><small>A palette and patterns safe for red-green color blindness</small></span></label>
-            <label class="set-check"><input type="checkbox" name="ruler"><span><strong>Reading ruler</strong><small>A band that follows your pointer to keep your place</small></span></label>
-            <label class="set-check"><input type="checkbox" name="underlineLinks"><span><strong>Underline all links</strong><small>So links don't rely on color alone</small></span></label>
+            <label class="set-check"><input type="checkbox" name="contrast"><span><strong>High contrast</strong><small>Darker text, solid panels</small></span></label>
+            <label class="set-check"><input type="checkbox" name="cbWings"><span><strong>Color-blind friendly wings</strong><small>Safe for red-green color blindness</small></span></label>
+            <label class="set-check"><input type="checkbox" name="ruler"><span><strong>Reading ruler</strong><small>A band that follows your pointer</small></span></label>
+            <label class="set-check"><input type="checkbox" name="underlineLinks"><span><strong>Underline all links</strong></span></label>
           </div>
         </section>
 
@@ -115,8 +115,8 @@
           <div class="set-checks">
             <label class="set-check"><input type="checkbox" name="calm"><span><strong>Calm mode</strong><small>Turns off all motion</small></span></label>
             <label class="set-check"><input type="checkbox" name="animations"><span><strong>Animations</strong><small>Punches, card flips and pop-ins</small></span></label>
-            <label class="set-check"><input type="checkbox" name="motionBlur"><span><strong>Motion blur in the museum</strong><small>Blur while you walk in 3D</small></span></label>
-            <label class="set-check"><input type="checkbox" name="sound"><span><strong>Sound effects</strong><small>The clunk when a Black Box latch opens</small></span></label>
+            <label class="set-check"><input type="checkbox" name="motionBlur"><span><strong>Motion blur in the museum</strong></span></label>
+            <label class="set-check"><input type="checkbox" name="sound"><span><strong>Sound effects</strong><small>The Black Box latch clunk</small></span></label>
           </div>
           <p class="set-hint set-perf-note" data-perf-note hidden>Low performance mode turns off animations and motion blur. Turn it off in 3D museum to choose again.</p>
         </section>
@@ -158,7 +158,6 @@
               <label class="set-pill"><input type="radio" name="quality" value="high"><span>High</span></label>
               <label class="set-pill"><input type="radio" name="quality" value="low"><span>Low</span></label>
             </div>
-            <p class="set-hint">Low suits older laptops and phones.</p>
             <p class="set-hint set-perf-note" data-perf-note hidden>Low performance mode sets this. Turn it off to choose again.</p>
           </fieldset>
           <div class="set-checks">
@@ -169,7 +168,7 @@
         <section class="set-group" aria-labelledby="g-freeplay">
           <h2 class="set-group__title" id="g-freeplay">Freeplay</h2>
           <div class="set-checks">
-            <label class="set-check"><input type="checkbox" name="bossTimer"><span><strong>Timer in the Boss round</strong><small>20 seconds per question. Calm mode also turns it off.</small></span></label>
+            <label class="set-check"><input type="checkbox" name="bossTimer"><span><strong>Timer in the Boss round</strong><small>20 seconds per question</small></span></label>
           </div>
         </section>
 
@@ -179,7 +178,7 @@
             <span>Name engraved on your plaques</span>
             <input class="input" id="set-visitor-name" name="visitor-name" maxlength="28" autocomplete="nickname" placeholder="Your first name or a nickname">
           </label>
-          <p class="small" id="set-plaque-count">Stays in this browser.</p>
+          <p class="small" id="set-plaque-count"></p>
           <p><a class="btn btn--ghost btn--small" href="plaques.html">Open the Plaque Hall</a></p>
         </section>
 

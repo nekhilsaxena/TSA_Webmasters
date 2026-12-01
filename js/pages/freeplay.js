@@ -10,8 +10,8 @@ const BOSS_SECONDS = 20;
 const MODES = {
   endless: { name: 'Endless', line: 'Questions until you miss.', tone: 'green' },
   review: { name: 'Review', line: 'Your weakest rooms first.', tone: 'blue' },
-  daily: { name: 'Daily', line: 'Five questions, the same for everyone today.', tone: 'lamp' },
-  boss: { name: 'Boss round', line: 'Ten fast questions from every wing.', tone: 'ink' },
+  daily: { name: 'Daily', line: 'Five questions, same for everyone.', tone: 'lamp' },
+  boss: { name: 'Boss round', line: 'Ten fast questions, every wing.', tone: 'ink' },
 };
 
 let museum, bank = [];
@@ -51,7 +51,7 @@ function hall() {
   const cabinets = Object.entries(MODES).map(([id, m]) => {
     const meta = id === 'endless' ? `Best streak ${M.best()}`
       : id === 'review' ? `Next up: ${M.reviewQueue(3).join(', ')}`
-      : id === 'daily' ? (doneToday != null ? `Today: ${doneToday} of 5` : 'Not played yet today')
+      : id === 'daily' ? (doneToday != null ? `Today: ${doneToday} of 5` : 'Not played today')
       : noTimer ? 'Timer off' : '20-second timer';
     return h('button', { class: `fp-cab fp-cab--${m.tone}`, type: 'button', onclick: () => start(id) },
       h('span', { class: 'fp-cab__name' }, m.name),
@@ -197,8 +197,7 @@ function answer(i) {
       gained ? h('span', {}, ` +${gained} XP`) : null,
       newBest ? h('span', {}, ' New best streak.') : null),
     h('p', { class: 'fp-why' }, q.why),
-    h('div', { class: 'btn-row' }, nextBtn,
-      h('a', { class: 'btn btn--ghost', href: `room.html?id=${q.room}` }, `Visit room ${q.room}`)));
+    h('div', { class: 'btn-row' }, nextBtn));
   game.after.hidden = false;
   nextBtn.focus({ preventScroll: true });
 }
