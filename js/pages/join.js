@@ -2,6 +2,7 @@
 import { h, getJSON, toast } from '../shell.js';
 import * as P from '../progress.js';
 import * as S from '../supabase.js';
+import { classBoard } from './classboard.js';
 
 const main = document.getElementById('main');
 render();
@@ -76,5 +77,15 @@ function onTrip(trip) {
     S.leaveTrip(); render();
   });
   inner.append(h('div', { class: 'btn-row' }, h('a', { class: 'btn btn--wing', href: trip.route?.[0] ? `room.html?id=${trip.route[0]}` : 'index.html' }, 'Start the route'), leave));
+  const boardBox = h('section', { class: 'cb' });
+  inner.append(boardBox);
+  classBoard(boardBox, trip.id, {
+    title: 'Your class',
+    showing: trip.showOnBoard !== false,
+    onToggleShow: async (show) => {
+      await S.setShowOnBoard(trip.visitorId, show);
+      localStorage.setItem('glassbox.trip', JSON.stringify({ ...trip, showOnBoard: show }));
+    },
+  });
   return box;
 }
