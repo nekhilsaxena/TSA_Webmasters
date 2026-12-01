@@ -107,16 +107,16 @@ const SCENES = {
       ${column(8)}${column(258)}`;
   },
 
+  // The whole panel is the screen: a dark bezel and notch, faint chat rows, a message bar behind the cast.
   phone(c, W, H) {
-    return `<rect width="${W}" height="${H}" fill="${c['wall-lab']}"/>
-      <g opacity="0.5" fill="${c.paper}"><circle cx="40" cy="60" r="22"/><circle cx="262" cy="200" r="30"/><circle cx="34" cy="232" r="12"/></g>
-      <rect x="76" y="12" width="148" height="320" rx="26" fill="${c.phone}" ${ink(c)}/>
-      <rect x="86" y="30" width="128" height="290" rx="10" fill="${c.paper}" ${ink(c, 1.4)}/>
-      <rect x="128" y="18" width="44" height="6" rx="3" fill="${c.screen}"/>
-      <rect x="94" y="46" width="84" height="22" rx="10" fill="${c['wall-lab']}"/>
-      <rect x="124" y="78" width="82" height="30" rx="10" fill="${c.wing}"/>
-      <rect x="94" y="118" width="96" height="40" rx="10" fill="${c['wall-lab']}"/>
-      <g fill="${c.steel}"><circle cx="106" cy="178" r="3"/><circle cx="116" cy="178" r="3" opacity="0.6"/><circle cx="126" cy="178" r="3" opacity="0.3"/></g>`;
+    const row = (x, y, w, fill, op) => `<rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="${fill}" opacity="${op}"/>`;
+    return `<rect width="${W}" height="${H}" fill="${c.phone}"/>
+      <rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="22" fill="${c['wall-lab']}"/>
+      <g fill="${c.paper}" opacity="0.45">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<circle cx="${30 + i * 40}" cy="${60 + (i % 3) * 52}" r="2"/>`).join('')}</g>
+      ${row(24, 100, 104, c.paper, 0.7)}${row(W - 24 - 112, 132, 112, c.wing, 0.2)}${row(24, 164, 84, c.paper, 0.7)}
+      <rect x="22" y="${H - 46}" width="${W - 44}" height="26" rx="13" fill="${c.paper}" stroke="${c.steel}" stroke-width="1.5"/>
+      <circle cx="${W - 36}" cy="${H - 33}" r="8" fill="${c.wing}"/>
+      <rect x="${W / 2 - 32}" y="8" width="64" height="16" rx="8" fill="${c.phone}"/>`;
   },
 
   kitchen(c, W, H) {
