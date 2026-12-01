@@ -103,7 +103,7 @@ export function createRenderer(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.4; // brighter overall; the lighting pass keeps its contrast
   renderer.shadowMap.enabled = true;               // lighting.js turns it off on the low tier
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.info.autoReset = false;                 // blur.js resets once per frame, so info counts the whole frame
