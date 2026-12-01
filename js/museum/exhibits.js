@@ -9,7 +9,7 @@ import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
 import { LAB } from './models/lab.js';
 import { buildGalleryCabinet, CAB } from './models/gallery.js';
-import { pedestal, vitrine, plaque, PM } from './models/pedestal.js';
+import { pedestal, turntable, vitrine, plaque } from './models/pedestal.js';
 import { buildEscapeObject } from './models/escapes.js';
 import { mergeStatic } from './models/kit.js';
 
@@ -36,8 +36,6 @@ function parts() {
   if (shared) return shared;
   shared = {
     badgeM: new THREE.MeshBasicMaterial({ map: badgeTexture(), toneMapped: false }),
-    discGeo: new THREE.CylinderGeometry(0.44, 0.44, 0.022, 48),
-    rimGeo: new THREE.TorusGeometry(0.44, 0.008, 6, 48),
   };
   return shared;
 }
@@ -59,14 +57,12 @@ export function buildPedestal(n) {
  */
 export function buildStation(room, n) {
   if (room.id === 'II.T') return buildGallery(room, n);
-  const { badgeM, discGeo, rimGeo } = parts();
+  const { badgeM } = parts();
   const root = G();
   root.add(buildPedestal(n), blobShadow(2.1, 2.1));
   const obj = G(); obj.position.y = PLINTH_H;
-  const disc = at(new THREE.Mesh(discGeo, PM.disc()), 0, 0.011, 0);
-  const rim = at(new THREE.Mesh(rimGeo, PM.gold()), 0, 0.016, 0); rim.rotation.x = PI / 2;
   const inner = buildModel(room.id, n); inner.position.y = 0.022;
-  obj.add(disc, rim, inner);
+  obj.add(turntable(n), inner);
   root.add(obj);
   const hgt = new THREE.Box3().setFromObject(inner).max.y;
   if (VITRINE.has(room.id)) root.add(at(vitrine(0.96, Math.min(1.05, Math.max(0.5, hgt + 0.14))), 0, PLINTH_H, 0));
