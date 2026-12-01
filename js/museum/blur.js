@@ -82,8 +82,8 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
       v.copy(m.vel).applyQuaternion(inv);
       const fwd = -v.z;
       radial = THREE.MathUtils.clamp(fwd * 0.0045, -0.05, 0.05);
-      dir.set(v.x * 0.0022 - m.yawRate * 0.02, -v.y * 0.0022 + m.pitchRate * 0.02);
-      if (dir.length() > 0.03) dir.setLength(0.03);
+      dir.set(v.x * 0.0022 - m.yawRate * 0.015, -v.y * 0.0022 + m.pitchRate * 0.015);
+      if (dir.length() > 0.022) dir.setLength(0.022);
     } else { radial = 0; dir.set(0, 0); }
     const target = allowed && m.gliding ? 1 : 0;
     const k = 1 - Math.exp(-dt * (target ? 9 : 6));
