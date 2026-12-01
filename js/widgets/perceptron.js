@@ -85,7 +85,7 @@ export default function mount(el, config, ctx) {
   paintRate();
 
   const stepBtn = h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { stop(); train(1); report(); } }, 'Take one step');
-  const playBtn = h('button', { class: 'btn btn--wing', type: 'button', onclick: () => (timer ? (stop(), report()) : play()) }, 'Train');
+  const playBtn = h('button', { class: 'btn btn--wing', type: 'button', onclick: () => (timer ? (stop(), report(true)) : play()) }, 'Train');
   const resetBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { stop(); resetModel(); draw(); say('Weights reset.'); } }, 'Reset');
   const layers = h('div', { class: 'perceptron-layers', hidden: true }, h('h4', { class: 'perceptron-h' }, 'Why networks have layers'), (config.layersText || []).map((t) => h('p', {}, t)));
 
@@ -126,15 +126,23 @@ export default function mount(el, config, ctx) {
     draw(); paintNumbers();
     return true;
   }
+  const RUN = 60; // one press of Train runs at most this many steps (about 4 seconds)
   function play() {
-    if (ctx.calm) { if (train(100)) report(); return; } // calm mode: jump ahead, no animation
+    if (ctx.calm) { if (train(RUN)) report(); return; } // calm mode: jump ahead, no animation
+    const from = epochs;
     if (!train(1)) return;
     playBtn.textContent = 'Pause';
-    timer = setInterval(() => { train(1); if (epochs % 200 === 0) { stop(); report(); } }, 70);
+    // The room completes the moment every point lands on the right side; the run keeps going to 60 steps
+    const tick = () => {
+      if (epochs - from >= RUN) { stop(); report(); }
+      else if (!finished && accuracy(m, pts) === 1) report();
+    };
+    tick();
+    timer = setInterval(() => { train(1); tick(); }, 70);
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = 'Train'; }
 
-  function report() {
+  function report(paused = false) {
     if (!epochs) return;
     const acc = accuracy(m, pts);
     const n = history.length;
@@ -142,11 +150,12 @@ export default function mount(el, config, ctx) {
     let msg = `Step ${epochs}: loss ${history[n - 1].toFixed(3)}, ${Math.round(acc * 100)}% of points on the right side.`;
     if (bouncing) msg += ' The loss went up. The steps are so big the neuron jumps past the best line. Try a smaller learning rate.';
     else if (acc === 1) msg += ' Every point is on the right side. The loss keeps creeping down as the neuron grows more sure.';
-    const stuck = epochs >= 100 && acc < 0.85;
+    const stuck = epochs >= RUN && acc < 0.85;
     if (stuck) msg += ' It is stuck. No single straight line can split these colors.';
     say(msg);
     layers.hidden = !stuck;
-    if (!finished && ((acc >= 0.9 && epochs >= 5) || stuck)) { finished = true; ctx.complete({ success: true }); }
+    // Done at 100%, after 60 steps, or when the student pauses a run
+    if (!finished && (acc === 1 || epochs >= RUN || paused)) { finished = true; ctx.complete({ success: true }); }
   }
 
   function paintNumbers() {

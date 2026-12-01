@@ -81,7 +81,6 @@ function build(el, data, config, ctx) {
       h('span', { class: 'gallery-vitrine', 'data-emblem': t.emblem }, emblem(t.emblem)),
       h('span', { class: 'gallery-plate' },
         h('span', { class: 'gallery-plate__name' }, t.name),
-        h('span', { class: 'gallery-plate__maker' }, t.maker),
         h('span', { class: 'gallery-plate__kind' }, t.kind)));
     t.open.addEventListener('click', () => openLabel(t));
     t.el = h('li', { class: 'gallery-case' }, t.open);
@@ -96,15 +95,13 @@ function build(el, data, config, ctx) {
       t.el.hidden = !on;
       if (on) shown++;
     });
-    status.textContent = filter === 'all'
-      ? `${tools.length} tools on display. Open a case to read its label.`
-      : `${shown} of ${tools.length} tools list ${jobName(filter).toLowerCase()} as a job.`;
+    status.textContent = filter === 'all' ? `${tools.length} tools` : `${shown} of ${tools.length} tools fit ${jobName(filter).toLowerCase()}`;
   }
 
   /* ---------- The label (detail dialog) ---------- */
   const dlgTitle = h('h3', { class: 'gallery-label__name', id: `gallery-dlg-${Math.random().toString(36).slice(2, 8)}` });
   const dlgBody = h('div', { class: 'gallery-label__body' });
-  const dlgClose = h('button', { class: 'btn btn--ghost btn--small', type: 'button' }, 'Back to the gallery');
+  const dlgClose = h('button', { class: 'btn btn--ghost btn--small', type: 'button' }, 'Close');
   const dialog = h('dialog', { class: 'gallery-label', 'aria-labelledby': dlgTitle.id },
     h('div', { class: 'gallery-label__head' }, h('span', { class: 'gallery-vitrine gallery-vitrine--small', 'aria-hidden': 'true' }), dlgTitle, dlgClose),
     dlgBody);
@@ -119,19 +116,24 @@ function build(el, data, config, ctx) {
     current = t;
     dialog.querySelector('.gallery-vitrine--small').replaceChildren(emblem(t.emblem));
     dlgTitle.textContent = t.name;
-    dlgBody.replaceChildren(
-      h('p', { class: 'gallery-label__lede' }, `${t.what} Made by ${t.maker}.`),
-      h('p', { class: 'gallery-label__jobs' }, `School jobs: ${(t.jobs || []).map(jobName).join(', ')}.`),
+    // Up front: what it is, what it's good for, cost and age. Everything else waits behind one disclosure.
+    const more = h('details', { class: 'gallery-more' },
+      h('summary', {}, 'Risks, privacy and sources'),
       h('dl', { class: 'gallery-facts' },
-        row('Good for school', list(t.goodFor)),
         row('Where it goes wrong', list(t.goesWrong)),
-        row('Cost', t.cost),
-        row('Age rules', t.age),
         row('Your data', t.privacy),
-        row('Does it cite sources?', t.cites)),
-      h('div', { class: 'gallery-label__sources' },
-        h('p', { class: 'gallery-label__checked' }, asOf ? `Checked against these official pages on ${asOf}:` : 'Official pages:'),
-        h('ul', { class: 'gallery-list' }, (t.sources || []).map((s) => h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.title))))));
+        row('Cites sources?', t.cites),
+        row('Plans and age rules', h('p', {}, t.cost), h('p', {}, t.age)),
+        row('Made by', t.maker)),
+      h('p', { class: 'gallery-label__checked' }, asOf ? `Official pages, checked ${asOf}:` : 'Official pages:'),
+      h('ul', { class: 'gallery-list gallery-label__sources' }, (t.sources || []).map((s) => h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.title)))));
+    dlgBody.replaceChildren(
+      h('p', { class: 'gallery-label__lede' }, t.what),
+      h('dl', { class: 'gallery-key' },
+        h('div', { class: 'gallery-key__good' }, h('dt', {}, 'Good for'), h('dd', {}, list(t.goodFor))),
+        h('div', {}, h('dt', {}, 'Cost'), h('dd', {}, t.brief?.cost || t.cost)),
+        h('div', {}, h('dt', {}, 'Age'), h('dd', {}, t.brief?.age || t.age))),
+      more);
     if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
     dlgBody.scrollTop = 0;
     dlgClose.focus();

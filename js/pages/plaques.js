@@ -26,22 +26,24 @@ function hasWebGL() {
 /* ---------- Header counts ---------- */
 function renderCounts() {
   const c = A.counts();
-  $('hall-count').textContent = `${c.earned} of ${c.total} plaques, ${c.secrets} of ${c.secretTotal} secrets${A.preview() ? '. Preview: nothing is saved' : ''}`;
+  $('hall-count').replaceChildren(`${c.earned} of ${c.total} plaques, ${c.secrets} of ${c.secretTotal} secrets`,
+    A.preview() ? h('span', { class: 'hall-count__tag', title: 'Nothing is saved' }, 'Preview') : '');
   nameBtn.textContent = A.name() ? `Name: ${A.name()}` : 'Your name';
 }
 
 /* ---------- The list (always present for screen readers) ---------- */
 function plaqueButton(st) {
-  const tierText = st.hidden ? 'Secret plaque' : st.earned ? `${A.TIERS[st.shown]}${st.upgradeReady ? ', upgrade ready' : ''}` : (st.next?.progress || 'Not yet earned');
+  // One status line: the hint for a secret, the tier once earned, otherwise the count so far or how to earn it
+  const tierText = st.hidden ? st.def.hint : st.earned ? `${A.TIERS[st.shown]}${st.upgradeReady ? ', upgrade ready' : ''}`
+    : (/^\d/.test(st.next?.progress || '') ? st.next.progress : st.def.what);
   const b = h('button', {
     class: 'ph-plaque', type: 'button', id: `plaque-${st.id}`, 'data-tier': st.hidden ? 'secret' : String(st.earned ? st.shown : 0),
-    'aria-label': st.hidden ? `Secret plaque. Hint: ${st.def.hint}` : `${st.def.title}. ${st.earned ? `${A.TIERS[st.shown]} plaque` : `Not yet earned, ${tierText}`}.`,
+    'aria-label': st.hidden ? `Secret plaque. Hint: ${st.def.hint}` : `${st.def.title}. ${st.def.what} ${st.earned ? `${A.TIERS[st.shown]} plaque` : `Not yet earned${st.next?.progress ? `, ${st.next.progress}` : ''}`}.`,
   },
-  A.miniPlaque(st, { size: 'lg' }),
-  h('span', { class: 'ph-plaque__title' }, st.hidden ? '? ? ?' : st.def.title),
-  h('span', { class: 'ph-plaque__line' }, st.hidden ? st.def.hint : st.def.what),
-  h('span', { class: 'ph-plaque__tier' }, tierText),
-  st.upgradeReady ? h('span', { class: 'ph-plaque__ready', 'aria-hidden': 'true' }, 'Upgrade') : null);
+  A.miniPlaque(st, { size: 'md' }),
+  h('span', { class: 'ph-plaque__text' },
+    h('span', { class: 'ph-plaque__title' }, st.hidden ? '? ? ?' : st.def.title),
+    h('span', { class: 'ph-plaque__tier' }, tierText)));
   b.addEventListener('click', () => choose(st.id, b));
   return b;
 }
@@ -65,12 +67,12 @@ function renderCard(id) {
   const st = A.status(id);
   const pct = (() => { const m = /^(\d+) of (\d+)/.exec(st.next?.progress || ''); return m ? Number(m[1]) / Number(m[2]) : null; })();
   card.dataset.tier = st.hidden ? 'secret' : String(st.earned ? st.shown : 0);
-  $('hall-card-kicker').textContent = st.hidden ? 'Secret plaque' : st.earned ? `${A.TIERS[st.shown]} plaque${st.upgradeReady ? ', upgrade ready' : ''}` : 'Not yet earned';
+  $('hall-card-kicker').textContent = st.hidden ? 'Secret plaque' : st.earned ? `${A.TIERS[st.shown]} plaque${!st.next ? ', fully upgraded' : st.upgradeReady ? ', upgrade ready' : ''}` : 'Not yet earned';
   $('hall-card-title').textContent = st.hidden ? '? ? ?' : st.def.title;
   $('hall-card-what').textContent = st.hidden ? `Hint: ${st.def.hint}` : st.def.what;
   const need = st.next && st.next.text !== st.def.what ? `${st.next.name} needs ${st.next.text.charAt(0).toLowerCase()}${st.next.text.slice(1)}.` : '';
   const prog = st.hidden ? ''
-    : st.next ? (st.next.progress && /^\d/.test(st.next.progress) ? `${st.next.name}: ${st.next.progress} so far.` : `${need}${st.next.progress ? ` ${st.next.progress}.` : ''}`) : 'Fully upgraded';
+    : st.next ? (st.next.progress && /^\d/.test(st.next.progress) ? `${st.next.name}: ${st.next.progress}` : need) : '';
   $('hall-card-progress').textContent = prog;
   const bar = $('hall-card-bar');
   bar.hidden = st.hidden || pct == null;
