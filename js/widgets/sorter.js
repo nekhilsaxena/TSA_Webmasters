@@ -93,7 +93,7 @@ export default function mount(el, config, ctx) {
     });
     pileZone.toggleAttribute('data-empty', n === 0);
     checkBtn.disabled = n > 0 || checked;
-    left.textContent = checked ? '' : n ? `${n} ${n === 1 ? 'card' : 'cards'} left to sort.` : 'Every card has a bin. Check when you are ready.';
+    left.textContent = checked ? '' : n ? `${n} ${n === 1 ? 'card' : 'cards'} left to sort.` : 'All cards placed.';
   }
 
   /* Pointer drag: the card follows the finger; drop it on any bin. */
@@ -177,7 +177,7 @@ export default function mount(el, config, ctx) {
 
   const root = h('div', { class: 'sorter' },
     config.task ? h('p', { class: 'sorter-task' }, config.task) : null,
-    h('p', { class: 'small sorter-how' }, 'Drag each card into a bin, or tap a card and then tap a bin.'),
+    h('p', { class: 'small sorter-how' }, 'Drag a card to a bin, or tap the card, then the bin.'),
     pileZone,
     h('div', { class: 'sorter-bins' }, zones.map((z) => z.zone)),
     h('div', { class: 'sorter-actions' }, checkBtn, left),

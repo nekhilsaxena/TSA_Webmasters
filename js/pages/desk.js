@@ -72,8 +72,6 @@ async function loadSources() {
     h('ul', { class: 'desk-refs', role: 'list' }, fails.map((f) => ref(f.source, [], `${f.year ? `${f.year}, ` : ''}${f.title}`)))) : null;
 
   const total = seen.size + fails.length;
-  const note = document.getElementById('desk-source-count');
-  if (note) note.textContent = `${total} sources from ${byRoom.size} rooms`;
   document.getElementById('sources-jump')?.replaceChildren(h('ul', { role: 'list' }, jump));
   list.replaceChildren(
     h('p', { class: 'desk-count' },

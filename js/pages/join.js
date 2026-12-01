@@ -41,11 +41,10 @@ function form() {
     }
   });
   return pass([
-    h('p', { class: 'trip-pass__kind' }, 'Field trip pass'),
     h('h1', { class: 'headline' }, 'Join your class'),
-    h('p', { class: 'lede' }, 'Type your teacher\'s code and pick a nickname. No email, no password.'),
+    h('p', { class: 'lede' }, 'No email or password needed.'),
     f,
-    h('p', { class: 'small' }, 'Visiting on your own? You don\'t need a code. ', h('a', { href: 'index.html' }, 'Start in the lobby'), '.'),
+    h('p', { class: 'small' }, h('a', { href: 'index.html' }, 'Visit without a code')),
   ]);
 }
 
@@ -60,7 +59,7 @@ function onTrip(trip) {
   inner.classList.add('trip-pass--on');
   const routeList = h('ol', { class: 'trip-route' });
   const side = h('div', { class: 'trip-pass__side' }, h('div', {}, h('h2', { class: 'label' }, 'Your route'), routeList));
-  const rules = trip.rules?.length ? h('div', { class: 'trip-rules' }, h('h2', { class: 'label' }, 'House rules for this trip'),
+  const rules = trip.rules?.length ? h('div', { class: 'trip-rules' }, h('h2', { class: 'label' }, 'House rules'),
     h('ol', {}, trip.rules.map((r) => h('li', {}, r)))) : null;
   getJSON('data/museum.json').then((m) => {
     const titles = Object.fromEntries(m.wings.flatMap((w) => [...w.rooms, w.escape].map((r) => [r.id, { ...r, wing: w.n }])));

@@ -43,11 +43,10 @@ function signIn() {
     catch (err) { msg.textContent = err.message; btn.disabled = false; }
   });
   main.replaceChildren(h('section', { class: 'wrap section trip-wrap' }, h('div', { class: 'trip-pass' },
-    h('p', { class: 'trip-pass__kind' }, 'Teacher desk'),
     h('h1', { class: 'headline' }, 'Run a field trip'),
-    h('p', { class: 'lede' }, 'Pick a route through the museum, share a six-letter code, and watch your class move room to room. Students never make accounts.'),
+    h('p', { class: 'lede' }, 'Share a code and see which rooms each student finishes. Students don\'t need accounts.'),
     f,
-    h('p', { class: 'small' }, 'Just looking? ', h('a', { href: 'trip.html?demo=1' }, 'Open the demo trip'), ' to see it with sample students.'))));
+    h('p', { class: 'small' }, h('a', { href: 'trip.html?demo=1' }, 'See a demo trip with sample students')))));
 }
 
 async function trips(session) {
@@ -112,12 +111,12 @@ async function dashboard(trip, { demo = false } = {}) {
   })();
 
   main.replaceChildren(h('section', { class: 'wrap section' },
-    demo ? h('p', { class: 'notice notice--lamp trip-demo-note' }, 'This is a demo trip with made-up students, so judges can see the teacher view without signing in.') : null,
+    demo ? h('p', { class: 'notice notice--lamp trip-demo-note' }, 'Demo trip with made-up students.') : null,
     h('div', { class: 'trip-head' },
-      h('div', {}, h('p', { class: 'label' }, 'Field trip'), h('h1', { class: 'headline' }, trip.name)),
-      h('div', { class: 'trip-codecard' }, h('p', { class: 'small' }, 'Students join at this site\'s Field trips page with'), h('p', { class: 'trip-codecard__code' }, trip.code))),
+      h('div', {}, h('h1', { class: 'headline' }, trip.name)),
+      h('div', { class: 'trip-codecard' }, h('p', { class: 'small' }, 'Students join on the Field trips page with'), h('p', { class: 'trip-codecard__code' }, trip.code))),
     h('h2', { class: 'subhead trip-h2' }, 'Class progress'),
-    h('p', { class: 'small' }, 'Filled stops are finished rooms. A ringed stop means the student missed that room\'s last question.'),
+    h('p', { class: 'small' }, 'Filled: finished. Ringed: missed the last question.'),
     grid,
     // Two balanced columns: the class board on the left, where students are stuck and the rules on the right.
     h('div', { class: 'trip-cols' },
@@ -125,7 +124,7 @@ async function dashboard(trip, { demo = false } = {}) {
         h('section', { class: 'trip-rules-box' }, h('h2', { class: 'subhead trip-h2' }, 'House rules'),
           trip.house_rules?.length ? h('ol', { class: 'trip-rules-list' }, trip.house_rules.map((r) => h('li', {}, r))) : h('p', { class: 'small' }, 'No house rules yet.'))),
       h('div', { class: 'trip-col' },
-        h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Lost & Found'), h('p', { class: 'small' }, 'Rooms where students got stuck, most first.'), lost))),
+        h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Lost & Found'), h('p', { class: 'small' }, 'Where students got stuck, most first.'), lost))),
     demo ? null : uploads(trip),
     demo ? null : h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Student exhibits'), exhibitsBox),
     h('p', { style: { marginTop: '3rem' } }, demo ? h('a', { class: 'btn btn--ghost', href: 'trip.html' }, 'Run your own trip') : h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => start() }, 'All my trips'))));
