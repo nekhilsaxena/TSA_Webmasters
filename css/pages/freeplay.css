@@ -175,3 +175,10 @@
 .fp-plate__concept { font-family: var(--font-sign); border-radius: 2px; background: var(--paper-lift); }
 .fp-card { background: var(--veins), var(--paper-lift); box-shadow: var(--frame-gilt), var(--shadow-plinth); }
 .fp-verdict, .fp-score { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.03em; }
+
+/* ---------- Phones: thumb-sized rows ---------- */
+@media (max-width: 720px), (pointer: coarse) {
+  .fp-room { min-height: 2.75rem; }
+  .fp-calm { min-height: 2.75rem; }
+  .fp-calm input { width: 1.375rem; height: 1.375rem; }
+}

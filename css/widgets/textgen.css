@@ -96,3 +96,9 @@
   .textgen-bench { grid-template-columns: 1fr; }
   .textgen-meters { grid-template-columns: 1fr; }
 }
+
+/* ---------- Phones and touch: 44px chips and a 16px picker (no iOS zoom) ---------- */
+@media (max-width: 720px), (pointer: coarse) {
+  .textgen-chip { min-height: 2.75rem; }
+  .textgen-select { font-size: max(1rem, 16px); }
+}

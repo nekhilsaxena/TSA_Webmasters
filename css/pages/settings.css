@@ -246,3 +246,10 @@
   .set-choices--fonts { grid-template-columns: minmax(0, 1fr); }
   .set-choice { padding: var(--s-3); }
 }
+
+/* ---------- Phones: no zoom on the save-code field, a big rate slider ---------- */
+@media (max-width: 720px), (pointer: coarse) {
+  .set-code { font-size: max(1rem, 16px); }
+  .set-range { height: 2.75rem; }
+  .set-details summary { min-height: 2.75rem; padding-block: var(--s-2); }
+}

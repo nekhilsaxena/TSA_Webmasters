@@ -28,20 +28,35 @@
 .ach-mini[data-tier="secret"] { --face: var(--walnut-deep); --lift: var(--walnut-lift); --ink-on: var(--gold-line); }
 
 /* ---------- Unlock banner ---------- */
+/* Sits below the header at the right edge (phones: above the home indicator), never over the nav.
+   It leaves on its own after a few seconds; a tap sends it away sooner (js/shell.js adds .is-dismissed). */
 .ach-toast {
-  position: fixed; z-index: 200; left: 50%; top: var(--s-5);
+  position: fixed; z-index: 200;
+  top: calc(5.25rem + env(safe-area-inset-top)); right: max(var(--gutter), env(safe-area-inset-right));
   display: flex; align-items: center; gap: var(--s-4);
-  width: min(26rem, calc(100vw - 2rem));
+  width: min(24rem, calc(100vw - 2rem));
   padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
   background: var(--grain);
   color: var(--paper-lift);
   border: 1px solid var(--gold);
   box-shadow: inset 0 0 0 3px var(--walnut-deep), inset 0 0 0 4px var(--gold-line), 0 18px 40px -12px rgba(0, 0, 0, 0.7);
-  transform: translate(-50%, calc(-140% * var(--motion)));
+  transform: translateX(calc(110% * var(--motion)));
   opacity: 0;
+  cursor: pointer;
   transition: transform calc(0.55s * var(--motion)) var(--ease-thud), opacity 0.3s;
 }
-.ach-toast.is-in { transform: translate(-50%, 0); opacity: 1; }
+.ach-toast.is-in { transform: none; opacity: 1; }
+.ach-toast.is-dismissed { opacity: 0; pointer-events: none; transform: translateX(calc(30% * var(--motion))); }
+@media (max-width: 720px) {
+  .ach-toast {
+    top: auto; left: max(var(--s-3), env(safe-area-inset-left)); right: max(var(--s-3), env(safe-area-inset-right));
+    bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+    width: auto;
+    transform: translateY(calc(140% * var(--motion)));
+  }
+  .ach-toast.is-dismissed { transform: translateY(calc(60% * var(--motion))); }
+  .ach-toast__link { display: inline-block; padding-block: var(--s-1); }
+}
 .ach-toast__text { display: grid; gap: 2px; min-width: 0; }
 .ach-toast__kicker { font-family: var(--font-sign); font-size: var(--t-xs); color: var(--gold-bright); letter-spacing: 0.04em; }
 .ach-toast__title { font-family: var(--font-carve); font-size: var(--t-md); font-weight: 700; letter-spacing: var(--carve-track); line-height: 1.15; }
@@ -104,8 +119,32 @@ html[data-calm] .ach-toast--secret .ach-mini { animation: none; }
 .mu-levelup.is-in .mu-levelup__plate { transform: none; }
 .mu-levelup__kicker { font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; }
 .mu-levelup__name { font-family: var(--font-carve); font-size: var(--t-2xl); font-weight: 800; letter-spacing: 0.08em; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 -1px 0 rgba(0, 0, 0, 0.3); }
-@media (max-width: 700px) {
-  .mu-xp { top: auto; bottom: calc(var(--gutter) + 64px); left: var(--gutter); width: 12.5rem; }
+/* Like the map and list, the bar waits behind the title card until the visitor enters */
+body.museum:not([data-started]) .mu-xp { visibility: hidden; }
+@media (max-width: 760px), (max-height: 500px) {
+  body.museum[data-open] .mu-xp { visibility: hidden; } /* the room sheet needs the whole screen */
+}
+/* Phones: one compact card in the top row under the bar, opposite the Map toggle (54px tall, like it):
+   rank and XP over the bar, the plaques link at the end. "Phones" in css/museum.css sets the row. */
+@media (max-width: 760px), (max-height: 500px) {
+  .mu-xp {
+    top: calc(3.5rem + env(safe-area-inset-top) + var(--s-2)); bottom: auto;
+    left: max(var(--s-3), env(safe-area-inset-left));
+    grid-template-columns: auto auto auto; grid-template-rows: 1fr auto auto 1fr; gap: 3px var(--s-2);
+    width: auto; max-width: calc(100vw - 2 * var(--s-3) - 66px - var(--s-2));
+    padding: 4px 4px 4px var(--s-2);
+    -webkit-backdrop-filter: none; backdrop-filter: none; /* no per-frame blur over the 3D view on phones */
+  }
+  .mu-xp__rank { grid-area: 2 / 1; font-size: var(--t-sm); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-xp__num { grid-area: 2 / 2; line-height: 1.1; }
+  .mu-xp__bar { grid-area: 3 / 1 / 4 / 3; }
+  .mu-xp__next { display: none; }
+  .mu-xp__plaques { grid-area: 1 / 3 / 5 / 4; align-self: stretch; min-height: 2.75rem; padding: 0 var(--s-2); border-left: 1px solid var(--gold-line); }
+  .ach-toast__link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: 0; }
+  /* In the museum a plaque toast drops in under the bar, so the walk pad and tour control stay free */
+  body.museum:not([data-open]) .ach-toast { top: calc(3.5rem + env(safe-area-inset-top) + var(--s-2)); bottom: auto; transform: translateY(calc(-140% * var(--motion))); }
+  body.museum:not([data-open]) .ach-toast.is-in { transform: none; }
+  body.museum:not([data-open]) .ach-toast.is-dismissed { transform: translateY(calc(-60% * var(--motion))); }
 }
 
 /* ---------- Passport medal case ---------- */
