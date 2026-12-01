@@ -196,17 +196,19 @@
 .gbp-why {
   margin-top: var(--s-4);
   padding: var(--s-4);
-  background: var(--lamp-soft);
+  background: var(--paper-lift);
+  border: 2px solid var(--wrong);
   border-radius: 12px;
   line-height: 1.5;
   max-width: 52ch;
 }
+.gbp-why[data-good] { border-color: var(--right); }
 .gbp-why strong { font-weight: 900; }
 
 /* ---------- Key idea with Read more ---------- */
 .gbp-idea {
   padding: var(--s-4) var(--s-5) var(--s-4) var(--s-4);
-  background: var(--lamp-soft);
+  background: var(--paper-lift);
   border-left: 5px solid var(--lamp);
   border-radius: 0 12px 12px 0;
 }

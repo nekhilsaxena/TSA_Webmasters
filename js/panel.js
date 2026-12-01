@@ -84,8 +84,8 @@ function ensurePanel(mountEl) {
 function show() {
   if (mode === 'page') { panel.hidden = false; return; }
   panel.hidden = false;
-  // next frame so the slide transition runs
-  requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
+  panel.getBoundingClientRect(); // commit the closed position so the slide transition runs
+  panel.classList.add('is-open');
 }
 
 function teardown() {
@@ -379,7 +379,7 @@ function keyIdea(room) {
   let lines = room.keyIdea ? [room.keyIdea] : [firstSentence(paras[0])];
   if (!room.keyIdea && paras[1]) {
     const second = firstSentence(paras[1]);
-    if (stripTags(lines[0] + second).length < 190) lines.push(second);
+    if (stripTags(lines[0] + second).length < 130) lines.push(second);
   }
   const more = h('div', { class: 'gbp-more', id: `gbp-more-${room.id.replace('.', '-')}`, hidden: true, 'data-read': '' }, paras.map((p) => h('p', { html: p })));
   const toggle = h('button', { class: 'gbp-more__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': more.id }, 'Read more');
