@@ -65,20 +65,39 @@ body.museum {
   border-radius: var(--r-paper);
   box-shadow: inset 0 0 0 3px rgba(20, 13, 8, 0.9), inset 0 0 0 4px var(--gold-line), 0 16px 24px -14px rgba(0, 0, 0, 0.7);
 }
+.mu-map { width: 216px; }
 .mu-map svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mu-map__area { cursor: pointer; outline: none; }
-.mu-map__area rect { fill: var(--paper-deep); stroke: var(--gold); stroke-width: 0.4; transition: fill 160ms; }
-.mu-map__area--w1 rect { fill: var(--wing-1); }
-.mu-map__area--w2 rect { fill: var(--wing-2); }
-.mu-map__area--w3 rect { fill: var(--wing-3); }
+.mu-map__shape { fill: var(--paper-deep); stroke: var(--gold); stroke-width: 0.5; stroke-linejoin: round; transition: fill 160ms; }
+.mu-map__area--w1 .mu-map__shape { fill: var(--wing-1); }
+.mu-map__area--w2 .mu-map__shape { fill: var(--wing-2); }
+.mu-map__area--w3 .mu-map__shape { fill: var(--wing-3); }
+.mu-map__area--w4 .mu-map__shape { fill: var(--wing-4); }
+.mu-map__upper { stroke-dasharray: 1.6 1; }
+.mu-map__step { stroke: var(--gold-line); stroke-width: 0.35; fill: none; pointer-events: none; }
+.mu-map__desk { fill: var(--walnut-deep); stroke: var(--gold); stroke-width: 0.4; pointer-events: none; }
 .mu-map__area text { fill: var(--wing-ink); font: 700 5px var(--font-carve); pointer-events: none; }
-.mu-map__area:hover rect, .mu-map__area.is-here rect { stroke-width: 1.1; }
-.mu-map__area--lobby:hover rect { fill: var(--paper-lift); }
-.mu-map__area:focus-visible rect { stroke: var(--lamp); stroke-width: 1.6; }
-.mu-map__box { fill: var(--walnut-deep); pointer-events: none; }
+.mu-map__area text.mu-map__note { fill: var(--gold-bright); font: italic 600 4.2px var(--font-wall); }
+.mu-map__area:hover .mu-map__shape, .mu-map__area.is-here .mu-map__shape { stroke-width: 1.2; }
+.mu-map__area--lobby:hover .mu-map__shape { fill: var(--paper-lift); }
+.mu-map__area:focus-visible .mu-map__shape { stroke: var(--lamp); stroke-width: 1.8; }
+.mu-map__box { fill: var(--walnut-deep); stroke: var(--gold); stroke-width: 0.4; pointer-events: none; }
 .mu-map__you { pointer-events: none; }
-.mu-map__you circle { fill: var(--lamp); stroke: var(--walnut-deep); stroke-width: 0.6; }
+.mu-map__you circle { fill: var(--lamp); stroke: var(--walnut-deep); stroke-width: 0.7; }
 .mu-map__cone { fill: var(--lamp); opacity: 0.55; }
+/* [walk] collapsible on phones: a "Map" toggle opens the plan */
+.mu-map__toggle { display: none; }
+@media (max-width: 760px) {
+  .mu-map { width: auto; padding: 4px; }
+  .mu-map__toggle {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--s-3);
+    border: 1px solid var(--gold-line); border-radius: var(--r-sign);
+    background: var(--walnut); color: var(--wing-ink); font: 700 var(--t-sm)/1 var(--font-sign); cursor: pointer;
+  }
+  .mu-map__toggle[aria-expanded="true"] { background: var(--gold); color: var(--walnut-deep); }
+  .mu-map:not(.is-open) .mu-map__plan { display: none; }
+  .mu-map.is-open .mu-map__plan { width: min(220px, 60vw); margin-top: 4px; }
+}
 
 /* ---------- Exhibit list ---------- */
 .mu-list {
@@ -456,4 +475,38 @@ body[data-open] .mu-boxcard { display: none; }
   .mu-card__line { margin: var(--s-2) 0 var(--s-4); font-size: var(--t-md); max-width: 30ch; }
   .mu-card__enter { min-height: 48px; }
   .mu-card__load { margin-top: var(--s-2); }
+}
+
+/* ---------- [walk] Walk pad: forward, back, turn left and right (bottom left; the exhibit list sits above it) ---------- */
+.mu-walk {
+  position: fixed; z-index: 34; left: var(--gutter); bottom: var(--gutter);
+  display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 40px); gap: 4px;
+  padding: 6px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--gold-line);
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-lift);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.mu-walk__btn {
+  display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--gold-line); border-radius: var(--r-sign);
+  background: var(--walnut); color: var(--gold-bright);
+  cursor: pointer; touch-action: none;
+}
+.mu-walk__btn svg { width: 18px; height: 18px; }
+.mu-walk__btn:hover { background: #000; }
+.mu-walk__btn.is-held { background: var(--gold); color: var(--walnut-deep); border-color: var(--gold); }
+.mu-walk__btn--l { grid-area: 2 / 1; }
+.mu-walk__btn--f { grid-area: 1 / 2; }
+.mu-walk__btn--r { grid-area: 2 / 3; }
+.mu-walk__btn--b { grid-area: 2 / 2; }
+.mu-list { bottom: calc(var(--gutter) + 104px); max-height: calc(100dvh - 64px - 2 * var(--gutter) - 104px); }
+body:not([data-started]) .mu-walk { visibility: hidden; }
+body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
+@media (max-width: 760px) {
+  .mu-walk { left: var(--s-3); bottom: calc(var(--s-3) + 70px); grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); padding: 4px; }
+  .mu-list { bottom: calc(var(--s-3) + 70px + 108px); max-height: 24dvh; }
 }

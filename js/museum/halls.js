@@ -23,7 +23,7 @@ const windowTex = (() => { let t; return () => (t ??= tex(256, 512, (g, w, h) =>
   for (let y = w / 2 + 40; y < h; y += 70) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   g.lineWidth = 12; g.beginPath(); g.moveTo(4, h); g.lineTo(4, w / 2); g.arc(w / 2, w / 2, w / 2 - 4, PI, 0); g.lineTo(w - 4, h); g.stroke();
 })); })();
-const windowM = () => mat('archWindow', { map: windowTex(), transparent: true, emissive: '#FFF1D2', emissiveMap: windowTex(), emissiveIntensity: 0.85, roughness: 0.6 });
+const windowM = () => mat('archWindow', { map: windowTex(), transparent: true, emissive: '#FFEBC8', emissiveMap: windowTex(), emissiveIntensity: 1.7, roughness: 0.6 });
 function chandelier(B, x, top, y, z) {
   B.add(new THREE.CylinderGeometry(0.014, 0.014, top - y - 0.4, 6), MAT.bronze(), x, (top + y + 0.4) / 2, z);
   B.add(new THREE.CylinderGeometry(0.05, 0.11, 0.5, 12), MAT.bronze(), x, y + 0.18, z);
@@ -94,7 +94,7 @@ function machines(hall, secret) {
     for (let i = 0; i <= 4; i++) { g.fillRect(i * (w / 4) - 3, 0, 6, w); g.fillRect(0, i * (w / 4) - 3, w, 6); }
   }, { repeat: true });
   glassT.repeat.set(10, len / 2);
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(R, R, len, 48, 1, true, PI / 2, PI).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: glassT, side: THREE.BackSide }));
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(R, R, len, 48, 1, true, PI / 2, PI).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: glassT, color: new THREE.Color(1.9, 1.85, 1.7), side: THREE.BackSide, fog: false }));   // daylight: bright enough to bloom
   roof.position.set(0, W, zc); roof.raycast = noop; hall.add(roof);
   for (const z of H.ribs) {
     B.add(new THREE.TorusGeometry(R - 0.05, 0.09, 4, 48, PI), MAT.iron(), 0, W, z);
@@ -112,7 +112,7 @@ function machines(hall, secret) {
     for (let i = 0; i <= 10; i++) { const a = PI + (i / 10) * PI; g.beginPath(); g.moveTo(c + Math.cos(a) * c * 0.22, c + Math.sin(a) * c * 0.22); g.lineTo(c + Math.cos(a) * c * 0.8, c + Math.sin(a) * c * 0.8); g.stroke(); }
     for (const r of [0.22, 0.5, 0.8]) { g.beginPath(); g.arc(c, c, c * r, PI, 0); g.stroke(); }
   });
-  const fan = new THREE.Mesh(new THREE.CircleGeometry(R, 40, 0, PI), new THREE.MeshBasicMaterial({ map: fanT }));
+  const fan = new THREE.Mesh(new THREE.CircleGeometry(R, 40, 0, PI), new THREE.MeshBasicMaterial({ map: fanT, color: new THREE.Color(1.3, 1.25, 1.15) }));
   fan.position.set(0, W, zB + 0.01); fan.raycast = noop; hall.add(fan);
   // End wall with the great arch down to the server vault
   const end = archWall(H.hw + 0.24, W, 0.24, H.stair.hw, DOOR.h); end.position.z = zB - 0.24; end.raycast = noop; hall.add(end);
@@ -158,8 +158,8 @@ function machines(hall, secret) {
   glow.position.set(0, -D + 1.75, S.z1 + 0.02); glow.raycast = noop; hall.add(glow);
   // Floor: emerald inlay lines along the nave and dark borders under the columns
   for (const s of [-1, 1]) {
-    B.add(pl(0.06, len - 1).rotateX(-PI / 2), MAT.jewelStone(1), s * 1.45, 0.004, zc);
-    B.add(pl(0.2, len - 1).rotateX(-PI / 2), MAT.dark(), s * 3.6, 0.004, zc);
+    B.add(pl(0.06, len - 1).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(1)), s * 1.45, 0.004, zc);
+    B.add(pl(0.2, len - 1).rotateX(-PI / 2), MAT.inlay(MAT.dark()), s * 3.6, 0.004, zc);
   }
   pools(hall, 1);
   B.flush(hall, { pick: [MAT.stone()] });
@@ -183,7 +183,7 @@ function reading(hall, secret) {
   }
   // Dome: sapphire coffers, a ring of windows at its foot, a lantern on top
   const t0 = Math.asin(2.2 / R);
-  const domeT = cofferTex(24, 5, 1024, 512, { inner: '#2C3F8A', frame: '#D7DEEA', top: 0.06, bottom: 0.16 });
+  const domeT = cofferTex(24, 5, 1024, 512, { inner: '#1E2C66', frame: '#9AA4BC', top: 0.06, bottom: 0.16 });
   const emi = tex(1024, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); });
   for (const [t, col] of [[domeT, '#FFF5DC'], [emi, '#FFFFFF']]) {
     const g = t.image.getContext('2d'), w = 1024, h = 512, y1 = h * 0.97, y0 = h * 0.86, ww = w / 24 * 0.5;
@@ -191,12 +191,12 @@ function reading(hall, secret) {
     for (let i = 0; i < 24; i++) { const x = (i + 0.5) * (w / 24); g.beginPath(); g.moveTo(x - ww / 2, y1); g.lineTo(x - ww / 2, y0 + ww / 2); g.arc(x, y0 + ww / 2, ww / 2, PI, 0); g.lineTo(x + ww / 2, y1); g.closePath(); g.fill(); }
     t.needsUpdate = true;
   }
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 20, 0, PI * 2, t0, PI / 2 - t0), mat('readingDome', { map: domeT, emissive: '#FFF1D2', emissiveMap: emi, emissiveIntensity: 0.8, roughness: 0.75, side: THREE.BackSide }));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 20, 0, PI * 2, t0, PI / 2 - t0), mat('readingDome', { map: domeT, emissive: '#FFEBC8', emissiveMap: emi, emissiveIntensity: 1.8, roughness: 0.75, side: THREE.BackSide }));
   dome.position.set(0, H.wallH, c); dome.raycast = noop; hall.add(dome);
   const topY = H.wallH + R * Math.cos(t0);
-  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.3, 24, 1, true), mat('lantern', { map: windowTex(), transparent: true, emissive: '#FFF1D2', emissiveMap: windowTex(), emissiveIntensity: 0.9, side: THREE.BackSide, roughness: 0.6 }));
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.3, 24, 1, true), mat('lantern', { map: windowTex(), transparent: true, emissive: '#FFEBC8', emissiveMap: windowTex(), emissiveIntensity: 2.2, side: THREE.BackSide, roughness: 0.6 }));
   lantern.position.set(0, topY + 0.6, c); lantern.raycast = noop; hall.add(lantern);
-  const cap = new THREE.Mesh(new THREE.CircleGeometry(2.25, 24).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: '#FFFBF0' }));
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(2.25, 24).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#FFF3DC').multiplyScalar(3), fog: false }));
   cap.position.set(0, topY + 1.25, c); cap.raycast = noop; hall.add(cap);
   B.add(ringRect(R - 0.45, R + 0.02, H.wallH - 0.2, H.wallH), MAT.plasterDS(), 0, 0, c);
   B.add(ringRect(R - 0.5, R - 0.3, H.wallH - 0.05, H.wallH), MAT.goldDS(), 0, 0, c);
@@ -325,8 +325,8 @@ function justice(hall, secret) {
   const relief = panel(3.0, 2.25, scales, 'scalesRelief', { transparent: true, metal: 0.7 });
   relief.position.set(0, 4.55, ac - AR + 0.25); hall.add(relief);
   // Floor: a garnet marble runner up the nave
-  B.add(pl(2.4, len - 0.6).rotateX(-PI / 2), MAT.jewelStone(3), 0, 0.004, zc);
-  for (const s of [-1, 1]) B.add(pl(0.1, len - 0.6).rotateX(-PI / 2), MAT.gold(), s * 1.28, 0.005, zc);
+  B.add(pl(2.4, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(3)), 0, 0.004, zc);
+  for (const s of [-1, 1]) B.add(pl(0.1, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.gold()), s * 1.28, 0.005, zc);
   pools(hall, 3);
   B.flush(hall, { pick: [MAT.stone()] });
 }
@@ -353,7 +353,7 @@ function lab(hall, secret, museum) {
   for (let i = 0; i < H.steps; i++) {
     const top = rise * (i + 1);
     B.add(bx(H.stairHW * 2, top, run), MAT.marble(), 0, top / 2, H.foot - run * (i + 0.5));
-    B.add(pl(H.stairHW * 2 - 0.9, run).rotateX(-PI / 2), MAT.velvet(4), 0, top + 0.004, H.foot - run * (i + 0.5));
+    B.add(pl(H.stairHW * 2 - 0.9, run).rotateX(-PI / 2), MAT.inlay(MAT.velvet(4)), 0, top + 0.004, H.foot - run * (i + 0.5));
     for (const s of [-1, 1]) B.add(new THREE.CylinderGeometry(0.02, 0.026, 0.9, 8), MAT.gold(), s * (H.stairHW - 0.08), top + 0.45, H.foot - run * (i + 0.5));
   }
   for (const s of [-1, 1]) {
@@ -382,9 +382,12 @@ function lab(hall, secret, museum) {
     for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2; g.beginPath(); g.moveTo(c + Math.cos(a) * c * 0.22, c + Math.sin(a) * c * 0.22); g.lineTo(c + Math.cos(a) * (c - 6), c + Math.sin(a) * (c - 6)); g.stroke(); }
     for (const r of [0.22, 0.8, 0.99]) { g.beginPath(); g.arc(c, c, c * r - 4, 0, PI * 2); g.stroke(); }
   });
-  const win = new THREE.Mesh(new THREE.CircleGeometry(LAB_WINDOW.r, 40), new THREE.MeshBasicMaterial({ map: rose }));
+  const win = new THREE.Mesh(new THREE.CircleGeometry(LAB_WINDOW.r, 40), new THREE.MeshBasicMaterial({ map: rose, color: new THREE.Color(1.6, 1.55, 1.5), fog: false }));
   win.position.set(LAB_WINDOW.x, LAB_WINDOW.y, LAB_WINDOW.z); secret(win, 'lab-window'); hall.add(win);
   B.add(new THREE.TorusGeometry(LAB_WINDOW.r + 0.06, 0.08, 8, 48), MAT.gold(), LAB_WINDOW.x, LAB_WINDOW.y, LAB_WINDOW.z + 0.03);
+  // The laboratory gets its own group, so it can be hidden where it can't be seen (decor.js)
+  B.flush(hall, { pick: [MAT.stone()] });
+  const labRoom = new THREE.Group(); labRoom.userData.deepHall = 4; hall.add(labRoom); hall = labRoom;
   // The laboratory: amethyst panels over glass cabinets, a skylight, an orrery, a blackboard
   const lz = (L.z0 + L.z1) / 2, ll = L.z0 - L.z1, top = F + L.wallH;
   for (const s of [-1, 1]) {
@@ -425,7 +428,7 @@ function lab(hall, secret, museum) {
   lceil.position.set(0, top, lz); lceil.raycast = noop; hall.add(lceil);
   const skyT = tex(256, 256, (g, w) => { g.fillStyle = '#FBF8F0'; g.fillRect(0, 0, w, w); g.fillStyle = '#3A2A4A'; for (let i = 0; i <= 4; i++) { g.fillRect(i * (w / 4) - 3, 0, 6, w); g.fillRect(0, i * (w / 4) - 3, w, 6); } }, { repeat: true });
   skyT.repeat.set(3, 6);
-  const sky = new THREE.Mesh(pl(5, 12).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: skyT }));
+  const sky = new THREE.Mesh(pl(5, 12).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: skyT, color: new THREE.Color(2.2, 2.15, 2.0), fog: false }));
   sky.position.set(0, top - 0.02, lz); sky.raycast = noop; hall.add(sky);
   B.add(bx(5.3, 0.25, 0.2), MAT.gold(), 0, top - 0.12, lz + 6.1); B.add(bx(5.3, 0.25, 0.2), MAT.gold(), 0, top - 0.12, lz - 6.1);
   // Orrery under the skylight
@@ -444,16 +447,21 @@ function lab(hall, secret, museum) {
     if (s < 0) B.add(new THREE.CylinderGeometry(0.06, 0.09, 1.3, 16), MAT.gold(), x, F + 1.45, z, 0, 0, -0.9);
     else { B.add(new THREE.SphereGeometry(0.32, 20, 14), mat('labGlobe', { color: '#3A5A7A', roughness: 0.4 }), x, F + 1.55, z); B.add(new THREE.TorusGeometry(0.36, 0.015, 6, 32), MAT.gold(), x, F + 1.55, z, 0, 0, 0.4); }
   }
-  B.add(pl(2.0, ll - 1).rotateX(-PI / 2), MAT.jewelStone(4), 0, F + 0.004, lz);
-  for (const s of [-1, 1]) B.add(pl(0.08, ll - 1).rotateX(-PI / 2), MAT.gold(), s * 1.08, F + 0.005, lz);
+  B.add(pl(2.0, ll - 1).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(4)), 0, F + 0.004, lz);
+  for (const s of [-1, 1]) B.add(pl(0.08, ll - 1).rotateX(-PI / 2), MAT.inlay(MAT.gold()), s * 1.08, F + 0.005, lz);
   pools(hall, 4);
   B.flush(hall, { pick: [MAT.stone()] });
 }
 
+/** Build one themed room into its own group inside wing n's frame; returns the group. */
+export function buildHall(n, museum, halls, { secret }) {
+  const g = new THREE.Group();
+  g.userData.interior = n;
+  halls[n].add(g);
+  ({ 1: machines, 2: reading, 3: justice, 4: lab })[n](g, secret, museum);
+  return g;
+}
 /** Build all four themed rooms into their wing groups. */
 export function buildHalls(scene, museum, halls, { secret }) {
-  machines(halls[1], secret);
-  reading(halls[2], secret);
-  justice(halls[3], secret);
-  lab(halls[4], secret, museum);
+  for (const n of [1, 2, 3, 4]) buildHall(n, museum, halls, { secret });
 }
