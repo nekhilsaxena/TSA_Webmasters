@@ -502,7 +502,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
     h('div', { class: 'gbp-card__inner' },
       h('div', { class: 'gbp-card__face gbp-card__face--back', 'aria-hidden': 'true' }, h('span', {}, room.id)),
       h('div', { class: 'gbp-card__face gbp-card__face--front' },
-        h('div', { class: 'gbp-card__art', style: { backgroundImage: `url(img/cards/${room.id}.webp)` } }),
+        h('div', { class: 'gbp-card__art', 'data-wing': wing.n, 'aria-hidden': 'true' }), // the wing's pattern (img/cards has no renders)
         h('p', { class: 'gbp-card__id' }, room.id),
         h('p', { class: 'gbp-card__title' }, room.card?.title || room.title),
         h('p', { class: 'gbp-card__text' }, room.card?.back || ''))));
