@@ -1,0 +1,113 @@
+{
+  "id": "II.2",
+  "wing": 2,
+  "title": "Tutor or answer key",
+  "render": "img/rooms/II.2.webp",
+  "hook": "When does AI help you learn, and when does it learn for you?",
+  "predict": {
+    "q": "In a study, high school students practiced math with a chatbot that gave answers freely. How did they do on a test without it?",
+    "options": [
+      "Much better than everyone else",
+      "Worse than students who practiced without AI",
+      "Exactly the same as everyone else",
+      "They didn't need to take the test"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "Homework is practice. The point isn't the answers on the page. It's the thinking your brain does to get them.",
+    "In a study of almost 1,000 high school math students, those who used a regular chatbot during practice scored higher on the practice. On the test without AI, they scored about <strong>17% worse</strong> than students who never had it.",
+    "A second group used a chatbot built to give hints instead of answers. They mostly avoided that drop. Same AI, different way of helping."
+  ],
+  "widget": {
+    "type": "story",
+    "config": {
+      "start": "s1",
+      "scenes": {
+        "s1": {
+          "speaker": "9:00 p.m.",
+          "text": "Maya has ten algebra problems due tomorrow. She's stuck on number 4: 3x + 7 = 22. She opens a chatbot.",
+          "choices": [
+            { "text": "Type: \"Solve 3x + 7 = 22.\"", "to": "answer" },
+            { "text": "Type: \"I'm stuck on 3x + 7 = 22. Don't solve it. Give me a hint for the first step.\"", "to": "hint" },
+            { "text": "Snap a photo of all ten problems and ask for the answers.", "to": "all" }
+          ]
+        },
+        "answer": {
+          "speaker": "The chatbot",
+          "text": "\"x = 5.\" Maya writes it down. That was fast. But she still doesn't know how to get there.",
+          "choices": [
+            { "text": "Ask: \"Can you show me how you got that, step by step?\"", "to": "steps" },
+            { "text": "Do the same thing for problems 5 through 10.", "to": "end-bad" }
+          ]
+        },
+        "hint": {
+          "speaker": "The chatbot",
+          "text": "\"What could you do to both sides to get 3x by itself?\" Maya thinks. \"Subtract 7?\" \"Yes. Try it and tell me what you get.\"",
+          "choices": [
+            { "text": "Work it out: 3x = 15, so x = 5. Then try number 5 alone and ask the chatbot to check it.", "to": "end-good" },
+            { "text": "Type: \"This is slow. Just tell me the rest.\"", "to": "steps" }
+          ]
+        },
+        "all": {
+          "speaker": "The chatbot",
+          "text": "Ten answers appear in a neat list. Two of them are wrong, but nothing on the screen says which.",
+          "choices": [
+            { "text": "Copy them all and go to bed.", "to": "end-bad" },
+            { "text": "Check one by plugging the answer back into the problem.", "to": "check" }
+          ]
+        },
+        "steps": {
+          "speaker": "The chatbot",
+          "text": "The chatbot shows every step. It all makes sense while Maya reads it. But reading steps isn't the same as doing them.",
+          "choices": [
+            { "text": "Close the steps, try number 5 on her own, and ask the chatbot to check her work.", "to": "end-good" },
+            { "text": "Copy the steps for every problem.", "to": "end-mixed" }
+          ]
+        },
+        "check": {
+          "speaker": "9:40 p.m.",
+          "text": "Maya plugs x = 4 into problem 7. It doesn't work. The chatbot was wrong. Now she knows the list can't be trusted.",
+          "choices": [
+            { "text": "Ask the chatbot to quiz her on how to solve these, one step at a time.", "to": "end-mixed" },
+            { "text": "Fix that one answer and copy the rest.", "to": "end-bad" }
+          ]
+        },
+        "end-good": {
+          "ending": "good",
+          "title": "Tutor mode",
+          "text": "Maya finishes the last problems herself and uses the chatbot only to check. On Friday's quiz there's no chatbot, and she still knows how. The AI helped her learn instead of learning for her."
+        },
+        "end-mixed": {
+          "ending": "mixed",
+          "title": "Half learned",
+          "text": "The homework is done and mostly right, and Maya sort of follows the steps. On the quiz she freezes on the first move. Reading a solution felt like learning, but she got very little practice doing it."
+        },
+        "end-bad": {
+          "ending": "bad",
+          "title": "Answer key",
+          "text": "All ten answers are in. Some are wrong, and Maya can't tell which. On the quiz she's stuck at problem one. The homework was practice, and the chatbot did the practicing."
+        }
+      }
+    }
+  },
+  "check": {
+    "q": "Which request turns a chatbot into a tutor instead of an answer key?",
+    "options": [
+      "\"What's the answer to number 4?\"",
+      "\"Give me a hint for the first step, and don't solve it for me.\"",
+      "\"Do all ten problems.\"",
+      "\"Write the answers so my teacher can't tell.\""
+    ],
+    "answer": 1,
+    "why": "A hint leaves the thinking to you. That thinking is what you'll need on the test, when the chatbot isn't there."
+  },
+  "card": {
+    "title": "Tutor mode",
+    "back": "Ask for hints, questions and feedback, not finished answers. If the AI does the practice, the AI gets the practice."
+  },
+  "sources": [
+    { "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics", "publisher": "Bastani et al., PNAS", "url": "https://doi.org/10.1073/pnas.2422633122", "year": 2025 },
+    { "title": "Guidance for generative AI in education and research", "publisher": "UNESCO", "year": 2023 }
+  ]
+}
