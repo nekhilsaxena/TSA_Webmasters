@@ -1,10 +1,10 @@
-/* The 3D museum (index.html): full-screen canvas with a light HUD on top. */
+/* The 3D museum (index.html): full-screen canvas with a walnut-and-gold HUD on top. */
 body.museum {
   display: block;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: var(--paper);
+  background: var(--walnut-deep);
   overscroll-behavior: none;
 }
 .sr-only {
@@ -30,27 +30,29 @@ body.museum {
   background: var(--glass);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 3px 0 rgba(20, 13, 8, 0.7), 0 4px 0 var(--gold-line);
 }
 .mu-mark {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  color: var(--ink); text-decoration: none;
-  font-weight: 900; font-size: var(--t-md); letter-spacing: -0.03em;
+  color: var(--gold-bright); text-decoration: none;
+  font-family: var(--font-carve); font-weight: 700; font-size: var(--t-md); letter-spacing: 0.12em;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
 }
-.mu-mark svg { width: 26px; height: 26px; }
+.mu-mark svg { width: 26px; height: 26px; color: var(--gold); }
 .mu-links { display: flex; gap: var(--s-1); margin-right: auto; }
 .mu-links a, .mu-tool {
   display: inline-flex; align-items: center; gap: var(--s-2);
   min-height: 40px; padding: 0 var(--s-3);
   border-radius: var(--r-sign);
-  color: var(--ink); text-decoration: none;
-  font: 600 var(--t-sm)/1 var(--font-sign);
+  color: var(--wing-ink); text-decoration: none;
+  font: 500 var(--t-sm)/1 var(--font-sign);
 }
-.mu-links a:hover, .mu-tool:hover { background: var(--paper-deep); }
+.mu-links a:hover, .mu-tool:hover { background: rgba(195, 160, 80, 0.14); color: var(--gold-bright); }
 .mu-tools { display: flex; gap: var(--s-2); align-items: center; }
-.mu-tool { background: transparent; border: 1px solid var(--rule-strong); cursor: pointer; }
+.mu-tool { background: transparent; border: 1px solid var(--gold-line); cursor: pointer; }
 .mu-tool svg { width: 15px; height: 15px; }
-.mu-tool[aria-pressed="true"] { background: var(--ink); color: var(--paper-lift); border-color: var(--ink); }
+.mu-tool[aria-pressed="true"] { background: var(--gold); color: var(--walnut-deep); border-color: var(--gold); }
 .mu-tool--plain { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Minimap ---------- */
@@ -61,23 +63,23 @@ body.museum {
   background: var(--glass);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--rule);
+  border: 1px solid var(--gold);
   border-radius: var(--r-paper);
-  box-shadow: var(--shadow-lift);
+  box-shadow: inset 0 0 0 3px rgba(20, 13, 8, 0.9), inset 0 0 0 4px var(--gold-line), 0 16px 24px -14px rgba(0, 0, 0, 0.7);
 }
 .mu-map svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mu-map__area { cursor: pointer; outline: none; }
-.mu-map__area rect { fill: var(--paper-deep); stroke: var(--ink); stroke-width: 0.4; transition: fill 160ms; }
+.mu-map__area rect { fill: var(--paper-deep); stroke: var(--gold); stroke-width: 0.4; transition: fill 160ms; }
 .mu-map__area--w1 rect { fill: var(--wing-1); }
 .mu-map__area--w2 rect { fill: var(--wing-2); }
 .mu-map__area--w3 rect { fill: var(--wing-3); }
-.mu-map__area text { fill: var(--wing-ink); font: 900 5px var(--font-sign); pointer-events: none; }
+.mu-map__area text { fill: var(--wing-ink); font: 700 5px var(--font-carve); pointer-events: none; }
 .mu-map__area:hover rect, .mu-map__area.is-here rect { stroke-width: 1.1; }
 .mu-map__area--lobby:hover rect { fill: var(--paper-lift); }
 .mu-map__area:focus-visible rect { stroke: var(--lamp); stroke-width: 1.6; }
-.mu-map__box { fill: var(--ink); pointer-events: none; }
+.mu-map__box { fill: var(--walnut-deep); pointer-events: none; }
 .mu-map__you { pointer-events: none; }
-.mu-map__you circle { fill: var(--lamp); stroke: var(--ink); stroke-width: 0.6; }
+.mu-map__you circle { fill: var(--lamp); stroke: var(--walnut-deep); stroke-width: 0.6; }
 .mu-map__cone { fill: var(--lamp); opacity: 0.55; }
 
 /* ---------- Exhibit list ---------- */
@@ -90,53 +92,56 @@ body.museum {
   background: var(--glass);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--rule);
+  color: var(--wing-ink);
+  border: 1px solid var(--gold);
   border-radius: var(--r-paper);
-  box-shadow: var(--shadow-lift);
+  box-shadow: inset 0 0 0 3px rgba(20, 13, 8, 0.9), inset 0 0 0 4px var(--gold-line), 0 16px 24px -14px rgba(0, 0, 0, 0.7);
   outline: none;
 }
 .mu-list__head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
   padding: var(--s-3) var(--s-3) var(--s-2) var(--s-4);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--gold-line);
 }
-.mu-here { margin: 0; font: 800 var(--t-base)/1.2 var(--font-sign); letter-spacing: -0.01em; }
+.mu-here { margin: 0; font: 600 var(--t-base)/1.2 var(--font-carve); letter-spacing: 0.05em; color: var(--gold-bright); }
 .mu-tabs { display: flex; gap: 2px; flex: none; }
 .mu-tabs button {
   min-width: 34px; height: 30px; padding: 0 6px;
   border: 0; border-radius: var(--r-sign);
-  background: var(--paper-deep); color: var(--ink);
-  font: 800 var(--t-xs)/1 var(--font-sign); cursor: pointer;
+  background: rgba(195, 160, 80, 0.14); color: var(--wing-ink);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  font: 700 var(--t-xs)/1 var(--font-carve); cursor: pointer;
 }
 .mu-tabs button.w1[aria-pressed="true"] { background: var(--wing-1); color: var(--wing-ink); }
 .mu-tabs button.w2[aria-pressed="true"] { background: var(--wing-2); color: var(--wing-ink); }
 .mu-tabs button.w3[aria-pressed="true"] { background: var(--wing-3); color: var(--wing-ink); }
-.mu-tabs button[data-zone="lobby"][aria-pressed="true"] { background: var(--ink); color: var(--paper-lift); }
+.mu-tabs button[data-zone="lobby"][aria-pressed="true"] { background: var(--gold); color: var(--walnut-deep); }
 .mu-items { list-style: none; margin: 0; padding: var(--s-2); overflow-y: auto; }
 .mu-item {
   display: flex; align-items: center; gap: var(--s-3);
   width: 100%; min-height: 44px; padding: var(--s-1) var(--s-2);
   border: 0; border-radius: var(--r-sign);
-  background: transparent; color: var(--ink); text-align: left; cursor: pointer;
-  font: 600 var(--t-sm)/1.25 var(--font-sign);
+  background: transparent; color: var(--wing-ink); text-align: left; cursor: pointer;
+  font: 400 var(--t-sm)/1.25 var(--font-wall);
 }
-.mu-item:hover { background: var(--paper-deep); }
+.mu-item:hover { background: rgba(195, 160, 80, 0.14); }
 .mu-item__text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .mu-item__title { font-weight: 700; }
-.mu-item__note { color: var(--ink-faint); font-weight: 500; font-size: var(--t-xs); }
+.mu-item__note { color: #B9AA8F; font-style: italic; font-size: var(--t-xs); }
 .mu-chip {
   flex: none; display: inline-grid; place-items: center;
   min-width: 40px; height: 32px; padding: 0 6px;
   border-radius: var(--r-sign);
-  background: var(--ink); color: var(--wing-ink);
-  font: 800 var(--t-xs)/1 var(--font-sign); letter-spacing: 0.01em;
+  background: var(--walnut-lift); color: var(--wing-ink);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  font: 700 var(--t-xs)/1 var(--font-carve); letter-spacing: 0.04em;
 }
 .mu-item--w1 .mu-chip, .mu-chip--w1 { background: var(--wing-1); }
 .mu-item--w2 .mu-chip, .mu-chip--w2 { background: var(--wing-2); }
 .mu-item--w3 .mu-chip, .mu-chip--w3 { background: var(--wing-3); }
-.mu-item--desk .mu-chip, .mu-chip--desk { background: var(--lamp); color: var(--ink); font-weight: 900; }
+.mu-item--desk .mu-chip, .mu-chip--desk { background: var(--lamp); color: var(--walnut-deep); font-weight: 700; }
 .mu-item--back .mu-chip { background: transparent; border: 1px solid var(--rule-strong); }
-.mu-item--back .mu-chip::before { content: ""; width: 9px; height: 9px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateX(2px) rotate(45deg); }
+.mu-item--back .mu-chip::before { content: ""; width: 9px; height: 9px; border-left: 2px solid var(--gold-bright); border-bottom: 2px solid var(--gold-bright); transform: translateX(2px) rotate(45deg); }
 .mu-done {
   flex: none; width: 20px; height: 20px; border-radius: 50%;
   background: var(--lamp);
@@ -145,7 +150,7 @@ body.museum {
 }
 .mu-done::after {
   content: ""; position: absolute; left: 6px; top: 3px; width: 5px; height: 10px;
-  border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
+  border: solid var(--walnut-deep); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 
 /* ---------- Hover label ---------- */
@@ -153,25 +158,27 @@ body.museum {
   position: fixed; left: 0; top: 0; z-index: 70;
   display: flex; align-items: center; gap: var(--s-2);
   padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
-  background: var(--paper-lift); color: var(--ink);
+  background: var(--walnut); color: var(--wing-ink);
+  border: 1px solid var(--gold);
   border-radius: var(--r-sign);
-  box-shadow: var(--shadow-lift);
+  box-shadow: inset 0 0 0 3px var(--walnut), inset 0 0 0 4px var(--gold-line), var(--shadow-lift);
   pointer-events: none;
   max-width: 300px;
 }
 .mu-tip[hidden] { display: none; }
 .mu-tip__text { display: flex; flex-direction: column; font-size: var(--t-sm); line-height: 1.25; }
-.mu-tip__text strong { font-weight: 800; }
-.mu-tip__text span { color: var(--ink-faint); font-size: var(--t-xs); }
+.mu-tip__text strong { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.04em; color: var(--gold-bright); }
+.mu-tip__text span { color: #B9AA8F; font-family: var(--font-wall); font-style: italic; font-size: var(--t-xs); }
 
 /* ---------- Hint ---------- */
 .mu-hint {
   position: fixed; z-index: 20; left: 50%; bottom: var(--gutter);
   transform: translateX(-50%);
   margin: 0; padding: var(--s-2) var(--s-4);
-  background: var(--ink); color: var(--paper-lift);
+  background: var(--walnut); color: var(--wing-ink);
+  border: 1px solid var(--gold-line);
   border-radius: 999px;
-  font: 600 var(--t-sm)/1.3 var(--font-sign);
+  font: 500 var(--t-sm)/1.3 var(--font-sign);
   white-space: nowrap;
   transition: opacity calc(400ms * var(--motion)) var(--ease-out);
 }
@@ -190,45 +197,49 @@ body[data-open] .mu-hint { opacity: 0; visibility: hidden; }
   position: fixed; inset: 0; z-index: 80;
   display: grid; align-items: end;
   padding: var(--gutter);
-  background: linear-gradient(90deg, rgba(243, 242, 238, 0.96) 0%, rgba(243, 242, 238, 0.86) 46%, rgba(243, 242, 238, 0.15) 100%);
+  background: linear-gradient(90deg, rgba(28, 19, 13, 0.96) 0%, rgba(28, 19, 13, 0.86) 46%, rgba(28, 19, 13, 0.2) 100%);
+  color: var(--wing-ink);
 }
 .mu-card[hidden] { display: none; }
 .mu-card__inner { max-width: 44rem; padding-bottom: clamp(1rem, 6vh, 5rem); padding-left: clamp(0rem, 3vw, 3rem); }
 .mu-card__wings { display: flex; gap: 6px; margin-bottom: var(--s-5); }
-.mu-card__wings span { width: 56px; height: 10px; }
+.mu-card__wings span { width: 56px; height: 10px; box-shadow: inset 0 0 0 1px var(--gold); }
 .mu-card__wings .w1 { background: var(--wing-1); }
 .mu-card__wings .w2 { background: var(--wing-2); }
 .mu-card__wings .w3 { background: var(--wing-3); }
 .mu-card__title {
   margin: 0;
-  font: 900 clamp(4rem, 2rem + 10vw, 10.5rem)/0.86 var(--font-sign);
-  letter-spacing: -0.055em;
-  color: var(--ink);
+  font: 600 clamp(3.25rem, 1.5rem + 8vw, 8.5rem)/0.95 var(--font-carve);
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
+  text-shadow: 0 -2px 0 rgba(0, 0, 0, 0.6), 0 2px 0 rgba(255, 230, 170, 0.08);
 }
+.mu-card__title::after { content: ""; display: block; width: 8rem; height: 6px; margin-top: 0.25em; border-block: 1px solid var(--gold); }
 .mu-card__line {
   margin: var(--s-4) 0 var(--s-6);
-  font: 500 var(--t-xl)/1.2 var(--font-sign);
-  letter-spacing: -0.015em;
-  color: var(--ink-soft);
+  font: italic 400 var(--t-xl)/1.3 var(--font-wall);
+  letter-spacing: 0;
+  color: #D9CDB6;
   max-width: 22ch;
 }
 .mu-card__enter {
   min-height: 56px; padding: 0 var(--s-6);
-  border: 0; border-radius: var(--r-sign);
-  background: var(--ink); color: var(--paper-lift);
-  font: 800 var(--t-md)/1 var(--font-sign);
+  border: 1px solid #F0DA9E; border-radius: 3px;
+  background: linear-gradient(180deg, #E4CA88, var(--gold) 55%, #A4823A); color: var(--walnut-deep);
+  box-shadow: inset 0 0 0 2px rgba(255, 240, 200, 0.2), 0 2px 0 rgba(0, 0, 0, 0.4);
+  font: 600 var(--t-md)/1 var(--font-sign);
   cursor: pointer;
 }
-.mu-card__enter:hover { background: #000; }
+.mu-card__enter:hover { filter: brightness(1.08); }
 .mu-card__enter:disabled { opacity: 0.4; cursor: progress; }
 .mu-card__load {
   display: flex; align-items: center; gap: var(--s-3);
   margin-top: var(--s-4);
-  color: var(--ink-faint); font-size: var(--t-sm);
+  color: #B9AA8F; font-size: var(--t-sm);
 }
 .mu-card__bar {
   --p: 0;
-  width: 120px; height: 4px; background: var(--rule);
+  width: 120px; height: 4px; background: rgba(195, 160, 80, 0.25);
   position: relative; overflow: hidden;
 }
 .mu-card__bar::after {
@@ -240,12 +251,12 @@ body[data-open] .mu-hint { opacity: 0; visibility: hidden; }
 html[data-museum="ready"] .mu-card__load { visibility: hidden; }
 .mu-card__alt {
   display: inline-block; margin-top: var(--s-3);
-  color: var(--ink); font-size: var(--t-sm); font-weight: 600;
+  color: var(--wing-ink); font-size: var(--t-sm); font-weight: 500;
   text-underline-offset: 3px;
 }
 
-/* Focus that reads on the pale gallery */
-.museum :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+/* Focus that reads on walnut */
+.museum :focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
@@ -258,7 +269,7 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
   .mu-map { top: 104px; right: var(--s-3); width: 120px; padding: 4px; }
   .mu-list { left: var(--s-3); right: var(--s-3); bottom: var(--s-3); width: auto; max-height: 38dvh; }
   .mu-hint { display: none; }
-  .mu-card { align-items: center; background: rgba(243, 242, 238, 0.9); }
+  .mu-card { align-items: center; background: rgba(28, 19, 13, 0.9); }
 }
 @media (max-width: 760px) and (max-height: 500px) {
   .mu-map { display: none; }
@@ -270,15 +281,15 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
   right: var(--gutter); bottom: var(--gutter);
   width: min(360px, calc(100vw - 2 * var(--gutter)));
   padding: var(--s-5);
-  background: var(--paper-lift); color: var(--ink);
-  border: 1px solid var(--rule);
+  background: var(--veins), var(--paper-lift); color: var(--ink);
+  border: 1px solid var(--gold);
   border-radius: var(--r-paper);
-  box-shadow: var(--shadow-lift);
+  box-shadow: var(--frame-gilt), var(--shadow-lift);
   animation: mu-boxcard-in calc(320ms * var(--motion)) var(--ease-out) both;
 }
 .mu-boxcard[hidden] { display: none; }
 @keyframes mu-boxcard-in { from { opacity: 0; transform: translateY(12px); } }
-.mu-boxcard--finale { background: var(--ink); color: var(--paper-lift); border-color: var(--ink); }
+.mu-boxcard--finale { background: var(--stone-veins), var(--grain); color: var(--wing-ink); border-color: var(--gold); box-shadow: inset 0 0 0 3px var(--walnut-deep), inset 0 0 0 4px var(--gold-line), var(--shadow-lift); }
 .mu-boxcard__pips { display: flex; gap: 6px; margin-bottom: var(--s-4); }
 .mu-boxcard__pip {
   display: inline-grid; place-items: center;
@@ -290,7 +301,7 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
 .mu-boxcard__pip.w1.is-open { background: var(--wing-1); }
 .mu-boxcard__pip.w2.is-open { background: var(--wing-2); }
 .mu-boxcard__pip.w3.is-open { background: var(--wing-3); }
-.mu-boxcard__title { margin: 0 var(--s-6) var(--s-2) 0; font: 900 var(--t-lg)/1.1 var(--font-sign); letter-spacing: -0.025em; }
+.mu-boxcard__title { margin: 0 var(--s-6) var(--s-2) 0; font: 600 var(--t-lg)/1.15 var(--font-carve); letter-spacing: 0.04em; }
 .mu-boxcard--finale .mu-boxcard__title { font-size: var(--t-xl); color: var(--lamp); }
 .mu-boxcard__text { margin: 0 0 var(--s-4); font-size: var(--t-sm); line-height: 1.45; }
 .mu-boxcard--status .mu-boxcard__text { color: var(--ink-soft); }

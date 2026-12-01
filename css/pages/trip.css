@@ -70,3 +70,13 @@
 .trip-upload { max-width: 26rem; margin-top: var(--s-4); }
 .trip-exhibits { display: grid; gap: var(--s-3); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
 .trip-exhibits li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+
+/* ---------- Palace finish ---------- */
+.trip-pass { background: var(--veins), var(--paper-lift); border-top: 0; border-radius: var(--r-paper); box-shadow: inset 0 10px 0 var(--walnut), inset 0 11px 0 var(--gold), var(--frame-gilt), var(--shadow-lift); }
+.trip-pass::before { top: 22px; background: var(--paper-deep); }
+.trip-pass__kind { color: var(--walnut-deep); font-family: var(--font-sign); font-weight: 600; }
+.trip-code-input { font-family: var(--font-carve) !important; font-weight: 700; }
+.trip-codecard { background: var(--stone-veins), var(--grain); color: var(--wing-ink); border: 1px solid var(--gold); box-shadow: inset 0 0 0 3px var(--walnut-deep), inset 0 0 0 4px var(--gold-line); }
+.trip-codecard__code { font-family: var(--font-carve); font-weight: 700; color: var(--gold-bright); }
+.trip-list__code { background: var(--walnut); color: var(--gold-bright); font-family: var(--font-carve); }
+.trip-grid thead th { font-family: var(--font-carve); letter-spacing: 0.04em; color: var(--gold-ink); }
