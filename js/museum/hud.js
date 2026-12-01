@@ -138,7 +138,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     ];
   }
   function render() {
-    here.textContent = zone === 'lobby' ? 'Lobby' : zone === 4 ? 'The Lab' : `Wing ${NUMERAL[zone]}: ${WING_NAMES[zone]}`;
+    here.textContent = zone === 'lobby' ? 'Lobby' : zone === 4 ? 'The Lab' : `Wing ${NUMERAL[zone]}`; // the hall's name is on its sign; the chip row says which wing
     listEl.dataset.zone = String(zone);
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === String(zone))));
     ul.replaceChildren(...itemsFor(zone).map((it) => {
@@ -181,7 +181,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
 
   /* ---------- Hint ---------- */
   const hint = document.querySelector('[data-hud="hint"]');
-  if (hint) hint.textContent = 'Click the floor or use the arrow keys to walk. Click an exhibit to open it.';
+  if (hint) hint.textContent = 'Click the floor to walk. Click an exhibit to open it.';
   const dismissHint = () => hint?.classList.add('is-gone');
 
   /* ---------- Walk pad: forward, back, turn left and right (styles: .mu-walk in museum.css) ---------- */
@@ -216,7 +216,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   prevBtn.setAttribute('aria-keyshortcuts', '['); nextBtn.setAttribute('aria-keyshortcuts', ']'); // [walk] arrows walk now
   prevBtn.title = 'Back ( [ )'; nextBtn.title = 'Next ( ] )';
   const stopName = h('strong', { class: 'mu-tour__name' }, 'Entrance');
-  const kicker = h('span', { class: 'mu-tour__kicker' }, 'You are at');
+  const kicker = h('span', { class: 'mu-tour__kicker', hidden: true }, 'Near'); // only shown when off the stop
   const tour = h('nav', { class: 'mu-tour', 'aria-label': 'Guided tour' },
     prevBtn,
     h('p', { class: 'mu-tour__stop', 'aria-live': 'polite' }, kicker, stopName),
@@ -226,7 +226,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   (hint || document.body.lastElementChild).insertAdjacentElement(hint ? 'beforebegin' : 'afterend', tour);
   function setTour(name, prevName, nextName, { near = false } = {}) {
     stopName.textContent = name;
-    kicker.textContent = near ? 'Near' : 'You are at';
+    kicker.hidden = !near;
     prevBtn.disabled = !prevName;
     prevBtn.setAttribute('aria-label', prevName ? `Back to ${prevName}` : 'Back');
     nextBtn.setAttribute('aria-label', nextName ? `Next: ${nextName}` : 'Next');
