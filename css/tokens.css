@@ -1,37 +1,63 @@
 /* Glassbox design tokens. Every color on the site comes from here. */
 :root {
-  /* Gallery white and stone: modern museum walls, black signage type */
-  --paper: #F3F2EE;        /* gallery wall */
-  --paper-deep: #E4E2DC;   /* stone: plinth sides, inset panels */
-  --paper-lift: #FFFFFF;   /* panels, plinth tops, card faces */
-  --ink: #121212;
-  --ink-soft: #3D3D3A;     /* secondary text */
-  --ink-faint: #67665F;    /* captions, 5.3:1 on --paper */
-  --rule: rgba(18, 18, 18, 0.12);
-  --rule-strong: rgba(18, 18, 18, 0.38);
+  /* A classical marble palace: Portland stone walls, ivory marble plates, walnut ink */
+  --paper: #DCD3C4;        /* stone wall behind everything */
+  --paper-deep: #C9BDA8;   /* darker stone: plinth sides, tracks, insets */
+  --paper-lift: #EFEAE0;   /* ivory marble: panels, plinth tops, card faces */
+  --ink: #241811;          /* walnut ink */
+  --ink-soft: #4A3A2D;     /* secondary text */
+  --ink-faint: #5E4C3D;    /* captions, 5.6:1 on --paper */
+  --rule: rgba(60, 40, 22, 0.16);
+  --rule-strong: rgba(60, 40, 22, 0.42);
 
-  /* Wings: bold blocks of color, like modern museum wayfinding */
-  --wing-1: #1F7A55;       /* How It Works: green */
-  --wing-2: #2F45B5;       /* Learning With It: blue */
-  --wing-3: #C2412D;       /* Living With It: vermilion */
+  /* Walnut paneling and antique gold trim */
+  --walnut: #2E2018;
+  --walnut-deep: #1C130D;
+  --walnut-lift: #3D2B20;
+  --gold: #C3A050;         /* trim, rules, highlights on walnut */
+  --gold-bright: #DDBF74;  /* gold text on walnut */
+  --gold-ink: #6E5016;     /* gold text on stone and marble, AA */
+  --gold-line: rgba(195, 160, 80, 0.55);
+
+  /* Wings: jewel tones set into the marble */
+  --wing-1: #11654A;       /* How It Works: emerald */
+  --wing-2: #1F3C86;       /* Learning With It: sapphire */
+  --wing-3: #8A1C2E;       /* Living With It: garnet */
   --wing: var(--ink);      /* the current wing, switched by [data-wing] */
-  --wing-ink: #FFFFFF;     /* text on a wing color */
+  --wing-ink: #F3ECDD;     /* text on a wing color */
+  --wing-text: var(--wing);/* the wing color when used as text (lightened on walnut) */
 
   /* The one highlight: "you are here", the gold punch, focus */
-  --lamp: #E8A317;
-  --lamp-soft: rgba(232, 163, 23, 0.16);
+  --lamp: #C9A24E;
+  --lamp-soft: rgba(201, 162, 78, 0.2);
+  --focus: #7A5716;        /* focus ring on stone and marble */
 
   /* Feedback */
-  --right: #1F7A55;
-  --wrong: #C2412D;
+  --right: #1A6E4E;
+  --wrong: #9A2433;
 
-  /* Glass panels over the 3D museum */
-  --glass: rgba(255, 255, 255, 0.82);
-  --glass-edge: rgba(255, 255, 255, 0.6);
-  --glass-blur: 18px;
+  /* Walnut glass panels over the 3D museum */
+  --glass: rgba(34, 23, 16, 0.9);
+  --glass-edge: rgba(195, 160, 80, 0.6);
+  --glass-blur: 16px;
 
-  /* Type: one family, like real museum signage */
-  --font-wall: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  /* Surfaces drawn with gradients only */
+  --veins:
+    linear-gradient(118deg, transparent 0 31%, rgba(110, 92, 70, 0.10) 31.4%, transparent 32.6%, transparent 100%),
+    linear-gradient(104deg, transparent 0 57%, rgba(110, 92, 70, 0.08) 57.3%, transparent 58.1%, transparent 100%),
+    linear-gradient(141deg, transparent 0 72%, rgba(255, 255, 255, 0.22) 72.4%, transparent 74%, transparent 100%),
+    linear-gradient(27deg, transparent 0 18%, rgba(110, 92, 70, 0.06) 18.3%, transparent 19.4%, transparent 100%);
+  --grain:
+    repeating-linear-gradient(92deg, rgba(255, 220, 170, 0.025) 0 1px, transparent 1px 5px, rgba(0, 0, 0, 0.05) 5px 6px, transparent 6px 11px),
+    linear-gradient(180deg, var(--walnut-lift), var(--walnut) 40%, var(--walnut-deep));
+  --stone-veins:
+    linear-gradient(122deg, transparent 0 40%, rgba(195, 160, 80, 0.07) 40.3%, transparent 41.5%, transparent 100%),
+    linear-gradient(97deg, transparent 0 66%, rgba(255, 240, 210, 0.05) 66.2%, transparent 67.4%, transparent 100%),
+    linear-gradient(150deg, transparent 0 20%, rgba(255, 240, 210, 0.04) 20.3%, transparent 21.6%, transparent 100%);
+
+  /* Type: carved inscriptions, a Caslon book face, a plain face for controls */
+  --font-carve: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-wall: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
   --font-sign: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
 
   /* Classical scale (Bringhurst): 12 14 17 21 24 30 36 48 60 72 */
@@ -43,9 +69,10 @@
   --t-xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
   --t-2xl: clamp(2rem, 1.4rem + 2.6vw, 3rem);
   --t-3xl: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem);
-  --leading-wall: 1.55;
+  --leading-wall: 1.65;
   --leading-sign: 1.25;
   --measure: 62ch;
+  --carve-track: 0.06em;
 
   /* Space (4px base) */
   --s-1: 0.25rem;
@@ -60,11 +87,13 @@
   --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
   --page-max: 76rem;
 
-  /* Shape: signs are crisp, paper things are soft at the corners only slightly */
+  /* Shape: carved stone is crisp; frames are mitred, not rounded */
   --r-sign: 2px;
-  --r-paper: 6px;
-  --shadow-plinth: 0 1px 0 rgba(27, 25, 22, 0.08), 0 18px 32px -22px rgba(27, 25, 22, 0.45);
-  --shadow-lift: 0 2px 0 rgba(27, 25, 22, 0.1), 0 14px 22px -12px rgba(27, 25, 22, 0.42);
+  --r-paper: 3px;
+  --shadow-plinth: 0 1px 0 rgba(36, 24, 17, 0.12), 0 22px 34px -24px rgba(36, 24, 17, 0.6);
+  --shadow-lift: 0 2px 0 rgba(36, 24, 17, 0.14), 0 16px 24px -14px rgba(36, 24, 17, 0.55);
+  /* a gilt frame: hairline gold, a dark reveal, a second gold line */
+  --frame-gilt: inset 0 0 0 1px var(--gold-line), inset 0 0 0 4px var(--paper-lift), inset 0 0 0 5px rgba(195, 160, 80, 0.35);
 
   /* Motion */
   --motion: 1;
@@ -72,9 +101,9 @@
   --ease-thud: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-[data-wing="1"] { --wing: var(--wing-1); }
-[data-wing="2"] { --wing: var(--wing-2); }
-[data-wing="3"] { --wing: var(--wing-3); }
+[data-wing="1"] { --wing: var(--wing-1); --wing-text: var(--wing-1); }
+[data-wing="2"] { --wing: var(--wing-2); --wing-text: var(--wing-2); }
+[data-wing="3"] { --wing: var(--wing-3); --wing-text: var(--wing-3); }
 
 html[data-calm] { --motion: 0; }
 @media (prefers-reduced-motion: reduce) {
