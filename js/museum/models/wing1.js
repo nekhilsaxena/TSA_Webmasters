@@ -1,7 +1,7 @@
 // Wing I objects: How It Works.
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
-  THREE, C, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, lathe, tube, rod, extrude, picFrame, plane, picMat, textTexture, roundRect,
+  THREE, C, WING, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, lathe, tube, rod, extrude, picFrame, plane, picMat, textTexture, roundRect,
 } from './kit.js';
 
 /* A bell jar on a wooden base. */
@@ -20,7 +20,7 @@ function bellJar(r, h) {
 function screenTex(n) {
   return textTexture(128, 256, (g, w, h) => {
     g.fillStyle = '#0E1512'; g.fillRect(0, 0, w, h);
-    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, C.wing[n]); grd.addColorStop(1, '#0C2A1F');
+    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, WING[n]); grd.addColorStop(1, '#0C2A1F');
     g.fillStyle = grd; g.fillRect(4, 4, w - 8, h - 8);
     g.fillStyle = 'rgba(255,255,255,0.9)'; g.font = `800 30px ${FONT}`; g.textAlign = 'center'; g.fillText('9:41', w / 2, 52);
     const cols = ['#F4C22B', '#FFFFFF', '#E8771E', '#8FD3B6', '#FFFFFF', '#B9C7FF'];
@@ -69,7 +69,7 @@ export const W1 = {
   'I.2'(n) {
     const g = G();
     g.add(at(rbox(0.7, 0.05, 0.52, 0.02, MX.darkWood()), 0, 0.025, 0));
-    const pal = [C.wing[1], C.wing[2], C.wing[3], C.lamp];
+    const pal = [WING[1], WING[2], WING[3], C.lamp];
     const tileGeo = new RoundedBoxProxy(0.085, 0.03, 0.085);
     for (let i = 0; i < 7; i++) for (let j = 0; j < 5; j++) {
       const k = (i + j) % 4 === 0 ? 0 : (i * 3 + j) % 2 ? 1 : 3; // a repeating pattern to find
@@ -136,7 +136,7 @@ export const W1 = {
     // Dice
     const faces = [1, 6, 2, 5, 3, 4].map((v) => {
       const tex = textTexture(128, 128, (c, w) => {
-        c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, w); c.fillStyle = v === 1 ? C.wing[3] : C.ink;
+        c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, w); c.fillStyle = v === 1 ? WING[3] : C.ink;
         const P = { 1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]], 4: [[1, 1], [3, 1], [1, 3], [3, 3]], 5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]], 6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]] }[v];
         for (const [x, y] of P) { c.beginPath(); c.arc((x * w) / 4, (y * w) / 4, v === 1 ? 17 : 12, 0, PI * 2); c.fill(); }
       });
@@ -166,7 +166,7 @@ export const W1 = {
       c.fillStyle = sky; c.fillRect(0, 0, cw, ch);
       c.fillStyle = C.lamp; c.beginPath(); c.arc(cw * 0.22, ch * 0.28, 34, 0, PI * 2); c.fill();
       c.fillStyle = '#7E9A86'; c.beginPath(); c.moveTo(0, ch * 0.7); c.lineTo(cw * 0.3, ch * 0.38); c.lineTo(cw * 0.52, ch * 0.62); c.lineTo(cw * 0.72, ch * 0.3); c.lineTo(cw, ch * 0.66); c.lineTo(cw, ch); c.lineTo(0, ch); c.fill();
-      c.fillStyle = C.wing[1]; c.beginPath(); c.moveTo(0, ch); c.lineTo(0, ch * 0.78); c.quadraticCurveTo(cw * 0.4, ch * 0.6, cw * 0.65, ch * 0.8); c.quadraticCurveTo(cw * 0.85, ch * 0.72, cw, ch * 0.82); c.lineTo(cw, ch); c.fill();
+      c.fillStyle = WING[1]; c.beginPath(); c.moveTo(0, ch); c.lineTo(0, ch * 0.78); c.quadraticCurveTo(cw * 0.4, ch * 0.6, cw * 0.65, ch * 0.8); c.quadraticCurveTo(cw * 0.85, ch * 0.72, cw, ch * 0.82); c.lineTo(cw, ch); c.fill();
     });
     const shape = new THREE.Shape();
     shape.moveTo(0, 0); shape.lineTo(w, 0); shape.lineTo(w, h * 0.46);
@@ -182,7 +182,7 @@ export const W1 = {
       const f = new THREE.Shape(); f.moveTo(w, h * 0.46);
       [[0.93, 0.52], [0.95, 0.6], [0.86, 0.66], [0.89, 0.74], [0.78, 0.8], [0.8, 0.9], [0.68, 0.94], [0.62, 1]].forEach(([x, y]) => f.lineTo(w * x, h * y));
       f.lineTo(w, h); f.lineTo(w, h * 0.46); return f;
-    })()), new THREE.MeshBasicMaterial({ color: C.wing[n], transparent: true, opacity: 0.45, toneMapped: false }));
+    })()), new THREE.MeshBasicMaterial({ color: WING[n], transparent: true, opacity: 0.45, toneMapped: false }));
     fill.position.set(-w / 2, -h / 2, 0.002); frame.add(fill);
     const wire = new THREE.Mesh(fill.geometry, new THREE.MeshBasicMaterial({ color: '#BFF5DC', wireframe: true, toneMapped: false }));
     wire.position.copy(fill.position); wire.position.z += 0.001; frame.add(wire);
