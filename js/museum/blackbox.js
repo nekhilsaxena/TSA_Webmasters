@@ -9,7 +9,8 @@ import { get as getSetting } from '../settings.js';
 
 const SEEN_KEY = 'glassbox.latchSeen';
 const ESCAPES = { 1: 'I.E', 2: 'II.E', 3: 'III.E' };
-const HERO = { pos: new THREE.Vector3(0.7, 1.8, 3.7), target: new THREE.Vector3(0.35, 1.7, 0) };
+// Far and high enough that the box's label card clears the walking hint and the tour bar
+const HERO = { pos: new THREE.Vector3(0.7, 2.05, 4.4), target: new THREE.Vector3(0.35, 1.45, 0) };
 const TOP = 2.02;           // where the lid meets the body
 const LATCH_X = [-0.48, 0, 0.48];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,15 +33,20 @@ function saveSeen(seen) {
 }
 
 /* ---------- Sound: a short synthesized clunk, only after a gesture ---------- */
-let actx = null;
+// The AudioContext is made on the first actual sound, not on the first gesture: creating one costs
+// a few hundred milliseconds, which used to land as a hitch on the visitor's first click.
+let actx = null, gestured = false;
 const arm = () => {
-  try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch {}
+  gestured = true;
+  try { if (actx?.state === 'suspended') actx.resume(); } catch {}
 };
 window.addEventListener('pointerdown', arm, { capture: true });
 window.addEventListener('keydown', arm, { capture: true });
 function clunk() {
-  if (!actx || isCalm() || getSetting('sound') === false) return;
+  if (!gestured || isCalm() || getSetting('sound') === false) return;
   try {
+    actx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
     const t = actx.currentTime + 0.01;
     const out = actx.createGain(); out.gain.value = 0.55; out.connect(actx.destination);
     const env = (g, peak, end) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + end); };
