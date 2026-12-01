@@ -14,7 +14,7 @@ ORDER = ['I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'I.6', 'I.E',
 
 
 def wall_hex(wing):
-    return G.mix_hex(G.PAPER, G.WING[wing], 0.12)
+    return G.mix_hex(G.PAPER, G.WING[wing], 0.15)
 
 
 def gallery(wing, plinth=True):
@@ -27,38 +27,39 @@ def gallery(wing, plinth=True):
     top = 0.0
     if plinth:
         top = G.plinth((PX, PY, 0), w=0.72, d=0.72, h=PLINTH_H)
-    G.world(G.mix_hex('#D8D2C6', G.WING[wing], 0.1), 0.4)
-    G.area('key', (-2.4, -2.6, 3.4), (PX, PY, 1.1), 380, 2.6, '#FFEEDC')
-    G.area('fill', (3.4, -3.6, 1.6), (PX, PY, 0.9), 110, 4.0, '#E6EAF0')
-    G.spot('track', (PX - 0.2, -0.9, 3.6), (PX, PY + 0.4, 1.3), 420, angle=38, blend=0.9, color='#FFE8CC', radius=0.25)
+    G.world(G.mix_hex('#D8D2C6', G.WING[wing], 0.15), 0.42)
+    G.area('key', (-2.4, -2.6, 3.4), (PX, PY, 1.1), 230, 2.6, '#FFF2E4')
+    G.area('fill', (3.4, -3.6, 1.6), (PX, PY, 0.9), 60, 4.0, '#E6EAF0')
+    G.spot('track', (PX - 0.2, -0.9, 3.6), (PX, PY + 0.4, 1.3), 260, angle=38, blend=0.9, color='#FFEBD2', radius=0.25)
     return top
 
 
 def room_camera(name='cam'):
-    return G.camera((0.08, -3.7, 1.62), (0.36, 0, 1.06), lens=36, name=name)
+    return G.camera((0.3, -2.3, 1.5), (0.5, 0, 0.95), lens=50, name=name)
 
 
 # ---------------------------------------------------------------- props, each built on the plinth top at (x, y, z)
 
-def dome(x, y, z, r=0.085, h=0.2):
+def dome(x, y, z, r=0.1, h=0.24):
+    """A glass bell jar on an ink base; returns the z of the base top.
+    Thin glass (IOR near 1, clear coat for reflections) so the object inside reads clearly."""
     cyl(r + 0.012, 0.018, (x, y, z + 0.009), M('ink'), bevel=0.004)
-    c = cyl(r, h - r, (x, y, z + 0.018 + (h - r) / 2), M('glass'), bevel=0, verts=64)
-    s = sphere(r, (x, y, z + 0.018 + h - r), M('glass'))
-    for o in (c, s):
-        o.modifiers.new('solid', 'SOLIDIFY').thickness = 0.004
-    sphere(0.008, (x, y, z + 0.018 + h + 0.004), M('brass'))
+    zc = z + 0.018 + h - r
+    cone(r, r, h - r, (x, y, z + 0.018 + (h - r) / 2), M('glass_thin'), verts=64)
+    sphere(r, (x, y, zc), M('glass_thin'))
+    sphere(0.008, (x, y, zc + r + 0.004), M('brass'))
     return z + 0.018
 
 
 def p_I1(x, y, z):
-    xs = (-0.21, 0.0, 0.21)
+    xs = (-0.235, 0.0, 0.235)
     b = dome(x + xs[0], y, z)
     box((0.06, 0.012, 0.12), (x + xs[0], y, b + 0.06), M('ink'), bevel=0.008)       # phone
-    box((0.05, 0.002, 0.1), (x + xs[0], y - 0.0065, b + 0.062), M('w1'), bevel=0.001)
-    b = dome(x + xs[1], y, z, r=0.1, h=0.22)
-    box((0.12, 0.07, 0.08), (x + xs[1], y, b + 0.04), M('steel'), bevel=0.02)        # toaster
+    box((0.05, 0.002, 0.1), (x + xs[0], y - 0.0065, b + 0.062), M('glow_soft'), bevel=0.001)
+    b = dome(x + xs[1], y, z, r=0.105, h=0.25)
+    box((0.13, 0.08, 0.09), (x + xs[1], y, b + 0.045), M('w1'), bevel=0.02)        # toaster
     for dx in (-0.025, 0.025):
-        box((0.012, 0.045, 0.004), (x + xs[1] + dx, y, b + 0.0805), M('ink'), bevel=0.001)
+        box((0.012, 0.045, 0.004), (x + xs[1] + dx, y, b + 0.0905), M('ink'), bevel=0.001)
     box((0.01, 0.006, 0.02), (x + xs[1] + 0.066, y, b + 0.05), M('ink'), bevel=0.002)
     b = dome(x + xs[2], y, z)
     cyl(0.045, 0.02, (x + xs[2], y, b + 0.055), M('paper_lift'), rot=(PI / 2, 0, 0), bevel=0.006)  # thermostat
@@ -162,17 +163,19 @@ def p_I6(x, y, z):
 
 
 def p_IE(x, y, z):
-    for i, rx in enumerate((-0.55, 0.0, 0.55)):
-        box((0.5, 0.6, 1.9), (x + rx, 0.9, 0.95), M('ink'), bevel=0.01)
-        for k in range(14):
-            zz = 0.2 + k * 0.12
-            box((0.44, 0.02, 0.09), (x + rx, 0.59, zz), M('ink_soft'), bevel=0.004)
+    """Three server racks against the wall, right of center, small status lights."""
+    for i, rx in enumerate((-0.12, 0.38, 0.88)):
+        cx = x + rx
+        box((0.46, 0.5, 1.45), (cx, 1.18, 0.725), M('ink'), bevel=0.01)
+        for k in range(10):
+            zz = 0.22 + k * 0.12
+            box((0.4, 0.02, 0.09), (cx, 0.925, zz), M('ink_soft'), bevel=0.004)
             for j in range(3):
                 led = ('green_led', 'amber_led', 'green_led', 'red_led')[(i + k * 3 + j) % 4 if (k + j) % 3 else 0]
-                sphere(0.007, (x + rx - 0.18 + j * 0.025, 0.578, zz), M(led))
-            for j in range(6):
-                box((0.018, 0.004, 0.05), (x + rx + 0.02 + j * 0.03, 0.578, zz), M('ink'), bevel=0)
-    cable = rod((x - 0.8, 0.95, 1.95), (x + 0.8, 0.95, 1.95), 0.03, M('ink'))
+                sphere(0.006, (cx - 0.16 + j * 0.022, 0.913, zz), M(led))
+            for j in range(5):
+                box((0.016, 0.004, 0.05), (cx + 0.03 + j * 0.028, 0.913, zz), M('ink'), bevel=0)
+    rod((x - 0.4, 1.3, 1.5), (x + 1.2, 1.3, 1.5), 0.025, M('ink'))
 
 
 def p_II1(x, y, z):
@@ -267,35 +270,34 @@ def p_II6(x, y, z):
 
 
 def p_IIE(x, y, z):
-    for i, sx in enumerate((-0.6, 0.6)):
+    """Library shelves with a rolling ladder, kept right of center."""
+    for i, sx in enumerate((-0.05, 0.62)):
         cx = x + sx
-        box((1.1, 0.4, 2.2), (cx, 1.25, 1.1), M('wood_dark'), bevel=0.01)
-        for k in range(5):
-            sz = 0.3 + k * 0.4
-            box((1.02, 0.36, 0.025), (cx, 1.22, sz), M('wood'), bevel=0.004)
-            bx = cx - 0.47
+        box((0.64, 0.36, 1.7), (cx, 1.3, 0.85), M('wood_dark'), bevel=0.01)
+        for k in range(4):
+            sz = 0.25 + k * 0.38
+            box((0.58, 0.32, 0.022), (cx, 1.27, sz), M('wood'), bevel=0.004)
+            bx = cx - 0.26
             j = 0
-            while bx < cx + 0.44:
-                w = 0.03 + ((i * 7 + k * 5 + j * 3) % 4) * 0.008
-                h = 0.24 + ((i + k + j * 2) % 3) * 0.035
+            while bx < cx + 0.24:
+                w = 0.028 + ((i * 7 + k * 5 + j * 3) % 4) * 0.007
+                h = 0.22 + ((i + k + j * 2) % 3) * 0.03
                 col = ('w2', 'w3', 'w1', 'paper_deep', 'ink_soft', 'lamp')[(i + k * 2 + j) % 6]
-                box((w, 0.24, h), (bx + w / 2, 1.16, sz + 0.0125 + h / 2), M(col), bevel=0.003)
+                box((w, 0.22, h), (bx + w / 2, 1.22, sz + 0.011 + h / 2), M(col), bevel=0.003)
                 bx += w + 0.004
                 j += 1
-    # rolling ladder leaning on the shelves
     lx = x + 0.3
-    for dx in (-0.2, 0.2):
-        rod((lx + dx, 0.55, 0.0), (lx + dx, 0.98, 2.15), 0.018, M('wood'))
-    for k in range(8):
-        t = (k + 1) / 9
-        rod((lx - 0.2, 0.55 + 0.43 * t, 2.15 * t), (lx + 0.2, 0.55 + 0.43 * t, 2.15 * t), 0.014, M('wood'))
-    for dx in (-0.2, 0.2):
-        cyl(0.03, 0.025, (lx + dx, 0.55, 0.03), M('brass'), rot=(0, PI / 2, 0))
-    rod((x - 1.2, 1.02, 2.15), (x + 1.2, 1.02, 2.15), 0.012, M('brass'))
+    for dx in (-0.17, 0.17):
+        rod((lx + dx, 0.72, 0.0), (lx + dx, 1.08, 1.68), 0.016, M('wood'))
+        cyl(0.026, 0.02, (lx + dx, 0.72, 0.026), M('brass'), rot=(0, PI / 2, 0))
+    for k in range(6):
+        t = (k + 1) / 7
+        rod((lx - 0.17, 0.72 + 0.36 * t, 1.68 * t), (lx + 0.17, 0.72 + 0.36 * t, 1.68 * t), 0.012, M('wood'))
+    rod((x - 0.45, 1.1, 1.68), (x + 1.05, 1.1, 1.68), 0.011, M('brass'))
 
 
 def p_III1(x, y, z):
-    pts = [(x - 0.75, y - 0.1), (x + 0.0, y + 0.05), (x + 0.75, y - 0.1)]
+    pts = [(x - 0.3, y - 0.05), (x + 0.25, y + 0.1), (x + 0.8, y - 0.05)]
     for px, py in pts:
         cyl(0.13, 0.035, (px, py, 0.0175), M('brass'), bevel=0.01)
         cyl(0.025, 0.9, (px, py, 0.47), M('brass'), bevel=0)
@@ -387,19 +389,19 @@ def p_III6(x, y, z):
 
 
 def p_IIIE(x, y, z):
-    # judge's bench against the wall, gavel on top
-    box((1.9, 0.7, 1.15), (x, 1.0, 0.575), M('wood_dark'), bevel=0.015)
-    box((2.0, 0.8, 0.05), (x, 0.98, 1.175), M('wood'), bevel=0.01)
-    for k in range(4):
-        box((0.38, 0.02, 0.8), (x - 0.69 + k * 0.46, 0.64, 0.55), M('wood'), bevel=0.01)
-    box((0.5, 0.025, 0.12), (x, 0.63, 1.03), M('brass'), bevel=0.004)
-    box((0.35, 0.03, 0.03), (x, 0.615, 1.03), M('w3'), bevel=0.002)
-    gz = 1.2
-    cyl(0.07, 0.025, (x + 0.35, 0.8, gz + 0.0125), M('wood'), bevel=0.005)
-    cyl(0.04, 0.16, (x + 0.32, 0.8, gz + 0.065), M('wood'), rot=(0, PI / 2, 0), bevel=0.006)
-    rod((x + 0.32, 0.8, gz + 0.065), (x + 0.1, 0.62, gz + 0.03), 0.012, M('wood'))
-    box((0.6, 0.6, 1.3), (x, 1.55, 1.8), M('w3'), bevel=0.01)
-    box((0.2, 0.05, 0.2), (x, 1.24, 2.1), M('brass'), bevel=0.01)
+    """A judge's bench with a gavel, right of center."""
+    bx = x + 0.3
+    box((1.3, 0.6, 1.1), (bx, 1.05, 0.55), M('wood_dark'), bevel=0.015)
+    box((1.38, 0.7, 0.05), (bx, 1.02, 1.125), M('wood'), bevel=0.01)
+    for k in range(3):
+        box((0.36, 0.02, 0.75), (bx - 0.42 + k * 0.42, 0.74, 0.52), M('wood'), bevel=0.01)
+    box((0.4, 0.025, 0.1), (bx, 0.735, 0.99), M('brass'), bevel=0.004)
+    gz = 1.15
+    cyl(0.06, 0.022, (bx + 0.3, 0.86, gz + 0.011), M('wood'), bevel=0.005)
+    cyl(0.035, 0.14, (bx + 0.28, 0.86, gz + 0.058), M('wood'), rot=(0, PI / 2, 0), bevel=0.006)
+    rod((bx + 0.28, 0.86, gz + 0.058), (bx + 0.08, 0.72, gz + 0.025), 0.011, M('wood'))
+    box((0.5, 0.12, 0.9), (bx, 1.44, 1.75), M('w3'), bevel=0.01)
+    cyl(0.1, 0.03, (bx, 1.37, 1.8), M('brass'), rot=(PI / 2, 0, 0), bevel=0.006)
 
 
 ROOMS = {
