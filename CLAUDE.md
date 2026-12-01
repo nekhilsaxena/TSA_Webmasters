@@ -9,7 +9,7 @@ A static museum website about how AI works, for the TSA Webmaster event. The ful
 - Rooms are data. A room is one JSON file in `data/rooms/`. Widgets read their content from the room file.
 - Everything except field trips works with no backend.
 - Each widget file stays under about 300 lines.
-- Colors come only from `css/tokens.css` variables. Identity: a bright modern museum (gallery white and stone, black type, bold wing color blocks). One typeface: Libre Franklin, used heavy for signage and regular for reading. Keep text short and visual.
+- Colors come only from `css/tokens.css` variables. Identity: a grand classical marble palace (veined stone and ivory marble for reading, dark walnut chrome, antique gold trim, jewel-toned wings: emerald, sapphire, garnet). Type: Cinzel for carved inscriptions (wordmark, wing names, room titles), Libre Caslon Text for reading, Libre Franklin for small UI controls. All three are Google Fonts under the SIL Open Font License. Ornament comes from rules, frames and engraved type, drawn with CSS gradients only. Keep text short and visual.
 - Sentence case everywhere. No all-caps labels, no `→` on buttons, no middle-dot meta strings, no emoji.
 - Motion: only the five moments in the plan. All motion is off when `html[data-calm]` is set or the visitor prefers reduced motion (`css/site.css` handles both via `--motion`).
 - Every page works at 360px wide with no horizontal scroll, has visible keyboard focus, and has no console errors.

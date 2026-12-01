@@ -185,3 +185,43 @@
   .desk-checklist { border: 1px solid var(--ink); }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Palace finish: a reading room ---------- */
+/* The directory is a walnut board with gilt lettering; sections sit under double gold rules;
+   the forms and checklist are marble tablets; the table reads like a library ledger. */
+.desk-directory { background: var(--stone-veins), var(--grain); color: var(--wing-ink); border: 1px solid var(--gold); border-radius: var(--r-paper); box-shadow: inset 0 0 0 4px var(--walnut-deep), inset 0 0 0 5px var(--gold-line), var(--shadow-plinth); padding: var(--s-3) var(--s-6); }
+.desk-directory li + li { border-top: 1px solid rgba(195, 160, 80, 0.25); }
+.desk-directory__name { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.05em; color: var(--gold-bright); }
+.desk-directory__note { font-family: var(--font-wall); font-style: italic; color: #CDBFA5; }
+.desk-section { border-top: 3px double var(--gold-ink); }
+.desk-section__note { font-style: italic; }
+.desk-h3 { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.04em; }
+.desk-form { background: var(--veins), var(--paper-lift); border: 1px solid var(--gold-ink); border-radius: var(--r-paper); box-shadow: var(--frame-gilt), var(--shadow-plinth); }
+.desk-form:hover { background: var(--stone-veins), var(--grain); color: var(--wing-ink); box-shadow: inset 0 0 0 4px var(--walnut-deep), inset 0 0 0 5px var(--gold-line); }
+.desk-form__kind { background: var(--walnut); color: var(--gold-bright); font-family: var(--font-sign); font-weight: 600; }
+.desk-form:hover .desk-form__kind { background: var(--gold); color: var(--walnut-deep); }
+.desk-form__name { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.04em; line-height: 1.1; }
+.desk-form__pages { font-family: var(--font-sign); }
+.desk-pending { color: var(--walnut-deep); font-family: var(--font-sign); font-weight: 600; }
+.desk-count__num { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.02em; color: var(--gold-ink); }
+.desk-count__text { font-style: italic; font-weight: 400; letter-spacing: 0; }
+.desk-wing__name { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.05em; background: var(--stone-veins), var(--wing); border: 1px solid var(--gold); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--wing) 70%, black), inset 0 0 0 4px var(--gold-line); }
+.desk-wing--hall { --wing: var(--walnut); }
+.desk-room__name { font-family: var(--font-sign); font-weight: 600; }
+.desk-room__id { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.03em; color: var(--wing-text); }
+.desk-ref__title { font-weight: 400; }
+.desk-ref__meta { font-style: italic; }
+.desk-built__big { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.03em; }
+.desk-table thead th { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.06em; color: var(--gold-ink); border-bottom: 3px double var(--gold-ink); }
+.desk-table tbody th { font-family: var(--font-wall); font-weight: 700; letter-spacing: 0; }
+.desk-version { background: var(--walnut); color: var(--gold-bright); font-family: var(--font-sign); }
+.desk-checklist { background: var(--veins), var(--paper-lift); border-radius: var(--r-paper); box-shadow: var(--frame-gilt), var(--shadow-plinth); }
+.desk-checklist__title { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.04em; }
+.desk-check__box { background: var(--right); box-shadow: inset 0 0 0 1px var(--gold); }
+.desk-check__item { font-weight: 700; }
+.desk-signoff__line { border-bottom: 1px solid var(--ink); }
+.desk-record { border-top: 3px double var(--gold-ink); }
+.desk-record dt { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; }
+.desk-prompts__q { font-family: var(--font-wall); font-weight: 700; letter-spacing: 0; }
+.desk-prompts__q::before { font-family: var(--font-carve); color: var(--gold-ink); }
+.desk-answer { background: var(--paper-lift); border-left: 3px solid var(--gold); box-shadow: inset 0 0 0 1px var(--rule); }

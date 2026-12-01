@@ -240,8 +240,6 @@ a:hover { text-decoration-thickness: 2px; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-3);
   margin: 0; padding: var(--s-5) var(--gutter) 0; list-style: none;
-  max-width: var(--page-max);
-  margin-inline: auto;
 }
 .gb-footer__wings a {
   display: grid;
@@ -278,6 +276,7 @@ a:hover { text-decoration-thickness: 2px; }
 .gb-footer ul { list-style: none; margin: 0; padding: 0; }
 .gb-footer li + li { margin-top: var(--s-2); }
 .gb-footer .gb-footer__wings li + li { margin-top: 0; }
+.gb-footer .gb-footer__wings { padding: var(--s-5) max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter))) 0; }
 .gb-footer a { color: var(--wing-ink); text-decoration: none; }
 .gb-footer a:hover { text-decoration: underline; color: var(--gold-bright); }
 .gb-footer__note {
