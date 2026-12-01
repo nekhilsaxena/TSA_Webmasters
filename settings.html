@@ -58,6 +58,7 @@
             <li data-wing="3"><span class="set-swatch" aria-hidden="true"></span>III</li>
           </ul>
         </article>
+        <p class="set-preview__state" data-perf-state="off"><span class="set-preview__gauge" aria-hidden="true"></span><span>3D museum: <strong data-perf="tier">Auto quality</strong></span></p>
         <p class="visually-hidden" id="set-preview-note">A Wing I wall label in your current settings.</p>
         <button class="btn btn--ghost btn--small" type="button" data-action="reset-settings">Reset settings</button>
         </section>
@@ -117,6 +118,7 @@
             <label class="set-check"><input type="checkbox" name="motionBlur"><span><strong>Motion blur in the museum</strong><small>Blur while you walk in 3D</small></span></label>
             <label class="set-check"><input type="checkbox" name="sound"><span><strong>Sound effects</strong><small>The clunk when a Black Box latch opens</small></span></label>
           </div>
+          <p class="set-hint set-perf-note" data-perf-note hidden>Low performance mode turns off animations and motion blur. Turn it off in 3D museum to choose again.</p>
         </section>
 
         <section class="set-group" aria-labelledby="g-read">
@@ -138,6 +140,17 @@
 
         <section class="set-group" aria-labelledby="g-3d">
           <h2 class="set-group__title" id="g-3d">3D museum</h2>
+          <div class="set-perf">
+            <label class="set-perf__switch" for="set-performance">
+              <span class="set-perf__text">
+                <strong id="set-perf-name">Low performance mode</strong>
+                <small id="set-perf-hint">For slower computers and Chromebooks</small>
+              </span>
+              <input class="set-perf__input" type="checkbox" role="switch" id="set-performance" name="performance" aria-labelledby="set-perf-name" aria-describedby="set-perf-hint set-perf-now">
+              <span class="set-perf__track" aria-hidden="true"><span class="set-perf__thumb"></span></span>
+            </label>
+            <p class="set-perf__now" id="set-perf-now">Running now: <strong data-perf="tier">Auto quality</strong></p>
+          </div>
           <fieldset class="set-field">
             <legend>Quality</legend>
             <div class="set-choices set-choices--row">
@@ -146,6 +159,7 @@
               <label class="set-pill"><input type="radio" name="quality" value="low"><span>Low</span></label>
             </div>
             <p class="set-hint">Low suits older laptops and phones.</p>
+            <p class="set-hint set-perf-note" data-perf-note hidden>Low performance mode sets this. Turn it off to choose again.</p>
           </fieldset>
           <div class="set-checks">
             <label class="set-check"><input type="checkbox" name="no3d"><span><strong>Always open the museum without 3D</strong><small>Same rooms, as plain pages</small></span></label>

@@ -201,6 +201,67 @@
 .set-range__ends { display: flex; justify-content: space-between; max-width: 32rem; }
 #set-rate-out { font-variant-numeric: tabular-nums; }
 
+/* ---------- [perf] Low performance mode: a walnut-and-gold switch plate at the top of 3D museum ---------- */
+.set-perf {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  background: var(--paper-lift);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-paper);
+  box-shadow: inset 4px 0 0 var(--gold), var(--shadow-plinth);
+}
+.set-perf__switch { display: flex; align-items: center; gap: var(--s-4); cursor: pointer; }
+.set-perf__text { flex: 1; display: grid; gap: var(--s-1); min-width: 0; }
+.set-perf__text strong { font-family: var(--font-sign); font-weight: 700; font-size: var(--t-md); line-height: 1.25; }
+.set-perf__text small { font-size: var(--t-sm); color: var(--ink-faint); line-height: 1.45; }
+/* The real checkbox sits over the drawn track, so it keeps its own focus, click and screen reader role */
+.set-perf__switch { position: relative; }
+.set-form .set-perf__input {
+  position: absolute; right: 0; top: 50%;
+  width: 3.75rem; height: 2.25rem; margin: -1.125rem 0 0;
+  opacity: 0; cursor: pointer;
+}
+.set-perf__track {
+  flex: none; position: relative;
+  width: 3.75rem; height: 2.25rem;
+  border-radius: 999px;
+  background: var(--walnut);
+  border: 1px solid var(--gold-line);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
+  transition: background calc(160ms * var(--motion)) var(--ease-out);
+}
+.set-perf__thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 250, 240, 0.35);
+  transition: transform calc(160ms * var(--motion)) var(--ease-out);
+}
+.set-perf__input:checked + .set-perf__track { background: var(--gold); border-color: var(--walnut); box-shadow: inset 0 2px 3px rgba(36, 24, 17, 0.35); }
+.set-perf__input:checked + .set-perf__track .set-perf__thumb { transform: translateX(1.5rem); background: linear-gradient(180deg, var(--walnut-lift), var(--walnut-deep)); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 0 0 1px var(--gold-line); }
+.set-perf__input:focus-visible + .set-perf__track { outline: 3px solid var(--ink); outline-offset: 3px; }
+.set-perf__now { margin: 0; font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft); }
+.set-perf__now strong { color: var(--ink); }
+.set-perf-note { font-style: italic; }
+/* The three settings low performance mode forces, greyed out while it is on */
+.set-pill:has(input:disabled), .set-check:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
+.set-pill:has(input:disabled):hover { border-color: var(--rule-strong); }
+.set-check:has(input:disabled):hover { background: none; }
+
+/* Preview: which 3D tier is running */
+.set-preview__state {
+  display: flex; align-items: center; gap: var(--s-2);
+  margin: 0;
+  font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft);
+}
+.set-preview__state strong { color: var(--ink); }
+.set-preview__gauge {
+  flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%;
+  border: 2px solid var(--gold);
+}
+.set-preview__state[data-perf-state="on"] .set-preview__gauge { background: var(--gold); box-shadow: 0 0 0 2px var(--paper-lift), 0 0 0 3px var(--gold-line); }
+
 /* Data */
 .set-group .field { max-width: 32rem; }
 .set-details summary { cursor: pointer; font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); }

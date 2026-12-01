@@ -13,6 +13,7 @@ import { createHUD } from './hud.js';
 import { buildDecor, showZone } from './decor.js';
 import { createProgressHud } from './progress-hud.js'; // [achievements] level bar, XP pop-ups, rank ceremony
 import { createLighting } from './lighting.js'; // [lighting]
+import { get as getSetting } from '../settings.js'; // [perf]
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -47,6 +48,7 @@ async function boot() {
   const byId = new Map(exhibits.map((e) => [e.id, e]));
   buildDecor(scene, museum, halls); // rotunda, vestibules and the four themed halls (decor.js, halls.js)
   const lighting = createLighting(renderer, scene, camera, { exhibits, isCalm }); // [lighting] key, shadows, spots, haze, dust
+  showZone(exhibits, 'lobby'); // [perf] the first view's visibility (low performance mode hides the far halls' exhibits too)
   progress('Placing the exhibits', 0.8);
 
   // [nav] Guided stops, plus [walk] free walking: keys, the walk pad and clicking the floor.
@@ -61,11 +63,12 @@ async function boot() {
     for (const n of [1, 2, 3, 4]) setPortalProgress(n, P.punches(n).length / (P.ROOM_IDS[n]?.length || 1)); // gold arcs on the portals
   };
   syncProgress();
-  P.onChange(() => { syncProgress(); hud.refresh(); });
+  P.onChange(() => { syncProgress(); hud.refresh(); needFrame = true; });
   window.addEventListener('storage', () => { syncProgress(); hud.refresh(); });
 
   /* ---------- Opening exhibits ---------- */
   let openId = null;
+  let needFrame = true; // [perf] draw the next frame even if low performance mode would hold the view
   let selfDispatch = null;
   async function frameExhibit(id) {
     const ex = byId.get(id);
@@ -230,19 +233,63 @@ async function boot() {
     camera.fov = Math.min(85, Math.max(w < 700 ? 70 : 62, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(25)) * h / w))));
     camera.updateProjectionMatrix();
     blur.setSize(w, h); // [nav]
+    needFrame = true; // [perf] a resize clears the canvas, so draw even while the view is held
   }
   window.addEventListener('resize', resize);
   resize();
+
+  /* ---------- [perf] Low performance mode: about 30fps, and no frames the visitor can't see ---------- */
+  let perf = getSetting('performance') === true;
+  let lastDraw = 0;
+  const camWas = new Float32Array(23);
+  function cameraStill() {
+    // position, rotation and projection (the panel's view shift changes the projection, not the pose)
+    const p = camera.position, q = camera.quaternion, e = camera.projectionMatrix.elements;
+    let same = true;
+    const check = (i, v) => { if (Math.abs(v - camWas[i]) > 1e-5) { same = false; camWas[i] = v; } };
+    check(0, p.x); check(1, p.y); check(2, p.z); check(3, q.x); check(4, q.y); check(5, q.z); check(6, q.w);
+    for (let i = 0; i < 16; i++) check(7 + i, e[i]);
+    return same;
+  }
+  window.addEventListener('glassbox:settings', (e) => {
+    const k = e.detail?.key;
+    if (k === 'performance' || k == null) { perf = getSetting('performance') === true; hud.setPerf(perf); needFrame = true; }
+  });
+  // Auto quality running under ~30fps for five seconds in a row: offer low performance mode, once
+  const slow = { t0: 0, frames: 0, secs: 0, done: false };
+  let qualityAuto = getSetting('quality') === 'auto';
+  window.addEventListener('glassbox:settings', () => { qualityAuto = getSetting('quality') === 'auto'; });
+  function watchSpeed(now) {
+    if (slow.done) return;
+    const watching = !perf && qualityAuto && 'started' in document.body.dataset && !openId;
+    if (!watching) { slow.t0 = 0; return; }
+    if (!slow.t0) { slow.t0 = now; slow.frames = 0; return; }
+    slow.frames++;
+    if (now - slow.t0 < 1000) return;
+    const fps = (slow.frames * 1000) / (now - slow.t0);
+    slow.secs = fps < 30 ? slow.secs + 1 : 0;
+    slow.t0 = now; slow.frames = 0;
+    if (slow.secs >= 5) { slow.done = true; hud.offerPerf(); }
+  }
+  document.addEventListener('visibilitychange', () => { slow.t0 = 0; needFrame = true; });
 
   const clock = new THREE.Clock();
   let lastZone = 'lobby';
   let zoneSeen = null, wasMoving = false; // [walk]
   let mapTick = 0;
   renderer.setAnimationLoop((now) => {
+    if (document.hidden) return; // [perf] nothing at all while the tab is hidden
+    if (perf && now - lastDraw < 1000 / 30 - 4) return; // [perf] about 30 frames a second
+    lastDraw = now;
+    watchSpeed(now); // [perf]
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
     const calm = isCalm();
     nav.update(now);
+    // [perf] A room panel covers the view and the camera has settled: keep showing the last frame
+    const still = cameraStill();
+    if (perf && openId && still && !needFrame) return;
+    needFrame = false;
     // [walk] No raycasting while the view moves (it stutters walking): hide the hover marks, re-pick once it stops
     const moving = nav.moving;
     if (moving !== wasMoving) { wasMoving = moving; if (moving) { if (!clickWalk) showRing(null); hud.showTip(null); } else needPick = true; }
@@ -264,7 +311,7 @@ async function boot() {
       }
       hud.showTip(a && a.type !== 'floor' ? infoFor(a) : null, pointer?.x || 0, pointer?.y || 0);
     }
-    animateExhibits(exhibits, t, dt, calm);
+    animateExhibits(exhibits, t, dt, calm || perf); // [perf] no idle turntables in low performance mode
     box.update(dt, calm);
     if (++mapTick % 3 === 0) {
       const z = zoneAt(nav.pos.x, nav.pos.z); // [walk] allocation-free zone check
@@ -275,6 +322,7 @@ async function boot() {
     }
     lighting.update(dt, nav.pos); // [lighting]
     blur.render(); // [nav] sharp when still, motion blur while gliding
+    if (window.__museum) window.__museum.frames++; // [perf] frames actually drawn, for measuring
   });
 
   /* ---------- Start ---------- */
@@ -282,7 +330,7 @@ async function boot() {
   const startId = () => nav.resolveId(view) || 'rotunda'; // [nav] start at a tour stop
   const startSpot = () => nav.stop(startId());
   window.__museum = { nav, exhibits, box, P, renderer, camera, scene }; // handy in the console ([walk] camera, scene for tests)
-  Object.assign(window.__museum, { lighting }); // [lighting]
+  Object.assign(window.__museum, { lighting, frames: 0 }); // [lighting], [perf] frames drawn
   // [walk] Pre-warm while the title card shows: compile every shader and upload every texture once,
   // so walking into a wing (where showZone reveals its exhibits) never stalls on first sight.
   try {
