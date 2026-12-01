@@ -114,7 +114,8 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
 .pp-ticket .ticket__main { padding-top: var(--s-6); }
 .pp-ticket__wing { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; color: var(--wing-text); }
 .pp-ticket__count { font-family: var(--font-wall); font-weight: 700; font-size: var(--t-lg); letter-spacing: 0; }
-.pp-ticket__stub { padding: var(--s-6) var(--s-2) var(--s-4); }
+.pp-ticket__stub { padding: var(--s-6) calc(var(--s-2) + 10px) var(--s-4) var(--s-2); }
+.pp-ticket__stub a { display: block; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
 .pp-ticket__latch { font-family: var(--font-sign); font-weight: 600; font-size: var(--t-xs); }
 .pp-ticket__stub a { font-size: var(--t-xs); font-style: italic; }
 /* Card wall: gilt-edged plates on a walnut rail */
