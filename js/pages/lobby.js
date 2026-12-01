@@ -58,6 +58,11 @@ async function mountMap(museum) {
     h('span', { class: 'map-pin__name' }, 'The Black Box', h('small', {}, `${P.latches().length} of 3 latches open`))));
   frame.append(h('span', { class: 'map-here', style: at('here') },
     h('span', { class: 'map-here__dot', 'aria-hidden': 'true' }), 'You are here'));
+
+  // On a phone the pins shrink to numerals, so the names are listed under the map.
+  frame.after(h('ul', { class: 'lobby-map__legend', 'aria-hidden': 'true' },
+    museum.wings.map((w) => h('li', {}, h('a', { class: 'sign', 'data-wing': w.n, href: `#wing-${w.n}`, tabindex: '-1' },
+      h('span', { class: 'sign__num' }, w.numeral), h('span', { class: 'sign__text' }, w.name))))));
 }
 
 function floorPlanSVG() {

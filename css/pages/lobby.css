@@ -114,12 +114,23 @@
   box-shadow: inset 0 0 0 3px var(--ink);
 }
 
+.lobby-map__legend { display: none; }
+
 @media (max-width: 960px) {
   .lobby-hero__grid { grid-template-columns: 1fr; gap: var(--s-6); }
 }
 @media (max-width: 640px) {
   .lobby-hero { padding-block: var(--s-6); }
-  /* On a phone the plates shrink to their numbers; names show in the caption list below */
+  .lobby-map__legend {
+    display: grid;
+    gap: var(--s-2);
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lobby-map__legend .sign { text-decoration: none; font-size: var(--t-sm); }
+  .lobby-map__legend .sign__num { min-width: 3rem; padding: var(--s-1) var(--s-3); font-size: var(--t-base); }
+  /* On a phone the plates shrink to their numbers; the legend under the map names them */
   .map-pin__name { display: none; }
   .map-pin__num { border-radius: var(--r-sign); min-width: 2.25rem; padding: var(--s-1) var(--s-2); }
   .map-here { font-size: 0.6875rem; }
