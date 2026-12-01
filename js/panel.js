@@ -454,7 +454,7 @@ async function mountWidget(el, widget, wingN, onDone) {
   const ctx = {
     calm: isCalm(),
     wing: wingN,
-    complete: (result = {}) => { if (!finished) { finished = true; onDone({ success: true, ...result }); } },
+    complete: (result = {}) => { if (!finished) { finished = true; window.dispatchEvent(new CustomEvent('glassbox:widget', { detail: { type: widget?.type, ...result } })); onDone({ success: true, ...result }); } },
   };
   const owner = current;
   try {
