@@ -297,9 +297,14 @@ window.addEventListener('glassbox:answer', (e) => {
   });
 });
 window.addEventListener('glassbox:secret', (e) => trigger(e.detail?.id));
+// A station can fire many train events while a student tweaks it; count at most one per station every 20 seconds.
+const lastTrain = new Map();
 window.addEventListener('glassbox:train', (e) => {
-  const st = e.detail?.station;
-  bump((n) => { n.trains += 1; if (st && !n.stations.includes(st)) n.stations.push(st); });
+  const st = e.detail?.station || 'lab';
+  const now = Date.now();
+  if (now - (lastTrain.get(st) || 0) < 20000) return;
+  lastTrain.set(st, now);
+  bump((n) => { n.trains += 1; if (st !== 'lab' && !n.stations.includes(st)) n.stations.push(st); });
 });
 window.addEventListener('glassbox:widget', (e) => {
   const d = e.detail || {};
