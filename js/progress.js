@@ -96,6 +96,16 @@ export function completeEscape(wing) {
 
 export const latches = () => state().latches;
 
+/** XP from practice (Freeplay) counts toward rank too. */
+export function addXp(n) {
+  const amount = Math.max(0, Math.round(Number(n) || 0));
+  if (!amount) return state().xp;
+  const s = load();
+  s.xp += amount;
+  save(s);
+  return s.xp;
+}
+
 export function earnCard(roomId) {
   const s = load();
   if (!s.cards.includes(roomId)) { s.cards.push(roomId); save(s); return true; }

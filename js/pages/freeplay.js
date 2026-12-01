@@ -2,6 +2,7 @@
 import { h, getJSON, isCalm } from '../shell.js';
 import { generate, rng } from '../learn/generators.js';
 import * as M from '../learn/mastery.js';
+import * as P from '../progress.js';
 
 const main = document.getElementById('main');
 const BOSS_SECONDS = 20;
@@ -177,6 +178,7 @@ function answer(i) {
     game.score += 1;
     gained = (game.mode === 'boss' ? 15 : 10) + Math.min(game.streak - 1, 5) * 2;
     M.addXp(gained);
+    P.addXp(gained);
     game.xp += gained;
   }
   const newBest = !game.total && M.setBest(game.streak);
@@ -212,7 +214,7 @@ function finish() {
   const g = game;
   let bonus = 0;
   if (g.mode === 'daily') {
-    if (M.daily(today()) == null) { bonus = 25; M.addXp(bonus); }
+    if (M.daily(today()) == null) { bonus = 25; M.addXp(bonus); P.addXp(bonus); }
     M.setDaily(today(), g.score);
   }
   delete document.body.dataset.wing;
