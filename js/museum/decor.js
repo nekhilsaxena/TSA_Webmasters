@@ -265,6 +265,15 @@ function buildVestibule(n, hall, wing) {
   B.flush(hall);
 }
 
+/** Only draw the exhibits the camera could see: all of them from the rotunda, just this wing's from inside a wing.
+ *  (Architecture always stays, so nothing pops; far exhibits behind two portals are what we skip.) */
+export function showZone(exhibits, zone) {
+  for (const e of exhibits) {
+    const on = zone == null || zone === 'lobby' || zone === e.wing;
+    for (const m of e.meshes || [e.root]) m.visible = on;
+  }
+}
+
 /** Dress the building: the rotunda, the vestibules and the four themed halls. */
 export function buildDecor(scene, museum, halls) {
   buildRotunda(scene, museum);

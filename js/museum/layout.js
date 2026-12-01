@@ -173,6 +173,8 @@ function spineBetween(n, a, b) {
   } else {
     const pts = SPINE[n];
     const pa = projectPolyline(pts, la), pb = projectPolyline(pts, lb);
+    // On level floors keep the camera's own height where it joins and leaves the spine (no dip)
+    if (n !== 4) { pa.q.y = la.y; pb.q.y = lb.y; }
     out.push(pa.q);
     const ka = pa.i + pa.t, kb = pb.i + pb.t;
     if (kb > ka) for (let i = pa.i + 1; i <= pb.i; i++) out.push(pts[i]);

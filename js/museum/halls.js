@@ -45,7 +45,7 @@ function pools(hall, n, { stands = true, skip = [] } = {}) {
     if (stands) signStand(B, s.sign.x, s.sign.z, s.sign.ry, new THREE.Matrix4().makeTranslation(0, s.y, 0));
   });
   L.flush(hall, { renderOrder: 2 });
-  B.flush(hall);
+  B.flush(hall, { pick: [MAT.stone()] });
 }
 
 /* ---------- I. Hall of Machines ---------- */
@@ -162,7 +162,7 @@ function machines(hall, secret) {
     B.add(pl(0.2, len - 1).rotateX(-PI / 2), MAT.dark(), s * 3.6, 0.004, zc);
   }
   pools(hall, 1);
-  B.flush(hall);
+  B.flush(hall, { pick: [MAT.stone()] });
 }
 
 /* ---------- II. Grand Reading Room ---------- */
@@ -171,9 +171,9 @@ function reading(hall, secret) {
   const gap = Math.asin((DOOR.w + 0.2) / R);
   const books = mat('books', { map: booksTex(), roughness: 0.82, side: THREE.BackSide });
   const lower = new THREE.Mesh(uvScale(new THREE.CylinderGeometry(R, R, 6.3, 96, 1, true, gap, PI * 2 - gap * 2), (R * (PI * 2 - gap * 2)) / 2, 6.3 / 1.5), books);
-  lower.position.set(0, 3.15, c); lower.raycast = noop; hall.add(lower);
+  lower.position.set(0, 3.15, c); hall.add(lower);
   const upper = new THREE.Mesh(uvScale(new THREE.CylinderGeometry(R, R, H.wallH - 6.3, 96, 1, true), (R * PI * 2) / 2, (H.wallH - 6.3) / 1.5), books);
-  upper.position.set(0, (H.wallH + 6.3) / 2, c); upper.raycast = noop; hall.add(upper);
+  upper.position.set(0, (H.wallH + 6.3) / 2, c); hall.add(upper);
   // Two galleries with brass railings, open over the door
   for (const y of H.galleries) {
     const g2 = Math.asin((DOOR.w + 0.25) / (R - 0.85));
@@ -255,7 +255,7 @@ function reading(hall, secret) {
   duck.traverse((o) => { if (o.isMesh) secret(o, 'hidden-duck'); });
   hall.add(duck);
   pools(hall, 2, { skip: [6] });
-  B.flush(hall);
+  B.flush(hall, { pick: [MAT.stone()] });
 }
 
 /* ---------- III. Hall of Justice ---------- */
@@ -328,7 +328,7 @@ function justice(hall, secret) {
   B.add(pl(2.4, len - 0.6).rotateX(-PI / 2), MAT.jewelStone(3), 0, 0.004, zc);
   for (const s of [-1, 1]) B.add(pl(0.1, len - 0.6).rotateX(-PI / 2), MAT.gold(), s * 1.28, 0.005, zc);
   pools(hall, 3);
-  B.flush(hall);
+  B.flush(hall, { pick: [MAT.stone()] });
 }
 
 /* ---------- IV. The stair hall and the Lab ---------- */
@@ -447,7 +447,7 @@ function lab(hall, secret, museum) {
   B.add(pl(2.0, ll - 1).rotateX(-PI / 2), MAT.jewelStone(4), 0, F + 0.004, lz);
   for (const s of [-1, 1]) B.add(pl(0.08, ll - 1).rotateX(-PI / 2), MAT.gold(), s * 1.08, F + 0.005, lz);
   pools(hall, 4);
-  B.flush(hall);
+  B.flush(hall, { pick: [MAT.stone()] });
 }
 
 /** Build all four themed rooms into their wing groups. */
