@@ -394,7 +394,7 @@ body[data-open] .mu-boxcard { display: none; }
   }
   .mu-map__toggle {
     display: flex; align-items: center; justify-content: center; gap: var(--s-2);
-    width: 100%; min-height: 40px; padding: 0 var(--s-2);
+    width: 100%; min-width: 44px; min-height: 44px; padding: 0 var(--s-2);
     border: 0; background: transparent; color: var(--gold-bright);
     font: 600 var(--t-xs)/1 var(--font-sign); cursor: pointer;
   }
@@ -415,7 +415,7 @@ body[data-open] .mu-boxcard { display: none; }
   .mu-list[data-folded] .mu-list__head { border-bottom: 0; }
   .mu-list[data-folded] .mu-items { display: none; }
   .mu-here { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mu-tabs button { min-width: 40px; height: 44px; }
+  .mu-tabs button { min-width: 44px; height: 44px; }
   .mu-list__toggle {
     display: grid; place-items: center; flex: none;
     width: 44px; height: 44px; padding: 0;
@@ -443,7 +443,7 @@ body[data-open] .mu-boxcard { display: none; }
 }
 /* Phones held sideways: 390px of height, so the list sits on the left between the progress bar and the bottom */
 @media (max-height: 500px) and (min-width: 561px) {
-  .mu-list { right: auto; width: min(320px, 42vw); bottom: max(var(--s-3), env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--mu-bar-h, 3.5rem) - env(safe-area-inset-top) - 5.5rem); }
+  .mu-list { right: auto; width: min(320px, 42vw); bottom: max(var(--s-3), env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--mu-bar-h, 3.5rem) - env(safe-area-inset-top) - 7.5rem); }
   .mu-boxcard { left: auto; width: min(360px, 44vw); bottom: calc(var(--s-3) + 66px + env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--mu-bar-h, 3.5rem) - 66px - 2 * var(--s-4) - env(safe-area-inset-top)); }
   body:has(.mu-boxcard:not([hidden])) .mu-map { display: none; }
   .mu-card__inner { padding-bottom: 0; }

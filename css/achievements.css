@@ -136,7 +136,6 @@ body.museum:not([data-started]) .mu-xp { visibility: hidden; }
 }
 @media (max-height: 500px) {
   .mu-xp__next { display: none; }
-  .mu-xp__plaques { min-height: 0; }
 }
 
 /* ---------- Passport medal case ---------- */
