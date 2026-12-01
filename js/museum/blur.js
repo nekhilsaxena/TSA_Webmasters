@@ -127,7 +127,7 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
         });
       };
       composer.addPass(aoPass);
-      bloomPass = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.42, 0.6, 1.15);
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.3, 0.4, 1.5);
       composer.addPass(bloomPass);
       blurPass = new ShaderPass(MotionBlurShader);
       composer.addPass(blurPass);
