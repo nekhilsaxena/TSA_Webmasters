@@ -20,6 +20,7 @@ async function init() {
   renderBlackBox(museum);
   renderWings(museum);
   mountGuide(museum);
+  renderFailures();
   if (P.isCurator()) toast('Curator Key on. Every room and latch is open in this browser.');
   P.onChange(() => { renderBlackBox(museum); renderWings(museum); });
   observeReveals();
@@ -173,6 +174,36 @@ function wingBand(w) {
           h('span', { class: 'sign__num' }, w.escape.id),
           h('span', { class: 'sign__text' }, `Escape room: ${w.escape.title}`,
             h('small', {}, latch ? 'Solved. This wing\'s latch is open.' : w.escape.hook)))))));
+}
+
+/* ---------- Hall of Failures: object labels on a wall, grouped by year ---------- */
+
+async function renderFailures() {
+  const wall = main.querySelector('[data-failures]');
+  let items;
+  try {
+    items = await getJSON('data/failures.json');
+  } catch (err) {
+    console.error(err);
+    wall.closest('section').hidden = true;
+    return;
+  }
+  const years = [...new Set(items.map((f) => f.year))].sort((a, b) => a - b);
+  wall.replaceChildren(...years.map((year) => h('section', { class: 'failure-year reveal', 'aria-labelledby': `failures-${year}` },
+    h('h3', { class: 'failure-year__num', id: `failures-${year}` }, year),
+    h('ul', { class: 'failure-year__labels' }, items.filter((f) => f.year === year).map(failureLabel)))));
+  observeReveals(wall);
+}
+
+function failureLabel(f) {
+  const s = f.source || {};
+  return h('li', { class: 'failure' },
+    h('h4', { class: 'failure__title' }, f.title),
+    h('p', { class: 'failure__what' }, f.what),
+    h('p', { class: 'failure__lesson' }, f.lesson),
+    s.url ? h('p', { class: 'failure__source' },
+      h('a', { href: s.url, rel: 'noopener' }, s.title),
+      [s.publisher, s.year].filter(Boolean).map((x) => `, ${x}`).join('')) : null);
 }
 
 /* ---------- Audio guide ---------- */
