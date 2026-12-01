@@ -7,11 +7,13 @@ import {
 import { W1 } from './models/wing1.js';
 import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
+import { LAB } from './models/lab.js';
+import { buildGalleryCabinet, CAB } from './models/gallery.js';
 import { pedestal, vitrine, plaque, PM } from './models/pedestal.js';
 import { buildEscapeObject } from './models/escapes.js';
 import { mergeStatic } from './models/kit.js';
 
-const MODELS = { ...W1, ...W2, ...W3 };
+const MODELS = { ...W1, ...W2, ...W3, ...LAB };
 
 const G = () => new THREE.Group();
 const PI = Math.PI;
@@ -44,7 +46,8 @@ function parts() {
 export function buildModel(id, n) {
   return mergeStatic((MODELS[id] || MODELS['I.1'])(n));
 }
-/** The hall-styled pedestal alone, y = 0 to PLINTH_H. Wing I iron and brass, II walnut desk, III marble and garnet. */
+/** The hall-styled pedestal alone, y = 0 to PLINTH_H. Wing I iron and brass, II walnut desk, III marble and garnet,
+ *  4 (The Lab) dark wood and brass with amethyst panels and glowing glass corner tubes. */
 export function buildPedestal(n) {
   return pedestal(n, PLINTH_H);
 }
@@ -55,6 +58,7 @@ export function buildPedestal(n) {
  * `focus` is the local point (on the object) a camera stop should look at.
  */
 export function buildStation(room, n) {
+  if (room.id === 'II.T') return buildGallery(room, n);
   const { badgeM, discGeo, rimGeo } = parts();
   const root = G();
   root.add(buildPedestal(n), blobShadow(2.1, 2.1));
@@ -71,7 +75,25 @@ export function buildStation(room, n) {
   const badge = new THREE.Mesh(new THREE.CircleGeometry(0.075, 24), badgeM);
   badge.position.set(0.3, 0.36, PLINTH_W / 2 + 0.003); badge.visible = false;
   root.add(badge);
-  return { root, obj, badge, motion: inner.userData.motion || 'sway', focus: new THREE.Vector3(0, PLINTH_H + Math.min(hgt, 0.9) * 0.45, 0) };
+  return { root, obj, badge, motion: inner.userData.motion || 'sway', baseY: PLINTH_H, focus: new THREE.Vector3(0, PLINTH_H + Math.min(hgt, 0.9) * 0.45, 0) };
+}
+
+/**
+ * II.T Tool Gallery: a glass-fronted walnut wall cabinet (1.8 m wide, about 2.7 m to the crest, 0.5 m deep)
+ * holding eight tool emblems, with the brass plaque on its base. Origin at floor center, back at z = 0.
+ * Same return shape as buildStation; `obj` is the tools group, which lifts a little on hover.
+ */
+export function buildGallery(room = { id: 'II.T', title: 'The tool gallery', hook: '' }, n = 2) {
+  const { badgeM } = parts();
+  const { cabinet, tools } = buildGalleryCabinet(n);
+  const root = G();
+  root.add(cabinet, tools, at(blobShadow(2.4, 1.2), 0, 0, CAB.d / 2));
+  const pl = plaque(room, n); pl.position.set(0, CAB.base / 2, CAB.d + 0.045); pl.scale.setScalar(0.85);
+  root.add(pl);
+  const badge = new THREE.Mesh(new THREE.CircleGeometry(0.075, 24), badgeM);
+  badge.position.set(CAB.w / 2 - 0.2, CAB.base / 2, CAB.d + 0.035); badge.visible = false;
+  root.add(badge);
+  return { root, obj: tools, badge, motion: 'still', baseY: 0, focus: new THREE.Vector3(0, 1.25, CAB.d) };
 }
 
 /**
@@ -112,7 +134,7 @@ export function buildExhibits(scene, museum, halls) {
       sign.userData.action = action;
       list.push({
         id: room.id, title: room.title, wing: n, kind: 'room', root, obj: st.obj, badge: st.badge, hover: 0, phase: i * 1.3,
-        motion: st.motion,
+        motion: st.motion, baseY: st.baseY,
         anchor: hallToWorld(n, px, 1.75, z),
         view: { pos: hallToWorld(n, px - side * 2.4, 1.62, z + 0.35), target: hallToWorld(n, px, 1.36, z) },
         back: { pos: hallToWorld(n, -side * 0.7, 1.68, z + 3.6), target: hallToWorld(n, px, 1.35, z) },
@@ -142,8 +164,9 @@ export function buildExhibits(scene, museum, halls) {
 }
 
 /**
- * Per frame. Records need { kind: 'room'|'escape', obj, motion, phase, hover, hovered }.
- * Rooms: slow turntable ('turn') or gentle sway ('sway') plus the hover lift.
+ * Per frame. Records need { kind: 'room'|'escape', obj, motion, phase, hover, hovered } and, for rooms, baseY
+ * (from buildStation; defaults to PLINTH_H). Rooms: slow turntable ('turn') or gentle sway ('sway') plus the hover
+ * lift; the Tool Gallery ('still') only lifts its tools slightly.
  * Escapes: the wheel or dial spins ('spin'), the scales rock ('rock'); hovering speeds them up.
  */
 export function animateExhibits(list, t, dt, calm) {
@@ -156,7 +179,9 @@ export function animateExhibits(list, t, dt, calm) {
       else ex.obj.rotation.z += dt * (0.05 + ex.hover * 1.2);
       continue;
     }
-    ex.obj.position.y = PLINTH_H + (calm ? 0 : ex.hover * 0.06);
+    const baseY = ex.baseY ?? PLINTH_H;
+    if (ex.motion === 'still') { ex.obj.position.y = baseY + (calm ? 0 : ex.hover * 0.015); continue; }
+    ex.obj.position.y = baseY + (calm ? 0 : ex.hover * 0.06);
     if (calm) { ex.obj.rotation.y = 0; continue; }
     ex.obj.rotation.y = ex.motion === 'turn' ? t * 0.3 + ex.phase : Math.sin(t * 0.3 + ex.phase) * 0.42;
   }
