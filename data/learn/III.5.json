@@ -1,0 +1,270 @@
+{
+  "id": "III.5",
+  "article": {
+    "title": "What one prompt really costs",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Where a prompt goes",
+        "body": [
+          "A chatbot doesn't live in your phone. When you hit send, your prompt travels to a data center, a building packed with racks of computers.",
+          "There, chips called GPUs run the model, doing trillions of math steps to write your answer. Using a trained model this way is called inference. All that math turns electricity into heat, and the heat has to be carried away."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Your phone sends the prompt",
+            "GPUs in a data center run the model",
+            "The answer streams back",
+            "Cooling carries the heat away"
+          ]
+        }
+      },
+      {
+        "heading": "Measuring one prompt",
+        "body": [
+          "Energy is measured in watt-hours. In 2025, Google estimated that a typical Gemini text prompt uses about 0.24 watt-hours, about the same as watching TV for nine seconds.",
+          "Pictures cost much more. A 2023 study measured image models using about 2.9 watt-hours per image on average, more than ten times a text prompt.",
+          "A phone battery holds roughly 12 watt-hours, which makes a handy ruler."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "Share of one phone charge, about 12 watt-hours",
+          "bars": [
+            {
+              "label": "One text prompt (Google, 2025)",
+              "value": 0.02
+            },
+            {
+              "label": "One AI image (2023 study average)",
+              "value": 0.24
+            }
+          ]
+        }
+      },
+      {
+        "heading": "Small times billions",
+        "body": [
+          "One prompt is tiny. But people send billions of prompts a day, and every one of them runs on real machines.",
+          "Data centers used about 1.5% of the world's electricity in 2024, according to the International Energy Agency. Their use could more than double by 2030, and AI is a big reason why.",
+          "Some AI companies have signed deals for new power sources, including nuclear plants, to keep up."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "One prompt is tiny. Billions a day are not."
+        }
+      },
+      {
+        "heading": "Water for cooling",
+        "body": [
+          "Many data centers cool their chips with water that evaporates, the way sweat cools your skin. Google's estimate for one text prompt was 0.26 milliliters of water, about five drops.",
+          "A whole data center can use as much water as a small town, so where one gets built matters, especially in places with droughts.",
+          "Some newer designs pipe chilled water straight to the chips and reuse the same water in a closed loop."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "term": "data center",
+        "def": "A building full of computers that store data and run online services, including AI models."
+      },
+      {
+        "term": "GPU",
+        "def": "A chip that does many math steps at once. AI models run on thousands of them."
+      },
+      {
+        "term": "inference",
+        "def": "Using a trained model to answer a prompt, as opposed to training it."
+      },
+      {
+        "term": "watt-hour",
+        "def": "A unit of energy. A 1-watt light left on for one hour uses one watt-hour."
+      },
+      {
+        "term": "estimate",
+        "def": "A careful best guess based on measurements and stated assumptions, not an exact count."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Why the numbers don't match",
+        "body": [
+          "Every number in this room is an estimate. Bigger models and longer answers use more energy, so one company's prompt isn't the same as another's.",
+          "Companies also choose what to count. Google's figure includes idle machines kept ready for busy moments and the energy for cooling. Other studies measure only the chip. Neither is wrong, but you can only compare numbers measured the same way.",
+          "The numbers also change fast. Google said the energy for its typical prompt fell by 33 times in one year as its models and chips improved."
+        ]
+      },
+      {
+        "heading": "Training and using",
+        "body": [
+          "Before anyone can use a model, it has to be trained, which can keep thousands of chips busy for weeks or months. That cost is paid once.",
+          "Inference is paid every time someone hits send. With billions of users, the everyday cost of using AI now adds up to a big share of its total energy, which is why small choices, like fewer image retries, still count."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "z3Y-gsBKChc",
+    "title": "Why are AI data centers using so much electricity? - Sajan Saini",
+    "channel": "TED-Ed",
+    "start": 0,
+    "end": 0,
+    "minutes": 7,
+    "watchFor": [
+      "Why GPUs get hot enough to need water cooling",
+      "How sending data as light instead of through copper could save energy",
+      "The question the video ends on"
+    ],
+    "summary": "TED-Ed tours an AI data center: its power systems, its network hub and server halls full of GPUs doing trillions of math operations per second. All that work makes heat, so engineers cool chips with evaporating water, chilled-water pipes and even baths of special liquid, and they are replacing copper wires with optical fibers that waste less energy. As companies build ever-bigger models, one estimate says U.S. data centers could use as much energy as eight New York Cities by 2028. The video ends by asking how much of our resources we want to spend on smarter machines."
+  },
+  "comic": {
+    "title": "Forty tries",
+    "panels": [
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "I made forty AI images for our poster and picked the best one."
+          },
+          {
+            "who": "maya",
+            "text": "Forty. Do you know how much energy that took?"
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "One image can use more than ten times the energy of a text answer."
+          },
+          {
+            "who": "leo",
+            "text": "Really? It's just one click."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Each click runs big chips in a data center. They need power, and water to stay cool."
+          },
+          {
+            "who": "leo",
+            "text": "So forty images is about ten phone charges."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "One image isn't much. But the whole school doing this every day adds up."
+          },
+          {
+            "who": "maya",
+            "text": "So plan first, then generate. Fewer tries, same poster."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "I sketched it first. Three tries this time."
+          },
+          {
+            "who": "maya",
+            "text": "And it's better, because you knew what you wanted."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Measuring the environmental impact of AI inference",
+      "publisher": "Google Cloud Blog",
+      "url": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+      "year": 2025
+    },
+    {
+      "title": "Power Hungry Processing: Watts Driving the Cost of AI Deployment?",
+      "publisher": "Luccioni, Jernite and Strubell, arXiv",
+      "url": "https://arxiv.org/abs/2311.16863",
+      "year": 2023
+    },
+    {
+      "title": "Energy and AI",
+      "publisher": "International Energy Agency",
+      "url": "https://www.iea.org/reports/energy-and-ai",
+      "year": 2025
+    }
+  ]
+}

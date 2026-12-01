@@ -1,0 +1,155 @@
+{
+  "id": "II.1",
+  "article": {
+    "title": "How to ask a chatbot for help",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "It only knows what you type",
+        "body": [
+          "A chatbot starts every conversation knowing nothing about you. It doesn't know your grade, your class or what your teacher cares about.",
+          "So a short prompt gets a generic answer, written for nobody in particular. The fix is context: the facts it needs to aim the answer at you.",
+          "Compare \"water cycle\" with \"I'm in 7th grade with a quiz Friday. Explain the water cycle in 5 short steps, then quiz me.\" Same topic. Only the second gets help you can use."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "Vague prompt", "points": ["\"water cycle\"", "Gets a long, general article", "Pitched at no one in particular"] },
+          "right": { "title": "Strong prompt", "points": ["Says your grade and your goal", "Asks for 5 short steps and a quiz", "Fits what you actually need"] }
+        }
+      },
+      {
+        "heading": "Four things to say",
+        "body": [
+          "Strong prompts usually answer four questions. Who are you? What do you need? Which details matter? What shape should the answer take?",
+          "Details are the extras that change the answer: what your teacher stressed, a part you already get, a word you keep mixing up.",
+          "Shape means the form: five steps, a table, three practice questions, under 100 words. Naming it saves you from a wall of text."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "I'm in 9th grade biology with a quiz Friday. Explain mitosis in 5 short steps, then quiz me with 3 questions, one at a time.",
+          "response": "Step 1: The cell copies its DNA. Step 2: The copies coil up into chromosomes. Step 3: They line up in the middle. Step 4: They're pulled apart. Step 5: The cell splits in two. Ready for question 1?",
+          "note": "Who, what, details and shape, all in two sentences."
+        }
+      },
+      {
+        "heading": "Your first prompt is a draft",
+        "body": [
+          "If the answer is too hard, too long or off topic, say so. \"Explain that again for a 9th grader, with an example\" usually fixes it.",
+          "Too long? Ask for half the length. Too easy? Ask for a harder version. Wrong focus? Name the part you care about.",
+          "Prompting is a conversation. Each follow-up adds context your first prompt left out, and the answers get closer to what you need."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": ["Ask", "Read the answer", "Say what's off", "Ask again"]
+        }
+      },
+      {
+        "heading": "Keep private things out",
+        "body": [
+          "Good context is about school, not your personal life. Leave out your full name, address, passwords and anything about other people.",
+          "Many chatbots save your chats, and some use them to train future models. Write every prompt as if a stranger might read it."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Share your grade and your goal. Never your address or your passwords."
+        }
+      }
+    ],
+    "terms": [
+      { "term": "prompt", "def": "The message you type to a chatbot: your question plus any instructions." },
+      { "term": "context", "def": "Background facts that help a chatbot aim its answer, like your grade and your goal." },
+      { "term": "follow-up", "def": "A new message that tells the chatbot what to change about its last answer." }
+    ],
+    "deeper": [
+      {
+        "heading": "Why context changes the answer",
+        "body": [
+          "A chatbot writes by predicting likely next words, based on everything in the conversation so far. Your details change what's likely. \"9th grade\" makes simpler words more likely. \"5 steps\" makes a numbered list more likely.",
+          "Apps built for school use the same trick. Khan Academy's tutor, Khanmigo, starts every chat with instructions its team wrote, telling the model to act like a tutor and ask questions instead of handing over answers. Those instructions come first, so they shape everything after."
+        ]
+      },
+      {
+        "heading": "Roles help, but they aren't magic",
+        "body": [
+          "Starting with \"Act as a patient tutor\" changes the style of the answers. It doesn't give the chatbot new knowledge. A chatbot playing a science teacher can still get a fact wrong, so check anything important against your textbook or your notes.",
+          "Examples work even better than descriptions. Paste one practice question your teacher wrote and ask for five more like it. The example shows the level and style you want faster than you could describe them."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "7kBJerjnQTk",
+    "title": "Start Writing Prompts Like a Pro | Google Prompting Essentials",
+    "channel": "Grow with Google",
+    "start": 335,
+    "end": 788,
+    "minutes": 8,
+    "watchFor": [
+      "The five steps of the prompt framework",
+      "What context and references add to a prompt",
+      "Why you check the answer and try again instead of stopping at the first one"
+    ],
+    "summary": "AI experts at Google teach a five-step framework for writing prompts: give the task, add context, include references or examples, evaluate the answer, and iterate. The task can name a persona for the AI and a format for the answer. Context explains your situation and goal, and references show the kind of result you want. Then you check what comes back and refine your prompt until it does the job. The clip explains each step, then puts the framework into action on an example request."
+  },
+  "comic": {
+    "title": "Two words, twelve paragraphs",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "leo", "mood": "confused", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "World War 1." },
+          { "who": "bot", "text": "World War I was a global conflict fought from 1914 to 1918 between the Allies and the Central Powers..." }
+        ],
+        "caption": "Leo's history test is tomorrow. He types two words."
+      },
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "leo", "mood": "worried", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Twelve paragraphs? The test is only on the causes." }
+        ]
+      },
+      {
+        "scene": "phone",
+        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "confused", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "It doesn't know you. Say who you are, what you need and what shape you want." },
+          { "who": "leo", "text": "Shape? Like a list?" },
+          { "who": "maya", "text": "A list, steps, a quiz. Whatever helps you study." }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "leo", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "I'm in 10th grade history. List the four main causes of World War I, one line each. Then quiz me." },
+          { "who": "bot", "text": "Militarism, alliances, imperialism and nationalism. Question 1: which one pulled so many countries in at once?" }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "leo", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Alliances! One fight dragged in everyone's partners." },
+          { "who": "bot", "text": "Correct. Question 2 is coming up." },
+          { "who": "leo", "text": "Make the next ones harder." }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "teacher", "text": "Great answer on the alliances question, Leo." },
+          { "who": "leo", "text": "I stopped asking for everything and asked for what I needed." }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Prompting Essentials", "publisher": "Grow with Google", "url": "https://grow.google/prompting-essentials/", "year": 2024 },
+    { "title": "Prompt engineering", "publisher": "OpenAI API documentation", "url": "https://platform.openai.com/docs/guides/prompt-engineering" },
+    { "title": "Prompt engineering overview", "publisher": "Anthropic documentation", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" },
+    { "title": "How to create effective AI prompts for your learning journey", "publisher": "Khan Academy Blog", "url": "https://blog.khanacademy.org/how-to-create-effective-ai-prompts-khanmigo-kl/" }
+  ]
+}
