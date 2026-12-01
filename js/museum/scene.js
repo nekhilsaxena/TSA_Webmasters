@@ -98,6 +98,7 @@ export function signMesh(tex, w, h) {
 
 /* ---------- Renderer and lighting ---------- */
 export function createRenderer(canvas) {
+  performance.mark?.('glassbox:build');            // build-to-first-frame timing starts here
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -329,11 +330,12 @@ export function buildBuilding(scene) {
     if (n === 4) {
       // The stair hall at ground level, the landing and the Lab upstairs (stairs and walls are in halls.js)
       const piece = (w, z0, z1, y) => floorPiece(new THREE.PlaneGeometry(w, z0 - z1).translate(0, -(z0 + z1) / 2, 0), F, y);
-      building.add(piece(Hh.hw * 2, 2.8, Hh.top, 0.003), piece(Hh.hw * 2, Hh.top, Hh.landing - 0.3, FLOOR[4]), piece(Hh.lab.hw * 2, Hh.lab.z0 + 0.1, Hh.lab.z1, FLOOR[4]));
+      // Pieces that tuck under a neighbouring floor sit 4 mm below it (never at an inlay's height), so nothing z-fights
+      building.add(piece(Hh.hw * 2, 2.8, Hh.top, -0.004), piece(Hh.hw * 2, Hh.top, Hh.landing - 0.3, FLOOR[4]), Object.assign(piece(Hh.lab.hw * 2, Hh.lab.z0 + 0.1, Hh.lab.z1, FLOOR[4] - 0.004), { userData: { action: { type: 'floor' }, deepHall: 4 } }));
       continue;
     }
     const vl = VEST.z0 + 0.1 - VEST.z1;
-    building.add(floorPiece(new THREE.PlaneGeometry(VEST.hw * 2 + 0.5, vl), new THREE.Matrix4().makeTranslation(0, 0, (VEST.z0 + 0.1 + VEST.z1) / 2).premultiply(F), 0.003));
+    building.add(floorPiece(new THREE.PlaneGeometry(VEST.hw * 2 + 0.5, vl), new THREE.Matrix4().makeTranslation(0, 0, (VEST.z0 + 0.1 + VEST.z1) / 2).premultiply(F), -0.004)); // under the rotunda and hall floors
     for (const s of [-1, 1]) {
       const w = at(wallBox(0.24, 4.6, vl), s * (VEST.hw + 0.12), 2.3, (VEST.z0 + 0.1 + VEST.z1) / 2);
       g.add(w); pick.push(w);
@@ -346,10 +348,10 @@ export function buildBuilding(scene) {
     let geo;
     if (n === 2) geo = new THREE.CircleGeometry(Hh.R + 0.1, 72).translate(0, -Hh.c, 0);
     else geo = new THREE.PlaneGeometry(Hh.hw * 2, Hh.z0 - Hh.z1 + 0.6).translate(0, -(Hh.z0 + Hh.z1) / 2, 0);
-    const hf = floorPiece(geo, F, 0); building.add(hf); pick.push(hf);
+    const hf = floorPiece(geo, F, 0); hf.userData.deepHall = n; building.add(hf); pick.push(hf);   // decor.js hides it where it can't be seen
     if (n === 3) {
-      const apse = floorPiece(new THREE.CircleGeometry(Hh.apseR, 40, 0, Math.PI).translate(0, -Hh.z1, 0), F);
-      building.add(apse);
+      const apse = floorPiece(new THREE.CircleGeometry(Hh.apseR, 40, 0, Math.PI).translate(0, -Hh.z1, 0), F, -0.004);
+      apse.userData.deepHall = n; building.add(apse);
     }
   }
   scene.add(building);

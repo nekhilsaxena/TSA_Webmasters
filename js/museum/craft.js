@@ -101,6 +101,7 @@ export const booksTex = once(() => tex(512, 384, (g, w, h) => {
 }, { repeat: true }));
 
 /* ---------- Materials (shared through scene.js's cache) ---------- */
+const inlays = new Map();
 export const MAT = {
   gold: () => mat('gilt', { color: GOLD, metalness: 1, roughness: 0.28 }),
   goldDS: () => mat('giltDS', { color: GOLD, metalness: 1, roughness: 0.28, side: THREE.DoubleSide }),
@@ -118,6 +119,8 @@ export const MAT = {
   damask: (n) => mat('damask' + n, { color: '#FFFFFF', map: damask(n), roughness: 0.82 }),
   bulb: () => mat('bulb', { color: '#FFE7B5', emissive: '#FFD08A', emissiveIntensity: 4.5, roughness: 0.3 }),            // blooms
   greenGlass: () => mat('greenShade', { color: '#1F6B3A', emissive: '#2E9A52', emissiveIntensity: 1.1, roughness: 0.2, side: THREE.DoubleSide }),
+  /** A floor inlay or decal: the same material pulled toward the camera, so it never fights the floor under it. */
+  inlay: (m) => inlays.get(m) || inlays.set(m, Object.assign(m.clone(), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })).get(m),
   glow: () => mat('windowGlow', { color: '#FFF6E2', emissive: '#FFE2B0', emissiveIntensity: 2.4, roughness: 0.6 }),
 };
 
