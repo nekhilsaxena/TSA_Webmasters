@@ -15,9 +15,9 @@
     "answer": 1
   },
   "wallText": [
-    "Homework is practice. The point isn't the answers on the page. It's the thinking your brain does to get them.",
-    "In a study of almost 1,000 high school math students, those who used a regular chatbot during practice scored higher on the practice. On the test without AI, they scored about <strong>17% worse</strong> than students who never had it.",
-    "A second group used a chatbot built to give hints instead of answers. They mostly avoided that drop. Same AI, different way of helping."
+    "Homework is practice, and the thinking you do to get the answers is what you're practicing.",
+    "In a study of almost 1,000 high school math students, those who used a regular chatbot scored higher in practice, then about <strong>17% worse</strong> on the test without AI.",
+    "A group whose chatbot gave hints instead of answers mostly avoided that drop."
   ],
   "widget": {
     "type": "story",
@@ -100,11 +100,11 @@
       "\"Write the answers so my teacher can't tell.\""
     ],
     "answer": 1,
-    "why": "A hint leaves the thinking to you. That thinking is what you'll need on the test, when the chatbot isn't there."
+    "why": "A hint leaves the thinking to you, and you'll need that thinking on the test."
   },
   "card": {
     "title": "Tutor mode",
-    "back": "Ask for hints, questions and feedback, not finished answers. If the AI does the practice, the AI gets the practice."
+    "back": "Ask for hints and feedback instead of finished answers, or the AI gets all the practice."
   },
   "sources": [
     { "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics", "publisher": "Bastani et al., PNAS", "url": "https://doi.org/10.1073/pnas.2422633122", "year": 2025 },

@@ -16,14 +16,14 @@
     "answer": 1
   },
   "wallText": [
-    "When a chatbot invents a fact, experts call it a <em>hallucination</em>. The chatbot isn't lying. It's doing what it always does: writing words that sound right.",
-    "Sources are the danger zone. A book title, an author and a page number follow a pattern the model knows well, so it can fill in that pattern with details that don't exist. In 2023, two New York lawyers were fined after they filed court papers citing cases ChatGPT had invented.",
-    "Researchers think part of the problem is how models are tested. A guess sometimes scores points, and \"I don't know\" never does."
+    "Chatbots write what sounds right, so they sometimes invent facts. These are called <em>hallucinations</em>.",
+    "Sources are the riskiest: a title, author and page number form a pattern the model can fill with fake details. In 2023, two New York lawyers were fined for citing cases ChatGPT made up.",
+    "Researchers blame testing in part: a guess can score points, and \"I don't know\" never does."
   ],
   "widget": {
     "type": "casefile",
     "config": {
-      "task": "A student asked a chatbot for help with a history report. Open each answer and flag every one that's made up. (We wrote these examples for the exhibit.)",
+      "task": "Flag every made-up answer a chatbot gave for a history report (we wrote these examples for the exhibit).",
       "flagLabel": "Made up",
       "items": [
         {
@@ -41,7 +41,7 @@
           "body": "Pratt, Ellery. Ice and Iron: The Lost Logbook of the Titanic. Harvard University Press, 2016, page 212.",
           "meta": "Suggested by the chatbot",
           "flag": true,
-          "why": "Made up for this exhibit, just like a chatbot would. A real publisher and a page number make it feel solid. A library search finds nothing."
+          "why": "Made up for this exhibit. A real publisher and a page number make it feel solid, but a library search finds nothing."
         },
         {
           "id": "c",
@@ -74,7 +74,7 @@
           "body": "\"Titanic's Missing Lifeboat Found off Nova Scotia.\" The Boston Globe, March 3, 2018.",
           "meta": "Suggested by the chatbot",
           "flag": true,
-          "why": "Made up for this exhibit. A real newspaper name and an exact date make a fake headline look checked. Search the paper's archive before you cite it."
+          "why": "Made up for this exhibit. A real newspaper name and an exact date make a fake headline look checked."
         },
         {
           "id": "g",
@@ -96,11 +96,11 @@
       "Change a few words so it isn't a quote anymore"
     ],
     "answer": 1,
-    "why": "Details like page numbers are easy to invent. Asking the chatbot doesn't help either, because its \"Yes, I'm sure\" can be made up too."
+    "why": "Page numbers are easy to invent, and the chatbot's \"Yes, I'm sure\" can be made up too."
   },
   "card": {
     "title": "Hallucination",
-    "back": "Chatbots can state invented facts in the same confident voice as true ones. Check names, numbers, quotes and sources before you use them."
+    "back": "Chatbots state invented facts as confidently as true ones, so check names, numbers, quotes and sources."
   },
   "sources": [
     {
