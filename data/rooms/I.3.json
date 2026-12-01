@@ -37,7 +37,7 @@
       ],
       "threshold": 0,
       "labels": { "on": "Cat", "off": "Not a cat" },
-      "goal": { "knob": "w3", "min": -3, "max": -2.5 }
+      "goal": { "knob": "w3", "min": -3, "max": -2, "fires": false }
     }
   },
   "check": {
