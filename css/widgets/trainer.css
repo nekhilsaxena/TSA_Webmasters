@@ -156,3 +156,6 @@
 @media (max-width: 720px), (pointer: coarse) {
   .trainer-add { min-height: 3rem; }
 }
+@media (max-width: 720px), (pointer: coarse) {
+  .trainer-name { min-height: 2.75rem; font-size: max(1rem, 16px); }
+}
