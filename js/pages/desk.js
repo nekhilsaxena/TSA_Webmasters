@@ -1,0 +1,81 @@
+// Visitor Desk: gathers every room's sources (plus the Hall of Failures) and prints the copyright checklist.
+import { h, getJSON } from '../shell.js';
+
+const list = document.getElementById('sources-list');
+
+/* ---------- Print one section at a time ---------- */
+document.querySelectorAll('[data-print]').forEach((btn) => btn.addEventListener('click', () => {
+  document.body.dataset.printing = btn.dataset.print;
+  window.print();
+}));
+window.addEventListener('afterprint', () => { delete document.body.dataset.printing; });
+
+/* ---------- Sources ---------- */
+loadSources().catch((err) => {
+  console.error(err);
+  list.replaceChildren(h('p', { class: 'notice' }, "The source list didn't load. Each room still lists its own sources at the bottom of its page."));
+});
+
+const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim().toLowerCase().replace(/\/+$/, '');
+
+async function loadSources() {
+  const museum = await getJSON('data/museum.json');
+  const rooms = museum.wings.flatMap((w) => [...w.rooms, { ...w.escape }].map((r) => ({ ...r, wing: w })));
+  const [files, failures] = await Promise.all([
+    Promise.allSettled(rooms.map((r) => getJSON(`data/rooms/${r.id}.json`))),
+    getJSON('data/failures.json').catch(() => []),
+  ]);
+
+  // First pass: where does each source appear? It is listed under its first room only.
+  const seen = new Map(); // key -> [room ids]
+  const byRoom = new Map(); // id -> [sources first cited here]
+  files.forEach((res, i) => {
+    if (res.status !== 'fulfilled') return;
+    const id = rooms[i].id;
+    const own = [];
+    for (const s of res.value.sources || []) {
+      const k = keyOf(s);
+      if (!k) continue;
+      if (seen.has(k)) { if (!seen.get(k).includes(id)) seen.get(k).push(id); continue; }
+      seen.set(k, [id]);
+      own.push(s);
+    }
+    byRoom.set(id, own);
+  });
+
+  const wings = museum.wings.map((w) => {
+    const items = [...w.rooms, w.escape].filter((r) => byRoom.get(r.id)?.length);
+    if (!items.length) return null;
+    return h('section', { class: 'desk-wing', 'data-wing': w.n },
+      h('h3', { class: 'desk-wing__name' }, `Wing ${w.numeral}: ${w.name}`),
+      items.map((r) => h('div', { class: 'desk-room' },
+        h('p', { class: 'desk-room__name' },
+          h('a', { href: `room.html?id=${r.id}` }, h('span', { class: 'desk-room__id' }, r.id), ` ${r.title}`)),
+        h('ul', { class: 'desk-refs', role: 'list' }, byRoom.get(r.id).map((s) => ref(s, seen.get(keyOf(s)).slice(1)))))));
+  }).filter(Boolean);
+
+  const fails = (Array.isArray(failures) ? failures : []).filter((f) => f.source);
+  const hall = fails.length ? h('section', { class: 'desk-wing desk-wing--hall' },
+    h('h3', { class: 'desk-wing__name' }, 'Hall of Failures'),
+    h('ul', { class: 'desk-refs', role: 'list' }, fails.map((f) => ref(f.source, [], `${f.year ? `${f.year}, ` : ''}${f.title}`)))) : null;
+
+  const total = seen.size + fails.length;
+  list.replaceChildren(
+    h('p', { class: 'desk-count' }, `${total} sources across ${byRoom.size} rooms${fails.length ? ' and the Hall of Failures' : ''}.`),
+    ...wings, hall);
+}
+
+function ref(s, alsoIn, context) {
+  const src = typeof s === 'string' ? { title: s } : s;
+  const title = src.url
+    ? h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.url)
+    : h('span', {}, src.title);
+  const meta = [src.publisher, src.year].filter(Boolean).join(', ');
+  return h('li', { class: 'desk-ref' },
+    h('p', { class: 'desk-ref__title' }, title),
+    meta ? h('p', { class: 'desk-ref__meta' }, meta) : null,
+    context ? h('p', { class: 'desk-ref__meta' }, `For: ${context}`) : null,
+    alsoIn.length ? h('p', { class: 'desk-ref__also' }, `Also used in ${andList(alsoIn)}`) : null);
+}
+
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);

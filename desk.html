@@ -10,17 +10,193 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/pages/desk.css">
   <script type="module" src="js/shell.js"></script>
 </head>
 <body data-page="desk">
   <header data-shell></header>
   <main id="main">
-    <section class="wrap section">
-      <h1 class="headline">This gallery opens soon.</h1>
-      <p class="lede" style="margin-top:1rem">The exhibits are being installed. Start in the lobby.</p>
-      <p style="margin-top:2rem"><a class="btn" href="index.html">Go to the lobby</a></p>
+
+    <section class="wrap desk-top">
+      <div class="desk-top__intro">
+        <h1 class="headline">Visitor Desk</h1>
+        <p class="lede">Where the facts come from, what we have permission to use, and how this museum was made.</p>
+      </div>
+      <nav class="desk-directory" aria-label="Visitor Desk">
+        <p class="desk-directory__head">Directory</p>
+        <ul>
+          <li><a href="#sources"><span class="desk-directory__name">Sources</span><span class="desk-directory__note">Every reference, room by room</span></a></li>
+          <li><a href="#permissions"><span class="desk-directory__name">Permissions</span><span class="desk-directory__note">Fonts, code, services, renders</span></a></li>
+          <li><a href="#copyright"><span class="desk-directory__name">Copyright checklist</span><span class="desk-directory__note">What we checked, ready to print</span></a></li>
+          <li><a href="#ai"><span class="desk-directory__name">AI reflection</span><span class="desk-directory__note">How AI helped build Glassbox</span></a></li>
+        </ul>
+      </nav>
     </section>
+
+    <!-- Sources: filled in by js/pages/desk.js from every room file -->
+    <section class="wrap desk-section" id="sources" aria-labelledby="sources-h">
+      <header class="desk-section__head">
+        <h2 class="subhead" id="sources-h">Sources</h2>
+        <p class="desk-section__note">Each room lists its sources at the bottom of the page. Here they are all together, grouped by wing and room. A source used in more than one room appears once, with the other rooms named.</p>
+      </header>
+      <div class="desk-section__body" id="sources-list">
+        <p class="small">Gathering sources from every room…</p>
+      </div>
+    </section>
+
+    <section class="wrap desk-section" id="permissions" aria-labelledby="permissions-h">
+      <header class="desk-section__head">
+        <h2 class="subhead" id="permissions-h">Permissions</h2>
+        <p class="desk-section__note">Everything Glassbox uses that we didn't make ourselves, and the license that lets us use it.</p>
+      </header>
+      <div class="desk-section__body">
+        <table class="desk-table">
+          <caption class="visually-hidden">Assets and services used in Glassbox and their licenses</caption>
+          <thead>
+            <tr><th scope="col">What</th><th scope="col">Used for</th><th scope="col">License or terms</th><th scope="col">From</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Libre Caslon Text</th>
+              <td>Typeface for wall text and headlines</td>
+              <td>SIL Open Font License 1.1</td>
+              <td><a href="https://fonts.google.com/specimen/Libre+Caslon+Text" target="_blank" rel="noopener">Google Fonts</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Schibsted Grotesk</th>
+              <td>Typeface for signs, buttons and labels</td>
+              <td>SIL Open Font License 1.1</td>
+              <td><a href="https://fonts.google.com/specimen/Schibsted+Grotesk" target="_blank" rel="noopener">Google Fonts</a></td>
+            </tr>
+            <tr>
+              <th scope="row">@supabase/supabase-js</th>
+              <td>The one code library, used only for field trips</td>
+              <td>MIT License</td>
+              <td><a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener">GitHub</a>, loaded from jsDelivr</td>
+            </tr>
+            <tr>
+              <th scope="row">Supabase</th>
+              <td>Database and sign-in for field trips</td>
+              <td>Hosting service, used under its terms of service</td>
+              <td><a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Vercel</th>
+              <td>Hosting the website</td>
+              <td>Hosting service, used under its terms of service</td>
+              <td><a href="https://vercel.com" target="_blank" rel="noopener">vercel.com</a></td>
+            </tr>
+            <tr>
+              <th scope="row">3D renders</th>
+              <td>Room backgrounds, objects, cards and the map</td>
+              <td>Original work. Made in Blender, which is GPL software; the images we render with it belong to the team.</td>
+              <td>Made by the team</td>
+            </tr>
+            <tr>
+              <th scope="row">Photographs</th>
+              <td>None</td>
+              <td>No stock photos are used anywhere on the site.</td>
+              <td>Not applicable</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap desk-section" id="copyright" aria-labelledby="copyright-h">
+      <header class="desk-section__head">
+        <h2 class="subhead" id="copyright-h">Copyright checklist</h2>
+        <p class="desk-section__note">What we checked before opening the museum.</p>
+        <button class="btn btn--small desk-print" type="button" data-print="copyright">Print this checklist</button>
+      </header>
+      <div class="desk-section__body">
+        <div class="desk-checklist">
+          <p class="desk-checklist__title">Glassbox copyright checklist</p>
+          <ul class="desk-check" role="list">
+            <li>
+              <span class="desk-check__box" aria-hidden="true"></span>
+              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Fonts are licensed for this use.</p>
+                <p class="desk-check__how">Libre Caslon Text and Schibsted Grotesk are both under the SIL Open Font License and served by Google Fonts.</p></div>
+            </li>
+            <li>
+              <span class="desk-check__box" aria-hidden="true"></span>
+              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Every fact has a source.</p>
+                <p class="desk-check__how">Each room lists its sources, and all of them are gathered under Sources on this page.</p></div>
+            </li>
+            <li>
+              <span class="desk-check__box" aria-hidden="true"></span>
+              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>The 3D renders are original.</p>
+                <p class="desk-check__how">Every room, object, card and map image was made by the team in Blender.</p></div>
+            </li>
+            <li>
+              <span class="desk-check__box" aria-hidden="true"></span>
+              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>No copyrighted images.</p>
+                <p class="desk-check__how">The site uses no stock photos and no images taken from other websites.</p></div>
+            </li>
+            <li>
+              <span class="desk-check__box" aria-hidden="true"></span>
+              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Made-up examples are labeled.</p>
+                <p class="desk-check__how">The fictional chats, posts, citations and people inside the exhibits are marked as made up.</p></div>
+            </li>
+            <li>
+              <span class="desk-check__box" aria-hidden="true"></span>
+              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>The text was written for Glassbox.</p>
+                <p class="desk-check__how">The wall text, questions and exhibits were written for this museum, with AI help recorded in the AI reflection below, and reviewed and edited by the team.</p></div>
+            </li>
+          </ul>
+          <div class="desk-signoff">
+            <p><span class="desk-signoff__line"></span><span>Checked by</span></p>
+            <p><span class="desk-signoff__line"></span><span>Date</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap desk-section" id="ai" aria-labelledby="ai-h">
+      <header class="desk-section__head">
+        <h2 class="subhead" id="ai-h">AI reflection</h2>
+        <p class="desk-section__note">A museum about AI should say how AI was used to build it. First the record, then the team's own reflection.</p>
+      </header>
+      <div class="desk-section__body">
+        <h3 class="desk-h3">How AI was used</h3>
+        <p class="desk-prose">We used Claude, an AI model made by Anthropic. It worked under the team's direction: the team decided what to build, and Claude did much of the building.</p>
+        <dl class="desk-record">
+          <div><dt>Code</dt><dd>Claude wrote most of the site's HTML, CSS and JavaScript.</dd></div>
+          <div><dt>Rooms</dt><dd>Claude wrote the first drafts of the rooms: wall text, questions and exhibit content.</dd></div>
+          <div><dt>Renders</dt><dd>Claude wrote the Blender scripts that build and light the 3D scenes. The images themselves are rendered in Blender.</dd></div>
+          <div><dt>The team</dt><dd>Directed the work, then reviewed, tested and edited everything Claude produced before it went into the museum.</dd></div>
+        </dl>
+
+        <h3 class="desk-h3">In our own words</h3>
+        <p class="desk-prose">The team answers each of these in its own words, without AI.</p>
+        <ol class="desk-prompts">
+          <li>
+            <p class="desk-prompts__q">What did we decide ourselves?</p>
+            <!-- Team: replace the placeholder below with your own answer. -->
+            <div class="desk-answer" data-empty>
+              <p>Not answered yet. To be written by the team.</p>
+            </div>
+          </li>
+          <li>
+            <p class="desk-prompts__q">What did we change after reviewing the AI's work?</p>
+            <!-- Team: replace the placeholder below with your own answer. -->
+            <div class="desk-answer" data-empty>
+              <p>Not answered yet. To be written by the team.</p>
+            </div>
+          </li>
+          <li>
+            <p class="desk-prompts__q">What did we learn?</p>
+            <!-- Team: replace the placeholder below with your own answer. -->
+            <div class="desk-answer" data-empty>
+              <p>Not answered yet. To be written by the team.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
   </main>
   <footer data-shell></footer>
+  <script type="module" src="js/pages/desk.js"></script>
 </body>
 </html>
