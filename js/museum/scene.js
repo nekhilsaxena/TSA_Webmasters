@@ -103,20 +103,40 @@ export function createRenderer(canvas) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;               // lighting.js turns it off on the low tier
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.info.autoReset = false;                 // blur.js resets once per frame, so info counts the whole frame
   return renderer;
+}
+
+/** A warm palace interior for reflections and ambient light: dark walnut and stone walls,
+ *  a bright skylight overhead and a few warm windows, so polished floors and gilt pick up warm highlights. */
+function warmRoom() {
+  const s = new THREE.Scene();
+  const basic = (hex, k = 1, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side });
+  const room = new THREE.Mesh(new THREE.BoxGeometry(24, 14, 24), basic('#4A3A2A', 1, THREE.BackSide));
+  room.position.y = 5; s.add(room);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), basic('#6B5640'));
+  floor.position.y = -1.9; s.add(floor);
+  const sky = new THREE.Mesh(new THREE.CircleGeometry(3.2, 32).rotateX(Math.PI / 2), basic('#FFF0D8', 9));
+  sky.position.y = 11.8; s.add(sky);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 9, 32).rotateX(Math.PI / 2), basic('#7A6248', 1.2));
+  ring.position.y = 11.85; s.add(ring);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2, win = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 4.2), basic(i % 2 ? '#FFD9A6' : '#FFE8C6', 2.6));
+    win.position.set(Math.sin(a) * 11.8, 6.5, Math.cos(a) * 11.8); win.lookAt(0, 6.5, 0); s.add(win);
+  }
+  return s;
 }
 
 export function createScene(renderer) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#E8DFCF');
+  scene.background = new THREE.Color('#2E241B');
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.75;
+  scene.environment = pmrem.fromScene(warmRoom(), 0.035).texture;
+  scene.environmentIntensity = 0.42;                // fill only; lighting.js adds the key, spots and lamps
   pmrem.dispose();
-  scene.add(new THREE.HemisphereLight('#FFF2DD', '#8C7A62', 1.2));
-  const sun = new THREE.DirectionalLight('#FFE8C4', 1.15);
-  sun.position.set(1.5, 14, 2.5); // light from the oculus and skylights: mostly overhead
-  scene.add(sun);
+  scene.add(new THREE.HemisphereLight('#FFE7C7', '#3B2C1E', 0.42));
   return scene;
 }
 
@@ -168,25 +188,50 @@ function floorTexture() {
   t.anisotropy = 8;
   return t;
 }
-let ashlar;
+let ashlar, ashlarRough;
 function ashlarTexture() {
-  // 2 m square of warm limestone: 0.5 m courses, 1 m blocks, offset each course
+  // 2 m square of warm limestone: 0.5 m courses, 1 m blocks, offset each course; each block its own tint
   ashlar ??= canvasTexture(512, 512, (g, w) => {
     const r = rand(5);
-    g.fillStyle = '#E7DCC6'; g.fillRect(0, 0, w, w);
+    g.fillStyle = '#CDB993'; g.fillRect(0, 0, w, w);
     const ch = w / 4;
     for (let row = 0; row < 4; row++) for (let col = -1; col < 2; col++) {
       const x = col * (w / 2) + (row % 2) * (w / 4), y = row * ch;
-      const v = Math.floor(r() * 14) - 7;
-      g.fillStyle = `rgb(${231 + v},${220 + v},${198 + v})`; g.fillRect(x + 1, y + 1, w / 2 - 2, ch - 2);
+      const v = Math.floor(r() * 26) - 13, warm = Math.floor(r() * 10);
+      g.fillStyle = `rgb(${214 + v + warm},${196 + v},${164 + v - warm})`; g.fillRect(x + 1, y + 1, w / 2 - 2, ch - 2);
+      // soft mottling and a darker lower edge on each block
+      for (let k = 0; k < 6; k++) {
+        const cx = x + r() * (w / 2), cy = y + r() * ch, rad = 18 + r() * 50;
+        const grd = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        grd.addColorStop(0, r() < 0.5 ? 'rgba(120,96,64,0.10)' : 'rgba(255,240,210,0.08)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grd; g.fillRect(x, y, w / 2, ch);
+      }
+      const edge = g.createLinearGradient(0, y + ch * 0.6, 0, y + ch);
+      edge.addColorStop(0, 'rgba(70,52,30,0)'); edge.addColorStop(1, 'rgba(70,52,30,0.12)');
+      g.fillStyle = edge; g.fillRect(x + 1, y + 1, w / 2 - 2, ch - 2);
     }
-    for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(150,130,100,${r() * 0.06})`; g.fillRect(r() * w, r() * w, 1 + r() * 4, 1 + r() * 4); }
-    g.fillStyle = 'rgba(120,104,82,0.4)';
-    for (let row = 0; row <= 4; row++) g.fillRect(0, row * ch - 1, w, 2);
-    for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) g.fillRect(col * (w / 2) + (row % 2) * (w / 4) - 1, row * ch, 2, ch);
+    for (let i = 0; i < 1400; i++) { g.fillStyle = r() < 0.7 ? `rgba(110,88,60,${r() * 0.12})` : `rgba(255,246,226,${r() * 0.12})`; g.fillRect(r() * w, r() * w, 1 + r() * 3, 1 + r() * 3); }
+    g.fillStyle = 'rgba(92,74,52,0.55)';
+    for (let row = 0; row <= 4; row++) g.fillRect(0, row * ch - 1.5, w, 3);
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) g.fillRect(col * (w / 2) + (row % 2) * (w / 4) - 1.5, row * ch, 3, ch);
   });
   ashlar.wrapS = ashlar.wrapT = THREE.RepeatWrapping;
   return ashlar;
+}
+function ashlarRoughness() {
+  // Honed block faces with rougher patches, mortar joints fully rough (green channel is read)
+  ashlarRough ??= canvasTexture(256, 256, (g, w) => {
+    const r = rand(9);
+    g.fillStyle = 'rgb(200,200,200)'; g.fillRect(0, 0, w, w);
+    for (let i = 0; i < 90; i++) { const v = 150 + Math.floor(r() * 105); g.fillStyle = `rgba(${v},${v},${v},0.35)`; g.beginPath(); g.arc(r() * w, r() * w, 4 + r() * 22, 0, Math.PI * 2); g.fill(); }
+    const ch = w / 4;
+    g.fillStyle = 'rgb(255,255,255)';
+    for (let row = 0; row <= 4; row++) g.fillRect(0, row * ch - 1, w, 2);
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) g.fillRect(col * (w / 2) + (row % 2) * (w / 4) - 1, row * ch, 2, ch);
+  });
+  ashlarRough.colorSpace = THREE.NoColorSpace;
+  ashlarRough.wrapS = ashlarRough.wrapT = THREE.RepeatWrapping;
+  return ashlarRough;
 }
 /** Rescale a box's UVs so a texture repeats every `tile` meters on every face. */
 export function meterUV(geo, w, h, d, tile = 2) {
@@ -195,7 +240,7 @@ export function meterUV(geo, w, h, d, tile = 2) {
   for (let i = 0; i < uv.count; i++) { const f = dims[Math.floor(i / 4)]; uv.setXY(i, (uv.getX(i) * f[0]) / tile, (uv.getY(i) * f[1]) / tile); }
   return geo;
 }
-export function stoneM() { return mat('stoneWall', { color: '#FFFFFF', map: ashlarTexture(), roughness: 0.82 }); }
+export function stoneM() { return mat('stoneWall', { color: '#FFFFFF', map: ashlarTexture(), roughnessMap: ashlarRoughness(), roughness: 0.95, envMapIntensity: 0.6 }); }
 
 /* ---------- The building ---------- */
 function blobTexture() {
@@ -219,7 +264,7 @@ export function blobShadow(w, d) {
 
 /** Wall segment: a box in warm ashlar stone. */
 function wallBox(w, h, d) { return new THREE.Mesh(meterUV(new THREE.BoxGeometry(w, h, d), w, h, d), stoneM()); }
-const stoneDS = () => mat('stoneWallDS', { color: '#FFFFFF', map: ashlarTexture(), roughness: 0.82, side: THREE.DoubleSide });
+const stoneDS = () => mat('stoneWallDS', { color: '#FFFFFF', map: ashlarTexture(), roughnessMap: ashlarRoughness(), roughness: 0.95, side: THREE.DoubleSide });
 /** A wall `hw` wide either side of x = 0 and `h` tall, with a round-arched doorway (half width dw) cut through it. */
 export function archWall(hw, h, depth, dw = DOOR_W, spring = DOOR_H) {
   const s = new THREE.Shape();
@@ -236,7 +281,7 @@ function floorPiece(geo, matrix, y = 0) {
   geo.rotateX(-Math.PI / 2).applyMatrix4(matrix).translate(0, y, 0);
   const p = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 3, -p.getZ(i) / 3);
-  floorM ??= new THREE.MeshStandardMaterial({ map: floorTexture(), roughness: 0.16, metalness: 0, envMapIntensity: 1.15 });
+  floorM ??= new THREE.MeshStandardMaterial({ map: floorTexture(), roughness: 0.13, metalness: 0, envMapIntensity: 1.25 }); // polished: lighting.js gives it its own env strength
   const m = new THREE.Mesh(geo, floorM);
   m.userData.action = { type: 'floor' };
   return m;
