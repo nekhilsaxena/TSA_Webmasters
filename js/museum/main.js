@@ -6,7 +6,8 @@ import { createRenderer, createScene, buildBuilding, buildDesk, setPortalProgres
 import { buildBlackBox } from './blackbox.js';
 import { buildExhibits, animateExhibits } from './exhibits.js';
 import { createNav, SPOTS, zoneOf } from './nav.js'; // [nav] guided stops
-import { zoneAt } from './walkmap.js'; // [walk] cheap zone check for the render loop
+import { zoneAt, groundY } from './walkmap.js'; // [walk] cheap zone check for the render loop, floor height for picks
+const FLOOR_HIT = { type: 'floor' }; // [walk]
 import { createBlur } from './blur.js'; // [nav] glide motion blur
 import { createHUD } from './hud.js';
 import { buildDecor, showZone } from './decor.js';
@@ -153,6 +154,8 @@ async function boot() {
     for (const hit of hits) {
       let o = hit.object;
       while (o && !o.userData.action) o = o.parent;
+      // [walk] a flat decal lying on the floor (the Black Box's soft shadow) counts as floor, not as its owner
+      if (o?.userData.action?.type !== 'floor' && hit.point.y - groundY(hit.point.x, hit.point.z) < 0.03) return { action: FLOOR_HIT, point: hit.point, dist: hit.distance };
       return { action: o?.userData.action || null, point: hit.point, dist: hit.distance }; // [walk] dist bounds the floor search
     }
     return { action: null, dist: 60 };
