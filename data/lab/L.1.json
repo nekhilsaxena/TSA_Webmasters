@@ -24,6 +24,7 @@
       "station": "L.1",
       "task": "Name two things, show the model a few examples of each, then train it and test it on something new.",
       "classes": [{ "name": "Thumbs up" }, { "name": "Thumbs down" }],
+      "drawClasses": [{ "name": "Sun" }, { "name": "Moon" }, { "name": "Star" }],
       "maxClasses": 3,
       "minExamples": 5,
       "testTarget": 5
