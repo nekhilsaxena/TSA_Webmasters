@@ -3,7 +3,6 @@
   "wing": 3,
   "type": "escape",
   "title": "The Hearing",
-  "render": "img/rooms/III.E.webp",
   "hook": "An AI decision is on trial. You hold the evidence.",
   "wallText": [
     "Maria, an 8th grader, got a zero because an AI detector scored her history essay \"98% AI-written.\" She says she wrote every word. (Maria is made up. Cases like hers are real.)",
@@ -20,12 +19,55 @@
           "task": "Flag every piece of evidence that can't show who wrote the essay.",
           "flagLabel": "Weak evidence",
           "items": [
-            { "id": "a", "kind": "text", "title": "Detector report", "body": "\"98% likely AI-written.\"", "meta": "From an online AI detector", "flag": true, "why": "Detectors guess, and they guess wrong. OpenAI shut down its own detector in 2023: it caught only 26% of AI writing and wrongly flagged 9% of human writing." },
-            { "id": "b", "kind": "text", "title": "Version history", "body": "The essay's document history shows it written over four days, with hundreds of small edits, deletions and rewrites.", "flag": false, "why": "Strong evidence. You can watch the essay being built, mistakes and all." },
-            { "id": "c", "kind": "quote", "title": "A teacher's hunch", "body": "\"She used words like 'moreover' and 'crucial.' That sounds like a chatbot.\"", "flag": true, "why": "Plenty of people write that way, especially students who study vocabulary lists. Style alone proves nothing." },
-            { "id": "d", "kind": "image", "title": "Handwritten outline", "body": "A page of notes and arrows in Maria's handwriting, dated the Monday the essay was assigned.", "flag": false, "why": "Strong evidence. It shows her planning the essay before the draft existed." },
-            { "id": "e", "kind": "text", "title": "Second detector", "body": "A different AI detector scores the same essay \"12% likely AI-written.\"", "flag": true, "why": "Two detectors, two very different answers. That's a sign the tools can't be trusted to decide." },
-            { "id": "f", "kind": "text", "title": "Teacher's interview notes", "body": "\"Maria explained every argument in her own words and told me why she cut her third paragraph.\"", "flag": false, "why": "Strong evidence. Explaining your thinking is hard to fake." }
+            {
+              "id": "a",
+              "kind": "text",
+              "title": "Detector report",
+              "body": "\"98% likely AI-written.\"",
+              "meta": "From an online AI detector",
+              "flag": true,
+              "why": "Detectors guess, and they guess wrong. OpenAI shut down its own detector in 2023: it caught only 26% of AI writing and wrongly flagged 9% of human writing."
+            },
+            {
+              "id": "b",
+              "kind": "text",
+              "title": "Version history",
+              "body": "The essay's document history shows it written over four days, with hundreds of small edits, deletions and rewrites.",
+              "flag": false,
+              "why": "Strong evidence. You can watch the essay being built, mistakes and all."
+            },
+            {
+              "id": "c",
+              "kind": "quote",
+              "title": "A teacher's hunch",
+              "body": "\"She used words like 'moreover' and 'crucial.' That sounds like a chatbot.\"",
+              "flag": true,
+              "why": "Plenty of people write that way, especially students who study vocabulary lists. Style alone proves nothing."
+            },
+            {
+              "id": "d",
+              "kind": "image",
+              "title": "Handwritten outline",
+              "body": "A page of notes and arrows in Maria's handwriting, dated the Monday the essay was assigned.",
+              "flag": false,
+              "why": "Strong evidence. It shows her planning the essay before the draft existed."
+            },
+            {
+              "id": "e",
+              "kind": "text",
+              "title": "Second detector",
+              "body": "A different AI detector scores the same essay \"12% likely AI-written.\"",
+              "flag": true,
+              "why": "Two detectors, two very different answers. That's a sign the tools can't be trusted to decide."
+            },
+            {
+              "id": "f",
+              "kind": "text",
+              "title": "Teacher's interview notes",
+              "body": "\"Maria explained every argument in her own words and told me why she cut her third paragraph.\"",
+              "flag": false,
+              "why": "Strong evidence. Explaining your thinking is hard to fake."
+            }
           ]
         }
       }
@@ -39,16 +81,52 @@
         "config": {
           "task": "Sort which jobs a machine can do and which need a person.",
           "bins": [
-            { "id": "ai", "label": "Fine for an AI tool" },
-            { "id": "human", "label": "A person must do this" }
+            {
+              "id": "ai",
+              "label": "Fine for an AI tool"
+            },
+            {
+              "id": "human",
+              "label": "A person must do this"
+            }
           ],
           "cards": [
-            { "id": "c1", "text": "Group 300 essays by topic so teachers can find them", "bin": "ai", "why": "Low stakes and easy to check. If it's wrong, nobody gets hurt." },
-            { "id": "c2", "text": "Decide that a student cheated", "bin": "human", "why": "A serious judgment about a person needs a person, real evidence and the student's side." },
-            { "id": "c3", "text": "Point out essays a teacher might want to read more closely", "bin": "ai", "why": "A flag can start a conversation, as long as a person makes the call." },
-            { "id": "c4", "text": "Give a student a zero", "bin": "human", "why": "Consequences for a student should come from someone who can be questioned and held responsible." },
-            { "id": "c5", "text": "Listen to the student explain how they wrote it", "bin": "human", "why": "Hearing someone's side is what makes a decision fair." },
-            { "id": "c6", "text": "Find spelling mistakes", "bin": "ai", "why": "Easy to check and easy to ignore if it's wrong." }
+            {
+              "id": "c1",
+              "text": "Group 300 essays by topic so teachers can find them",
+              "bin": "ai",
+              "why": "Low stakes and easy to check. If it's wrong, nobody gets hurt."
+            },
+            {
+              "id": "c2",
+              "text": "Decide that a student cheated",
+              "bin": "human",
+              "why": "A serious judgment about a person needs a person, real evidence and the student's side."
+            },
+            {
+              "id": "c3",
+              "text": "Point out essays a teacher might want to read more closely",
+              "bin": "ai",
+              "why": "A flag can start a conversation, as long as a person makes the call."
+            },
+            {
+              "id": "c4",
+              "text": "Give a student a zero",
+              "bin": "human",
+              "why": "Consequences for a student should come from someone who can be questioned and held responsible."
+            },
+            {
+              "id": "c5",
+              "text": "Listen to the student explain how they wrote it",
+              "bin": "human",
+              "why": "Hearing someone's side is what makes a decision fair."
+            },
+            {
+              "id": "c6",
+              "text": "Find spelling mistakes",
+              "bin": "ai",
+              "why": "Easy to check and easy to ignore if it's wrong."
+            }
           ]
         }
       }
@@ -66,40 +144,70 @@
               "speaker": "The principal",
               "text": "\"The detector says 98%. Isn't that enough to keep the zero?\" Everyone looks at you.",
               "choices": [
-                { "text": "\"Yes. That number is very high.\"", "to": "number" },
-                { "text": "\"Not by itself. What other evidence do we have?\"", "to": "evidence" }
+                {
+                  "text": "\"Yes. That number is very high.\"",
+                  "to": "number"
+                },
+                {
+                  "text": "\"Not by itself. What other evidence do we have?\"",
+                  "to": "evidence"
+                }
               ]
             },
             "number": {
               "speaker": "Mr. Reed, Maria's teacher",
               "text": "\"Before we decide: Maria is still learning English. Studies show these detectors flag students like her much more often.\"",
               "choices": [
-                { "text": "\"The tool is the tool. Keep the zero.\"", "to": "end-bad" },
-                { "text": "\"That matters. Let's look at the rest of the evidence.\"", "to": "evidence" }
+                {
+                  "text": "\"The tool is the tool. Keep the zero.\"",
+                  "to": "end-bad"
+                },
+                {
+                  "text": "\"That matters. Let's look at the rest of the evidence.\"",
+                  "to": "evidence"
+                }
               ]
             },
             "evidence": {
               "speaker": "The file",
               "text": "Four days of version history. A handwritten outline. A second detector that says 12%. The panel is split.",
               "choices": [
-                { "text": "Ask Maria to talk through her essay.", "to": "talk" },
-                { "text": "Average the two detector scores and decide from that.", "to": "average" }
+                {
+                  "text": "Ask Maria to talk through her essay.",
+                  "to": "talk"
+                },
+                {
+                  "text": "Average the two detector scores and decide from that.",
+                  "to": "average"
+                }
               ]
             },
             "average": {
               "speaker": "The principal",
               "text": "\"So, 55%. Sounds scientific.\" But two unreliable numbers don't add up to one reliable one.",
               "choices": [
-                { "text": "Set the numbers aside and ask Maria to explain her essay.", "to": "talk" },
-                { "text": "Call it a tie and make her rewrite it while a teacher watches.", "to": "end-mixed" }
+                {
+                  "text": "Set the numbers aside and ask Maria to explain her essay.",
+                  "to": "talk"
+                },
+                {
+                  "text": "Call it a tie and make her rewrite it while a teacher watches.",
+                  "to": "end-mixed"
+                }
               ]
             },
             "talk": {
               "speaker": "Maria",
               "text": "Maria walks through each argument, where she found her sources and why she cut a paragraph. Everything matches the version history.",
               "choices": [
-                { "text": "Restore her grade, and recommend that a detector score never be the only evidence again.", "to": "end-good" },
-                { "text": "Restore her grade, and leave the school's process as it is.", "to": "end-mixed" }
+                {
+                  "text": "Restore her grade, and recommend that a detector score never be the only evidence again.",
+                  "to": "end-good"
+                },
+                {
+                  "text": "Restore her grade, and leave the school's process as it is.",
+                  "to": "end-mixed"
+                }
               ]
             },
             "end-good": {
@@ -122,14 +230,31 @@
       }
     }
   ],
-  "lock": { "prompt": "Enter the three digits from the hearing, in order." },
+  "lock": {
+    "prompt": "Enter the three digits from the hearing, in order."
+  },
   "card": {
     "title": "Third latch",
     "back": "A detector score is a guess, so a person should decide, using real evidence and the student's side."
   },
   "sources": [
-    { "title": "New AI classifier for indicating AI-written text", "publisher": "OpenAI", "url": "https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/", "year": 2023 },
-    { "title": "GPT detectors are biased against non-native English writers", "publisher": "Liang et al., Patterns", "url": "https://arxiv.org/abs/2304.02819", "year": 2023 },
-    { "title": "AI Risk Management Framework", "publisher": "NIST", "url": "https://www.nist.gov/itl/ai-risk-management-framework", "year": 2023 }
+    {
+      "title": "New AI classifier for indicating AI-written text",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/",
+      "year": 2023
+    },
+    {
+      "title": "GPT detectors are biased against non-native English writers",
+      "publisher": "Liang et al., Patterns",
+      "url": "https://arxiv.org/abs/2304.02819",
+      "year": 2023
+    },
+    {
+      "title": "AI Risk Management Framework",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "year": 2023
+    }
   ]
 }
