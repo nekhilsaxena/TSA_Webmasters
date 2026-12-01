@@ -16,10 +16,9 @@
     "answer": 1
   },
   "wallText": [
-    "A chatbot writes one small piece at a time. These pieces are called <em>tokens</em>: a word, part of a word, or a punctuation mark.",
-    "At every step, the model scores every token it knows and turns those scores into chances. Then it picks one, adds it to the sentence, and starts over.",
-    "A setting called <strong>temperature</strong> changes how it picks. Low temperature almost always takes the top choice, so replies are safe and repetitive. High temperature gives unlikely words a real chance, so replies get creative, and sometimes strange.",
-    "Want to build one? Upstairs in the Lab, <a href=\"room.html?id=L.3\">Ghostwriter (L.3)</a> lets you train your own next-word model on any text you like."
+    "A chatbot writes one <em>token</em> at a time: a word, a word part or a punctuation mark. At each step it scores every token, turns the scores into chances and picks one.",
+    "Low <strong>temperature</strong> sticks to the top choice, so replies are safe and repetitive. High temperature gives unlikely words a chance, so replies get creative or strange.",
+    "Train your own next-word model upstairs in <a href=\"room.html?id=L.3\">Ghostwriter (L.3)</a>."
   ],
   "widget": {
     "type": "sliders",
@@ -79,11 +78,11 @@
       "Set it to exactly zero"
     ],
     "answer": 1,
-    "why": "Higher temperature gives less likely words a better chance of being picked, which is what you want for unusual ideas. For facts, lower is safer."
+    "why": "Higher temperature gives less likely words a better chance, which suits unusual ideas. For facts, lower is safer."
   },
   "card": {
     "title": "Temperature",
-    "back": "Chatbots write by picking a likely next token, over and over. Temperature decides how adventurous each pick is."
+    "back": "A chatbot picks a likely next token over and over, and temperature sets how adventurous each pick is."
   },
   "sources": [
     {

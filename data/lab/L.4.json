@@ -14,15 +14,15 @@
     "answer": 1
   },
   "wallText": [
-    "This neuron has two weights and a bias. Together they draw a line: purple on one side, gold on the other.",
-    "The loss measures how wrong it is. Each training step works out which way to nudge each number to make the loss smaller, then takes a small step that way. That is <strong>gradient descent</strong>.",
-    "The learning rate is the size of each step. Too small and it crawls. Too big and it jumps right past the answer."
+    "This neuron's two weights and bias draw a line: purple on one side, gold on the other.",
+    "The loss measures how wrong it is. Each training step nudges every number a little in the direction that shrinks the loss. That is <strong>gradient descent</strong>.",
+    "The learning rate is the size of each step. Too small and it crawls. Too big and it jumps past the answer."
   ],
   "widget": {
     "type": "perceptron",
     "config": {
       "station": "L.4",
-      "task": "Train the neuron until the line splits the colors. Then try a huge learning rate, and the opposite-corners puzzle.",
+      "task": "Train the neuron until the line splits the colors, then try a huge learning rate and the opposite-corners puzzle.",
       "preset": "easy",
       "rate": 1,
       "layersText": [
@@ -40,11 +40,11 @@
       "Nothing. Bouncing means training is finished"
     ],
     "answer": 1,
-    "why": "A learning rate that is too big makes each step overshoot the best weights, so the loss bounces. Smaller steps settle down. Picking a good learning rate is a real part of training any model."
+    "why": "A learning rate that is too big makes each step overshoot the best weights, so the loss bounces. Smaller steps settle down."
   },
   "card": {
     "title": "Gradient descent",
-    "back": "Measure the mistake, nudge every weight a little in the direction that shrinks it, repeat. Every neural network learns this way."
+    "back": "Every neural network learns by measuring its mistake and nudging each weight a little to shrink it, again and again."
   },
   "sources": [
     {

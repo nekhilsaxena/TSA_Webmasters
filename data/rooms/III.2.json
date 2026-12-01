@@ -15,20 +15,20 @@
     "answer": 3
   },
   "wallText": [
-    "Big language models learn from huge piles of text: websites, books, news, forums, code and encyclopedias. Meta trained one version of its Llama 3 model on about <strong>15 trillion tokens</strong>. A token is about three-quarters of a word.",
-    "Every bit of that text was written by someone: bloggers, reporters, students, scientists, novelists. Most of them had no idea they were teaching a model.",
-    "Many writers and artists say nobody asked them first, or paid them. Some have taken AI companies to court over it."
+    "Big language models learn from huge piles of text that people wrote: websites, books, news, forums, code and encyclopedias. Meta trained one version of Llama 3 on about <strong>15 trillion tokens</strong>, each about three-quarters of a word.",
+    "Most of those writers had no idea they were teaching a model.",
+    "Many writers and artists say nobody asked or paid them, and some have taken AI companies to court."
   ],
   "widget": {
     "type": "sliders",
     "config": {
-      "task": "Slide up the amount of training text. Stop when reading it all would take one person more than 1,000 lifetimes.",
+      "task": "Add training text until reading it all would take one person more than 1,000 lifetimes.",
       "model": "sum",
       "knobs": [
         { "id": "tokens", "label": "Training text, in trillions of tokens", "min": 0.5, "max": 20, "step": 0.5, "value": 1, "unit": "T" }
       ],
       "outputs": [
-        { "id": "years", "label": "Years for one person to read it, nonstop, day and night (estimate)", "unit": "years", "terms": [{ "knob": "tokens", "times": 6000 }], "compare": [{ "per": 80, "label": "80-year lifetimes" }] },
+        { "id": "years", "label": "Years for one person to read it nonstop (estimate)", "unit": "years", "terms": [{ "knob": "tokens", "times": 6000 }], "compare": [{ "per": 80, "label": "80-year lifetimes" }] },
         { "id": "words", "label": "Words in the training text (estimate)", "unit": "billion words", "terms": [{ "knob": "tokens", "times": 750 }] }
       ],
       "goal": { "knob": "years", "min": 80000 },
@@ -48,7 +48,7 @@
   },
   "card": {
     "title": "Borrowed words",
-    "back": "A chatbot learned from trillions of words written by millions of people. Whether they should be asked or paid is still being argued, in public and in court."
+    "back": "Chatbots learn from trillions of words by millions of writers, and whether they should be asked or paid is still being argued in court."
   },
   "sources": [
     { "title": "The Llama 3 Herd of Models", "publisher": "Meta AI, arXiv", "url": "https://arxiv.org/abs/2407.21783", "year": 2024 },
