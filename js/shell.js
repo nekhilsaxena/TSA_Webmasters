@@ -81,18 +81,25 @@ export function observeReveals(scope = document) {
 }
 
 /* ---------- Icons ---------- */
-const markSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 12.5 21 7.5M12 12.5 3 7.5M12 12.5v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/><path d="M12 12.5 3 7.5 12 2.5 21 7.5z" fill="#C56A24"/></svg>`;
+// The mark: a glass box (outline) with a solid black box inside, lit by the lamp color.
+const markSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="8" width="8" height="8" fill="currentColor"/><rect x="8" y="8" width="8" height="2.6" style="fill:var(--lamp)"/></svg>`;
 const calmSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z" fill="currentColor"/></svg>`;
 const speakSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 const menuSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
 const NAV = [
-  ['lobby', 'index.html', 'Lobby'],
-  ['wing', 'index.html#wings', 'Wings'],
+  ['museum', 'index.html', 'Museum'],
   ['passport', 'passport.html', 'Passport'],
   ['freeplay', 'freeplay.html', 'Freeplay'],
   ['join', 'join.html', 'Field trips'],
   ['desk', 'desk.html', 'Visitor Desk'],
+];
+// Pages that count as "in the museum" for the nav highlight.
+const IN_MUSEUM = ['museum', 'lobby', 'classic', 'wing', 'room'];
+const WINGS = [
+  [1, 'I', 'How It Works'],
+  [2, 'II', 'Learning With It'],
+  [3, 'III', 'Living With It'],
 ];
 
 function buildHeader(el) {
@@ -104,7 +111,7 @@ function buildHeader(el) {
       <a class="gb-mark" href="index.html">${markSVG}<span>Glassbox</span></a>
       <nav class="gb-nav" id="gb-nav" aria-label="Main">
         <ul>${NAV.map(([key, href, label]) => {
-          const current = key === page || (key === 'wing' && page === 'room') || (key === 'join' && page === 'trip');
+          const current = key === page || (key === 'museum' && IN_MUSEUM.includes(page)) || (key === 'join' && page === 'trip');
           return `<li><a href="${href}"${current ? ' aria-current="page"' : ''}>${label}</a></li>`;
         }).join('')}</ul>
       </nav>
@@ -150,18 +157,23 @@ function buildHeader(el) {
 function buildFooter(el) {
   el.className = 'gb-footer';
   el.innerHTML = `
+    <nav aria-label="Wings">
+      <ul class="gb-footer__wings">${WINGS.map(([n, numeral, name]) => `
+        <li data-wing="${n}"><a href="wing.html?w=${n}"><span class="gb-footer__wing-num" aria-hidden="true">${numeral}</span><span class="gb-footer__wing-name"><span class="visually-hidden">Wing ${numeral}: </span>${name}</span></a></li>`).join('')}
+      </ul>
+    </nav>
     <div class="wrap gb-footer__grid">
       <div>
         <a class="gb-mark" href="index.html">${markSVG}<span>Glassbox</span></a>
-        <p class="gb-footer__note" style="margin-top:1rem">A museum for opening the black box of AI. Three wings, eighteen rooms, no login needed.</p>
+        <p class="gb-footer__note">A museum for opening the black box of AI. Three wings, eighteen rooms, no login needed.</p>
       </div>
       <div>
         <h2>Visit</h2>
         <ul>
-          <li><a href="wing.html?w=1">Wing I: How It Works</a></li>
-          <li><a href="wing.html?w=2">Wing II: Learning With It</a></li>
-          <li><a href="wing.html?w=3">Wing III: Living With It</a></li>
+          <li><a href="index.html">The 3D museum</a></li>
+          <li><a href="classic.html">The museum without 3D</a></li>
           <li><a href="passport.html">Your passport</a></li>
+          <li><a href="freeplay.html">Freeplay</a></li>
           <li><a href="join.html">Join a field trip</a></li>
         </ul>
       </div>
@@ -169,7 +181,8 @@ function buildFooter(el) {
         <h2>Visitor Desk</h2>
         <ul>
           <li><a href="desk.html#sources">Sources</a></li>
-          <li><a href="desk.html#permissions">Permissions</a></li>
+          <li><a href="desk.html#permissions">Permissions and libraries</a></li>
+          <li><a href="desk.html#forms">Required forms</a></li>
           <li><a href="desk.html#copyright">Copyright checklist</a></li>
           <li><a href="desk.html#ai">AI reflection</a></li>
         </ul>
