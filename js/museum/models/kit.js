@@ -28,6 +28,8 @@ export const MX = {
   matte: (hex, r = 0.7) => mat('x-m' + hex + r, { color: hex, roughness: r }),
   glass: () => mat('x-glass', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.16, envMapIntensity: 2.6, depthWrite: false, side: THREE.DoubleSide }),
   glassFront: () => mat('x-glassF', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.2, envMapIntensity: 2.6, depthWrite: false }),
+  glassDrop: () => mat('x-drop', { color: '#4E9BE6', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.5, envMapIntensity: 2.6, depthWrite: false }),
+  halo: (hex) => mat('x-halo' + hex, { color: hex, emissive: hex, emissiveIntensity: 1, transparent: true, opacity: 0.3, depthWrite: false }),
   glow: (n) => mat('x-glow' + n, { color: C.wing[n], emissive: C.wing[n], emissiveIntensity: 0.9, roughness: 0.35 }),
   softGlow: (n) => mat('x-sglow' + n, { color: C.wing[n], emissive: C.wing[n], emissiveIntensity: 0.45, roughness: 0.4 }),
   lamp: () => mat('x-lamp', { color: '#FFE9B0', emissive: '#FFC94D', emissiveIntensity: 1.4, roughness: 0.3 }),

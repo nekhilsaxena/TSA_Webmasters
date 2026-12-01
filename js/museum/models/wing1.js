@@ -182,8 +182,10 @@ export const W1 = {
       const f = new THREE.Shape(); f.moveTo(w, h * 0.46);
       [[0.93, 0.52], [0.95, 0.6], [0.86, 0.66], [0.89, 0.74], [0.78, 0.8], [0.8, 0.9], [0.68, 0.94], [0.62, 1]].forEach(([x, y]) => f.lineTo(w * x, h * y));
       f.lineTo(w, h); f.lineTo(w, h * 0.46); return f;
-    })()), new THREE.MeshBasicMaterial({ color: C.wing[n], wireframe: true, transparent: true, opacity: 0.8 }));
+    })()), new THREE.MeshBasicMaterial({ color: C.wing[n], transparent: true, opacity: 0.45, toneMapped: false }));
     fill.position.set(-w / 2, -h / 2, 0.002); frame.add(fill);
+    const wire = new THREE.Mesh(fill.geometry, new THREE.MeshBasicMaterial({ color: '#BFF5DC', wireframe: true, toneMapped: false }));
+    wire.position.copy(fill.position); wire.position.z += 0.001; frame.add(wire);
     const holder = G(); holder.add(frame); holder.position.set(0, 0.45, 0.07); holder.rotation.x = -0.12;
     g.add(holder);
     // The torn-off scrap lying at the foot of the easel
