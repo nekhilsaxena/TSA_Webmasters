@@ -53,6 +53,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     [4, 'The Lab, up the grand stair', 'w4'], ['lobby', 'The lobby', 'lobby'],
   ];
   const regionEls = {};
+  let lastYou = '', youZone = null;
   for (const [key, name, cls] of regions) {
     const g = s('g', { class: `mu-map__area mu-map__area--${cls}`, tabindex: '0', role: 'button', 'aria-label': `Go to ${name}` });
     g.append(...shapes[key]());
@@ -223,8 +224,10 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     },
     refresh: render,
     setYou(x, z, yaw) {
-      you.setAttribute('transform', `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${(-yaw * 180 / Math.PI).toFixed(1)})`);
-      for (const [k, el] of Object.entries(regionEls)) el.classList.toggle('is-here', String(k) === String(zone));
+      // [walk] cheap enough for every few frames: skip unchanged writes, touch the area classes only on a zone change
+      const tr = `translate(${x.toFixed(1)} ${z.toFixed(1)}) rotate(${(-yaw * 180 / Math.PI).toFixed(0)})`;
+      if (tr !== lastYou) { lastYou = tr; you.setAttribute('transform', tr); }
+      if (zone !== youZone) { youZone = zone; for (const [k, el] of Object.entries(regionEls)) el.classList.toggle('is-here', String(k) === String(zone)); }
     },
     showTip,
     dismissHint,
