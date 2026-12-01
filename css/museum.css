@@ -226,8 +226,9 @@ body[data-open] .mu-hint { opacity: 0; visibility: hidden; }
   min-width: 200px; max-width: 300px; margin: 0; padding: 0 var(--s-3);
   text-align: center;
 }
-.mu-tour__kicker { color: var(--ink-faint); font: 600 var(--t-xs)/1.2 var(--font-sign); }
+.mu-tour__kicker { color: color-mix(in srgb, var(--wing-ink) 72%, transparent); font: 600 var(--t-xs)/1.2 var(--font-sign); }
 .mu-tour__name {
+  color: var(--wing-ink);
   font: 800 var(--t-base)/1.2 var(--font-sign); letter-spacing: -0.01em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
 }

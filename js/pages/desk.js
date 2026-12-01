@@ -20,9 +20,17 @@ const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim
 
 async function loadSources() {
   const museum = await getJSON('data/museum.json');
-  const rooms = museum.wings.flatMap((w) => [...w.rooms, { ...w.escape }].map((r) => ({ ...r, wing: w })));
+  // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II) and the Lab stations upstairs.
+  const tool = museum.toolGallery;
+  const lab = museum.lab ? { n: 4, numeral: museum.lab.numeral, name: museum.lab.name, rooms: museum.lab.stations, lab: true } : null;
+  const groups = [
+    ...museum.wings.map((w) => ({ ...w, list: [...w.rooms, ...(tool && tool.wing === w.n ? [tool] : []), w.escape] })),
+    ...(lab ? [{ ...lab, list: lab.rooms }] : []),
+  ];
+  const rooms = groups.flatMap((w) => w.list.map((r) => ({ ...r, wing: w })));
+  const pathFor = (id) => (id.startsWith('L.') ? `data/lab/${id}.json` : `data/rooms/${id}.json`);
   const [files, failures] = await Promise.all([
-    Promise.allSettled(rooms.map((r) => getJSON(`data/rooms/${r.id}.json`))),
+    Promise.allSettled(rooms.map((r) => getJSON(pathFor(r.id)))),
     getJSON('data/failures.json').catch(() => []),
   ]);
 
@@ -43,11 +51,11 @@ async function loadSources() {
     byRoom.set(id, own);
   });
 
-  const wings = museum.wings.map((w) => {
-    const items = [...w.rooms, w.escape].filter((r) => byRoom.get(r.id)?.length);
+  const wings = groups.map((w) => {
+    const items = w.list.filter((r) => byRoom.get(r.id)?.length);
     if (!items.length) return null;
     return h('section', { class: 'desk-wing', 'data-wing': w.n },
-      h('h3', { class: 'desk-wing__name' }, `Wing ${w.numeral}: ${w.name}`),
+      h('h3', { class: 'desk-wing__name' }, w.lab ? `${w.name} (upstairs)` : `Wing ${w.numeral}: ${w.name}`),
       items.map((r) => h('div', { class: 'desk-room' },
         h('p', { class: 'desk-room__name' },
           h('a', { href: `room.html?id=${r.id}` }, h('span', { class: 'desk-room__id' }, r.id), ` ${r.title}`)),
