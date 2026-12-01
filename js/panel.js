@@ -238,7 +238,7 @@ function roomSteps(room, wing, next, lesson) {
     label: 'Guess', cta: 'Continue',
     el: h('section', { class: 'gbp-predict' },
       h('h3', { class: 'gbp-hook gbp-step__focus', tabindex: '-1', 'data-read': '' }, room.hook),
-      h('p', { class: 'gbp-prompt' }, 'Make a guess first. No penalty for being wrong.')),
+      h('p', { class: 'gbp-prompt' }, 'Guess first. There’s no penalty.')),
     mount(api) {
       const status = h('p', { class: 'gbp-status', role: 'status' });
       this.el.append(quiz(room.predict, {
@@ -246,7 +246,7 @@ function roomSteps(room, wing, next, lesson) {
         onPick: (i) => {
           predictIdx = i;
           predictCorrect = i === room.predict.answer;
-          status.textContent = lesson ? 'Guess locked in. Now learn the idea.' : 'Guess locked in. Now test it.';
+          status.textContent = 'Guess saved.';
           api.done(predict);
         },
       }), status);
@@ -258,7 +258,7 @@ function roomSteps(room, wing, next, lesson) {
     label: 'Learn', cta: 'Learn the idea',
     el: h('section', { class: 'gbp-learn' },
       h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, 'Learn the idea'),
-      h('p', { class: 'gbp-prompt' }, 'Pick a way in: read it, watch it or flip through the comic.')),
+      h('p', { class: 'gbp-prompt' }, 'Read it, watch it or see the comic.')),
     mount(api) { this.api = api; },
     onShow() {
       this.api.done(learn);
@@ -271,7 +271,7 @@ function roomSteps(room, wing, next, lesson) {
         owner.cleanups.push(() => this.view?.destroy());
       }).catch((err) => {
         console.warn("The lesson didn't load", err);
-        this.el.append(h('p', { class: 'gbp-notice' }, "This lesson didn't load. Continue to try the exhibit."));
+        this.el.append(h('p', { class: 'gbp-notice' }, "This lesson didn't load."));
       });
     },
     onHide() { this.view?.pause(); },
@@ -286,12 +286,11 @@ function roomSteps(room, wing, next, lesson) {
       const result = h('div', { class: 'gbp-result', role: 'status' });
       this.el.append(keyIdea(room), stage, result);
       mountWidget(stage, room.widget, wing.n, (res) => {
-        const guess = room.predict.options[predictIdx] ?? '';
         const answer = room.predict.options[room.predict.answer];
+        const more = [predictCorrect ? '' : `The answer: ${answer}.`, res.total ? `You scored ${res.score} of ${res.total}.` : ''].filter(Boolean).join(' ');
         result.replaceChildren(
-          h('p', { class: 'gbp-result__head', 'data-good': predictCorrect }, predictCorrect ? 'Your prediction held up.' : 'Your prediction was off.'),
-          h('p', {}, predictCorrect ? `You guessed "${guess}".` : `The answer: ${answer}.`,
-            res.total ? ` You scored ${res.score} of ${res.total}.` : ''));
+          h('p', { class: 'gbp-result__head', 'data-good': predictCorrect }, predictCorrect ? 'Your guess was right.' : 'Your guess was off.'),
+          more ? h('p', {}, more) : null);
         api.done(play);
       });
     },
@@ -388,7 +387,7 @@ function escapeSteps(room, wing, next) {
         this.el.classList.add('is-open');
         inputs.forEach((x) => { x.disabled = true; });
         open.disabled = true;
-        msg.textContent = 'Click. The lock opens.';
+        msg.textContent = 'The lock opens.';
         api.done(lockIdx);
       });
       this.el.append(h('div', { class: 'gbp-lock__row' }, h('div', { class: 'gbp-lock__digits' }, inputs), open), msg, h('p', { class: 'gbp-prompt' }, 'Found so far'), shown);

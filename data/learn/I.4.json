@@ -113,14 +113,6 @@
       {
         "term": "temperature",
         "def": "A setting that controls how adventurous a chatbot is when it picks each next token."
-      },
-      {
-        "term": "parameter",
-        "def": "One of the billions of numbers inside a model that training adjusts. Together they hold what it learned."
-      },
-      {
-        "term": "softmax",
-        "def": "The formula that turns a list of scores into chances that add up to 100%."
       }
     ],
     "deeper": [

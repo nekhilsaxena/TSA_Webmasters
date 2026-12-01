@@ -14,16 +14,16 @@
     "answer": 1
   },
   "wallText": [
-    "This feed learns from your ratings and from other students' ratings. If people who liked one video also liked another, the two count as similar.",
-    "It recommends videos similar to the ones you liked, and tells you why. It also gives a small boost to videos that share a topic.",
-    "If the feed always plays its top pick, it keeps showing more of the same. That is a <strong>filter bubble</strong>. Adding some variety on purpose breaks it open."
+    "This feed learns from your ratings and other students' ratings. If people who liked one video also liked another, the two count as similar.",
+    "It recommends videos like the ones you liked, says why, and gives a small boost to videos on the same topic.",
+    "If it always plays its top pick, you get more of the same: a <strong>filter bubble</strong>. Some variety on purpose breaks it."
   ],
   "widget": {
     "type": "feed",
     "config": {
       "station": "L.5",
-      "task": "Rate at least 8 videos. Watch the recommendations change, then autoplay the feed and see what happens.",
-      "madeUp": "Every video, rating and student here is made up for this exhibit.",
+      "task": "Rate at least 8 videos, watch the recommendations change, then autoplay the feed.",
+      "madeUp": "The videos, ratings and students are made up.",
       "seed": 7,
       "students": 40,
       "contentWeight": 0.3,
@@ -72,11 +72,11 @@
       "Show fewer videos"
     ],
     "answer": 1,
-    "why": "Always picking the top match feeds the model more of what it already showed you. Adding some variety on purpose, often called exploration, lets the feed learn about new interests."
+    "why": "Always picking the top match shows more of the same. Mixing in variety, called exploration, lets the feed learn new interests."
   },
   "card": {
     "title": "Collaborative filtering",
-    "back": "People who rated things like you did predict what you'll like next. Always taking the top pick narrows your feed into a bubble."
+    "back": "People who rated things like you did predict what you'll like next, and always taking the top pick narrows your feed into a bubble."
   },
   "sources": [
     {

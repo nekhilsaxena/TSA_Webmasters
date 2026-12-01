@@ -15,14 +15,14 @@
     "answer": 1
   },
   "wallText": [
-    "Schools don't all agree about AI, and that's normal. A science class and a creative writing class might need different rules.",
-    "Good rules are short and specific. They say <strong>when AI helps</strong>, <strong>when it's off-limits</strong>, <strong>how to say you used it</strong>, and <strong>what never to share</strong>. \"Use AI responsibly\" sounds nice, but nobody knows what it means on a Tuesday night.",
-    "UNESCO has asked schools to check AI tools before students use them, and to keep people, not machines, at the center of learning. Rules work best when students help write them."
+    "Good AI rules are short and specific. They say <strong>when AI helps</strong>, <strong>when it's off-limits</strong>, <strong>how to say you used it</strong> and <strong>what never to share</strong>.",
+    "Rules can differ by class. A science class and a creative writing class might need different ones.",
+    "UNESCO has asked schools to check AI tools before students use them and to keep people at the center of learning."
   ],
   "widget": {
     "type": "builder",
     "config": {
-      "task": "Write four house rules for AI in your class. Be specific enough that a new student would know exactly what to do.",
+      "task": "Write four AI rules for your class, specific enough that a new student would know what to do.",
       "fields": [
         { "id": "allowed", "label": "AI is allowed for...", "type": "textarea", "placeholder": "Brainstorming ideas, explaining..." },
         { "id": "notallowed", "label": "AI is not allowed for...", "type": "textarea", "placeholder": "Tests, writing..." },
@@ -49,7 +49,7 @@
       "\"Do whatever your friends do.\""
     ],
     "answer": 2,
-    "why": "It says what's allowed, what isn't and how to be open about it. Anyone could follow it without guessing."
+    "why": "It says what's allowed, what isn't and how to show you used AI."
   },
   "card": {
     "title": "House rules",

@@ -15,14 +15,14 @@
     "answer": 2
   },
   "wallText": [
-    "Chatbots are strong at word jobs: brainstorming, explaining, rewording and making practice questions. When they get these a little wrong, it's easy to notice and cheap to fix.",
-    "They're weak at fresh or local facts, like today's bus schedule. They can invent exact details, like quotes and page numbers. And they shouldn't make big calls about your health, safety or money.",
-    "Before you ask, try two questions. <strong>What happens if it's wrong?</strong> <strong>Can I check it?</strong> If the answers are \"a lot\" and \"no,\" pick a different tool."
+    "Chatbots are good at word jobs like brainstorming, explaining and practice questions, where small mistakes are easy to spot.",
+    "They're weak at fresh or local facts, like today's bus schedule, and can invent quotes and page numbers. Keep them out of big calls about health, safety or money.",
+    "If a wrong answer would cost <strong>a lot</strong> and you <strong>can't check it</strong>, use a different tool."
   ],
   "widget": {
     "type": "sorter",
     "config": {
-      "task": "Sort each task. Is a chatbot a good tool for it, or should you use something else?",
+      "task": "Sort each task into a good job for AI or a job for something else.",
       "bins": [
         { "id": "good", "label": "Good job for AI" },
         { "id": "else", "label": "Use something else" }
@@ -35,7 +35,7 @@
         { "id": "c5", "text": "Turn your vocabulary list into practice questions", "bin": "good", "why": "Practice questions from your own list are quick to make and easy to check." },
         { "id": "c6", "text": "Get an exact quote and page number for your essay", "bin": "else", "why": "Chatbots can invent quotes and page numbers. Find the passage in the book itself." },
         { "id": "c7", "text": "Spot sentences in your essay that are hard to follow", "bin": "good", "why": "Feedback on clarity is useful, and you decide what to change in your own words." },
-        { "id": "c8", "text": "Write your personal reflection on what you learned this year", "bin": "else", "why": "The whole point is your own thinking. Nobody else, human or AI, can write that for you." }
+        { "id": "c8", "text": "Write your personal reflection on what you learned this year", "bin": "else", "why": "It has to be your own thinking." }
       ]
     }
   },
@@ -48,11 +48,11 @@
       "Your best guess"
     ],
     "answer": 1,
-    "why": "Local, fresh facts live with the people and pages that set them. A chatbot might confidently give a date from another school, or another year."
+    "why": "Your school sets the date. A chatbot might give one from another school or another year."
   },
   "card": {
     "title": "Right tool",
-    "back": "AI is strong at brainstorming, explaining and practice. For fresh facts, high stakes or your own thinking, reach for something, or someone, else."
+    "back": "Use AI for brainstorming and practice, and use something else for fresh facts, high stakes or your own thinking."
   },
   "sources": [
     { "title": "Does ChatGPT tell the truth?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },

@@ -282,7 +282,7 @@ export function buildBlackBox(scene) {
     ctx?.hud.showBoxCard({
       tone: 'finale', focus,
       title: 'You opened the black box',
-      text: 'Inside is no magic: a web of simple parts, tuned by data. You learned enough to see it.',
+      text: 'No magic inside: just simple parts, tuned by data.',
       pips: [true, true, true],
       actions: [{ label: 'Print my certificate', href: 'certificate.html' }, { label: 'See my passport', href: 'passport.html', ghost: true }],
     });
@@ -294,7 +294,7 @@ export function buildBlackBox(scene) {
     ctx?.hud.showBoxCard({
       tone: 'status', focus,
       title: 'The Black Box',
-      text: `${open} of 3 latches open. Still locked: ${left.map((n) => `Wing ${NUMERAL[n]}`).join(', ')}. Solve a wing's escape room to open its latch.`,
+      text: `${open} of 3 latches open. Each wing's escape room opens one.`,
       pips: [1, 2, 3].map((n) => effective.includes(n)),
       actions: [{ label: `Walk to the Wing ${NUMERAL[next]} escape room`, onClick: () => { ctx?.hud.hideBoxCard(); ctx?.goTo(ESCAPES[next]); } }],
     });
