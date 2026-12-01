@@ -305,11 +305,14 @@
   align-items: center;
 }
 .lobby-wing__numeral {
-  font-family: var(--font-sign);
-  font-size: clamp(4rem, 2.5rem + 6vw, 8rem);
-  font-weight: 900;
+  /* Carved in gold like the wing page's numeral, not a heavy sans slab */
+  font-family: var(--font-carve);
+  font-size: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  font-weight: 700;
   line-height: 0.85;
-  letter-spacing: -0.04em;
+  letter-spacing: 0.04em;
+  color: var(--gold-bright);
+  text-shadow: 0 -2px 0 rgba(0, 0, 0, 0.35);
 }
 .lobby-wing__head .headline { margin-top: var(--s-3); }
 .lobby-wing__intro {

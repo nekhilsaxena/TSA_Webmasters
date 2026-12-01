@@ -14,9 +14,9 @@
 /* Cabinets */
 .fp-cabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); }
 .fp-cab {
-  display: grid; align-content: space-between; gap: var(--s-4);
-  min-height: 15rem;
-  padding: var(--s-5);
+  display: grid; grid-template-rows: auto 1fr auto; align-content: stretch; gap: var(--s-3);
+  min-height: 14rem;
+  padding: var(--s-5) var(--s-5) var(--s-4);
   text-align: left;
   border: 0; border-radius: var(--r-paper);
   color: var(--wing-ink);
@@ -29,12 +29,12 @@
 .fp-cab--blue { background: var(--wing-2); }
 .fp-cab--lamp { background: var(--lamp); color: var(--ink); }
 .fp-cab--ink { background: var(--ink); }
-.fp-cab__name { font-weight: 900; font-size: var(--t-2xl); line-height: 1; letter-spacing: -0.02em; }
-.fp-cab__line { font-size: var(--t-base); line-height: 1.4; }
+.fp-cab__name { font-weight: 900; font-size: clamp(1.5rem, 1rem + 1vw, 1.75rem); line-height: 1; letter-spacing: -0.02em; }
+.fp-cab__line { align-self: start; font-size: var(--t-base); line-height: 1.45; max-width: 24ch; }
 .fp-cab__meta { font-size: var(--t-sm); font-weight: 700; padding-top: var(--s-3); border-top: 1.5px solid currentColor; }
 .fp-cab--ink .fp-cab__meta { color: var(--lamp); }
 
-.fp-calm { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-4); font-size: var(--t-sm); font-weight: 600; cursor: pointer; }
+.fp-calm { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-5); font-size: var(--t-sm); font-weight: 600; cursor: pointer; }
 .fp-calm input { width: 1.1rem; height: 1.1rem; accent-color: var(--ink); }
 
 /* Mastery board */
@@ -73,7 +73,7 @@
 .fp-clock__fill { display: block; height: 100%; width: 100%; background: var(--ink); }
 .fp-clock[data-low="true"] .fp-clock__fill { background: var(--wrong); }
 
-.fp-play { display: grid; grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr); gap: var(--s-4); align-items: stretch; }
+.fp-play { display: grid; grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr); gap: var(--s-5); align-items: start; }
 .fp-plate {
   display: grid; align-content: start; gap: var(--s-2);
   padding: var(--s-5);
@@ -97,7 +97,11 @@
 .fp-why { max-width: var(--measure); line-height: var(--leading-wall); color: var(--ink-soft); }
 
 /* End screen */
-.fp--end { display: grid; justify-items: start; gap: var(--s-4); }
+/* The score sits centered on its own, like a result card on a plinth */
+.fp--end { display: grid; justify-items: center; gap: var(--s-4); text-align: center; padding-block: var(--s-8); }
+.fp--end .fp-dots { justify-content: center; }
+.fp--end .btn-row { justify-content: center; }
+.fp--end .fp-sub { max-width: 44ch; margin-inline: auto; }
 .fp-score { font-weight: 900; font-size: clamp(3.5rem, 2rem + 6vw, 7rem); line-height: 0.9; letter-spacing: -0.04em; }
 .fp-dots { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
 .fp-dots li { width: 1.5rem; height: 1.5rem; border-radius: 50%; }

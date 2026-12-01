@@ -42,7 +42,7 @@
           mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%);
 }
 
-.wing-ticket { margin-top: var(--s-6); max-width: 28rem; grid-template-columns: 1fr 7.5rem; }
+.wing-ticket { margin-top: var(--s-6); max-width: 31rem; grid-template-columns: 1fr 9.5rem; }
 .wing-ticket__count { font-family: var(--font-sign); font-size: var(--t-lg); font-weight: 900; letter-spacing: -0.025em; margin-top: var(--s-1); }
 .wing-ticket__latch { font-weight: 700; font-size: var(--t-sm); }
 
@@ -152,6 +152,17 @@
 .wing-room__door[data-done] .wing-room__state { color: var(--ink); font-weight: 600; }
 .wing-room__door[data-done] .wing-room__state::before { border: 0; background: var(--wing); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35); }
 
+/* A side room: sign and visit state on one line, the question under them, no empty floor below */
+.wing-room:not(.wing-room--escape) .wing-room__door {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4) var(--s-4);
+  min-height: 0;
+  padding: var(--s-5) var(--s-6) var(--s-6) var(--s-5);
+}
+.wing-room:not(.wing-room--escape) .wing-room__hook { grid-column: 1 / -1; max-width: 34ch; }
+.wing-room:not(.wing-room--escape) .wing-room__state { grid-column: 2; grid-row: 1; align-self: center; justify-self: end; }
+
 /* The escape room closes the end of the corridor: a dark room with its door on the corridor line */
 .wing-room--escape { margin-top: calc(var(--wall) * -1); }
 .wing-room--escape .wing-room__door {
@@ -203,10 +214,13 @@
   .wing-room--right .wing-room__door::after { left: calc(var(--wall) * -1); right: auto; }
   .wing-room--left .wing-room__door::after { left: calc(var(--wall) * -1); right: auto; }
   .wing-room__door { min-height: 0; padding: var(--s-4); }
+  .wing-room:not(.wing-room--escape) .wing-room__door { grid-template-columns: 1fr; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-5); }
+  .wing-room:not(.wing-room--escape) .wing-room__state { grid-column: 1; grid-row: auto; justify-self: start; }
   .wing-room--escape .wing-room__door { grid-template-columns: 1fr; padding: var(--s-5) var(--s-4); row-gap: var(--s-3); }
   .wing-room--escape .wing-room__sign { grid-row: auto; }
   .wing-room--escape .wing-room__door::after { top: var(--s-5); left: calc(var(--wall) * -1); width: var(--wall); height: 3.25rem; translate: none; }
   .wing-hero { padding-bottom: var(--s-7); }
+  .wing-ticket { grid-template-columns: 1fr 7rem; }
   .wing-ticket .ticket__main { padding: var(--s-4); }
   .wing-ticket .punches { gap: 4px; }
   .wing-ticket__count { font-size: var(--t-base); }
