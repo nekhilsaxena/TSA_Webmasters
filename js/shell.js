@@ -1,5 +1,9 @@
 // Shared page shell: header, footer, Calm Mode, Read Aloud, fade-up observer, small helpers.
+import * as Settings from './settings.js'; // first, so fonts, size and contrast apply before anything draws
 import './progress.js'; // reads ?key=curator on every page
+
+Settings.apply();
+Settings.redirectIfNo3D();
 
 const CALM_KEY = 'glassbox.calm';
 const root = document.documentElement;
@@ -49,7 +53,10 @@ export function speak(text, { onend } = {}) {
   if (!('speechSynthesis' in window)) return false;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.rate = 0.96;
+  u.rate = 0.96 * (Number(Settings.get('rate')) || 1);
+  const uri = Settings.get('voice');
+  const voice = uri && speechSynthesis.getVoices().find((v) => v.voiceURI === uri);
+  if (voice) { u.voice = voice; u.lang = voice.lang; }
   if (onend) u.onend = onend;
   speechSynthesis.speak(u);
   return true;
@@ -93,6 +100,7 @@ const NAV = [
   ['freeplay', 'freeplay.html', 'Freeplay'],
   ['join', 'join.html', 'Field trips'],
   ['desk', 'desk.html', 'Visitor Desk'],
+  ['settings', 'settings.html', 'Settings'],
 ];
 // Pages that count as "in the museum" for the nav highlight.
 const IN_MUSEUM = ['museum', 'lobby', 'classic', 'wing', 'room'];
@@ -175,6 +183,7 @@ function buildFooter(el) {
           <li><a href="passport.html">Your passport</a></li>
           <li><a href="freeplay.html">Freeplay</a></li>
           <li><a href="join.html">Join a field trip</a></li>
+          <li><a href="settings.html">Settings</a></li>
         </ul>
       </div>
       <div>
