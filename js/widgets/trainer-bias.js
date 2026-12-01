@@ -12,6 +12,17 @@ function paperColor(p) {
   return `rgb(${base.map((b, i) => Math.round(b + (c[i] - b) * t)).join(',')})`;
 }
 
+/** A new case, not a copy: the same drawing flipped and shrunk a little, so the model can't match it pixel for pixel */
+function varied(ink, j) {
+  const c = document.createElement('canvas');
+  c.width = c.height = L.SIZE;
+  const x = c.getContext('2d');
+  const s = 0.78 + (j % 3) * 0.05;
+  x.translate(L.SIZE / 2, L.SIZE / 2); x.scale(-s, s); x.translate(-L.SIZE / 2, -L.SIZE / 2);
+  x.drawImage(ink, 0, 0);
+  return c;
+}
+
 export default function mountBias(el, config, ctx) {
   const sc = config.scenario || {};
   const papers = (sc.papers?.length ? sc.papers : [{ label: 'blue paper', token: '--wing-2', tint: 0.55 }, { label: 'ivory paper', token: '--paper-lift' }, { label: 'gold paper', token: '--gold-bright' }])
@@ -88,7 +99,7 @@ export default function mountBias(el, config, ctx) {
     }, `Drawing a ${c.name}`)));
     counts.replaceChildren(...classes.map((c) => h('li', { class: 'trainer-class' },
       h('div', { class: 'trainer-class__top' }, h('span', { class: 'trainer-name trainer-name--fixed' }, c.name),
-        h('span', { class: 'trainer-count' }, phase === 'fix' ? `${c.fix} of ${fixEx} new` : `${c.ex.length} drawings`)),
+        h('span', { class: 'trainer-count' }, phase === 'fix' ? `${Math.min(c.fix, fixEx)} of ${fixEx} new` : `${c.ex.length} drawings`)),
       h('div', { class: 'trainer-thumbs', 'aria-hidden': 'true' }, c.ex.slice(-8).map((e) => e.thumb)))));
     const p = paperFor(pick);
     paperNote.textContent = `This ${classes[pick].name} goes on ${p.label}.`;
@@ -113,7 +124,7 @@ export default function mountBias(el, config, ctx) {
       // the stress set: every drawing so far, on the paper its class never had
       stress = classes.flatMap((c, i) => c.ex.map((e, j) => {
         const p = i === skewed ? other[j % other.length] : papers[0];
-        const canvas = L.onPaper(e.ink, p.color);
+        const canvas = L.onPaper(varied(e.ink, j), p.color);
         return { truth: i, canvas, emb: embed(ml, canvas), paper: p };
       }));
       sync();
@@ -158,7 +169,9 @@ export default function mountBias(el, config, ctx) {
     });
     const wrong = stress.length - before.right;
     const lesson = after
-      ? (after.right > before.right ? `Balanced data fixed it: ${before.right} right before, ${after.right} right after. The paper stopped being a shortcut.` : `It scored ${after.right} of ${stress.length} after the fix. Try adding a few more balanced drawings and retraining.`)
+      ? (after.right > before.right ? `Balanced data fixed it: ${before.right} right before, ${after.right} right after. The paper stopped being a shortcut.`
+        : after.right === stress.length ? `All ${stress.length} right after the fix. With both classes on every color, the paper can't be a shortcut.`
+          : `It scored ${after.right} of ${stress.length} after the fix. Add a few more balanced drawings and retrain.`)
       : (wrong ? `The model got ${wrong} of ${stress.length} wrong. It learned "${papers[0].label} means ${classes[skewed].name}", not what a ${classes[skewed].name} looks like.` : 'Your model got lucky this time, but the shortcut is still in the data. Fix it anyway and compare.');
     results.hidden = false;
     results.replaceChildren(
@@ -167,7 +180,7 @@ export default function mountBias(el, config, ctx) {
       h('div', { class: 'trainer-cases' }, cells),
       h('div', { class: 'trainer-tables' }, table(before, 'Before the fix:'), after ? table(after, 'After the fix:') : null),
       h('p', { class: 'trainer-lesson', role: 'status' }, lesson),
-      after ? null : h('button', { class: 'btn btn--wing', type: 'button', onclick: (e) => { e.currentTarget.remove(); phase = 'fix'; spin = 0; setPick(skewed); stepHead.focus?.(); } }, 'Fix the data'));
+      h('div', { class: 'btn-row', hidden: !!after }, h('button', { class: 'btn btn--wing', type: 'button', onclick: (e) => { e.currentTarget.remove(); phase = 'fix'; spin = 0; setPick(skewed); } }, 'Fix the data')));
     say(lesson);
   }
 
