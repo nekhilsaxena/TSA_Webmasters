@@ -25,6 +25,8 @@ python3 -m http.server 8000          # then open http://localhost:8000
 
 Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 wide and phone 390 wide) before you commit.
 
+**Disk space:** this Mac has little free disk, and each Chrome `--user-data-dir` profile is tens of MB. Reuse **one** profile folder for all your screenshots, for example `/private/tmp/claude-501/<your-task>/chrome`; don't make a new random one per run. Delete it, along with any repo copies or tar exports you made, before you finish. Stop any local server or headless Chrome you started. Check `df -h /` before long test batches, and stop if less than 5 GB is free.
+
 ## Files
 
 | File | Owns |
