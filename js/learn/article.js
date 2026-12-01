@@ -1,12 +1,12 @@
 // Read tab: an illustrated article. Sections with figures, key terms as tappable definitions,
 // "Go deeper" as a disclosure, and Read aloud through the shell's speak(). Returns { pause, destroy }.
-import { h, speak, isCalm } from '../shell.js';
+import { h, speak } from '../shell.js';
 
 const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, '');
 const pct = (v) => `${Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 100)}%`;
 let openTerm = null; // only one definition open at a time
 
-export function renderArticle(el, art, { calm, uid }) {
+export function renderArticle(el, art, { uid }) {
   const terms = (art.terms || []).filter((t) => t && t.term && t.def);
   const used = new Set();
   let n = 0;
@@ -33,11 +33,11 @@ export function renderArticle(el, art, { calm, uid }) {
       art.minutes ? h('p', { class: 'lx-art__meta' }, `${art.minutes} minute read`) : null),
     read);
 
-  const sections = (art.sections || []).map((s) => section(s, termCtx, calm, 'h4'));
+  const sections = (art.sections || []).map((s) => section(s, termCtx, 'h4'));
   const deeper = art.deeper?.length
     ? h('details', { class: 'lx-deeper' },
       h('summary', {}, h('span', { class: 'lx-deeper__label' }, 'Go deeper'), h('span', { class: 'lx-deeper__hint' }, 'Optional, for the curious')),
-      h('div', { class: 'lx-deeper__body' }, art.deeper.map((s) => section(s, termCtx, calm, 'h5'))))
+      h('div', { class: 'lx-deeper__body' }, art.deeper.map((s) => section(s, termCtx, 'h5'))))
     : null;
 
   // Every key term, listed once at the end, so terms that only appear inside Go deeper are still easy to find.
@@ -48,7 +48,6 @@ export function renderArticle(el, art, { calm, uid }) {
     : null;
 
   el.append(h('article', { class: 'lx-art' }, head, h('div', { class: 'lx-art__body', 'data-read': '' }, sections), deeper, glossary));
-  watchBars(el, calm);
   const pause = () => {
     if (read.getAttribute('aria-pressed') !== 'true') return;
     speechSynthesis.cancel();
@@ -66,7 +65,7 @@ function spoken(art) {
   return parts.filter(Boolean).join('. ').replace(/([.!?])\./g, '$1');
 }
 
-function section(s, termCtx, calm, tag) {
+function section(s, termCtx, tag) {
   const paras = (s.body || []).map((p) => {
     const el = h('p', { html: p });
     wrapTerms(el, termCtx);
@@ -75,7 +74,7 @@ function section(s, termCtx, calm, tag) {
   return h('section', { class: 'lx-sec' },
     s.heading ? h(tag, { class: 'lx-sec__head' }, s.heading) : null,
     paras,
-    s.figure ? figure(s.figure, calm) : null);
+    s.figure ? figure(s.figure) : null);
 }
 
 /* ---------- Key terms: the first match of each, in the core or in Go deeper (whichever comes first),
@@ -149,7 +148,7 @@ function place(pop, wrap) {
 
 /* ---------- Figures ---------- */
 
-function figure(f, calm) {
+function figure(f) {
   const cap = (text) => (text ? h('figcaption', { class: 'lx-fig__cap' }, text) : null);
   switch (f.type) {
     case 'steps':
@@ -159,7 +158,7 @@ function figure(f, calm) {
     case 'bars': {
       const bars = f.bars || [];
       const top = Math.max(...bars.map((b) => Number(b.value) || 0));
-      return h('figure', { class: 'lx-fig lx-bars', 'data-shown': calm || isCalm() ? '' : null }, cap(f.label),
+      return h('figure', { class: 'lx-fig lx-bars' }, cap(f.label),
         h('ul', { class: 'lx-bars__list', role: 'list' }, bars.map((b, i) => h('li', {
           class: 'lx-bar', 'data-top': (Number(b.value) || 0) === top ? '' : null,
           style: `--v: ${Math.max(0, Math.min(1, Number(b.value) || 0))}; --i: ${i}`,
@@ -197,15 +196,4 @@ function figure(f, calm) {
     default:
       return null;
   }
-}
-
-/** Bars grow once, the first time they scroll into view (skipped in calm mode). */
-function watchBars(el, calm) {
-  const figs = el.querySelectorAll('.lx-bars:not([data-shown])');
-  if (!figs.length) return;
-  if (calm || isCalm() || !('IntersectionObserver' in window)) { figs.forEach((f) => f.setAttribute('data-shown', '')); return; }
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.setAttribute('data-shown', ''); io.unobserve(e.target); }
-  }, { threshold: 0.35 });
-  figs.forEach((f) => io.observe(f));
 }
