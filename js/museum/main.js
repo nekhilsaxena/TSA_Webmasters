@@ -6,6 +6,7 @@ import { createRenderer, createScene, buildBuilding, buildBlackBox, buildDesk, h
 import { buildExhibits, animateExhibits } from './exhibits.js';
 import { createNav, SPOTS, clampWalk, zoneOf } from './nav.js';
 import { createHUD } from './hud.js';
+import { buildDecor } from './decor.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -39,6 +40,7 @@ async function boot() {
   const exhibits = buildExhibits(scene, museum, halls);
   const byId = new Map(exhibits.map((e) => [e.id, e]));
   const obstacles = [{ x: 0, z: 0, r: 1.9 }, { x: 5.6, z: 4.2, r: 1.8 }, ...exhibits.filter((e) => e.kind === 'room').map((e) => { const p = e.anchor; return { x: p.x, z: p.z, r: 0.95 }; })];
+  obstacles.push(...buildDecor(scene, museum, halls, exhibits)); // halls and lobby dressing
   progress('Placing the exhibits', 0.8);
 
   // Floor cursor (Matterport-style ring) and fixed floor markers
