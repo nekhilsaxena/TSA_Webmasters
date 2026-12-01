@@ -12,6 +12,7 @@ import { createBlur } from './blur.js'; // [nav] glide motion blur
 import { createHUD } from './hud.js';
 import { buildDecor, showZone } from './decor.js';
 import { createProgressHud } from './progress-hud.js'; // [achievements] level bar, XP pop-ups, rank ceremony
+import { createLighting } from './lighting.js'; // [lighting]
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -45,6 +46,7 @@ async function boot() {
   const exhibits = buildExhibits(scene, museum, halls);
   const byId = new Map(exhibits.map((e) => [e.id, e]));
   buildDecor(scene, museum, halls); // rotunda, vestibules and the four themed halls (decor.js, halls.js)
+  const lighting = createLighting(renderer, scene, camera, { exhibits, isCalm }); // [lighting] key, shadows, spots, haze, dust
   progress('Placing the exhibits', 0.8);
 
   // [nav] Guided stops, plus [walk] free walking: keys, the walk pad and clicking the floor.
@@ -270,6 +272,7 @@ async function boot() {
       zoneSeen = z;
       hud.setYou(nav.pos.x, nav.pos.z, nav.yaw);
     }
+    lighting.update(dt, nav.pos); // [lighting]
     blur.render(); // [nav] sharp when still, motion blur while gliding
   });
 
@@ -278,6 +281,7 @@ async function boot() {
   const startId = () => nav.resolveId(view) || 'rotunda'; // [nav] start at a tour stop
   const startSpot = () => nav.stop(startId());
   window.__museum = { nav, exhibits, box, P, renderer, camera, scene }; // handy in the console ([walk] camera, scene for tests)
+  Object.assign(window.__museum, { lighting }); // [lighting]
   // [walk] Pre-warm while the title card shows: compile every shader and upload every texture once,
   // so walking into a wing (where showZone reveals its exhibits) never stalls on first sight.
   try {

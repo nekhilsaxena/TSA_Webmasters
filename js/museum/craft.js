@@ -38,7 +38,7 @@ export function goldFill(g, y0, y1) {
 const marbleTex = once(() => tex(512, 512, (g, w) => drawMarble(g, 0, 0, w, w, { seed: 3, veins: 7 }), { repeat: true }));
 const walnutTex = once(() => tex(512, 512, (g, w, h) => {
   const r = rng(17);
-  g.fillStyle = '#4A2E1E'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#3A2315'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 140; i++) {
     const y = r() * h, a = 0.05 + r() * 0.12, dark = r() < 0.6;
     g.strokeStyle = dark ? `rgba(30,16,8,${a})` : `rgba(140,96,60,${a})`; g.lineWidth = 0.6 + r() * 2.4;
@@ -63,22 +63,22 @@ export function damask(n) {
   }, { repeat: true }));
 }
 /** Coffers: cols x rows of stepped, shaded recesses with a gilt boss. */
-export function cofferTex(cols, rows, w, h, { inner = '#CDBB98', frame = '#E6DAC2', rosette = GOLD, top = 0, bottom = 0, skip = [] } = {}) {
+export function cofferTex(cols, rows, w, h, { inner = '#7D6849', frame = '#B39C76', rosette = GOLD, top = 0, bottom = 0, skip = [] } = {}) {
   return tex(w, h, (g) => {
     g.fillStyle = frame; g.fillRect(0, 0, w, h);
     const y0 = top * h, y1 = h - bottom * h, cw = w / cols, chh = (y1 - y0) / rows;
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
       if (skip.includes(i)) continue;
       const x = i * cw, y = y0 + j * chh;
-      for (const [k, dark, light] of [[0.1, '#D7C7A6', '#F2E8D4'], [0.2, '#C9B691', '#EADCC0'], [0.3, inner, inner]]) {
+      for (const [k, dark, light] of [[0.1, '#8C7752', '#C7B18A'], [0.2, '#756141', '#AE9872'], [0.3, inner, inner]]) {
         const ix = x + cw * k, iy = y + chh * k, iw = cw * (1 - 2 * k), ih = chh * (1 - 2 * k);
         g.fillStyle = dark; g.fillRect(ix, iy, iw, ih);
         g.fillStyle = light; g.beginPath(); g.moveTo(ix + iw, iy + ih); g.lineTo(ix, iy + ih); g.lineTo(ix + iw * 0.12, iy + ih * 0.88); g.lineTo(ix + iw * 0.88, iy + ih * 0.88); g.lineTo(ix + iw * 0.88, iy + ih * 0.12); g.lineTo(ix + iw, iy); g.closePath(); g.fill();
       }
       g.fillStyle = rosette; g.beginPath(); g.arc(x + cw / 2, y + chh / 2, Math.min(cw, chh) * 0.09, 0, PI * 2); g.fill();
     }
-    if (top) { g.fillStyle = '#D9C9A8'; g.fillRect(0, 0, w, y0); g.fillStyle = GOLD; g.fillRect(0, y0 - 6, w, 4); }
-    if (bottom) { g.fillStyle = '#D9C9A8'; g.fillRect(0, y1, w, h - y1); g.fillStyle = GOLD; g.fillRect(0, y1 + 2, w, 4); }
+    if (top) { g.fillStyle = '#A89170'; g.fillRect(0, 0, w, y0); g.fillStyle = GOLD; g.fillRect(0, y0 - 6, w, 4); }
+    if (bottom) { g.fillStyle = '#A89170'; g.fillRect(0, y1, w, h - y1); g.fillStyle = GOLD; g.fillRect(0, y1 + 2, w, 4); }
   }, { repeat: true });
 }
 /** Leather-bound books on shelves: one 2 m wide, 1.5 m tall bay per repeat. */
@@ -101,24 +101,27 @@ export const booksTex = once(() => tex(512, 384, (g, w, h) => {
 }, { repeat: true }));
 
 /* ---------- Materials (shared through scene.js's cache) ---------- */
+const inlays = new Map();
 export const MAT = {
   gold: () => mat('gilt', { color: GOLD, metalness: 1, roughness: 0.28 }),
   goldDS: () => mat('giltDS', { color: GOLD, metalness: 1, roughness: 0.28, side: THREE.DoubleSide }),
-  walnutDS: () => mat('walnutDS', { color: '#FFFFFF', map: walnutTex(), roughness: 0.42, side: THREE.DoubleSide }),
+  walnutDS: () => mat('walnutDS', { color: '#FFFFFF', map: walnutTex(), roughness: 0.36, envMapIntensity: 0.8, side: THREE.DoubleSide }),
   bronze: () => mat('bronze', { color: '#6E4B2A', metalness: 0.85, roughness: 0.38 }),
   iron: () => mat('castIron', { color: '#2C3431', metalness: 0.6, roughness: 0.45 }),
-  walnut: () => mat('walnut', { color: '#FFFFFF', map: walnutTex(), roughness: 0.42 }),
-  marble: () => mat('marbleIvory', { color: '#FFFFFF', map: marbleTex(), roughness: 0.22 }),
+  walnut: () => mat('walnut', { color: '#FFFFFF', map: walnutTex(), roughness: 0.36, envMapIntensity: 0.8 }),
+  marble: () => mat('marbleIvory', { color: '#F4ECDD', map: marbleTex(), roughness: 0.18, envMapIntensity: 0.85 }),
   dark: () => mat('marbleDark', { color: '#26221E', roughness: 0.18 }),
-  plaster: () => mat('plaster', { color: '#EADFC8', roughness: 0.78 }),
-  plasterDS: () => mat('plasterDS', { color: '#E8DCC3', roughness: 0.78, side: THREE.DoubleSide }),
+  plaster: () => mat('plaster', { color: '#D6C3A0', roughness: 0.85 }),
+  plasterDS: () => mat('plasterDS', { color: '#D3C09D', roughness: 0.85, side: THREE.DoubleSide }),
   stone: () => stoneM(),
   velvet: (n) => mat('velvet' + n, { physical: true, color: JEWEL[n], roughness: 0.8, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(JEWEL_HI[n]) }),
   jewelStone: (n) => mat('jewelStone' + n, { color: JEWEL[n], roughness: 0.18 }),
   damask: (n) => mat('damask' + n, { color: '#FFFFFF', map: damask(n), roughness: 0.82 }),
-  bulb: () => mat('bulb', { color: '#FFE7B5', emissive: '#FFD88A', emissiveIntensity: 2.2, roughness: 0.3 }),
-  greenGlass: () => mat('greenShade', { color: '#1F6B3A', emissive: '#2E8A4C', emissiveIntensity: 0.55, roughness: 0.2, side: THREE.DoubleSide }),
-  glow: () => mat('windowGlow', { color: '#FFF6E2', emissive: '#FFF1D2', emissiveIntensity: 0.9, roughness: 0.6 }),
+  bulb: () => mat('bulb', { color: '#FFE7B5', emissive: '#FFD08A', emissiveIntensity: 4.5, roughness: 0.3 }),            // blooms
+  greenGlass: () => mat('greenShade', { color: '#1F6B3A', emissive: '#2E9A52', emissiveIntensity: 1.1, roughness: 0.2, side: THREE.DoubleSide }),
+  /** A floor inlay or decal: the same material pulled toward the camera, so it never fights the floor under it. */
+  inlay: (m) => inlays.get(m) || inlays.set(m, Object.assign(m.clone(), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })).get(m),
+  glow: () => mat('windowGlow', { color: '#FFF6E2', emissive: '#FFE2B0', emissiveIntensity: 2.4, roughness: 0.6 }),
 };
 
 /* ---------- Geometry helpers ---------- */
