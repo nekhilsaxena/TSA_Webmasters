@@ -55,7 +55,7 @@
           ],
           "threshold": 0,
           "labels": { "on": "Alarm", "off": "All clear" },
-          "goal": { "knob": "w3", "min": -3, "max": -2.5 }
+          "goal": { "knob": "w3", "min": -3, "max": -2, "fires": false }
         }
       }
     },
