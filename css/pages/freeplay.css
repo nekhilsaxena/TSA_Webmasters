@@ -23,7 +23,7 @@
   cursor: pointer;
   transition: transform calc(140ms * var(--motion)) var(--ease-out), box-shadow calc(140ms * var(--motion));
 }
-.fp-cab:hover { transform: translateY(calc(-3px * var(--motion))); box-shadow: var(--shadow-lift); }
+.fp-cab:hover { box-shadow: var(--shadow-lift); }
 .fp-cab:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
 .fp-cab--green { background: var(--wing-1); }
 .fp-cab--blue { background: var(--wing-2); }
