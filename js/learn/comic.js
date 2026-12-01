@@ -93,10 +93,10 @@ function drawPanel(p, i, c, uid) {
   const xs = placeCast(cast);
   const say = (p.say || []).slice(0, 3);
 
-  // Lay out caption and bubbles; drop the cast lower (and the type smaller) until everything fits.
+  // Lay out caption and bubbles; drop the cast lower, then try wider bubbles, then smaller type, until it fits.
   let lay;
-  for (const fs of [14.5, 13.5, 12.5, 11.5]) {
-    lay = layout(p.caption, say, xs, fs);
+  for (const [fs, wide] of [14.5, 13.5, 12.5, 11.5].flatMap((s) => [[s, false], [s, true]])) {
+    lay = layout(p.caption, say, xs, fs, wide);
     if (lay.fits) break;
   }
   const headY = lay.headY;
@@ -105,7 +105,8 @@ function drawPanel(p, i, c, uid) {
   const caption = lay.caption ? captionBox(lay.caption, c) : '';
   const bubbles = lay.bubbles.map((b) => bubble(b, xs, cast, headY, c)).join('');
   const clip = `${uid}-clip-${i}`;
-  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" focusable="false">
+  // data-crowded marks a panel whose words didn't fit above the cast even at the smallest size: shorten its lines.
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" focusable="false"${lay.fits ? '' : ' data-crowded=""'}>
     <defs><clipPath id="${clip}"><rect width="${W}" height="${H}"/></clipPath></defs>
     <g clip-path="url(#${clip})">${drawScene(p.scene, c, W, H)}${people}${caption}${bubbles}</g></svg>`;
 }
@@ -121,7 +122,7 @@ function placeCast(cast) {
   return xs;
 }
 
-function layout(captionText, say, xs, fs) {
+function layout(captionText, say, xs, fs, wide) {
   const lh = fs * 1.22;
   const padX = 11, padY = 8, gap = 7;
   let y = 7;
@@ -133,7 +134,7 @@ function layout(captionText, say, xs, fs) {
     y += caption.h + gap;
   }
   const bubbles = say.map((s) => {
-    const max = (say.length > 1 ? W * 0.7 : W * 0.82) - padX * 2;
+    const max = W * (wide ? 0.9 : say.length > 1 ? 0.7 : 0.82) - padX * 2;
     const lines = balanced(s.text, fs, max);
     const w = Math.max(...lines.map((l) => width(l, fs))) + padX * 2 + 2;
     const bh = lines.length * lh + padY * 2;
