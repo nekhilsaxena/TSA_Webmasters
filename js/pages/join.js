@@ -43,25 +43,25 @@ function form() {
   return pass([
     h('p', { class: 'trip-pass__kind' }, 'Field trip pass'),
     h('h1', { class: 'headline' }, 'Join your class'),
-    h('p', { class: 'lede' }, 'Type the code your teacher shared and a nickname. No email, no password. Your progress shows up on your teacher\'s screen.'),
+    h('p', { class: 'lede' }, 'Type your teacher\'s code and pick a nickname. No email, no password.'),
     f,
     h('p', { class: 'small' }, 'Visiting on your own? You don\'t need a code. ', h('a', { href: 'index.html' }, 'Start in the lobby'), '.'),
   ]);
 }
 
 function onTrip(trip) {
+  // A wide pass: the trip and its buttons on top, then the route and rules beside the class board.
   const box = pass([
     h('p', { class: 'trip-pass__kind' }, 'Field trip pass'),
     h('h1', { class: 'headline' }, trip.name),
-    h('p', { class: 'lede' }, `You're on this trip as ${trip.nickname}. Your rooms update on your teacher's screen as you finish them.`),
+    h('p', { class: 'lede' }, `You're on this trip as ${trip.nickname}. Your teacher sees each room you finish.`),
   ]);
   const inner = box.firstChild;
-  if (trip.rules?.length) {
-    inner.append(h('div', { class: 'trip-rules' }, h('h2', { class: 'label' }, 'House rules for this trip'),
-      h('ol', {}, trip.rules.map((r) => h('li', {}, r)))));
-  }
+  inner.classList.add('trip-pass--on');
   const routeList = h('ol', { class: 'trip-route' });
-  inner.append(h('div', {}, h('h2', { class: 'label' }, 'Your route'), routeList));
+  const side = h('div', { class: 'trip-pass__side' }, h('div', {}, h('h2', { class: 'label' }, 'Your route'), routeList));
+  const rules = trip.rules?.length ? h('div', { class: 'trip-rules' }, h('h2', { class: 'label' }, 'House rules for this trip'),
+    h('ol', {}, trip.rules.map((r) => h('li', {}, r)))) : null;
   getJSON('data/museum.json').then((m) => {
     const titles = Object.fromEntries(m.wings.flatMap((w) => [...w.rooms, w.escape].map((r) => [r.id, { ...r, wing: w.n }])));
     for (const id of trip.route || []) {
@@ -78,7 +78,7 @@ function onTrip(trip) {
   });
   inner.append(h('div', { class: 'btn-row' }, h('a', { class: 'btn btn--wing', href: trip.route?.[0] ? `room.html?id=${trip.route[0]}` : 'index.html' }, 'Start the route'), leave));
   const boardBox = h('section', { class: 'cb' });
-  inner.append(boardBox);
+  inner.append(h('div', { class: 'trip-pass__cols' }, side, h('div', { class: 'trip-pass__side' }, boardBox, rules)));
   classBoard(boardBox, trip.id, {
     title: 'Your class',
     showing: trip.showOnBoard !== false,
