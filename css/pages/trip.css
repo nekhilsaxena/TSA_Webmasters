@@ -80,3 +80,24 @@
 .trip-codecard__code { font-family: var(--font-carve); font-weight: 700; color: var(--gold-bright); }
 .trip-list__code { background: var(--walnut); color: var(--gold-bright); font-family: var(--font-carve); }
 .trip-grid thead th { font-family: var(--font-carve); letter-spacing: 0.04em; color: var(--gold-ink); }
+
+/* ---------- Class goal and leaderboard (join.html + trip.html) ---------- */
+.cb { display: grid; gap: var(--s-3); margin-top: var(--s-6); }
+.cb-title { margin: 0; }
+.cb-goal { display: grid; gap: var(--s-2); }
+.cb-goal__label { font-size: var(--t-sm); }
+.cb-goal__bar { height: 14px; border-radius: 999px; background: var(--paper-deep); border: 1px solid var(--gold-line, var(--rule-strong)); overflow: hidden; }
+.cb-goal__bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--wing-1), var(--wing-2), var(--wing-3)); transition: width calc(600ms * var(--motion)) var(--ease-out); }
+.cb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.cb-row { display: grid; grid-template-columns: 2rem 1fr auto auto; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); background: var(--paper-lift); border: 1px solid var(--rule); }
+.cb-row--me { border-color: var(--lamp); box-shadow: inset 3px 0 0 var(--lamp); }
+.cb-rank { font-weight: 800; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.cb-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-you { font-weight: 400; color: var(--ink-faint); }
+.cb-stat { font-size: var(--t-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.cb-xp { font-weight: 700; color: var(--ink); }
+.cb-empty { padding: var(--s-3); color: var(--ink-faint); }
+.cb-toggle { display: flex; gap: var(--s-2); align-items: center; font-size: var(--t-sm); }
+.cb-goal-form { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-top: var(--s-3); }
+.cb-goal-input { max-width: 8rem; }
+@media (max-width: 480px) { .cb-row { grid-template-columns: 1.6rem 1fr auto; } .cb-row .cb-stat:not(.cb-xp) { display: none; } }
