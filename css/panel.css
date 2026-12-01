@@ -505,7 +505,7 @@
   /* Step dots: 44px hit areas, shorter connectors */
   .gbp-dot { width: 2.75rem; height: 2.75rem; }
   .gbp-dots li + li::before { width: 0.25rem; }
-  .gbp-steps { gap: var(--s-2); }
+  .gbp-steps { gap: var(--s-2); padding-block: var(--s-1); }
   .gbp-more__toggle { min-height: 2.75rem; }
   /* Page mode on a phone: the page scrolls, not a box inside it, and the footer stays in reach */
   .gbp--page { height: auto; min-height: 0; overflow: clip; }
@@ -546,6 +546,7 @@
   .gbp-foot { padding-block: var(--s-2) calc(var(--s-2) + env(safe-area-inset-bottom)); }
   .gbp-btn { min-height: 2.75rem; }
   .gbp-hook { font-size: var(--t-lg); }
+  .gbp-more__toggle { min-height: 2.75rem; }
   .gbp--page { height: auto; min-height: 0; overflow: clip; }
   .gbp--page .gbp-body { overflow: visible; }
   .gbp--page .gbp-foot { position: sticky; bottom: 0; z-index: 2; background: #1A120C; }

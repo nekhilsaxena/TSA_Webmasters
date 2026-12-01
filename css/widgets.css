@@ -732,6 +732,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   /* Sorter: a vertical swipe on a card scrolls the sheet; a sideways drag or tap-then-tap still sorts */
   .sorter-card { touch-action: pan-y; min-height: 3rem; }
   .sorter-bin { min-height: 5rem; }
+  .casefile-flag { min-height: 2.75rem; }
   /* Story choices and builder fields: roomy rows, 16px text so iOS doesn't zoom */
   .story-choice { min-height: 3.25rem; padding-block: var(--s-3); }
   .builder-field :is(input, select, textarea) { font-size: max(1rem, 16px); }
