@@ -292,8 +292,14 @@
 .lx-vid__facade:hover .lx-vid__play circle { fill: var(--wing); }
 .lx-vid__facade:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: -5px; }
 .lx-vid__info { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 0.1rem; padding: var(--s-3) var(--s-4); }
-.lx-vid__title { font-family: var(--font-wall); font-size: clamp(1rem, 0.85rem + 1.2cqi, 1.3rem); line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+/* At most two lines of title, so it never runs into the play button; the full title is in the credit below */
+.lx-vid__title { font-family: var(--font-wall); font-size: clamp(1rem, 0.85rem + 1.2cqi, 1.3rem); line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .lx-vid__by { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 600; color: var(--gold-bright); }
+@container lx (max-width: 26rem) {
+  .lx-vid__play { top: 36%; width: 2.9rem; translate: -50% -50%; }
+  .lx-vid__title { font-size: 0.95rem; }
+  .lx-vid__info { padding: var(--s-2) var(--s-3); }
+}
 .lx-vid__iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .lx-vid__summary { padding: var(--s-4) var(--s-5); background: rgba(255, 255, 255, 0.5); border: 1px solid var(--rule-strong); border-left: 4px solid var(--wing); border-radius: 2px; line-height: 1.7; }
 .lx-vid__sumhead { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.03em; margin-bottom: var(--s-2); }
