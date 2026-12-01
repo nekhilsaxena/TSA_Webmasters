@@ -1,8 +1,8 @@
 // Palace display furniture: marble or walnut pedestals with brass trim, glass vitrines and engraved brass plaques.
-import { THREE, C, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, textTexture, wrap, roundRect, mergeStatic } from './kit.js';
+import { THREE, C, WING, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, textTexture, wrap, roundRect, mergeStatic } from './kit.js';
 import { mat, canvasTexture } from '../scene.js';
 
-export const JEWEL = { 1: '#0E6B45', 2: '#1C3A9E', 3: '#8E1D2C' }; // emerald, sapphire, garnet
+export const JEWEL = { 1: '#0E6B45', 2: '#1C3A9E', 3: '#8E1D2C', 4: '#4A2470' }; // emerald, sapphire, garnet, amethyst
 
 let marbleCache = null;
 function marbleTex() {
@@ -47,6 +47,7 @@ const STYLES = {
   1: () => ({ body: PM.iron(), base: PM.ironDark(), trim: PM.gold(), panel: PM.ironDark(), rivets: PM.gold() }),
   2: () => ({ body: PM.walnut(), base: PM.walnutDark(), trim: PM.gold(), panel: PM.leather(), knobs: PM.gold() }),
   3: () => ({ body: PM.marble(), base: PM.darkMarble(), trim: PM.jewel(3), panel: PM.marble(), line: PM.gold() }),
+  4: () => ({ body: PM.walnutDark(), base: PM.ironDark(), trim: PM.gold(), panel: PM.jewel(4), line: PM.gold(), posts: PM.gold() }),
 };
 /** Pedestal in wing n's hall style: stepped base, shaft with framed panels, cornice top. y = 0 to h. */
 export function pedestal(n = 1, h = 1.0) {
@@ -72,6 +73,10 @@ export function pedestal(n = 1, h = 1.0) {
     g.add(face);
   }
   if (S.rivets) for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(at(cyl(0.03, 0.03, shaftH, S.trim, 12), x * 0.46, y0, z * 0.46));
+  if (S.posts) for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { // lab: glass tubes in brass caps at the corners
+    g.add(at(cyl(0.035, 0.035, 0.03, S.posts, 14), x * 0.47, 0.18, z * 0.47), at(cyl(0.035, 0.035, 0.03, S.posts, 14), x * 0.47, h - 0.145, z * 0.47));
+    g.add(at(cyl(0.02, 0.02, shaftH - 0.06, MX.glow(4), 10), x * 0.47, y0, z * 0.47));
+  }
   const top = h - 0.13;
   g.add(at(box(0.96, 0.024, 0.96, S.trim), 0, top + 0.012, 0));
   g.add(at(rbox(1.02, 0.05, 1.02, 0.01, S.body), 0, top + 0.049, 0));

@@ -6,6 +6,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { C, mat, canvasTexture, FONT } from '../scene.js';
 
 export { THREE, C, FONT };
+/** Wing colors, with The Lab (4, amethyst) added until scene.js defines it. */
+export const WING = { 4: '#5B2E86', ...C.wing };
 export const PI = Math.PI;
 export const G = () => new THREE.Group();
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -31,12 +33,12 @@ export const MX = {
   glassFront: () => mat('x-glassF', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.2, envMapIntensity: 2.6, depthWrite: false }),
   glassDrop: () => mat('x-drop', { color: '#4E9BE6', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.5, envMapIntensity: 2.6, depthWrite: false }),
   halo: (hex) => mat('x-halo' + hex, { color: hex, emissive: hex, emissiveIntensity: 1, transparent: true, opacity: 0.3, depthWrite: false }),
-  glow: (n) => mat('x-glow' + n, { color: C.wing[n], emissive: C.wing[n], emissiveIntensity: 0.9, roughness: 0.35 }),
-  softGlow: (n) => mat('x-sglow' + n, { color: C.wing[n], emissive: C.wing[n], emissiveIntensity: 0.45, roughness: 0.4 }),
+  glow: (n) => mat('x-glow' + n, { color: WING[n], emissive: WING[n], emissiveIntensity: 0.9, roughness: 0.35 }),
+  softGlow: (n) => mat('x-sglow' + n, { color: WING[n], emissive: WING[n], emissiveIntensity: 0.45, roughness: 0.4 }),
   lamp: () => mat('x-lamp', { color: '#FFE9B0', emissive: '#FFC94D', emissiveIntensity: 1.4, roughness: 0.3 }),
-  wingMetal: (n) => mat('x-wm' + n, { color: C.wing[n], metalness: 0.55, roughness: 0.32 }),
-  wingMatte: (n) => mat('x-wmat' + n, { color: C.wing[n], roughness: 0.6 }),
-  felt: (n) => mat('x-felt' + n, { color: C.wing[n], roughness: 0.95 }),
+  wingMetal: (n) => mat('x-wm' + n, { color: WING[n], metalness: 0.55, roughness: 0.32 }),
+  wingMatte: (n) => mat('x-wmat' + n, { color: WING[n], roughness: 0.6 }),
+  felt: (n) => mat('x-felt' + n, { color: WING[n], roughness: 0.95 }),
 };
 
 let woodCache = null;
