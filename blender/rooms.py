@@ -14,7 +14,7 @@ ORDER = ['I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'I.6', 'I.E',
 
 
 def wall_hex(wing):
-    return G.mix_hex(G.PAPER, G.WING[wing], 0.12)
+    return G.mix_hex(G.PAPER, G.WING[wing], 0.15)
 
 
 def gallery(wing, plinth=True):
@@ -27,38 +27,39 @@ def gallery(wing, plinth=True):
     top = 0.0
     if plinth:
         top = G.plinth((PX, PY, 0), w=0.72, d=0.72, h=PLINTH_H)
-    G.world(G.mix_hex('#D8D2C6', G.WING[wing], 0.1), 0.4)
-    G.area('key', (-2.4, -2.6, 3.4), (PX, PY, 1.1), 380, 2.6, '#FFEEDC')
-    G.area('fill', (3.4, -3.6, 1.6), (PX, PY, 0.9), 110, 4.0, '#E6EAF0')
-    G.spot('track', (PX - 0.2, -0.9, 3.6), (PX, PY + 0.4, 1.3), 420, angle=38, blend=0.9, color='#FFE8CC', radius=0.25)
+    G.world(G.mix_hex('#D8D2C6', G.WING[wing], 0.15), 0.42)
+    G.area('key', (-2.4, -2.6, 3.4), (PX, PY, 1.1), 230, 2.6, '#FFF2E4')
+    G.area('fill', (3.4, -3.6, 1.6), (PX, PY, 0.9), 60, 4.0, '#E6EAF0')
+    G.spot('track', (PX - 0.2, -0.9, 3.6), (PX, PY + 0.4, 1.3), 260, angle=38, blend=0.9, color='#FFEBD2', radius=0.25)
     return top
 
 
 def room_camera(name='cam'):
-    return G.camera((0.08, -3.7, 1.62), (0.36, 0, 1.06), lens=36, name=name)
+    return G.camera((0.3, -2.3, 1.5), (0.5, 0, 0.95), lens=50, name=name)
 
 
 # ---------------------------------------------------------------- props, each built on the plinth top at (x, y, z)
 
-def dome(x, y, z, r=0.085, h=0.2):
+def dome(x, y, z, r=0.1, h=0.24):
+    """A glass bell jar on an ink base; returns the z of the base top.
+    Thin glass (IOR near 1, clear coat for reflections) so the object inside reads clearly."""
     cyl(r + 0.012, 0.018, (x, y, z + 0.009), M('ink'), bevel=0.004)
-    c = cyl(r, h - r, (x, y, z + 0.018 + (h - r) / 2), M('glass'), bevel=0, verts=64)
-    s = sphere(r, (x, y, z + 0.018 + h - r), M('glass'))
-    for o in (c, s):
-        o.modifiers.new('solid', 'SOLIDIFY').thickness = 0.004
-    sphere(0.008, (x, y, z + 0.018 + h + 0.004), M('brass'))
+    zc = z + 0.018 + h - r
+    cone(r, r, h - r, (x, y, z + 0.018 + (h - r) / 2), M('glass_thin'), verts=64)
+    sphere(r, (x, y, zc), M('glass_thin'))
+    sphere(0.008, (x, y, zc + r + 0.004), M('brass'))
     return z + 0.018
 
 
 def p_I1(x, y, z):
-    xs = (-0.21, 0.0, 0.21)
+    xs = (-0.235, 0.0, 0.235)
     b = dome(x + xs[0], y, z)
     box((0.06, 0.012, 0.12), (x + xs[0], y, b + 0.06), M('ink'), bevel=0.008)       # phone
-    box((0.05, 0.002, 0.1), (x + xs[0], y - 0.0065, b + 0.062), M('w1'), bevel=0.001)
-    b = dome(x + xs[1], y, z, r=0.1, h=0.22)
-    box((0.12, 0.07, 0.08), (x + xs[1], y, b + 0.04), M('steel'), bevel=0.02)        # toaster
+    box((0.05, 0.002, 0.1), (x + xs[0], y - 0.0065, b + 0.062), M('glow_soft'), bevel=0.001)
+    b = dome(x + xs[1], y, z, r=0.105, h=0.25)
+    box((0.13, 0.08, 0.09), (x + xs[1], y, b + 0.045), M('w1'), bevel=0.02)        # toaster
     for dx in (-0.025, 0.025):
-        box((0.012, 0.045, 0.004), (x + xs[1] + dx, y, b + 0.0805), M('ink'), bevel=0.001)
+        box((0.012, 0.045, 0.004), (x + xs[1] + dx, y, b + 0.0905), M('ink'), bevel=0.001)
     box((0.01, 0.006, 0.02), (x + xs[1] + 0.066, y, b + 0.05), M('ink'), bevel=0.002)
     b = dome(x + xs[2], y, z)
     cyl(0.045, 0.02, (x + xs[2], y, b + 0.055), M('paper_lift'), rot=(PI / 2, 0, 0), bevel=0.006)  # thermostat

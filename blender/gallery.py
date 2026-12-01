@@ -79,14 +79,48 @@ def use_cycles(samples=64, res=(1000, 1000), transparent=True):
     return s
 
 
-def world(color='#B9B4AA', strength=0.35):
+def world(color='#B9B4AA', strength=0.35, diffuse=True):
+    """diffuse=False keeps the world in reflections and glass but stops it lighting
+    (and so shadowing) diffuse surfaces: the shadow catcher then only shows lamp shadows."""
     w = bpy.data.worlds.new('World')
     bpy.context.scene.world = w
+    if not diffuse:
+        try:
+            w.cycles_visibility.diffuse = False
+        except AttributeError:
+            w.visibility.diffuse = False
     w.use_nodes = True
     bg = w.node_tree.nodes.get('Background')
     bg.inputs['Color'].default_value = lin(color)
     bg.inputs['Strength'].default_value = strength
     return w
+
+
+def clean_alpha(full, quality, floor=0.02):
+    """Zero out near-transparent pixels (denoiser haze) so only the object and its shadow remain."""
+    import numpy as np
+    img = bpy.data.images.load(full, check_existing=False)
+    w, h = img.size
+    a = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(-1, 4)
+    al = a[:, 3]
+    cut = al < floor
+    a[cut] = 0.0
+    # ease the remaining faint shadow back in so there is no hard edge at the cut
+    soft = (~cut) & (al < floor * 3)
+    a[soft, 3] = (al[soft] - floor) * 1.5
+    # fade shadow-only pixels (not the object) to zero over the outer 6% so nothing is cut at the frame
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.minimum(np.minimum(xx, w - 1 - xx) / w, np.minimum(yy, h - 1 - yy) / h).ravel()
+    fade = np.clip(d / 0.06, 0, 1)
+    fade = fade * fade * (3 - 2 * fade)
+    sh = a[:, 3] < 0.95
+    a[sh, 3] *= fade[sh]
+    img.pixels.foreach_set(a.ravel())
+    img.file_format = 'WEBP'
+    img.save(filepath=full, quality=quality)
+    bpy.data.images.remove(img)
 
 
 def save(path, quality=80, alpha=True):
@@ -104,6 +138,9 @@ def save(path, quality=80, alpha=True):
         print('too big (%d KB), retrying at lower quality' % kb)
         st.quality = quality - 15
         bpy.ops.render.render(write_still=True)
+        kb = os.path.getsize(full) / 1024
+    if alpha and s.render.film_transparent:
+        clean_alpha(full, st.quality)
         kb = os.path.getsize(full) / 1024
     print('saved %s (%d KB)' % (path, kb))
     return full
@@ -166,6 +203,7 @@ def M(key):
         'brass_dull': dict(color='#B07A3A', rough=0.4, metal=1.0),
         'steel': dict(color='#9A968E', rough=0.35, metal=1.0),
         'glass': dict(color='#F4F6F2', rough=0.02, glass=1.0, ior=1.45),
+        'glass_thin': dict(color='#FFFFFF', rough=0.0, glass=1.0, ior=1.02, coat=1.0),
         'glass_frost': dict(color='#EEF1EC', rough=0.18, glass=1.0, ior=1.45),
         'glow': dict(color='#FFC27A', emit='#FFB463', estr=12),
         'glow_soft': dict(color='#FFD9A8', emit='#FFC98A', estr=4),
@@ -360,9 +398,12 @@ def aim(o, target):
 def studio_lights(target=(0, 0, 0.4), scale=1.0):
     """Warm key from upper left, soft cool fill from right, rim from behind."""
     t = Vector(target)
-    area('key', t + Vector((-2.2, -1.6, 2.6)) * scale, t, 190 * scale ** 2, 2.2 * scale, '#FFEEDC')
-    area('fill', t + Vector((2.6, -2.2, 0.9)) * scale, t, 50 * scale ** 2, 3.0 * scale, '#E4E8F0')
-    area('rim', t + Vector((0.8, 2.6, 2.4)) * scale, t, 90 * scale ** 2, 1.6 * scale, '#FFF4E6')
+    area('key', t + Vector((-1.5, -1.3, 3.3)) * scale, t, 210 * scale ** 2, 1.6 * scale, '#FFEEDC')
+    fill = area('fill', t + Vector((2.6, -2.2, 0.9)) * scale, t, 50 * scale ** 2, 3.0 * scale, '#E4E8F0')
+    rim = area('rim', t + Vector((0.8, 2.6, 2.4)) * scale, t, 90 * scale ** 2, 1.6 * scale, '#FFF4E6')
+    # only the key casts a shadow, so the catcher holds one soft contact shadow and nothing at the frame edges
+    for o in (fill, rim):
+        o.data.use_shadow = False
 
 
 def camera(loc, target, lens=50, ortho=None, name='cam'):
@@ -408,7 +449,7 @@ def fit_camera(az=22, el=18, lens=60, margin=1.12, lo=None, hi=None, name='cam')
     return camera(c + dirv * dist, c, lens=lens, name=name)
 
 
-def shadow_catcher(size=12, z=0.0):
+def shadow_catcher(size=80, z=0.0):
     o = plane((size, size), (0, 0, z), mat('catcher', PAPER), name='catcher')
     o.is_shadow_catcher = True
     o['catcher'] = True
