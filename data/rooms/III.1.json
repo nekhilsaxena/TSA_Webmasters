@@ -17,7 +17,7 @@
   "wallText": [
     "Using AI isn't cheating by itself. Turning in thinking that isn't yours, when the assignment asks for yours, is. Where that line falls depends on the assignment and on your teacher's rules.",
     "A useful test: <strong>could you explain every sentence and every idea, without the chatbot open?</strong> If yes, AI probably helped you learn. If no, it probably did the work.",
-    "Don't count on AI detectors to settle it. In 2023, OpenAI shut down its own detector because it was wrong too often. A Stanford study found detectors often flagged essays by students still learning English as AI-written."
+    "AI detectors can't settle it for you. In 2023, OpenAI shut down its own detector because it was wrong too often. A Stanford study found detectors often flagged essays by students still learning English as AI-written."
   ],
   "widget": {
     "type": "story",
