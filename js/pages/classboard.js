@@ -20,27 +20,28 @@ export function classBoard(box, tripId, { title = 'Class board', onToggleShow = 
     toggle = h('label', { class: 'cb-toggle' }, input, ' Show my nickname on the class board');
   }
 
-  box.replaceChildren(
+  // replaceChildren() prints null as the text "null", so leave empty slots out.
+  box.replaceChildren(...[
     h('h2', { class: 'subhead cb-title' }, title),
     goalEl,
     listEl,
     toggle,
     note,
-  );
+  ].filter(Boolean));
 
   async function refresh() {
     try {
       const [goal, rows] = await Promise.all([S.classGoal(tripId), S.board(tripId)]);
       const pct = Math.min(100, Math.round((goal.total / Math.max(1, goal.goal)) * 100));
       const reached = goal.total >= goal.goal;
-      goalEl.replaceChildren(
+      goalEl.replaceChildren(...[
         h('p', { class: 'cb-goal__label' },
           h('strong', {}, reached ? 'Class goal reached.' : 'Class goal'),
           ` ${goal.total} of ${goal.goal} rooms finished by ${goal.visitors} ${goal.visitors === 1 ? 'student' : 'students'}`),
         h('div', { class: 'cb-goal__bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': goal.goal, 'aria-valuenow': goal.total, 'aria-label': 'Class goal progress' },
           h('span', { style: { width: `${pct}%` } })),
         reached ? h('p', { class: 'small' }, 'Every room any classmate finishes counted toward this. Nice work, everyone.') : null,
-      );
+      ].filter(Boolean));
       listEl.replaceChildren(...(rows || []).slice(0, 10).map((r, i) => h('li', { class: `cb-row${r.is_me ? ' cb-row--me' : ''}` },
         h('span', { class: 'cb-rank' }, String(i + 1)),
         h('span', { class: 'cb-name' }, r.nickname, r.is_me ? h('span', { class: 'cb-you' }, ' (you)') : null),
