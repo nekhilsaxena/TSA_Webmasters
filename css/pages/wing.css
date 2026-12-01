@@ -21,10 +21,11 @@
 .wing-hero__crumb:hover { text-decoration: underline; }
 .wing-hero__numeral {
   margin-top: var(--s-6);
-  font-family: var(--font-wall);
+  font-family: var(--font-sign);
   font-size: clamp(4.5rem, 3rem + 6vw, 9rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
   line-height: 0.8;
-  opacity: 0.4;
 }
 .wing-hero .display { margin-top: var(--s-3); }
 .wing-hero__intro {
@@ -42,7 +43,7 @@
 }
 
 .wing-ticket { margin-top: var(--s-6); max-width: 28rem; grid-template-columns: 1fr 7.5rem; }
-.wing-ticket__count { font-family: var(--font-wall); font-size: var(--t-md); margin-top: var(--s-1); }
+.wing-ticket__count { font-family: var(--font-sign); font-size: var(--t-lg); font-weight: 900; letter-spacing: -0.025em; margin-top: var(--s-1); }
 .wing-ticket__latch { font-weight: 700; font-size: var(--t-sm); }
 
 @media (max-width: 860px) {
@@ -129,9 +130,11 @@
 .wing-room__sign { justify-self: start; }
 .wing-room__sign .sign__num { font-size: var(--t-base); min-width: 4rem; }
 .wing-room__hook {
-  font-family: var(--font-wall);
+  font-family: var(--font-sign);
   font-size: var(--t-md);
-  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   max-width: 28ch;
 }
 .wing-room__state {
@@ -172,8 +175,8 @@
 .wing-room--escape .wing-room__sign { grid-row: span 2; background: var(--paper-lift); color: var(--ink); }
 .wing-room--escape .sign__text small { color: var(--ink-soft); }
 .wing-room--escape .wing-room__hook { max-width: 40ch; }
-.wing-room--escape .wing-room__state { align-self: start; color: rgba(241, 236, 227, 0.75); }
-.wing-room--escape .wing-room__state::before { border-color: rgba(241, 236, 227, 0.5); }
+.wing-room--escape .wing-room__state { align-self: start; color: color-mix(in srgb, var(--paper-lift) 75%, transparent); }
+.wing-room--escape .wing-room__state::before { border-color: color-mix(in srgb, var(--paper-lift) 50%, transparent); }
 .wing-room--escape [data-done] .wing-room__state { color: var(--paper-lift); }
 
 .wing-next {

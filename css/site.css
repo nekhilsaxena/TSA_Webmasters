@@ -242,6 +242,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .gb-footer ul { list-style: none; margin: 0; padding: 0; }
 .gb-footer li + li { margin-top: var(--s-2); }
+.gb-footer .gb-footer__wings li + li { margin-top: 0; }
 .gb-footer a { color: var(--paper-lift); text-decoration: none; }
 .gb-footer a:hover { text-decoration: underline; }
 .gb-footer__note {
