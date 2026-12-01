@@ -1,0 +1,145 @@
+{
+  "id": "II.2",
+  "article": {
+    "title": "Help that teaches",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Homework is practice",
+        "body": [
+          "A worksheet isn't really about the answers. It's about the thinking your brain does to reach them, and that thinking is what you'll need on the test.",
+          "It works like a workout. If someone else lifts the weights, you don't get stronger, no matter how good the lifting looks.",
+          "Getting stuck is part of the workout too. The minutes you spend wrestling with a problem are when your brain builds the skill."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "If the AI does the practice, the AI gets the practice."
+        }
+      },
+      {
+        "heading": "What a study found",
+        "body": [
+          "In a 2025 study, nearly 1,000 high school math students practiced with one of two chatbots. One worked like a regular chatbot. The other had guardrails: it was set up to give hints, not answers.",
+          "Both groups did better on practice problems. Then the chatbots were taken away for the test. The regular chatbot group scored about 17% lower than students who never had AI. The hint group mostly avoided that drop."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "Answer-giving chatbot", "points": ["Practice grades up 48%", "Test without AI: about 17% lower", "Students leaned on it as a crutch"] },
+          "right": { "title": "Hint-giving tutor", "points": ["Practice grades up 127%", "Test without AI: the drop mostly disappeared", "Built to coach instead of answer"] }
+        }
+      },
+      {
+        "heading": "Ask for tutor moves",
+        "body": [
+          "You can turn almost any chatbot into a tutor with the way you ask. Ask for a hint, not a solution. Ask it to check your work. Ask it to quiz you.",
+          "Show what you tried, too: \"I subtracted 7 and got 3x = 15. Am I right so far?\" Now it can coach your thinking, not replace it.",
+          "Then try the next problem on your own. If you can't, you got an answer, not a skill."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "I'm stuck on 3x + 7 = 22. Don't solve it. Give me a hint for the first step.",
+          "response": "What could you do to both sides to get 3x by itself?",
+          "note": "The hint points the way. You still take the step."
+        }
+      },
+      {
+        "heading": "Trust the next problem, not the feeling",
+        "body": [
+          "Reading a worked solution feels like understanding. Everything makes sense while it's in front of you.",
+          "The real check comes after. Close the chat, pick a fresh problem and solve it alone. If you can, the help was tutoring. If you can't, go back and ask for another hint."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": ["Get a hint", "Do the step yourself", "Ask it to check your work", "Solve the next one alone"]
+        }
+      }
+    ],
+    "terms": [
+      { "term": "guardrails", "def": "Rules built into an AI tool that shape how it helps, like giving hints instead of answers." },
+      { "term": "hint", "def": "A nudge toward the next step that leaves the step itself to you." },
+      { "term": "practice", "def": "Doing problems yourself so your brain builds the skill. It's the part a test checks." }
+    ],
+    "deeper": [
+      {
+        "heading": "Why struggle helps",
+        "body": [
+          "Psychologists Robert and Elizabeth Bjork call some kinds of effort \"desirable difficulties.\" Pulling an idea from memory, or working out a step yourself, feels slower. It also builds learning that lasts. Even wrong tries help, as long as you find out the right answer afterward.",
+          "Reading a smooth solution tricks your brain into thinking you've learned it. In the 2025 study, students with the regular chatbot fell into that trap: they did great with the AI beside them and worse without it."
+        ]
+      },
+      {
+        "heading": "Tutors built on purpose",
+        "body": [
+          "Some tools are designed to coach. Khan Academy's Khanmigo, for example, is built to ask questions instead of giving answers, and the study's hint-giving tutor used prompts written to protect learning.",
+          "But you're still in charge of what you ask for. A tutor can only coach someone who wants to do the thinking.",
+          "Teachers can often tell the difference. A student who was tutored can explain each step. A student who copied an answer usually can't."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "IvXZCocyU_M",
+    "title": "GPT-4o (Omni) math tutoring demo on Khan Academy",
+    "channel": "Khan Academy",
+    "start": 0,
+    "end": 0,
+    "minutes": 3,
+    "watchFor": [
+      "Sal's first instruction to the AI",
+      "What the AI does when Imran picks the wrong side",
+      "Who works out the final answer"
+    ],
+    "summary": "Sal Khan asks an AI tutor to help his son Imran with a triangle problem, and not to give him the answer. Instead of solving it, the AI asks Imran to name the sides of the triangle. When he picks the wrong one, it reminds him that the hypotenuse is the longest side. Imran remembers the sine formula and works out the answer, 7 over 25, himself. The AI confirms each step but never does the problem for him."
+  },
+  "comic": {
+    "title": "Ten problems by nine o'clock",
+    "panels": [
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "leo", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Ten physics problems. Just give me the answers." },
+          { "who": "bot", "text": "1: 25 meters per second. 2: 12 seconds. 3: 40 meters..." }
+        ]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "parent", "mood": "thinking", "side": "left" }, { "who": "leo", "mood": "worried", "side": "right" }],
+        "say": [
+          { "who": "parent", "text": "Done already? Walk me through number 1." },
+          { "who": "leo", "text": "Um. The bot did that part." }
+        ]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "leo", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Don't give me answers. Give me a hint for number 1." },
+          { "who": "bot", "text": "What two things do you need to know to find a speed?" }
+        ]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "leo", "mood": "surprised", "side": "left" }, { "who": "bot", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Distance and time! 100 meters in 4 seconds, so 25 meters per second?" },
+          { "who": "bot", "text": "Yes. Now try number 2 on your own and tell me what you get." }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "teacher", "text": "Pencils only today. You may begin." },
+          { "who": "leo", "text": "Distance over time. I've done this myself." }
+        ],
+        "caption": "Friday's quiz. No phones, no chatbots."
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics", "publisher": "Bastani et al., PNAS", "url": "https://doi.org/10.1073/pnas.2422633122", "year": 2025 },
+    { "title": "Making things hard on yourself, but in a good way: Creating desirable difficulties to enhance learning", "publisher": "Bjork and Bjork, UCLA Bjork Learning and Forgetting Lab", "url": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf", "year": 2011 },
+    { "title": "Khanmigo for learners", "publisher": "Khan Academy", "url": "https://www.khanmigo.ai/learners" }
+  ]
+}
