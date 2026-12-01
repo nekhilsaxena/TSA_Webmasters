@@ -132,10 +132,13 @@ export default function mount(el, config, ctx) {
     const from = epochs;
     if (!train(1)) return;
     playBtn.textContent = 'Pause';
-    // A run ends early the first time every point lands on the right side
-    const done = () => epochs - from >= RUN || (!finished && accuracy(m, pts) === 1);
-    if (done()) { stop(); report(); return; }
-    timer = setInterval(() => { train(1); if (done()) { stop(); report(); } }, 70);
+    // The room completes the moment every point lands on the right side; the run keeps going to 60 steps
+    const tick = () => {
+      if (epochs - from >= RUN) { stop(); report(); }
+      else if (!finished && accuracy(m, pts) === 1) report();
+    };
+    tick();
+    timer = setInterval(() => { train(1); tick(); }, 70);
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = 'Train'; }
 
