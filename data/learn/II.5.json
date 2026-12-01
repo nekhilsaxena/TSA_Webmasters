@@ -1,0 +1,148 @@
+{
+  "id": "II.5",
+  "article": {
+    "title": "Getting coding help without losing the lesson",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Bugs are where skill grows",
+        "body": [
+          "Every bug you track down teaches you how the computer really reads your code. That's why debugging is practice, not a chore that gets in the way of it.",
+          "AI can spot many bugs in seconds. If it also writes the fix, your program runs, but the lesson goes to the AI. Next week, the same mistake will stump you again."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "The fix you understand is the one that sticks."
+        }
+      },
+      {
+        "heading": "Ask a question someone can answer",
+        "body": [
+          "\"My code doesn't work\" gives any helper, human or AI, nothing to go on. Share four things: the exact error message, what you expected, what happened instead, and what you already tried.",
+          "Paste only the few lines where it breaks, not your whole project. Then ask for an explanation or a hint, and say plainly that you don't want the finished code."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "I'm learning Python. average(scores) crashes with ZeroDivisionError when the list is empty. I expected 0. Don't write the fix. Why does it crash?",
+          "response": "Your function divides by len(scores), and an empty list has length 0. What should average return when there are no scores?",
+          "note": "It explains the cause and hands the decision back to you."
+        }
+      },
+      {
+        "heading": "Talk to the duck",
+        "body": [
+          "Programmers have an old trick called rubber duck debugging: explain your code, line by line, to a rubber duck. Saying it out loud often reveals the bug before the duck says a word. You have to say what each line should do, and the bug hides where that stops matching what it does.",
+          "Harvard's CS50 course built a virtual duck powered by AI. It's designed to guide students toward answers instead of handing them over."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": ["Explain your code", "Spot the gap", "Ask for a hint", "Write the fix", "Test it"]
+        }
+      },
+      {
+        "heading": "If it hands you the fix anyway",
+        "body": [
+          "Don't paste it in. Ask it to explain just the bug, then close the chat and write the fix yourself. If you can't explain the bug back in your own words, ask again.",
+          "Test your fix, including odd inputs like an empty list. Code you can explain is code you can call your own, and it's the only kind your teacher wants to see."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "Pasting the fix", "points": ["Program runs", "You can't explain it", "Same bug fools you next time"] },
+          "right": { "title": "Writing the fix", "points": ["Program runs", "You know why it broke", "You'll spot it next time"] }
+        }
+      }
+    ],
+    "terms": [
+      { "term": "bug", "def": "A mistake in code that makes a program crash or do the wrong thing." },
+      { "term": "error message", "def": "The text a program prints when it crashes. It names the problem and often the line." },
+      { "term": "rubber duck debugging", "def": "Explaining your code out loud, line by line, to find a bug. The listener can be a toy duck." },
+      { "term": "debugging", "def": "Finding and fixing bugs." }
+    ],
+    "deeper": [
+      {
+        "heading": "How CS50 built its duck",
+        "body": [
+          "CS50's teachers found that regular chatbots were too helpful for learners. They would write whole solutions. So the course said students may not use tools that complete answers or code for them, and built its own AI helper instead.",
+          "The CS50 Duck runs on the same kind of AI model, with instructions that tell it to guide, explain and ask questions rather than write students' code. It can explain lines a student highlights and point out style problems, but the writing stays with the student. The goal is to come close to giving every student a patient tutor of their own."
+        ]
+      },
+      {
+        "heading": "AI fixes have bugs too",
+        "body": [
+          "A suggested fix can break something else or miss a case. Before you trust any fix, yours or the AI's, test it with ordinary input and with edge cases: an empty list, a zero, a negative number, a very large one. Most bugs hide at the edges. Try those tests before you ask for help, and you'll often find the bug yourself."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "6rAWxGAG6EI",
+    "title": "Teaching CS50 with AI",
+    "channel": "CS50",
+    "start": 0,
+    "end": 548,
+    "minutes": 9,
+    "watchFor": [
+      "Why CS50 says regular chatbots are too helpful for learners",
+      "How the duck explains code a student highlights",
+      "How the duck answers a question without giving away the solution"
+    ],
+    "summary": "David Malan explains how Harvard's CS50 course brought AI into its classes. Regular chatbots, he says, are too helpful: they hand students finished answers. So CS50 added guardrails and built its own AI rubber duck, named after the old trick of explaining code to a toy duck. The video shows the duck explaining highlighted code, suggesting style fixes, giving feedback on design, and answering students' questions by guiding them instead of writing the code for them."
+  },
+  "comic": {
+    "title": "The game that crashed at level five",
+    "panels": [
+      {
+        "scene": "lab",
+        "cast": [{ "who": "leo", "mood": "worried", "side": "left" }],
+        "say": [
+          { "who": "leo", "text": "My game crashes every time the last enemy spawns." }
+        ],
+        "caption": "IndexError: list index out of range"
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "leo", "mood": "confused", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Fix my code." },
+          { "who": "bot", "text": "Here's your whole program, rewritten and improved!" },
+          { "who": "leo", "text": "Wait. I don't recognize half of this." }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "teacher", "mood": "thinking", "side": "left" }, { "who": "leo", "mood": "worried", "side": "right" }],
+        "say": [
+          { "who": "teacher", "text": "Could you explain that code to me? If not, it isn't your fix yet." }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "leo", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Here's the error and line 12. I tried printing i. Don't fix it. Why does it crash?" },
+          { "who": "bot", "text": "Your loop goes one step past the end. What's the last valid index in a list of 5?" }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "leo", "mood": "surprised", "side": "left" }, { "who": "bot", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Index 4! My range should stop at len(enemies), not len(enemies) + 1." }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Fixed it myself, and I know why it broke." },
+          { "who": "teacher", "text": "That's the part that sticks." }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Teaching CS50 with AI: Leveraging generative artificial intelligence in computer science education", "publisher": "Liu et al., SIGCSE", "url": "https://cs.harvard.edu/malan/publications/V1fp0567-liu.pdf", "year": 2024 },
+    { "title": "CS50 Duck", "publisher": "CS50, Harvard University", "url": "https://cs50.ai/" },
+    { "title": "How to create a minimal, reproducible example", "publisher": "Stack Overflow Help Center", "url": "https://stackoverflow.com/help/minimal-reproducible-example" }
+  ]
+}
