@@ -10,14 +10,42 @@
       "object": "img/objects/wing-1.webp",
       "objectAlt": "A glass lattice of connected nodes on a plinth",
       "rooms": [
-        { "id": "I.1", "title": "Is it AI?", "hook": "Which everyday things actually use AI?" },
-        { "id": "I.2", "title": "Pattern detective", "hook": "How does a machine learn from examples?" },
-        { "id": "I.3", "title": "The neuron", "hook": "What is one artificial neuron really doing?" },
-        { "id": "I.4", "title": "How chatbots write", "hook": "How does a chatbot decide what to say next?" },
-        { "id": "I.5", "title": "Restoration", "hook": "When AI fills in a missing piece, what is it doing?" },
-        { "id": "I.6", "title": "Confidently wrong", "hook": "Why do chatbots make things up?" }
+        {
+          "id": "I.1",
+          "title": "Is it AI?",
+          "hook": "Which everyday things actually use AI?"
+        },
+        {
+          "id": "I.2",
+          "title": "Pattern detective",
+          "hook": "How does a machine learn from examples?"
+        },
+        {
+          "id": "I.3",
+          "title": "The neuron",
+          "hook": "What is one artificial neuron really doing?"
+        },
+        {
+          "id": "I.4",
+          "title": "How chatbots write",
+          "hook": "How does a chatbot decide what to say next?"
+        },
+        {
+          "id": "I.5",
+          "title": "Restoration",
+          "hook": "When AI fills in a missing piece, what is it doing?"
+        },
+        {
+          "id": "I.6",
+          "title": "Confidently wrong",
+          "hook": "Why do chatbots make things up?"
+        }
       ],
-      "escape": { "id": "I.E", "title": "The Server Room", "hook": "Three puzzles stand between you and the first latch." }
+      "escape": {
+        "id": "I.E",
+        "title": "The Server Room",
+        "hook": "Three puzzles stand between you and the first latch."
+      }
     },
     {
       "n": 2,
@@ -27,14 +55,42 @@
       "object": "img/objects/wing-2.webp",
       "objectAlt": "A brass desk lamp over an open notebook on a plinth",
       "rooms": [
-        { "id": "II.1", "title": "Prompt workshop", "hook": "What makes a prompt good?" },
-        { "id": "II.2", "title": "Tutor or answer key", "hook": "When does AI help you learn, and when does it learn for you?" },
-        { "id": "II.3", "title": "Source or sorcery", "hook": "Can you trust what an AI cites?" },
-        { "id": "II.4", "title": "Notes to quiz", "hook": "Can AI turn your notes into practice?" },
-        { "id": "II.5", "title": "Debug buddy", "hook": "How do you get coding help without losing the lesson?" },
-        { "id": "II.6", "title": "The right tool", "hook": "When is AI the wrong tool for the job?" }
+        {
+          "id": "II.1",
+          "title": "Prompt workshop",
+          "hook": "What makes a prompt good?"
+        },
+        {
+          "id": "II.2",
+          "title": "Tutor or answer key",
+          "hook": "When does AI help you learn, and when does it learn for you?"
+        },
+        {
+          "id": "II.3",
+          "title": "Source or sorcery",
+          "hook": "Can you trust what an AI cites?"
+        },
+        {
+          "id": "II.4",
+          "title": "Notes to quiz",
+          "hook": "Can AI turn your notes into practice?"
+        },
+        {
+          "id": "II.5",
+          "title": "Debug buddy",
+          "hook": "How do you get coding help without losing the lesson?"
+        },
+        {
+          "id": "II.6",
+          "title": "The right tool",
+          "hook": "When is AI the wrong tool for the job?"
+        }
       ],
-      "escape": { "id": "II.E", "title": "The Library After Hours", "hook": "The reading room is locked. Study your way out." }
+      "escape": {
+        "id": "II.E",
+        "title": "The Library After Hours",
+        "hook": "The reading room is locked. Study your way out."
+      }
     },
     {
       "n": 3,
@@ -44,14 +100,81 @@
       "object": "img/objects/wing-3.webp",
       "objectAlt": "A balance scale holding a glass cube and a stack of paper on a plinth",
       "rooms": [
-        { "id": "III.1", "title": "The line", "hook": "Where is the line between help and cheating?" },
-        { "id": "III.2", "title": "Whose data", "hook": "Whose work taught the model?" },
-        { "id": "III.3", "title": "Data shadow", "hook": "What do you leave behind when you use AI?" },
-        { "id": "III.4", "title": "The forgery wing", "hook": "Can you spot what's been faked?" },
-        { "id": "III.5", "title": "The cost of a prompt", "hook": "What does one question to a chatbot cost?" },
-        { "id": "III.6", "title": "House rules", "hook": "What rules should your class set for AI?" }
+        {
+          "id": "III.1",
+          "title": "The line",
+          "hook": "Where is the line between help and cheating?"
+        },
+        {
+          "id": "III.2",
+          "title": "Whose data",
+          "hook": "Whose work taught the model?"
+        },
+        {
+          "id": "III.3",
+          "title": "Data shadow",
+          "hook": "What do you leave behind when you use AI?"
+        },
+        {
+          "id": "III.4",
+          "title": "The forgery wing",
+          "hook": "Can you spot what's been faked?"
+        },
+        {
+          "id": "III.5",
+          "title": "The cost of a prompt",
+          "hook": "What does one question to a chatbot cost?"
+        },
+        {
+          "id": "III.6",
+          "title": "House rules",
+          "hook": "What rules should your class set for AI?"
+        }
       ],
-      "escape": { "id": "III.E", "title": "The Hearing", "hook": "An AI decision is on trial. You hold the evidence." }
+      "escape": {
+        "id": "III.E",
+        "title": "The Hearing",
+        "hook": "An AI decision is on trial. You hold the evidence."
+      }
     }
-  ]
+  ],
+  "lab": {
+    "n": 4,
+    "numeral": "IV",
+    "name": "The Lab",
+    "intro": "Upstairs, you stop watching AI and start training it. Every model here learns from you, in your browser, and nothing you show it leaves this device.",
+    "stations": [
+      {
+        "id": "L.1",
+        "title": "Teach a camera",
+        "hook": "Can you teach a computer to tell two things apart in a minute?"
+      },
+      {
+        "id": "L.2",
+        "title": "Break it on purpose",
+        "hook": "What happens when you train a model on lopsided examples?"
+      },
+      {
+        "id": "L.3",
+        "title": "Ghostwriter",
+        "hook": "Can a model learn to write like you from one paragraph?"
+      },
+      {
+        "id": "L.4",
+        "title": "One neuron, learning",
+        "hook": "How does a model fix its own mistakes?"
+      },
+      {
+        "id": "L.5",
+        "title": "The feed",
+        "hook": "How does an app figure out what you'll watch next?"
+      }
+    ]
+  },
+  "toolGallery": {
+    "id": "II.T",
+    "wing": 2,
+    "title": "The tool gallery",
+    "hook": "Which AI tool fits which school job, and what does each one cost you?"
+  }
 }
