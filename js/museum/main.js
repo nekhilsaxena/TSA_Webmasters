@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { getJSON, isCalm } from '../shell.js';
 import * as P from '../progress.js';
-import { createRenderer, createScene, buildBuilding, buildBlackBox, buildDesk, hallToWorld, NUMERAL, LOBBY, HALL_LEN } from './scene.js';
+import { createRenderer, createScene, buildBuilding, buildDesk, hallToWorld, NUMERAL, LOBBY, HALL_LEN } from './scene.js';
+import { buildBlackBox } from './blackbox.js';
 import { buildExhibits, animateExhibits } from './exhibits.js';
 import { createNav, SPOTS, clampWalk, zoneOf } from './nav.js';
 import { createHUD } from './hud.js';
@@ -108,7 +109,7 @@ async function boot() {
     else go(SPOTS.wing(Number(key)));
   }
   function activate(key) {
-    if (key === 'blackbox') return go(SPOTS.blackbox());
+    if (key === 'blackbox') return box.click();
     if (key === 'desk') { location.href = 'desk.html'; return; }
     if (key === 'lobby') return go(SPOTS.lobby());
     if (key.startsWith('door-')) { const n = Number(key.slice(5)); hud.setZone(n, { force: true }); return go(SPOTS.wing(n)); }
@@ -121,7 +122,7 @@ async function boot() {
     if (previewed) previewed.hovered = true;
     if (hoverOnly || !key || openId) return;
     if (previewed) go(previewed.back);
-    else if (key === 'blackbox') go(SPOTS.blackbox());
+    else if (key === 'blackbox') go(box.hero);
     else if (key === 'desk') go({ pos: new THREE.Vector3(2.6, nav.EYE, 6.4), target: new THREE.Vector3(5.6, 1.2, 4.2) });
     else if (key.startsWith('door-')) go(SPOTS.door(Number(key.slice(5))));
     else if (key === 'lobby') go(SPOTS.lobby());
@@ -131,6 +132,7 @@ async function boot() {
     exhibits, isDone: P.isDone, latchCount: () => P.latches().length,
     onPreview: preview, onActivate: activate, onJump: (k) => { hud.setZone(k, { force: true }); jump(k); },
   });
+  box.wire({ nav, hud, goTo: (id) => { const ex = byId.get(id); if (ex) { hud.setZone(ex.wing, { force: true }); go(ex.back); } } });
 
   /* ---------- Pointer: hover and click ---------- */
   const ray = new THREE.Raycaster();
@@ -171,7 +173,7 @@ async function boot() {
     if (action.type === 'exhibit') return openExhibit(action.id);
     if (openId) return; // walking is paused while a room is open
     if (action.type === 'door') { hud.setZone(action.wing, { force: true }); return go(SPOTS.wing(action.wing)); }
-    if (action.type === 'blackbox') return go(SPOTS.blackbox());
+    if (action.type === 'blackbox') return box.click();
     if (action.type === 'desk') { location.href = 'desk.html'; return; }
     if (action.type === 'floor') {
       const to = clampWalk(point, obstacles);
@@ -243,7 +245,7 @@ async function boot() {
   const view = params.get('view');
   const startSpot = () => {
     if (!view || view === 'lobby') return SPOTS.lobby();
-    if (view === 'blackbox') return SPOTS.blackbox();
+    if (view === 'blackbox') return box.hero;
     const m = /^wing-([123])$/.exec(view);
     if (m) return SPOTS.wing(Number(m[1]));
     const ex = byId.get(view);
