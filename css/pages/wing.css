@@ -34,7 +34,12 @@
   font-size: var(--t-md);
   line-height: 1.5;
 }
-.wing-hero__object img { width: 100%; filter: drop-shadow(0 28px 26px rgba(27, 25, 22, 0.38)); }
+.wing-hero__object img {
+  width: 100%;
+  /* The render carries its own shadow plane; fade its square edges into the wing color */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%);
+}
 
 .wing-ticket { margin-top: var(--s-6); max-width: 28rem; grid-template-columns: 1fr 7.5rem; }
 .wing-ticket__count { font-family: var(--font-wall); font-size: var(--t-md); margin-top: var(--s-1); }
@@ -199,4 +204,7 @@
   .wing-room--escape .wing-room__sign { grid-row: auto; }
   .wing-room--escape .wing-room__door::after { top: var(--s-5); left: calc(var(--wall) * -1); width: var(--wall); height: 3.25rem; translate: none; }
   .wing-hero { padding-bottom: var(--s-7); }
+  .wing-ticket .ticket__main { padding: var(--s-4); }
+  .wing-ticket .punches { gap: 4px; }
+  .wing-ticket__count { font-size: var(--t-base); }
 }
