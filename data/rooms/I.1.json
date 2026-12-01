@@ -18,7 +18,7 @@
   "wallText": [
     "AI is a big word for a simple idea. In this museum, a tool uses AI when it <strong>learned</strong> how to do its job from examples, instead of only following steps a person wrote out.",
     "A calculator follows rules. Type 2 + 2 and you get 4, every time. A spam filter is different. Nobody wrote a rule for every junk email. It learned from millions of emails that people marked as spam.",
-    "Most AI is quiet. It sorts your inbox, picks the next video and unlocks your phone. You use it many times a day without seeing a robot anywhere."
+    "Most AI is quiet. It sorts your inbox, picks the next video and opens your phone when it sees your face. You use it many times a day without seeing a robot anywhere."
   ],
   "widget": {
     "type": "sorter",
