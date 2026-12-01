@@ -1,0 +1,62 @@
+{
+  "id": "III.6",
+  "wing": 3,
+  "title": "House rules",
+  "render": "img/rooms/III.6.webp",
+  "hook": "What rules should your class set for AI?",
+  "predict": {
+    "q": "What makes a class AI rule easy to follow?",
+    "options": [
+      "It bans every app with AI in it, including spell check",
+      "It says clearly when AI is allowed, when it isn't, and how to say you used it",
+      "It changes every week without telling anyone",
+      "It only says \"use AI responsibly\""
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "Schools don't all agree about AI, and that's normal. A science class and a creative writing class might need different rules.",
+    "Good rules are short and specific. They say <strong>when AI helps</strong>, <strong>when it's off-limits</strong>, <strong>how to say you used it</strong>, and <strong>what never to share</strong>. \"Use AI responsibly\" sounds nice, but nobody knows what it means on a Tuesday night.",
+    "UNESCO has asked schools to check AI tools before students use them, and to keep people, not machines, at the center of learning. Rules work best when students help write them."
+  ],
+  "widget": {
+    "type": "builder",
+    "config": {
+      "task": "Write four house rules for AI in your class. Be specific enough that a new student would know exactly what to do.",
+      "fields": [
+        { "id": "allowed", "label": "AI is allowed for...", "type": "textarea", "placeholder": "Brainstorming ideas, explaining..." },
+        { "id": "notallowed", "label": "AI is not allowed for...", "type": "textarea", "placeholder": "Tests, writing..." },
+        { "id": "credit", "label": "When you use AI, you show it by...", "type": "textarea", "placeholder": "Adding a note that says..." },
+        { "id": "privacy", "label": "Never share with AI...", "type": "textarea", "placeholder": "Your full name, ..." }
+      ],
+      "rules": [
+        { "field": "allowed", "test": "includesAny", "value": ["brainstorm", "idea", "feedback", "explain", "explanation", "practice", "quiz", "quizzes", "study", "outline", "hint", "review", "summary", "summarize"], "pass": "You named real ways AI can help with learning.", "hint": "Name specific uses, like brainstorming, explaining a topic or making practice quizzes." },
+        { "field": "allowed", "test": "includesAny", "value": ["check", "verify", "double-check", "fact-check", "source", "make sure", "confirm"], "pass": "You reminded everyone to check AI's work.", "hint": "AI can be wrong. Add a reminder to check what it says against a trusted source." },
+        { "field": "notallowed", "test": "includesAny", "value": ["test", "exam", "quiz", "quizzes", "final", "essay", "reflection", "homework", "assignment", "answer", "copy", "write", "writing"], "pass": "You said when AI is off-limits.", "hint": "Name times AI isn't allowed, like during tests or for writing work you turn in." },
+        { "field": "credit", "test": "includesAny", "value": ["note", "say", "tell", "cite", "list", "share", "explain", "disclose", "mention", "include", "describe", "label", "credit", "show"], "pass": "You said how students show they used AI.", "hint": "Say how to show AI use, like a note at the end that names the tool and what it did." },
+        { "field": "privacy", "test": "includesAny", "value": ["name", "address", "password", "phone", "photo", "picture", "personal", "private", "location", "birthday", "number", "face"], "pass": "You protected private information.", "hint": "List things never to share, like full names, addresses, passwords or photos of people." }
+      ],
+      "passAt": 4,
+      "example": "Allowed: brainstorming ideas, explaining a hard topic another way and making practice quizzes, as long as you check facts against a trusted source. Not allowed: during tests, or writing any part of an essay you turn in. Show it: add a note at the end naming the tool and what you used it for. Never share: full names, addresses, passwords or photos of yourself or classmates."
+    }
+  },
+  "check": {
+    "q": "Which class rule is the clearest?",
+    "options": [
+      "\"Use AI responsibly.\"",
+      "\"AI is bad. Don't use it.\"",
+      "\"You may use AI to brainstorm and get feedback, but not on tests. Add a note saying how you used it.\"",
+      "\"Do whatever your friends do.\""
+    ],
+    "answer": 2,
+    "why": "It says what's allowed, what isn't and how to be open about it. Anyone could follow it without guessing."
+  },
+  "card": {
+    "title": "House rules",
+    "back": "Good AI rules say when it helps, when it's off-limits, how to show you used it and what never to share."
+  },
+  "sources": [
+    { "title": "UNESCO calls for regulations on AI use in schools", "publisher": "UN News", "url": "https://news.un.org/en/story/2023/09/1140477", "year": 2023 },
+    { "title": "AI Guidance for Schools Toolkit", "publisher": "TeachAI", "url": "https://www.teachai.org/toolkit" }
+  ]
+}
