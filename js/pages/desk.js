@@ -51,10 +51,13 @@ async function loadSources() {
     byRoom.set(id, own);
   });
 
+  const jump = []; // the sticky rail beside the list: one link per wing, with its count
   const wings = groups.map((w) => {
     const items = w.list.filter((r) => byRoom.get(r.id)?.length);
     if (!items.length) return null;
-    return h('section', { class: 'desk-wing', 'data-wing': w.n },
+    const count = items.reduce((n, r) => n + byRoom.get(r.id).length, 0);
+    jump.push(jumpLink(`src-${w.n}`, w.lab ? w.name : `Wing ${w.numeral}`, w.lab ? 'Upstairs' : w.name, count, w.n));
+    return h('section', { class: 'desk-wing', 'data-wing': w.n, id: `src-${w.n}` },
       h('h3', { class: 'desk-wing__name' }, w.lab ? `${w.name} (upstairs)` : `Wing ${w.numeral}: ${w.name}`),
       items.map((r) => h('div', { class: 'desk-room' },
         h('p', { class: 'desk-room__name' },
@@ -63,18 +66,28 @@ async function loadSources() {
   }).filter(Boolean);
 
   const fails = (Array.isArray(failures) ? failures : []).filter((f) => f.source);
-  const hall = fails.length ? h('section', { class: 'desk-wing desk-wing--hall' },
+  if (fails.length) jump.push(jumpLink('src-hall', 'Hall of Failures', 'Real cases', fails.length));
+  const hall = fails.length ? h('section', { class: 'desk-wing desk-wing--hall', id: 'src-hall' },
     h('h3', { class: 'desk-wing__name' }, 'Hall of Failures'),
     h('ul', { class: 'desk-refs', role: 'list' }, fails.map((f) => ref(f.source, [], `${f.year ? `${f.year}, ` : ''}${f.title}`)))) : null;
 
   const total = seen.size + fails.length;
   const note = document.getElementById('desk-source-count');
   if (note) note.textContent = `${total} sources from ${byRoom.size} rooms`;
+  document.getElementById('sources-jump')?.replaceChildren(h('ul', { role: 'list' }, jump));
   list.replaceChildren(
     h('p', { class: 'desk-count' },
       h('span', { class: 'desk-count__num' }, String(total)),
       h('span', { class: 'desk-count__text' }, `sources across ${byRoom.size} rooms${fails.length ? ' and the Hall of Failures' : ''}`)),
     ...wings, hall);
+}
+
+function jumpLink(id, name, note, count, wing) {
+  return h('li', { 'data-wing': wing },
+    h('a', { href: `#${id}` },
+      h('span', { class: 'desk-jump__name' }, name),
+      h('span', { class: 'desk-jump__note' }, note),
+      h('span', { class: 'desk-jump__count' }, String(count), h('span', { class: 'visually-hidden' }, ' sources'))));
 }
 
 function ref(s, alsoIn, context) {
