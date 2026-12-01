@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · Glassbox</title>
+  <meta name="description" content="Reading font, text size, contrast, motion, read aloud and your saved data for Glassbox.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,300..900;1,400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/pages/settings.css">
+  <script type="module" src="js/shell.js"></script>
+</head>
+<body data-page="settings">
+  <header data-shell></header>
+  <main id="main">
+
+    <section class="wrap set-top">
+      <h1 class="display">Settings</h1>
+      <p class="lede">Make the museum easier to read, see and move through. Every change applies at once, on every page, and stays in this browser.</p>
+      <p class="set-status visually-hidden" id="set-status" aria-live="polite" role="status"></p>
+    </section>
+
+    <div class="wrap set-layout">
+      <aside class="set-preview" aria-labelledby="set-preview-name">
+        <h2 class="set-preview__name" id="set-preview-name">Preview</h2>
+        <article class="set-label" data-wing="1" aria-describedby="set-preview-note">
+          <div class="set-label__plate">
+            <span class="set-label__num">I.4</span>
+            <span class="set-label__wing">Wing I: How It Works</span>
+          </div>
+          <div class="set-label__body">
+            <h3 class="set-label__title">How chatbots write</h3>
+            <p class="set-label__text">A chatbot doesn't plan a whole sentence. It picks one likely next word, adds it, and asks again. Temperature decides how often it takes a less likely word.</p>
+            <p class="set-label__text"><a href="room.html?id=I.4">Visit this room</a> to try it yourself.</p>
+          </div>
+          <ul class="set-label__wings" aria-label="Wing colors">
+            <li data-wing="1"><span class="set-swatch" aria-hidden="true"></span>I</li>
+            <li data-wing="2"><span class="set-swatch" aria-hidden="true"></span>II</li>
+            <li data-wing="3"><span class="set-swatch" aria-hidden="true"></span>III</li>
+          </ul>
+        </article>
+        <p class="small set-preview__note" id="set-preview-note">A wall label from Wing I, shown with your current settings.</p>
+        <button class="btn btn--ghost btn--small" type="button" data-action="reset-settings">Reset settings</button>
+      </aside>
+
+      <form class="set-form" id="set-form" novalidate>
+
+        <section class="set-group" aria-labelledby="g-reading">
+          <h2 class="set-group__title" id="g-reading">Reading</h2>
+
+          <fieldset class="set-field">
+            <legend>Reading font</legend>
+            <div class="set-choices set-choices--fonts">
+              <label class="set-choice"><input type="radio" name="font" value="default"><span><strong>Default</strong><small>Libre Franklin, the museum's signage face</small></span></label>
+              <label class="set-choice"><input type="radio" name="font" value="lexend"><span><strong>Lexend</strong><small>Designed for reading fluency</small></span></label>
+              <label class="set-choice"><input type="radio" name="font" value="atkinson"><span><strong>Atkinson Hyperlegible</strong><small>Clear letter shapes for low vision</small></span></label>
+              <label class="set-choice"><input type="radio" name="font" value="opendyslexic"><span><strong>OpenDyslexic</strong><small>Weighted letters some dyslexic readers prefer</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="set-field">
+            <legend>Text size</legend>
+            <div class="set-choices set-choices--row">
+              <label class="set-pill"><input type="radio" name="size" value="90"><span>90%</span></label>
+              <label class="set-pill"><input type="radio" name="size" value="100"><span>100%</span></label>
+              <label class="set-pill"><input type="radio" name="size" value="115"><span>115%</span></label>
+              <label class="set-pill"><input type="radio" name="size" value="130"><span>130%</span></label>
+              <label class="set-pill"><input type="radio" name="size" value="150"><span>150%</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="set-field">
+            <legend>Spacing</legend>
+            <div class="set-choices set-choices--row">
+              <label class="set-pill"><input type="radio" name="spacing" value="normal"><span>Normal</span></label>
+              <label class="set-pill"><input type="radio" name="spacing" value="relaxed"><span>Relaxed</span></label>
+            </div>
+            <p class="set-hint">Relaxed adds room between letters, words and lines, following British Dyslexia Association guidance.</p>
+          </fieldset>
+        </section>
+
+        <section class="set-group" aria-labelledby="g-seeing">
+          <h2 class="set-group__title" id="g-seeing">Seeing</h2>
+          <label class="set-check"><input type="checkbox" name="contrast"><span><strong>High contrast</strong><small>Darker text and borders, solid panels, no see-through glass</small></span></label>
+          <label class="set-check"><input type="checkbox" name="cbWings"><span><strong>Color-blind friendly wings</strong><small>Patterns and labels on wing colors, with a palette for red-green color blindness</small></span></label>
+          <label class="set-check"><input type="checkbox" name="ruler"><span><strong>Reading ruler</strong><small>A band that follows your pointer or keyboard focus to help keep your place</small></span></label>
+          <label class="set-check"><input type="checkbox" name="underlineLinks"><span><strong>Underline all links</strong><small>So links don't rely on color alone</small></span></label>
+        </section>
+
+        <section class="set-group" aria-labelledby="g-motion">
+          <h2 class="set-group__title" id="g-motion">Motion and sound</h2>
+          <label class="set-check"><input type="checkbox" name="calm"><span><strong>Calm mode</strong><small>Turns off all motion. The camera jumps instead of gliding.</small></span></label>
+          <label class="set-check"><input type="checkbox" name="animations"><span><strong>Animations</strong><small>The punch thud, card flip and small pop-ins</small></span></label>
+          <label class="set-check"><input type="checkbox" name="motionBlur"><span><strong>Motion blur in the museum</strong><small>Blur while you walk in 3D</small></span></label>
+          <label class="set-check"><input type="checkbox" name="sound"><span><strong>Sound effects</strong><small>The clunk when a Black Box latch opens</small></span></label>
+        </section>
+
+        <section class="set-group" aria-labelledby="g-read">
+          <h2 class="set-group__title" id="g-read">Read aloud</h2>
+          <div class="set-field" data-needs-speech>
+            <label class="set-label-text" for="set-voice">Voice</label>
+            <select class="set-select" id="set-voice" name="voice">
+              <option value="">Browser default</option>
+            </select>
+          </div>
+          <div class="set-field" data-needs-speech>
+            <label class="set-label-text" for="set-rate">Speed <output id="set-rate-out" for="set-rate">1×</output></label>
+            <input class="set-range" type="range" id="set-rate" name="rate" min="0.75" max="1.5" step="0.05" aria-describedby="set-rate-ends">
+            <p class="set-hint set-range__ends" id="set-rate-ends"><span>0.75× slower</span><span>1.5× faster</span></p>
+          </div>
+          <button class="btn btn--ghost btn--small" type="button" data-action="try-voice" data-needs-speech>Try this voice</button>
+          <p class="set-hint" data-no-speech hidden>This browser can't read aloud. Try Chrome, Edge or Safari.</p>
+        </section>
+
+        <section class="set-group" aria-labelledby="g-3d">
+          <h2 class="set-group__title" id="g-3d">3D museum</h2>
+          <fieldset class="set-field">
+            <legend>Quality</legend>
+            <div class="set-choices set-choices--row">
+              <label class="set-pill"><input type="radio" name="quality" value="auto"><span>Auto</span></label>
+              <label class="set-pill"><input type="radio" name="quality" value="high"><span>High</span></label>
+              <label class="set-pill"><input type="radio" name="quality" value="low"><span>Low</span></label>
+            </div>
+            <p class="set-hint">Low draws fewer pixels and skips blur, for older laptops and phones.</p>
+          </fieldset>
+          <label class="set-check"><input type="checkbox" name="no3d"><span><strong>Always open the museum without 3D</strong><small>The home page sends you to the same rooms as a plain page</small></span></label>
+        </section>
+
+        <section class="set-group" aria-labelledby="g-freeplay">
+          <h2 class="set-group__title" id="g-freeplay">Freeplay</h2>
+          <label class="set-check"><input type="checkbox" name="bossTimer"><span><strong>Timer in the Boss round</strong><small>20 seconds per question. Calm mode also turns it off.</small></span></label>
+        </section>
+
+        <section class="set-group set-group--data" aria-labelledby="g-data">
+          <h2 class="set-group__title" id="g-data">Your data</h2>
+          <p class="set-hint">Glassbox has no accounts. Everything below stays in this browser only:</p>
+          <ul class="set-stored">
+            <li><strong>Progress:</strong> rooms finished, cards earned, latches opened, notes and points</li>
+            <li><strong>Mastery:</strong> how well you know each room from Freeplay answers</li>
+            <li><strong>Settings:</strong> the choices on this page</li>
+            <li><strong>Field trip nickname:</strong> only if you joined a trip; your progress is then shared with your teacher</li>
+          </ul>
+
+          <div class="set-field">
+            <h3 class="set-sub">Save code</h3>
+            <p class="set-hint">Copy a code to carry your progress to another browser, or paste one to load it here.</p>
+            <label class="set-label-text" for="set-code">Save code</label>
+            <textarea class="set-code" id="set-code" rows="3" spellcheck="false" autocomplete="off"></textarea>
+            <div class="btn-row">
+              <button class="btn btn--small" type="button" data-action="make-code">Make a save code</button>
+              <button class="btn btn--ghost btn--small" type="button" data-action="load-code">Load this code</button>
+            </div>
+          </div>
+
+          <div class="set-field set-danger">
+            <h3 class="set-sub">Start over</h3>
+            <div class="btn-row">
+              <button class="btn btn--ghost btn--small" type="button" data-action="reset-settings">Reset settings</button>
+              <button class="btn btn--ghost btn--small" type="button" data-action="clear-progress">Clear my progress</button>
+              <button class="btn btn--ghost btn--small" type="button" data-action="leave-trip" hidden>Leave field trip</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="set-group" aria-labelledby="g-keys">
+          <h2 class="set-group__title" id="g-keys">Keyboard shortcuts</h2>
+          <table class="set-keys">
+            <caption class="visually-hidden">Keyboard shortcuts in the museum and Freeplay</caption>
+            <thead><tr><th scope="col">Where</th><th scope="col">Keys</th><th scope="col">What they do</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" rowspan="4">3D museum</th><td><kbd>←</kbd> <kbd>→</kbd></td><td>Walk between stops</td></tr>
+              <tr><td><kbd>Enter</kbd></td><td>Open the exhibit</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Close the room panel</td></tr>
+              <tr><td><kbd>Tab</kbd></td><td>Move through the exhibit list</td></tr>
+              <tr><th scope="row" rowspan="2">Freeplay</th><td><kbd>1</kbd> to <kbd>4</kbd></td><td>Pick an answer</td></tr>
+              <tr><td><kbd>Enter</kbd></td><td>Next question</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </form>
+    </div>
+
+  </main>
+  <footer data-shell></footer>
+  <script type="module" src="js/pages/settings.js"></script>
+</body>
+</html>

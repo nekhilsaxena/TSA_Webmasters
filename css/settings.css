@@ -1,0 +1,119 @@
+/* Visitor settings. js/settings.js sets these attributes on <html> and adds this file to every page.
+   Custom properties use !important so they win over any later token or page redefinition. */
+
+/* ---------- OpenDyslexic (SIL OFL 1.1), self-hosted; only downloaded when chosen ---------- */
+@font-face { font-family: "OpenDyslexic"; src: url("../fonts/opendyslexic/OpenDyslexic-Regular.woff2") format("woff2"); font-weight: 100 599; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("../fonts/opendyslexic/OpenDyslexic-Bold.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("../fonts/opendyslexic/OpenDyslexic-Italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+
+/* ---------- Reading font ---------- */
+html[data-font="lexend"], html[data-font="lexend"] * {
+  --font-wall: "Lexend", "Helvetica Neue", Arial, sans-serif !important;
+  --font-sign: "Lexend", "Helvetica Neue", Arial, sans-serif !important;
+}
+html[data-font="atkinson"], html[data-font="atkinson"] * {
+  --font-wall: "Atkinson Hyperlegible", "Helvetica Neue", Arial, sans-serif !important;
+  --font-sign: "Atkinson Hyperlegible", "Helvetica Neue", Arial, sans-serif !important;
+}
+html[data-font="opendyslexic"], html[data-font="opendyslexic"] * {
+  --font-wall: "OpenDyslexic", "Comic Sans MS", sans-serif !important;
+  --font-sign: "OpenDyslexic", "Comic Sans MS", sans-serif !important;
+}
+html[data-font] body { font-family: var(--font-wall); }
+/* Form controls don't inherit fonts by default */
+html[data-font] :is(button, input, select, textarea) { font-family: inherit; }
+/* Heavy negative tracking was tuned for the default face; relax it for reading faces */
+html[data-font] :is(h1, h2, h3, h4, .display, .headline, .subhead) { letter-spacing: 0 !important; }
+html[data-font="opendyslexic"] :is(h1, h2, h3, .display, .headline) { line-height: 1.15 !important; }
+
+/* ---------- Text size: scales every rem on the site ---------- */
+html[data-text-size] { font-size: calc(var(--text-scale, 1) * 100%) !important; }
+
+/* ---------- Spacing: British Dyslexia Association style guide, WCAG 1.4.12 values ---------- */
+html[data-spacing="relaxed"], html[data-spacing="relaxed"] * {
+  --leading-wall: 1.85 !important;
+  --leading-sign: 1.4 !important;
+}
+html[data-spacing="relaxed"] body :is(p, li, dd, dt, td, th, label, blockquote, figcaption, legend, summary, a, button, input, select, textarea, span) {
+  letter-spacing: 0.07em !important;
+  word-spacing: 0.2em !important;
+}
+html[data-spacing="relaxed"] body :is(p, li, dd, blockquote, figcaption, label) { line-height: 1.85 !important; }
+html[data-spacing="relaxed"] body p + p { margin-top: 1.5em; }
+
+/* ---------- High contrast: stronger text and borders, solid panels, no blur ---------- */
+html[data-contrast="high"], html[data-contrast="high"] * {
+  --ink: #000000 !important;
+  --ink-soft: #000000 !important;
+  --ink-faint: #1F1F1F !important;
+  --paper-lift: #FFFFFF !important;
+  --rule: rgba(0, 0, 0, 0.7) !important;
+  --rule-strong: #000000 !important;
+  --glass: var(--paper-lift) !important;
+  --glass-edge: #000000 !important;
+  --glass-blur: 0px !important;
+}
+html[data-contrast="high"] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+html[data-contrast="high"] :is(.gbp, .mu-bar, .mu-list, .mu-map, .mu-tip, .mu-card, .gb-toast, dialog, [class*="panel"]) {
+  background-color: var(--paper-lift) !important;
+  border: 2px solid #000 !important;
+}
+html[data-contrast="high"] :is(input, select, textarea, button, .btn) { border-color: #000 !important; }
+html[data-contrast="high"] :focus-visible { outline: 4px solid #000 !important; outline-offset: 2px !important; box-shadow: 0 0 0 7px var(--lamp) !important; }
+html[data-contrast="high"] a:not(.btn) { text-decoration-thickness: 2px; }
+
+/* ---------- Color-blind friendly wings: a deuteranopia/protanopia-safe palette plus patterns ---------- */
+/* Blue, orange and reddish purple (after Okabe and Ito) stay apart for red-green color blindness. */
+html[data-cb-wings], html[data-cb-wings] * {
+  --wing-1: #0F5A99 !important;
+  --wing-2: #A35200 !important;
+  --wing-3: #8F2D56 !important;
+}
+html[data-cb-wings] [data-wing="1"] { --wing: #0F5A99 !important; --wing-pattern: radial-gradient(circle, rgba(255, 255, 255, 0.4) 1.6px, transparent 2.2px) 0 0 / 12px 12px; }
+html[data-cb-wings] [data-wing="2"] { --wing: #A35200 !important; --wing-pattern: repeating-linear-gradient(to bottom, transparent 0 9px, rgba(255, 255, 255, 0.34) 9px 11px); }
+html[data-cb-wings] [data-wing="3"] { --wing: #8F2D56 !important; --wing-pattern: repeating-linear-gradient(135deg, transparent 0 7px, rgba(255, 255, 255, 0.32) 7px 9px); }
+html[data-cb-wings] :is(.gb-footer__wings a, .sign__num, .band, .punch[data-done], .btn--wing, .gbp-btn--wing, .gbp-punch[data-done], .gbp-ticket::before, .fp-meter__fill, .gcard__art) {
+  background-image: var(--wing-pattern, none) !important;
+}
+/* Text labels beside color: wing tags on room plates and chips */
+html[data-cb-wings] [data-wing="1"] > .sign__num::after { content: " Wing I"; }
+html[data-cb-wings] [data-wing="2"] > .sign__num::after { content: " Wing II"; }
+html[data-cb-wings] [data-wing="3"] > .sign__num::after { content: " Wing III"; }
+html[data-cb-wings] .mu-chip--w1::after, html[data-cb-wings] .mu-item--w1 .mu-chip::after { content: "\25CF"; margin-left: 0.2em; }
+html[data-cb-wings] .mu-chip--w2::after, html[data-cb-wings] .mu-item--w2 .mu-chip::after { content: "\2261"; margin-left: 0.2em; }
+html[data-cb-wings] .mu-chip--w3::after, html[data-cb-wings] .mu-item--w3 .mu-chip::after { content: "\2215"; margin-left: 0.2em; }
+
+/* ---------- Reading ruler ---------- */
+.gb-ruler {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: calc(2.6em * var(--text-scale, 1));
+  pointer-events: none;
+  z-index: 9000;
+  background: var(--lamp-soft, rgba(232, 163, 23, 0.16));
+  border-block: 2px solid var(--lamp, #E8A317);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.12);
+  will-change: transform;
+}
+@media print { .gb-ruler { display: none; } }
+
+/* ---------- Underline all links ---------- */
+html[data-underline-links] a:not(.skip-link) {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: max(1px, 0.08em) !important;
+  text-underline-offset: 0.2em !important;
+}
+
+/* ---------- Animations off: punch thud, card flip, pop-ins (Calm mode turns off all motion) ---------- */
+html[data-animations="off"], html[data-animations="off"] * { --motion: 0 !important; }
+html[data-animations="off"] *, html[data-animations="off"] *::before, html[data-animations="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
+}

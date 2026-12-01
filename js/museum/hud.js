@@ -9,6 +9,7 @@ const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag)
 
 export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump, onTour }) {
   const root = document.documentElement;
+  document.querySelector('.mu-bar .mu-links')?.append(h('a', { href: 'settings.html' }, 'Settings'));
 
   /* ---------- Calm mode ---------- */
   const calmBtn = document.querySelector('[data-hud="calm"]');

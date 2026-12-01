@@ -1,0 +1,6 @@
+OpenDyslexic by Abbie Gonzalez, licensed under the SIL Open Font License 1.1 (see OFL.txt).
+Used unmodified, so the Reserved Font Name is kept.
+
+Source: https://github.com/antijingoist/opendyslexic
+Files: compiled/OpenDyslexic-Regular.woff2, OpenDyslexic-Bold.woff2, OpenDyslexic-Italic.woff2, OFL.txt
+Pinned commit: 1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7 (main, downloaded 2026-11-30)
