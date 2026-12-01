@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { toast, isCalm } from '../shell.js';
 import { C, M, NUMERAL, FONT, mat, box, cyl, at, canvasTexture, wrapText, signMesh, blobShadow } from './scene.js';
 import { zoneOf } from './nav.js';
+import { get as getSetting } from '../settings.js';
 
 const SEEN_KEY = 'glassbox.latchSeen';
 const ESCAPES = { 1: 'I.E', 2: 'II.E', 3: 'III.E' };
@@ -38,7 +39,7 @@ const arm = () => {
 window.addEventListener('pointerdown', arm, { capture: true });
 window.addEventListener('keydown', arm, { capture: true });
 function clunk() {
-  if (!actx || isCalm()) return;
+  if (!actx || isCalm() || getSetting('sound') === false) return;
   try {
     const t = actx.currentTime + 0.01;
     const out = actx.createGain(); out.gain.value = 0.55; out.connect(actx.destination);

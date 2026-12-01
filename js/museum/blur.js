@@ -8,6 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { get as getSetting } from '../settings.js';
 
 const MotionBlurShader = {
   uniforms: {
@@ -50,6 +51,23 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
   let slowFor = 0, disabled = false, last = performance.now();
   const inv = new THREE.Quaternion(), v = new THREE.Vector3();
 
+  // 3D quality from Settings: Low = 1x pixels, Auto = up to 1.5x, High = up to 2x
+  function applyQuality() {
+    const q = getSetting('quality');
+    const cap = q === 'low' ? 1 : q === 'high' ? 2 : 1.5;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+    if (composer) {
+      const s = renderer.getSize(new THREE.Vector2());
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(s.x, s.y);
+    }
+  }
+  applyQuality();
+  window.addEventListener('glassbox:settings', (e) => {
+    const key = e.detail?.key;
+    if (key === 'quality' || key == null) applyQuality();
+  });
+
   function ensure() {
     if (composer) return true;
     try {
@@ -74,7 +92,7 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
       slowFor = dt > 1 / 40 ? slowFor + dt : Math.max(0, slowFor - dt * 2);
       if (slowFor > 2) disabled = true;
     }
-    const allowed = !disabled && !isCalm();
+    const allowed = !disabled && !isCalm() && getSetting('motionBlur') !== false && getSetting('quality') !== 'low';
     const m = nav.motion;
     if (allowed && m.gliding) {
       // Camera-space velocity: forward speed drives the zoom smear, side speed and turning the directional one
