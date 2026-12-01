@@ -2,12 +2,15 @@
 // Learning plaques ring the walls; the eight secrets stand on a dark walnut dais under the oculus.
 // Built cheap for Chromebooks: shared geometry and materials, instanced pedestals, 512px canvas textures,
 // no shadow-casting lights, pixel ratio capped at 1.5 (1 on "low" quality).
+// [perf] Low performance mode: no antialiasing (from the next load), 0.75x pixels (1x on small screens), no haze
+// or light beam, still gems and glows, about 30fps, and no frames while the tab is hidden. Switches live.
 //   const room = createPlaqueRoom(canvas, { plaques, isCalm, quality, onArrive, onPick })
 //   room.goTo(id)  room.next()  room.prev()  room.current()  room.setPlaque(id, look)  room.reveal(id)  room.pause()  room.resume()
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { drawFace, palette, veins } from '../plaque-face.js';
 import { ICONS } from '../achievements.js';
+import { get as getSetting } from '../settings.js';
 
 const R_OUT = 7.6, R_IN = 2.5, WALL_R = 10.4, WALL_H = 7;
 const PL_W = 0.92, PL_H = 0.61;
@@ -47,15 +50,21 @@ function glowCanvas(icon) {
 }
 
 export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, quality = 'auto', onArrive = () => {}, onPick = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', powerPreference: 'high-performance' });
-  renderer.setPixelRatio(quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+  let perf = getSetting('performance') === true; // [perf]
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low' && !perf, powerPreference: 'high-performance' });
+  const pixelRatio = () => {
+    if (perf) return Math.min(window.devicePixelRatio || 1, Math.min(window.innerWidth, window.innerHeight) < 600 ? 1 : 0.75); // [perf]
+    return getSetting('quality') === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+  };
+  renderer.setPixelRatio(pixelRatio());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(cssVar('--walnut-deep', '#1C130D'));
-  scene.fog = new THREE.Fog(scene.background, 14, 30);
+  const fog = new THREE.Fog(scene.background, 14, 30);
+  scene.fog = perf ? null : fog;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.7;
@@ -110,6 +119,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   // A soft beam of light down onto the secrets' dais
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 3.1, WALL_H + 9, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe6b0, transparent: true, opacity: 0.03, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
   beam.position.y = (WALL_H + 9) / 2;
+  beam.visible = !perf;
   scene.add(beam);
 
   for (const [y, r, tube] of [[0.02, WALL_R - 0.05, 0.05], [WALL_H, WALL_R - 0.1, 0.12], [WALL_H - 0.35, WALL_R - 0.05, 0.04]]) {
@@ -307,11 +317,27 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   window.addEventListener('resize', resize);
   resize();
 
+  // [perf] Switching live: pixels, haze and the beam follow the setting (antialiasing waits for a reload)
+  window.addEventListener('glassbox:settings', (e) => {
+    const k = e.detail?.key;
+    if (k !== 'performance' && k !== 'quality' && k != null) return;
+    perf = getSetting('performance') === true;
+    renderer.setPixelRatio(pixelRatio());
+    resize();
+    scene.fog = perf ? null : fog;
+    beam.visible = !perf;
+  });
+
   const clock = new THREE.Clock();
   const look = new THREE.Vector3();
-  function frame() {
+  let lastDraw = 0;
+  function frame(now) {
+    if (document.hidden) return; // [perf] nothing while the tab is hidden
+    if (perf && now - lastDraw < 1000 / 30 - 4) return; // [perf] about 30 frames a second
+    lastDraw = now;
     const dt = Math.min(clock.getDelta(), 0.1);
     const calm = isCalm();
+    const still = calm || perf; // [perf] gems spin and glows pulse only outside low performance mode
     if (tween) {
       const t = Math.min(1, (performance.now() - tween.t0) / tween.dur);
       const e = ease(t);
@@ -329,9 +355,9 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     for (const s of spots.values()) {
       if (s.glow && s.glowT > 0) {
         s.glowT = Math.min(1, s.glowT + dt * 1.2);
-        s.glow.material.opacity = calm ? 1 : ease(s.glowT) * (0.85 + 0.15 * Math.sin(clock.elapsedTime * 2.4));
+        s.glow.material.opacity = calm ? 1 : ease(s.glowT) * (perf ? 1 : 0.85 + 0.15 * Math.sin(clock.elapsedTime * 2.4));
       }
-      if (s.gems && !calm) s.gems.forEach((g, i) => { g.rotation.z += dt * (0.8 + i * 0.1); });
+      if (s.gems && !still) s.gems.forEach((g, i) => { g.rotation.z += dt * (0.8 + i * 0.1); });
     }
     renderer.render(scene, camera);
   }

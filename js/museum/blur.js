@@ -5,6 +5,7 @@
 //   auto: bloom + grade; AO switches on only if the GPU holds 50fps+ with it, and off again if it can't
 //   high: AO, bloom and grade
 // Motion blur: off in Calm mode, with reduced motion, and after 2s below ~40fps.
+// [perf] Low performance mode: no post chain at all (the composer is freed), 0.75x pixels (1x on small screens).
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -13,7 +14,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { get as getSetting } from '../settings.js';
-import { post, tier } from './lighting.js';
+import { post, tier, perfMode } from './lighting.js';
 
 const MotionBlurShader = {
   uniforms: {
@@ -88,8 +89,11 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
   // 3D quality: Low = 1x pixels, Auto = up to 1.5x, High = up to 2x
   function applyQuality() {
     post.tier = tier();
-    const cap = post.tier === 'low' ? 1 : post.tier === 'high' ? 2 : 1.5;
+    const perf = perfMode();
+    const small = Math.min(window.innerWidth, window.innerHeight) < 600;
+    const cap = perf ? (small ? 1 : 0.75) : post.tier === 'low' ? 1 : post.tier === 'high' ? 2 : 1.5; // [perf]
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+    if (perf) freeComposer(); // [perf]
     ao.state = post.tier === 'high' ? 'on' : post.tier === 'low' ? 'never' : 'wait';
     ao.frames = 0; ao.time = 0; ao.since = performance.now();
     resize();
@@ -103,8 +107,14 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
   }
   window.addEventListener('glassbox:settings', (e) => {
     const key = e.detail?.key;
-    if (key === 'quality' || key == null) applyQuality();
+    if (key === 'quality' || key === 'performance' || key == null) applyQuality();
   });
+  // [perf] Give the post chain's render targets back to the GPU; ensure() builds them again if needed
+  function freeComposer() {
+    if (!composer) return;
+    try { for (const p of composer.passes) p.dispose?.(); composer.dispose(); } catch { /* best effort */ }
+    composer = blurPass = bloomPass = aoPass = finishPass = null;
+  }
 
   function ensure() {
     if (composer) return true;
@@ -159,6 +169,7 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
     const now = performance.now();
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
+    if (post.perf) { renderer.render(scene, camera); return; }   // [perf] straight to the screen, nothing else (lighting.js sets post.perf)
     // Chromebook safety: below ~40fps for 2s, switch motion blur off for the visit
     if (!force) {
       slowFor = dt > 1 / 40 ? slowFor + dt : Math.max(0, slowFor - dt * 2);
