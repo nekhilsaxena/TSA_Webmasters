@@ -1,8 +1,8 @@
 // Builder widget: a short form checked against a list of rules.
 // config: { task, fields: [{ id, label, type: "textarea"|"text"|"select", options, placeholder }],
 //           rules: [{ field, test, value, pass, hint }], passAt?, example? }
-// Tests: minWords, maxWords, includesAny, excludesAll, regex, filled. Word matching ignores case
-// and accepts simple endings, so "explain" also matches "explains" and "explaining".
+// Tests: minWords, maxWords, includesAny, excludesAll, regex, filled. Phrase matching ignores case
+// and matches from the start of a word, so "quiz" also matches "quizzes" and "quizzing", but "wait" doesn't match "await".
 import { h } from '../shell.js';
 
 const MARK_MET = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -12,10 +12,10 @@ const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const list = (v) => (Array.isArray(v) ? v : [v]).map((x) => String(x ?? '').trim()).filter(Boolean);
 
-/** Case-insensitive whole-word (or phrase) match with simple endings allowed. */
+/** Case-insensitive phrase match that starts at a word boundary; any word ending may follow. */
 function hasTerm(text, term) {
   const body = escape(term.toLowerCase()).replace(/\s+/g, '\\s+');
-  return new RegExp(`(^|[^\\p{L}\\p{N}])${body}(s|es|ed|d|ing)?(?=$|[^\\p{L}\\p{N}])`, 'iu').test(text);
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${body}`, 'iu').test(text);
 }
 
 export function testRule(rule, text) {

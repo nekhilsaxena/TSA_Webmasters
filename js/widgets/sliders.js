@@ -5,6 +5,7 @@ import { h } from '../shell.js';
 const places = (step) => (String(step ?? 1).split('.')[1] || '').length;
 const fmt = (n, step) => Number(n).toFixed(places(step));
 const pct = (p) => (p < 0.01 ? '<1%' : p > 0.99 ? '>99%' : `${Math.round(p * 100)}%`);
+const withUnit = (k) => `${fmt(k.value, k.step)}${!k.unit ? '' : k.unit === '%' ? '%' : ` ${k.unit}`}`;
 const big = (n) => (Math.abs(n) >= 100 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10));
 const MODELS = { softmax, neuron, sum, stages };
 
@@ -56,12 +57,12 @@ export default function mount(el, config, ctx) {
     if (reached) return;
     reached = true;
     const k = knobs.find((x) => x.id === goal?.knob);
-    const at = k ? ` at ${k.label.toLowerCase()} ${fmt(k.value, k.step)}` : '';
+    const at = k ? `${k.label} is at ${withUnit(k)}. ` : '';
     status.replaceChildren(h('div', { class: 'sliders-goal' },
       h('span', { class: 'sliders-goal__mark', 'aria-hidden': 'true' }, checkSvg()),
       h('div', {},
-        h('p', { class: 'sliders-goal__title' }, goal ? `Goal reached${at}.` : 'Nice exploring.'),
-        h('p', { class: 'sliders-goal__text' }, goal ? (config.goalText || 'Keep playing. Try both ends of the scale to see the extremes.') : 'Keep playing as long as you like.'))));
+        h('p', { class: 'sliders-goal__title' }, goal ? 'Goal reached.' : 'Nice exploring.'),
+        h('p', { class: 'sliders-goal__text' }, goal ? at + (config.goalText || 'Keep playing. Try both ends of the scale to see the extremes.') : 'Keep playing as long as you like.'))));
     root.dataset.reached = '';
     ctx.complete({ success: true });
   }
@@ -88,7 +89,7 @@ function knobRow(k, onInput) {
   const out = h('output', { class: 'sliders-knob__value', for: id });
   const input = h('input', { class: 'sliders-knob__range', type: 'range', id, min: k.min, max: k.max, step: k.step ?? 1, value: k.value });
   const paint = () => {
-    out.textContent = `${fmt(k.value, k.step)}${k.unit ? ` ${k.unit}` : ''}`;
+    out.textContent = withUnit(k);
     input.setAttribute('aria-valuetext', out.textContent);
     input.style.setProperty('--fill', `${((k.value - k.min) / (k.max - k.min)) * 100}%`);
   };
