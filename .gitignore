@@ -5,3 +5,4 @@ supabase/.temp
 *.blend1
 blender/out/
 node_modules/
+.claude/

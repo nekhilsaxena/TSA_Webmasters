@@ -4,3 +4,4 @@ blender
 supabase
 *.blend
 .env*
+.claude
