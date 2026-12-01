@@ -70,6 +70,9 @@
 .gbp-plate__text { min-width: 0; }
 .gbp-title { font-size: var(--t-md); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
 .gbp-title:focus { outline: none; }
+/* Headings that receive focus from code (for screen readers) never show a ring */
+.gbp [tabindex="-1"]:focus,
+.gbp [tabindex="-1"]:focus-visible { outline: none; }
 .gbp-wing { font-size: var(--t-sm); color: var(--ink-faint); font-weight: 500; margin-top: 0.15rem; }
 .gbp-close {
   flex: none;
