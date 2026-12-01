@@ -185,6 +185,10 @@ function mountShell() {
   document.querySelectorAll('header[data-shell]').forEach(buildHeader);
   document.querySelectorAll('footer[data-shell]').forEach(buildFooter);
   observeReveals();
+  // Only visitors on a field trip load the backend, so the museum never waits on it.
+  let onTrip = false;
+  try { onTrip = !!localStorage.getItem('glassbox.trip'); } catch {}
+  if (onTrip) import('./supabase.js').then((m) => m.startAutoSync()).catch(() => {});
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountShell);

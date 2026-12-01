@@ -1,0 +1,180 @@
+// Teacher page: email-link sign-in, trips, live roster grid, Lost & Found, house rules, uploads, exhibit review.
+// ?demo=1 opens the seeded demo trip with no login, for judges.
+import { h, getJSON, toast } from '../shell.js';
+import * as S from '../supabase.js';
+
+const main = document.getElementById('main');
+const isDemo = new URLSearchParams(location.search).has('demo');
+let museum;
+let stopWatch;
+
+start();
+
+async function start() {
+  main.replaceChildren(h('section', { class: 'wrap section' }, h('p', { class: 'small' }, 'Opening the teacher desk…')));
+  try {
+    museum = await getJSON('data/museum.json');
+    if (isDemo) return dashboard(await S.demoTrip(), { demo: true });
+    const session = await S.teacherSession();
+    if (!session) return signIn();
+    return trips(session);
+  } catch (err) {
+    main.replaceChildren(h('section', { class: 'wrap section trip-wrap' },
+      h('div', { class: 'notice notice--lamp' }, h('p', {}, err.message),
+        h('p', { style: { marginTop: '1rem' } }, h('a', { href: 'index.html' }, 'Keep exploring the museum')))));
+  }
+}
+
+const roomInfo = (id) => {
+  for (const w of museum.wings) for (const r of [...w.rooms, w.escape]) if (r.id === id) return { ...r, wing: w.n };
+  return { id, title: id, wing: 1 };
+};
+
+function signIn() {
+  const email = h('input', { type: 'email', required: true, autocomplete: 'email', placeholder: 'you@school.org' });
+  const msg = h('p', { class: 'trip-msg', role: 'status' });
+  const btn = h('button', { class: 'btn', type: 'submit' }, 'Email me a sign-in link');
+  const f = h('form', { class: 'trip-form' }, h('label', { class: 'field' }, h('span', {}, 'School email'), email), btn, msg);
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btn.disabled = true; msg.textContent = 'Sending…';
+    try { await S.sendTeacherLink(email.value); msg.textContent = 'Check your email for a sign-in link. It opens this page.'; }
+    catch (err) { msg.textContent = err.message; btn.disabled = false; }
+  });
+  main.replaceChildren(h('section', { class: 'wrap section trip-wrap' }, h('div', { class: 'trip-pass' },
+    h('p', { class: 'trip-pass__kind' }, 'Teacher desk'),
+    h('h1', { class: 'headline' }, 'Run a field trip'),
+    h('p', { class: 'lede' }, 'Pick a route through the museum, share a six-letter code, and watch your class move room to room. Students never make accounts.'),
+    f,
+    h('p', { class: 'small' }, 'Just looking? ', h('a', { href: 'trip.html?demo=1' }, 'Open the demo trip'), ' to see it with sample students.'))));
+}
+
+async function trips(session) {
+  const list = await S.myTrips();
+  const routeBoxes = museum.wings.map((w) => h('fieldset', { class: 'trip-route-pick', 'data-wing': w.n },
+    h('legend', {}, `Wing ${w.numeral}: ${w.name}`),
+    [...w.rooms, w.escape].map((r) => h('label', {}, h('input', { type: 'checkbox', value: r.id, checked: ['I.4', 'II.1', 'III.5'].includes(r.id) }), ` ${r.id} ${r.title}`))));
+  const name = h('input', { required: true, maxlength: 80, placeholder: '3rd period, AI unit' });
+  const rules = h('textarea', { rows: 4, placeholder: 'One rule per line, e.g. Say when you used AI and how.' });
+  const msg = h('p', { class: 'trip-msg', role: 'status' });
+  const f = h('form', { class: 'trip-form trip-form--wide' },
+    h('label', { class: 'field' }, h('span', {}, 'Trip name'), name),
+    h('div', { class: 'field' }, h('span', {}, 'Route'), h('div', { class: 'trip-route-grid' }, routeBoxes)),
+    h('label', { class: 'field' }, h('span', {}, 'House rules'), rules),
+    h('button', { class: 'btn btn--wing', type: 'submit' }, 'Create the trip'), msg);
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const route = [...f.querySelectorAll('input[type=checkbox]:checked')].map((c) => c.value);
+    if (!name.value.trim()) { msg.textContent = 'Give the trip a name.'; return; }
+    if (!route.length) { msg.textContent = 'Pick at least one room for the route.'; return; }
+    try {
+      const trip = await S.createTrip(name.value.trim(), route, rules.value.split('\n').map((s) => s.trim()).filter(Boolean));
+      dashboard(trip);
+    } catch (err) { msg.textContent = err.message; }
+  });
+  const signOut = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: async () => { await S.signOut(); signIn(); } }, 'Sign out');
+  main.replaceChildren(h('section', { class: 'wrap section' },
+    h('div', { class: 'trip-head' }, h('h1', { class: 'headline' }, 'Your field trips'), h('p', { class: 'small' }, `Signed in as ${session.user.email} `, signOut)),
+    list.length ? h('ul', { class: 'trip-list' }, list.map((t) => h('li', {},
+      h('button', { class: 'trip-list__item', type: 'button', onclick: () => dashboard(t) },
+        h('span', { class: 'trip-list__code' }, t.code), h('span', {}, t.name))))) : h('p', { class: 'lede' }, 'No trips yet. Make your first one below.'),
+    h('h2', { class: 'subhead', style: { marginTop: '3rem' } }, 'New trip'), f));
+}
+
+async function dashboard(trip, { demo = false } = {}) {
+  if (!trip) throw new Error('The demo trip isn\'t set up yet.');
+  stopWatch?.();
+  const grid = h('div', { class: 'trip-grid-wrap' });
+  const lost = h('div', { class: 'trip-lost' });
+  const exhibitsBox = h('div', {});
+
+  async function refresh() {
+    const people = await S.roster(trip.id);
+    grid.replaceChildren(rosterGrid(trip, people));
+    lost.replaceChildren(lostAndFound(trip, people));
+  }
+
+  main.replaceChildren(h('section', { class: 'wrap section' },
+    demo ? h('p', { class: 'notice notice--lamp trip-demo-note' }, 'This is a demo trip with made-up students, so judges can see the teacher view without signing in.') : null,
+    h('div', { class: 'trip-head' },
+      h('div', {}, h('p', { class: 'label' }, 'Field trip'), h('h1', { class: 'headline' }, trip.name)),
+      h('div', { class: 'trip-codecard' }, h('p', { class: 'small' }, 'Students join at this site\'s Field trips page with'), h('p', { class: 'trip-codecard__code' }, trip.code))),
+    h('h2', { class: 'subhead trip-h2' }, 'Class progress'),
+    h('p', { class: 'small' }, 'Filled stops are finished rooms. A ringed stop means the student missed that room\'s last question.'),
+    grid,
+    h('div', { class: 'trip-cols' },
+      h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Lost & Found'), h('p', { class: 'small' }, 'Rooms where students got stuck, most first.'), lost),
+      h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'House rules'),
+        trip.house_rules?.length ? h('ol', { class: 'trip-rules-list' }, trip.house_rules.map((r) => h('li', {}, r))) : h('p', { class: 'small' }, 'No house rules yet.'))),
+    demo ? null : uploads(trip),
+    demo ? null : h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Student exhibits'), exhibitsBox),
+    h('p', { style: { marginTop: '3rem' } }, demo ? h('a', { class: 'btn btn--ghost', href: 'trip.html' }, 'Run your own trip') : h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => start() }, 'All my trips'))));
+
+  await refresh();
+  if (!demo) {
+    stopWatch = await S.watchRoster(trip.id, () => refresh().catch(() => {}));
+    loadExhibits(trip, exhibitsBox);
+  }
+}
+
+function rosterGrid(trip, people) {
+  if (!people.length) return h('p', { class: 'lede' }, `No one has joined yet. Share the code ${trip.code}.`);
+  const route = trip.route || [];
+  return h('table', { class: 'trip-grid' },
+    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Student'), route.map((id) => h('th', { scope: 'col', title: roomInfo(id).title }, id)), h('th', { scope: 'col' }, 'XP'))),
+    h('tbody', {}, people.map((p) => {
+      const done = new Set(p.progress?.rooms || []);
+      const stuck = new Set(p.progress?.stuck || []);
+      return h('tr', {}, h('th', { scope: 'row' }, p.nickname),
+        route.map((id) => h('td', {}, h('span', {
+          class: 'trip-stop', 'data-wing': roomInfo(id).wing, 'data-done': done.has(id), 'data-stuck': stuck.has(id),
+          title: `${p.nickname}: ${id} ${done.has(id) ? 'finished' : 'not yet'}${stuck.has(id) ? ', missed the last question' : ''}`,
+        }))),
+        h('td', { class: 'trip-xp' }, p.progress?.xp ?? 0));
+    })));
+}
+
+function lostAndFound(trip, people) {
+  const counts = {};
+  for (const p of people) for (const id of p.progress?.stuck || []) counts[id] = [...(counts[id] || []), p.nickname];
+  const rows = Object.entries(counts).sort((a, b) => b[1].length - a[1].length);
+  if (!rows.length) return h('p', { class: 'lede' }, 'Nobody is stuck right now.');
+  return h('ul', { class: 'trip-lost__list' }, rows.map(([id, names]) => h('li', {},
+    h('a', { class: 'sign', 'data-wing': roomInfo(id).wing, href: `room.html?id=${id}` }, h('span', { class: 'sign__num' }, id), h('span', { class: 'sign__text' }, roomInfo(id).title)),
+    h('span', {}, `${names.length} ${names.length === 1 ? 'student' : 'students'}: ${names.join(', ')}`))));
+}
+
+function uploads(trip) {
+  const list = h('ul', { class: 'trip-files' });
+  const input = h('input', { type: 'file', accept: 'image/*,application/pdf,text/plain' });
+  const msg = h('p', { class: 'trip-msg', role: 'status' });
+  async function load() {
+    try {
+      const files = await S.listUploads(trip.id);
+      list.replaceChildren(...(files || []).map((f) => h('li', {}, h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: async () => window.open(await S.uploadUrl(trip.id, f.name), '_blank', 'noopener') }, f.name.replace(/^\d+-/, '')))));
+    } catch (err) { msg.textContent = err.message; }
+  }
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    if (!file) return;
+    msg.textContent = 'Uploading…';
+    try { await S.upload(trip.id, file); msg.textContent = ''; toast(`Uploaded ${file.name}.`); input.value = ''; load(); }
+    catch (err) { msg.textContent = err.message; }
+  });
+  load();
+  return h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Readings and images'),
+    h('p', { class: 'small' }, 'Only students on this trip can open these. Up to 5 MB each.'),
+    h('label', { class: 'field trip-upload' }, h('span', {}, 'Add a file'), input), msg, list);
+}
+
+async function loadExhibits(trip, box) {
+  try {
+    const items = await S.exhibits(trip.id);
+    if (!items.length) { box.replaceChildren(h('p', { class: 'small' }, 'No student exhibits yet.')); return; }
+    box.replaceChildren(h('ul', { class: 'trip-exhibits' }, items.map((x) => {
+      const btn = h('button', { class: 'btn btn--small', type: 'button' }, x.approved ? 'Hide from class' : 'Approve');
+      btn.addEventListener('click', async () => { await S.reviewExhibit(x.id, !x.approved); loadExhibits(trip, box); });
+      return h('li', {}, h('strong', {}, x.title), h('span', { class: 'small' }, ` by ${x.visitors?.nickname || 'a student'}`), btn);
+    })));
+  } catch (err) { box.replaceChildren(h('p', { class: 'small' }, err.message)); }
+}
