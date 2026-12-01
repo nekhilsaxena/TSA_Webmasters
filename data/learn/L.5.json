@@ -1,0 +1,291 @@
+{
+  "id": "L.5",
+  "article": {
+    "title": "How a feed decides what's next",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "People who liked this also liked",
+        "body": [
+          "A video app has never asked what you like, yet it guesses well. Its main trick is collaborative filtering: learning from everyone's ratings at once.",
+          "This station uses 40 made-up students who each rated some of 30 videos. If students who liked the slow-motion science video also liked a sunset video, the feed counts those two videos as similar. When you like one, it suggests the other, and it tells you which of your likes led to the pick."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "You rate a video",
+            "Find videos rated the same way by other students",
+            "Score every video you haven't seen",
+            "Show the top pick and why"
+          ]
+        }
+      },
+      {
+        "heading": "Matching the topic too",
+        "body": [
+          "The second trick is content-based filtering. It looks at the video itself, like its topic tags, and finds others that share them.",
+          "That helps with brand-new videos nobody has rated yet. Its weakness is that it only finds more of the same topic, never a real surprise.",
+          "This feed blends the two, with ratings counting for most of the score."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "What goes into this feed's score",
+          "bars": [
+            {
+              "label": "Ratings from students like you",
+              "value": 0.7
+            },
+            {
+              "label": "Shared topic tags",
+              "value": 0.3
+            }
+          ]
+        }
+      },
+      {
+        "heading": "How a bubble forms",
+        "body": [
+          "Now let the feed autoplay, always taking its top pick. You watch one kind of video, so it shows more of that kind, so you watch more of it.",
+          "Each loop narrows what you see. That narrowing is called a filter bubble. You never chose it, but your feed can shrink to one topic in a few steps."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "You watch one kind of video",
+            "The feed scores more of it higher",
+            "It shows those, and you watch them",
+            "The feed narrows a little more"
+          ]
+        }
+      },
+      {
+        "heading": "Breaking it open",
+        "body": [
+          "The fix is to add some variety on purpose. Feeds call this exploration: once in a while, show something the model isn't sure about and see how the viewer reacts.",
+          "Turn up the explore knob and the bubble opens. You can do the same on real apps by searching for new things, following new creators and telling the app when you're not interested."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Always the top pick",
+            "points": [
+              "Safe, familiar videos",
+              "Learns nothing new about you",
+              "Feed shrinks to one topic"
+            ]
+          },
+          "right": {
+            "title": "Some exploration",
+            "points": [
+              "A few surprises mixed in",
+              "Finds interests you didn't know",
+              "Feed stays wide"
+            ]
+          }
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "collaborative filtering",
+        "def": "Recommending things by finding patterns in what many people rated, such as videos liked by the same viewers."
+      },
+      {
+        "term": "content-based filtering",
+        "def": "Recommending things that share features, like topic tags, with things you already liked."
+      },
+      {
+        "term": "filter bubble",
+        "def": "When a feed keeps showing you more of what you already watch, until other topics disappear."
+      },
+      {
+        "term": "exploration",
+        "def": "Showing some less certain picks on purpose, so the system can learn about new interests."
+      },
+      {
+        "term": "cold start",
+        "def": "The problem of recommending for a new user or a new item that has no ratings yet."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "The cold start problem",
+        "body": [
+          "Collaborative filtering needs ratings. A brand-new user has none, and neither does a video uploaded a minute ago. This is the cold start problem.",
+          "Apps get around it in a few ways. Many ask you to pick some topics when you sign up. Others start you on popular videos, or lean on content-based matching until you've rated enough. That's why this station asks for eight ratings before the feed gets going. Even then, the first picks are rough guesses that sharpen with every rating."
+        ]
+      },
+      {
+        "heading": "What a feed is aiming for",
+        "body": [
+          "A recommender is trained to make one number go up, often how long you keep watching. That isn't the same as what's good for you, so a feed can be very accurate and still leave you feeling worse.",
+          "Getting the prediction right is hard, too. In 2006, Netflix offered a million-dollar prize to anyone who could improve its rating predictions by 10%. It took teams around the world three years to win it, and the winning method was so complicated that Netflix never fully put it to use."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "kiInh5STnyQ",
+    "title": "How YouTube knows what you should watch: Crash Course AI #15",
+    "channel": "CrashCourse",
+    "start": 0,
+    "end": 0,
+    "minutes": 11,
+    "watchFor": [
+      "The three kinds of recommendations, and the data each one uses",
+      "How collaborative filtering finds patterns across many users",
+      "Why recommenders can make it hard to find something new"
+    ],
+    "summary": "Jabril explains recommender systems, the AI behind video suggestions on YouTube and Netflix and the ads you see online. He compares content-based recommendations, which match items by their features, social recommendations, which use what similar people liked, and personalized ones built from your own history. Collaborative filtering combines these ideas by finding patterns in what many users rate. The episode also shows why recommenders often fail, including how personalized feeds can make it hard to find new kinds of content."
+  },
+  "comic": {
+    "title": "Bloopers all the way down",
+    "panels": [
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Why is my whole feed basketball bloopers now?"
+          },
+          {
+            "who": "maya",
+            "text": "You watched three of them last night, all the way through."
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "worried",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "People who watched those also watched more bloopers. So the feed served you more."
+          },
+          {
+            "who": "leo",
+            "text": "I used to get science videos too. They're gone."
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "That's a filter bubble. The feed keeps taking its safest bet."
+          },
+          {
+            "who": "leo",
+            "text": "So how do I get out?"
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Search for something new, and tap 'not interested' on a few bloopers."
+          },
+          {
+            "who": "teacher",
+            "text": "Good feeds also add variety on purpose. That's called exploration."
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Science, cooking and only some bloopers. My feed is back."
+          },
+          {
+            "who": "bot",
+            "text": "Thanks for the new signals. I learn from every tap."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Collaborative filtering",
+      "publisher": "Google Recommendation Systems course",
+      "url": "https://developers.google.com/machine-learning/recommendation/collaborative/basics",
+      "year": 2024
+    },
+    {
+      "title": "Content-based filtering",
+      "publisher": "Google Recommendation Systems course",
+      "url": "https://developers.google.com/machine-learning/recommendation/content-based/basics",
+      "year": 2024
+    },
+    {
+      "title": "Beware online \"filter bubbles\"",
+      "publisher": "Eli Pariser, TED",
+      "url": "https://www.ted.com/talks/eli_pariser_beware_online_filter_bubbles",
+      "year": 2011
+    }
+  ]
+}
