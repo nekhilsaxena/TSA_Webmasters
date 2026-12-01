@@ -20,7 +20,7 @@ job, ids = (argv[0] if argv else 'blackbox'), argv[1:]
 def object_scene(samples=64):
     G.reset()
     G.use_cycles(samples=samples, res=(500, 500) if TEST else (1000, 1000), transparent=True)
-    G.world('#C9C3B8', 0.3)
+    G.world('#C9C3B8', 0.3, diffuse=False)
     G.shadow_catcher()
 
 

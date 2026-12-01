@@ -61,7 +61,7 @@ def scaled(fn, loc, s, *a):
 def render(test=False):
     G.reset()
     G.use_cycles(samples=64, res=(800, 550) if test else (1600, 1100), transparent=True)
-    G.world('#CFC9BE', 0.5)
+    G.world('#CFC9BE', 0.5, diffuse=False)
     G.shadow_catcher(40)
     # base slab and the central hall
     box((9.9, 10.4, 0.24), (0, 0.9, 0.12), M('paper_deep'), bevel=0.02)
@@ -69,24 +69,23 @@ def render(test=False):
     for name, r in ROOMS.items():
         room(*r)
     z = 0.312
-    scaled(hero.black_box, (0, -2.5, z), 1.5, 0)
-    scaled(hero.lattice, (-3.1, 0.9, z), 2.4)
-    scaled(hero.lamp_notebook, (0, 4.5, z), 2.4)
-    scaled(hero.scale, (3.1, 0.9, z), 2.0)
-    # small plinths along each wing's walls: the six rooms
-    for name in ('wing-1', 'wing-3', 'wing-2'):
-        cx, cy, w, d, acc, _ = ROOMS[name]
-        spots = []
-        for k in range(3):
-            t = (k - 1) * (w / 3.4)
-            spots += [(cx + t, cy + d / 2 - 0.5), (cx + t, cy - d / 2 + 0.55)] if name == 'wing-2' else []
-            spots += [(cx + (w / 2 - 0.45) * (-1 if name == 'wing-1' else 1), cy + t), (cx + (w / 2 - 0.45) * (1 if name == 'wing-1' else -1) * 0.0 + (0 if True else 0), 0)][:1] if name != 'wing-2' else []
-        if name != 'wing-2':
-            sx = -1 if name == 'wing-1' else 1
-            spots += [(cx - sx * 0.9, cy + d / 2 - 0.5), (cx + sx * 0.4, cy + d / 2 - 0.5), (cx - sx * 0.3, cy - d / 2 + 0.55)]
-        for (px, py) in spots[:6]:
-            G.plinth((px, py, z), w=0.32, d=0.32, h=0.34)
-            sphere(0.07, (px, py, z + 0.41), M('glass' if name == 'wing-1' else ('brass' if name == 'wing-2' else acc)))
+    scaled(hero.black_box, (0, -2.4, z), 1.5, 0)
+    heroes = {'wing-1': (hero.lattice, 2.0), 'wing-2': (hero.lamp_notebook, 2.2), 'wing-3': (hero.scale, 1.9)}
+    for name, (fn, k) in heroes.items():
+        cx, cy = ROOMS[name][:2]
+        top = G.plinth((cx, cy + 0.1, z), w=1.1, d=0.8, h=0.22)
+        scaled(fn, (cx, cy + 0.1, top), k)
+    # six small plinths per wing: its rooms
+    small = {
+        'wing-1': [(-4.15, 1.85), (-3.1, 2.0), (-2.05, 1.85), (-4.15, -0.55), (-3.1, -0.7), (-2.05, -0.55)],
+        'wing-3': [(2.05, 1.85), (3.1, 2.0), (4.15, 1.85), (2.05, -0.55), (3.1, -0.7), (4.15, -0.55)],
+        'wing-2': [(-1.75, 5.2), (-0.8, 5.4), (0.8, 5.4), (1.75, 5.2), (-1.75, 3.6), (1.75, 3.6)],
+    }
+    look = {'wing-1': 'glass', 'wing-2': 'brass', 'wing-3': 'w3'}
+    for name, spots in small.items():
+        for (px, py) in spots:
+            G.plinth((px, py, z), w=0.34, d=0.34, h=0.36)
+            sphere(0.08, (px, py, z + 0.44), M(look[name]))
     # benches in the lobby
     for bx in (-1.3, 1.3):
         box((0.9, 0.32, 0.2), (bx, -3.0, z + 0.1), M('ink_soft'), bevel=0.02)
@@ -97,7 +96,7 @@ def render(test=False):
     out = G.save('img/map/museum.webp', quality=80)
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene
-    pts = {'wing-1': (-3.1, 0.7, 0.9), 'wing-2': (0, 4.3, 0.9), 'wing-3': (3.1, 0.7, 0.9), 'blackbox': (0, -2.5, 1.2)}
+    pts = {'wing-1': (-3.1, 0.7, 0.9), 'wing-2': (0, 4.3, 0.9), 'wing-3': (3.1, 0.7, 0.9), 'blackbox': (0, -2.4, 1.3)}
     pins = {}
     for k, p in pts.items():
         v = world_to_camera_view(sc, cam, Vector(p))
@@ -109,7 +108,7 @@ def render(test=False):
 def seal(test=False):
     G.reset()
     G.use_cycles(samples=64, res=(400, 400) if test else (800, 800), transparent=True)
-    G.world('#CFC9BE', 0.5)
+    G.world('#CFC9BE', 0.5, diffuse=False)
     G.shadow_catcher()
     # wax puddle under a brass medallion
     for k in range(9):
