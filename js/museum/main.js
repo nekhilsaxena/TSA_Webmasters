@@ -8,7 +8,7 @@ import { buildExhibits, animateExhibits } from './exhibits.js';
 import { createNav, SPOTS, zoneOf } from './nav.js'; // [nav] guided stops
 import { createBlur } from './blur.js'; // [nav] glide motion blur
 import { createHUD } from './hud.js';
-import { buildDecor } from './decor.js';
+import { buildDecor, showZone } from './decor.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -224,7 +224,7 @@ async function boot() {
     box.update(dt, calm);
     if (++mapTick % 3 === 0) {
       const z = zoneOf(nav.pos);
-      if (z && z !== lastZone) { lastZone = z; hud.setZone(z); }
+      if (z && z !== lastZone) { lastZone = z; hud.setZone(z); showZone(exhibits, z); } // draw only what this area can see
       hud.setYou(nav.pos.x, nav.pos.z, nav.yaw);
     }
     blur.render(); // [nav] sharp when still, motion blur while gliding

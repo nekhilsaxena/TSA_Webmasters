@@ -156,7 +156,7 @@ export function batch() {
     flush(parent, { renderOrder = 0, pick = false } = {}) {
       for (const [m, list] of parts) {
         const mesh = new THREE.Mesh(mergeGeometries(list), m);
-        if (!pick) mesh.raycast = noop;
+        if (!(pick === true || (Array.isArray(pick) && pick.includes(m)))) mesh.raycast = noop; // walls stay solid to clicks
         mesh.renderOrder = renderOrder;
         parent.add(mesh);
         list.forEach((g) => g.dispose());
