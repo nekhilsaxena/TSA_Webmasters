@@ -1,0 +1,52 @@
+{
+  "id": "L.1",
+  "wing": 4,
+  "title": "Teach a camera",
+  "hook": "Can you teach a computer to tell two things apart in a minute?",
+  "predict": {
+    "q": "You show a model 20 pictures of your thumbs up and 20 of thumbs down. How long will training take on a school laptop?",
+    "options": [
+      "Hours. Training always needs a supercomputer",
+      "Under a second, because it reuses a model that already learned to see",
+      "It can't learn from only 40 pictures",
+      "Exactly as long as it took you to take the pictures"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "A model called MobileNet already learned to see from over a million photos. It turns any picture into a list of 256 numbers.",
+    "You only teach the last step: which lists mean which label. Your examples never leave this device.",
+    "Google's Teachable Machine works the same way. It's called transfer learning."
+  ],
+  "widget": {
+    "type": "trainer",
+    "config": {
+      "station": "L.1",
+      "task": "Name two things, show the model a few examples of each, then train it and test it on something new.",
+      "classes": [{ "name": "Thumbs up" }, { "name": "Thumbs down" }],
+      "maxClasses": 3,
+      "minExamples": 5,
+      "testTarget": 5
+    }
+  },
+  "check": {
+    "q": "Your model was trained in your bedroom. It does badly in the classroom. What's the best fix?",
+    "options": [
+      "Rename the classes",
+      "Add examples taken in the classroom and train again",
+      "Press train a few more times with the same examples",
+      "Nothing. Models never work in new places"
+    ],
+    "answer": 1,
+    "why": "A model only knows the examples it saw. New places, new lighting and new people need new examples."
+  },
+  "card": {
+    "title": "Transfer learning",
+    "back": "Reuse a model that already learned to see, and teach only the last step. That's why training can take a second."
+  },
+  "sources": [
+    { "title": "Teachable Machine", "publisher": "Google", "url": "https://teachablemachine.withgoogle.com/" },
+    { "title": "Transfer learning image classifier", "publisher": "TensorFlow.js", "url": "https://www.tensorflow.org/js/tutorials/transfer/image_classification" },
+    { "title": "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications", "publisher": "Howard et al., arXiv", "url": "https://arxiv.org/abs/1704.04861", "year": 2017 }
+  ]
+}
