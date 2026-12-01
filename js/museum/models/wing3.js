@@ -1,6 +1,6 @@
 // Wing III objects: Living With It.
 import {
-  THREE, C, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, lathe, tube, rod, extrude, picFrame, plane, picMat, textTexture, roundRect,
+  THREE, C, WING, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, lathe, tube, rod, extrude, picFrame, plane, picMat, textTexture, roundRect,
 } from './kit.js';
 
 function portraitTex(tell) {
@@ -58,10 +58,10 @@ export const W3 = {
     kinds.forEach((k, i) => {
       const tex = textTexture(128, 96, (c, w, h) => {
         c.fillStyle = '#FBF7EC'; c.fillRect(0, 0, w, h);
-        if (k.startsWith('photo')) { c.fillStyle = k === 'photo' ? '#8FB7D6' : '#E8B98A'; c.fillRect(0, 0, w, h); c.fillStyle = C.wing[1]; c.beginPath(); c.moveTo(0, h); c.lineTo(w * 0.4, h * 0.45); c.lineTo(w, h); c.fill(); c.fillStyle = C.lamp; c.beginPath(); c.arc(w * 0.75, h * 0.28, 10, 0, PI * 2); c.fill(); }
+        if (k.startsWith('photo')) { c.fillStyle = k === 'photo' ? '#8FB7D6' : '#E8B98A'; c.fillRect(0, 0, w, h); c.fillStyle = WING[1]; c.beginPath(); c.moveTo(0, h); c.lineTo(w * 0.4, h * 0.45); c.lineTo(w, h); c.fill(); c.fillStyle = C.lamp; c.beginPath(); c.arc(w * 0.75, h * 0.28, 10, 0, PI * 2); c.fill(); }
         if (k === 'text') { c.fillStyle = '#8A867C'; for (let j = 0; j < 6; j++) c.fillRect(12, 14 + j * 12, w - 24 - (j % 2) * 20, 5); }
         if (k === 'music') { c.fillStyle = C.ink; c.font = `800 60px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♪', w / 2, h / 2); }
-        if (k === 'drawing') { c.strokeStyle = C.wing[3]; c.lineWidth = 4; c.beginPath(); c.arc(w / 2, h / 2, 28, 0, PI * 1.7); c.stroke(); }
+        if (k === 'drawing') { c.strokeStyle = WING[3]; c.lineWidth = 4; c.beginPath(); c.arc(w / 2, h / 2, 28, 0, PI * 1.7); c.stroke(); }
         if (k === 'code') { c.fillStyle = '#121A2E'; c.fillRect(0, 0, w, h); c.fillStyle = '#8FD3B6'; for (let j = 0; j < 5; j++) c.fillRect(10 + (j % 2) * 12, 14 + j * 15, 50 + j * 8, 5); }
       });
       const a = (i / kinds.length) * PI - PI; // spread across a half circle above
@@ -171,7 +171,7 @@ export const W3 = {
     const dial = textTexture(128, 128, (c, w) => {
       c.fillStyle = '#FBF7EC'; c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, PI * 2); c.fill();
       c.strokeStyle = C.ink; c.lineWidth = 3; for (let i = 0; i <= 8; i++) { const a = PI + (i / 8) * PI; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 50, w / 2 + Math.sin(a) * 50); c.lineTo(w / 2 + Math.cos(a) * 40, w / 2 + Math.sin(a) * 40); c.stroke(); }
-      c.strokeStyle = C.wing[3]; c.lineWidth = 4; c.beginPath(); c.moveTo(w / 2, w / 2); c.lineTo(w / 2 + 36, w / 2 - 30); c.stroke();
+      c.strokeStyle = WING[3]; c.lineWidth = 4; c.beginPath(); c.moveTo(w / 2, w / 2); c.lineTo(w / 2 + 36, w / 2 - 30); c.stroke();
     });
     const meter = G(); meter.position.set(0, 0.1, 0.12);
     meter.add(rot(cyl(0.06, 0.06, 0.03, MX.brass(), 24), PI / 2, 0, 0), at(new THREE.Mesh(new THREE.CircleGeometry(0.05, 24), new THREE.MeshStandardMaterial({ map: dial, roughness: 0.5 })), 0, 0, 0.016));
@@ -186,11 +186,11 @@ export const W3 = {
       c.fillStyle = '#FBF5E6'; c.fillRect(0, 0, w, h);
       c.strokeStyle = '#C9A23A'; c.lineWidth = 4; c.strokeRect(16, 16, w - 32, h - 32);
       c.fillStyle = C.ink; c.font = `900 48px ${FONT}`; c.textAlign = 'center'; c.fillText('House rules', w / 2, 82);
-      c.fillStyle = C.wing[n]; c.fillRect(w / 2 - 40, 100, 80, 6);
+      c.fillStyle = WING[n]; c.fillRect(w / 2 - 40, 100, 80, 6);
       const rules = ['Say when you used AI', 'Check every fact it gives', 'Your ideas, your words', 'Ask before you paste'];
       c.textAlign = 'left'; c.font = `600 28px ${FONT}`;
       rules.forEach((r, i) => {
-        c.fillStyle = C.wing[n]; c.beginPath(); c.arc(62, 156 + i * 58, 16, 0, PI * 2); c.fill();
+        c.fillStyle = WING[n]; c.beginPath(); c.arc(62, 156 + i * 58, 16, 0, PI * 2); c.fill();
         c.fillStyle = '#FFFFFF'; c.font = `800 20px ${FONT}`; c.textAlign = 'center'; c.fillText(String(i + 1), 62, 163 + i * 58);
         c.fillStyle = C.ink; c.font = `600 28px ${FONT}`; c.textAlign = 'left'; c.fillText(r, 92, 166 + i * 58);
       });
