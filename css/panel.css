@@ -502,9 +502,10 @@
   .gbp--overlay .gbp-body { -webkit-overflow-scrolling: touch; }
   .gbp-head, .gbp-steps, .gbp-body, .gbp-foot { padding-inline: max(var(--gbp-pad), env(safe-area-inset-left)) max(var(--gbp-pad), env(safe-area-inset-right)); }
   .gbp-foot { padding-block: var(--s-3) calc(var(--s-3) + env(safe-area-inset-bottom)); }
-  /* Step dots: taller hit areas, shorter connectors */
-  .gbp-dot { width: 2rem; height: 2.75rem; }
-  .gbp-dots li + li::before { width: 0.5rem; }
+  /* Step dots: 44px hit areas, shorter connectors */
+  .gbp-dot { width: 2.75rem; height: 2.75rem; }
+  .gbp-dots li + li::before { width: 0.25rem; }
+  .gbp-steps { gap: var(--s-2); }
   .gbp-more__toggle { min-height: 2.75rem; }
   /* Page mode on a phone: the page scrolls, not a box inside it, and the footer stays in reach */
   .gbp--page { height: auto; min-height: 0; overflow: clip; }
@@ -539,7 +540,8 @@
   .gbp-title { font-size: var(--t-base); }
   .gbp-wing { display: none; }
   .gbp-steps { padding-block: 0; }
-  .gbp-dot { height: 2.75rem; }
+  .gbp-dot { width: 2.75rem; height: 2.75rem; }
+  .gbp-dots li + li::before { width: 0.25rem; }
   .gbp-body { padding-bottom: var(--s-5); }
   .gbp-foot { padding-block: var(--s-2) calc(var(--s-2) + env(safe-area-inset-bottom)); }
   .gbp-btn { min-height: 2.75rem; }
