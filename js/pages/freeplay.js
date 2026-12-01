@@ -3,6 +3,7 @@ import { h, getJSON, isCalm } from '../shell.js';
 import { generate, rng } from '../learn/generators.js';
 import * as M from '../learn/mastery.js';
 import * as P from '../progress.js';
+import { get as setting } from '../settings.js';
 
 const main = document.getElementById('main');
 const BOSS_SECONDS = 20;
@@ -15,7 +16,7 @@ const MODES = {
 
 let museum, bank = [];
 let game = null;   // { mode, room?, total?, i, score, streak, results: [], timer }
-let noTimer = isCalm();
+let noTimer = isCalm() || !setting('bossTimer');
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const wingOf = (id) => museum.wings.find((w) => w.rooms.some((r) => r.id === id));
