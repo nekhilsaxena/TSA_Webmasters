@@ -57,6 +57,7 @@ export default function mount(el, config, ctx) {
   let preset = config.preset || 'easy';
   let timer = null;
   let finished = false;
+  let announced = -1; // glassbox:train fires once per new set of points, not on every step
   let cursor = { x: 0, y: 0, on: false };
   let rateIdx = Math.max(0, RATES.indexOf(config.rate ?? 1));
 
@@ -106,7 +107,7 @@ export default function mount(el, config, ctx) {
 
   function say(t) { status.textContent = t; }
   function markPreset() { presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === preset))); }
-  function resetModel() { m = { ...START }; history = []; epochs = 0; paintNumbers(); }
+  function resetModel() { m = { ...START }; history = []; epochs = 0; announced = -1; paintNumbers(); }
   function load(k) {
     stop(); preset = k; markPreset();
     pts = PRESETS[k].map(([x, y, c]) => ({ x, y, c }));
@@ -116,7 +117,10 @@ export default function mount(el, config, ctx) {
 
   function train(n) {
     if (pts.length < 2 || !pts.some((p) => p.c) || !pts.some((p) => !p.c)) { say('Add at least one point of each color first.'); return false; }
-    if (epochs === 0 || !timer) window.dispatchEvent(new CustomEvent('glassbox:train', { detail: { station: config.station, examples: pts.length } }));
+    if (announced !== pts.length) {
+      announced = pts.length;
+      window.dispatchEvent(new CustomEvent('glassbox:train', { detail: { station: config.station, examples: pts.length } }));
+    }
     for (let i = 0; i < n; i++) { step(m, pts, RATES[rateIdx]); epochs++; history.push(loss(m, pts)); }
     if (history.length > 400) history = history.slice(-400);
     draw(); paintNumbers();
@@ -146,7 +150,8 @@ export default function mount(el, config, ctx) {
   }
 
   function paintNumbers() {
-    rule.replaceChildren('The neuron says purple when ', h('strong', {}, `${f2(m.w1)} × x + ${f2(m.w2)} × y + ${f2(m.b)}`), ' is above 0.');
+    const term = (v, s) => `${v < 0 ? ' − ' : ' + '}${f2(Math.abs(v))}${s}`;
+    rule.replaceChildren('The neuron says purple when ', h('strong', {}, `${f2(m.w1)} × x${term(m.w2, ' × y')}${term(m.b, '')}`), ' is above 0.');
     const L = history.length ? history[history.length - 1] : loss(m, pts);
     readout.replaceChildren(...[['Weight w1', f2(m.w1)], ['Weight w2', f2(m.w2)], ['Bias b', f2(m.b)], ['Steps', epochs], ['Loss', L.toFixed(3)], ['Right side', `${Math.round(accuracy(m, pts) * 100)}%`]]
       .map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v)))));

@@ -179,7 +179,7 @@ export default function mount(el, config, ctx) {
     }
     const left = need - n;
     status.textContent = left > 0 ? `${n} rated. Rate ${left} more to finish, and watch the list change each time.`
-      : bubble ? 'Compare the topics with Explore at 0% and at 50%.' : `${n} rated. Now press "Autoplay the top pick 8 times" to see what happens over time.`;
+      : bubble ? 'Compare the reel with Explore at 0% and at 70%.' : `${n} rated. Now press "Autoplay the top pick 8 times" to see what happens over time.`;
     if (!finished && n >= need && bubble) { finished = true; ctx.complete({ success: true }); }
   }
 
