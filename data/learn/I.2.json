@@ -1,0 +1,112 @@
+{
+  "id": "I.2",
+  "article": {
+    "title": "How a model learns from examples",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Examples with answers",
+        "body": [
+          "To train a model, you give it examples with the right answer attached. This photo: wolf. This one: husky. That answer is called the label.",
+          "The model guesses, checks the label and adjusts itself. After thousands of rounds, it gets very good at the examples it has seen.",
+          "The model never sees a wolf the way you do. It only sees pixels and a label, and it hunts for anything in those pixels that predicts the label."
+        ],
+        "figure": { "type": "flow", "nodes": ["Labeled photos", "Model guesses", "Check the label", "Adjust", "Better guesses"] }
+      },
+      {
+        "heading": "Any pattern that works",
+        "body": [
+          "Here's the catch. The model has no idea which clues should matter. It keeps whatever clue splits the examples best. It isn't cheating on purpose. It just found the easiest way to be right.",
+          "In a 2016 study, researchers set a trap on purpose: every wolf photo had snow behind it. Their model scored well, then called a husky in snow a wolf. It had learned snow, not wolves."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "What we meant it to learn", "points": ["Ear and face shape", "Fur and size"] },
+          "right": { "title": "What it learned", "points": ["Snow means wolf", "Grass means husky"] }
+        }
+      },
+      {
+        "heading": "Shortcuts in real life",
+        "body": [
+          "This isn't just a lab trick. In 2018, a team trained a model to spot pneumonia in chest X-rays from several hospitals. It learned to tell which hospital took each X-ray, partly from a small metal marker that technicians place in the picture.",
+          "One hospital had far more pneumonia patients, so \"which hospital\" was a useful clue. It had nothing to do with lungs, and the model did worse at hospitals it hadn't trained on."
+        ],
+        "figure": { "type": "callout", "text": "A high score on familiar examples doesn't prove the model learned the right thing." }
+      },
+      {
+        "heading": "Breaking the trap",
+        "body": [
+          "Good training data leaves no easy shortcut. Put wolves on grass and huskies in snow. Mix photos from many places, cameras and seasons.",
+          "More data alone isn't the fix. A million wolf photos, all in snow, would teach the same wrong lesson, just more confidently.",
+          "Then test the model on examples it has never seen, especially ones that look different from the training set."
+        ]
+      }
+    ],
+    "terms": [
+      { "term": "label", "def": "The right answer attached to a training example, like \"wolf\" or \"husky.\"" },
+      { "term": "shortcut", "def": "An easy clue that splits the training examples but isn't the real reason, like snow behind every wolf." },
+      { "term": "training data", "def": "The examples a model learns from." }
+    ],
+    "deeper": [
+      {
+        "heading": "Why scores can fool you",
+        "body": [
+          "Researchers call this shortcut learning. A 2020 review found it all over AI, in image models, language models and game-playing agents. The story is always the same: the model aces tests that look like its training data, then fails when the world looks a little different.",
+          "That's why careful teams test with out-of-place examples on purpose: a cow on a beach, a husky in snow, an X-ray from a new hospital. If accuracy drops, the model was leaning on the background.",
+          "Shortcuts can be unfair, too. If most past examples come from one group of people, a model may treat that group's features as part of the right answer, even though nobody told it to.",
+          "The 2016 husky study also showed a way to catch it. Their tool highlights which parts of an image pushed the model toward its answer. If the highlight lands on the snow instead of the animal, you've found a shortcut before it fools anyone."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "x2mRoFNm22g",
+    "title": "AI: Training Data & Bias",
+    "channel": "CodeAI",
+    "start": 0,
+    "end": 0,
+    "minutes": 3,
+    "watchFor": [
+      "Where training data comes from, including from you",
+      "What goes wrong when X-ray data comes only from men",
+      "Why the video says \"the data is the code\""
+    ],
+    "summary": "This video explains that machine learning is only as good as its training data. Some data is collected quietly, like what you watch, and some you give directly, like picking out street signs in a photo puzzle. If medical X-rays came only from men, a model might miss disease in women. That blind spot is called bias. The video says the data is the code, so the people choosing it are really programming the model."
+  },
+  "comic": {
+    "title": "The porch problem",
+    "panels": [
+      {
+        "scene": "lab",
+        "cast": [{ "who": "leo", "mood": "proud", "side": "left" }, { "who": "maya", "mood": "happy", "side": "right" }],
+        "say": [{ "who": "leo", "text": "My science fair model tells my dog from my cat. Perfect score on my photos!" }, { "who": "maya", "text": "Nice. Can I try a new one?" }]
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Here's your cat, sitting on the porch." }, { "who": "bot", "text": "Dog. Definitely a dog." }]
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "leo", "mood": "surprised", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
+        "say": [{ "who": "leo", "text": "What? That's obviously Mochi!" }, { "who": "maya", "text": "Where did you take your training photos?" }]
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "leo", "mood": "worried", "side": "left" }, { "who": "maya", "mood": "happy", "side": "right" }],
+        "say": [{ "who": "leo", "text": "The dog photos were all in the yard. The cat photos were all inside." }, { "who": "maya", "text": "So it learned \"outside means dog.\"" }]
+      },
+      {
+        "scene": "lab",
+        "cast": [{ "who": "leo", "mood": "proud", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [{ "who": "leo", "text": "New photos: cat on the porch, dog on the couch. Mix everything up." }, { "who": "bot", "text": "Cat. Final answer." }],
+        "caption": "A model learns whatever clue splits its examples. Mix the backgrounds so the only clue left is the animal."
+      }
+    ]
+  },
+  "sources": [
+    { "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier", "publisher": "Ribeiro, Singh and Guestrin, KDD", "url": "https://arxiv.org/abs/1602.04938", "year": 2016 },
+    { "title": "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study", "publisher": "Zech et al., PLOS Medicine", "url": "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002683", "year": 2018 },
+    { "title": "Shortcut Learning in Deep Neural Networks", "publisher": "Geirhos et al., Nature Machine Intelligence", "url": "https://arxiv.org/abs/2004.07780", "year": 2020 }
+  ]
+}

@@ -16,14 +16,14 @@
     "answer": 1
   },
   "wallText": [
-    "AI is a big word for a simple idea. In this museum, a tool uses AI when it <strong>learned</strong> how to do its job from examples, instead of only following steps a person wrote out.",
-    "A calculator follows rules. Type 2 + 2 and you get 4, every time. A spam filter is different. Nobody wrote a rule for every junk email. It learned from millions of emails that people marked as spam.",
-    "Most AI is quiet. It sorts your inbox, picks the next video and opens your phone when it sees your face. You use it many times a day without seeing a robot anywhere."
+    "A tool uses AI when it <strong>learned</strong> its job from examples, instead of only following steps a person wrote.",
+    "A calculator follows rules: 2 + 2 is always 4. A spam filter learned what junk looks like from millions of emails people marked as spam.",
+    "Most AI works out of sight, sorting your inbox, picking the next video and recognizing your face."
   ],
   "widget": {
     "type": "sorter",
     "config": {
-      "task": "Sort each everyday tool. Did it learn from examples, or does it just follow fixed rules?",
+      "task": "Sort each tool by whether it learned from examples or follows fixed rules.",
       "bins": [
         {
           "id": "ai",
@@ -99,7 +99,7 @@
   },
   "card": {
     "title": "Learned, not listed",
-    "back": "A tool uses AI when it learned its job from examples instead of a list of rules. Most of it is invisible: spam filters, recommendations, face unlock."
+    "back": "A tool uses AI when it learned its job from examples instead of following a list of rules."
   },
   "sources": [
     {

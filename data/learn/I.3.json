@@ -1,0 +1,108 @@
+{
+  "id": "I.3",
+  "article": {
+    "title": "Inside one artificial neuron",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Clues in, one answer out",
+        "body": [
+          "An artificial neuron is a tiny piece of math, loosely inspired by brain cells. It takes in a few numbers, called inputs, and gives back one answer: fire or don't fire. Brain cells work a bit like this too: signals come in, and if they add up to enough, the cell fires.",
+          "Say the inputs are clues about an animal. Has fur: 1. Has whiskers: 1. Barks: 0. The neuron's job is to say \"cat\" or \"not a cat.\""
+        ],
+        "figure": { "type": "flow", "nodes": ["Inputs", "Times their weights", "Add them, plus the bias", "Above zero?", "Fire or don't"] }
+      },
+      {
+        "heading": "Weights decide what matters",
+        "body": [
+          "Each input has a weight, a number that says how much that clue counts. A big positive weight means \"this clue points to yes.\" A negative weight means \"this clue points to no.\"",
+          "The neuron multiplies each input by its weight and adds everything up. Then it adds one extra number, the bias, which makes the neuron easier or harder to set off. If the total is above zero, it fires.",
+          "Here's the math for a furry, whiskered animal that barks."
+        ],
+        "figure": { "type": "steps", "items": ["Fur: 1 × 2 = 2", "Whiskers: 1 × 1 = 1", "Barks: 1 × −4 = −4", "Bias: −0.5", "Total: −1.5. Below zero, so it doesn't fire: not a cat"] }
+      },
+      {
+        "heading": "Learning means nudging",
+        "body": [
+          "Nobody picks the weights by hand. Training starts with random weights, shows the neuron an example and checks its answer.",
+          "When the answer is wrong, each weight gets nudged a little in the direction that would have helped. When it's right, nothing changes. Thousands of examples later, the weights hold everything the neuron learned."
+        ],
+        "figure": { "type": "callout", "text": "A neuron doesn't store rules. Everything it learned lives in its weights and bias." }
+      },
+      {
+        "heading": "From one to billions",
+        "body": [
+          "One neuron can only make one simple yes-or-no split. Connect many of them in layers, where each layer's outputs become the next layer's inputs, and they can recognize faces, voices and words.",
+          "Today's biggest AI models have billions of weights. Each neuron inside still does the same small job: multiply, add up and pass the result along."
+        ],
+        "figure": { "type": "flow", "nodes": ["Input layer", "Hidden layers", "Output layer"] }
+      }
+    ],
+    "terms": [
+      { "term": "input", "def": "A number going into the neuron, like 1 for \"has fur\" and 0 for \"no fur.\"" },
+      { "term": "weight", "def": "How much an input counts. Positive pushes toward yes, negative pushes toward no." },
+      { "term": "bias", "def": "An extra number added to the total that makes the neuron easier or harder to fire." },
+      { "term": "layer", "def": "A row of neurons whose outputs become the inputs of the next row." }
+    ],
+    "deeper": [
+      {
+        "heading": "The neuron the size of a piano",
+        "body": [
+          "In 1958, psychologist Frank Rosenblatt described the perceptron, one of the first artificial neurons that could learn. The machine he built to run it, the Mark I Perceptron, was about the size of a grand piano and saw through a camera with 400 light sensors. Its weights were real hardware: electric motors turned dials to change how strongly each signal counted.",
+          "In 1969, Marvin Minsky and Seymour Papert published a book showing what a single neuron can't do, like sorting some patterns that no single straight line can split. Interest faded for years. The fix turned out to be layers of neurons plus a better way to train them, which caught on in the 1980s.",
+          "One more thing: some explanations, including the video, say a neuron fires when its total passes a threshold. Others add a bias and check against zero. The math works out the same, since the bias is just the threshold moved to the other side."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "4qVRBYAdLAo",
+    "title": "Supervised Learning: Crash Course AI #2",
+    "channel": "CrashCourse",
+    "start": 166,
+    "end": 660,
+    "minutes": 8,
+    "watchFor": [
+      "How Rosenblatt's Perceptron learned from \"yes\" and \"no\" buttons",
+      "Where the weights and the bias show up in the math",
+      "Why the robot changes its weights only when it gets an answer wrong"
+    ],
+    "summary": "This part of the video starts with real brain cells, which fire when incoming signals cross a threshold. In 1958, Frank Rosenblatt built the Perceptron, a piano-sized artificial neuron that learned to spot triangles as he pressed yes and no buttons. A modern version multiplies each input by a weight, adds them up and compares the total with a bias. The host then trains a robot to tell donuts from bagels by mass and diameter, nudging the weights only when it guesses wrong."
+  },
+  "comic": {
+    "title": "The dinner neuron",
+    "panels": [
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "parent", "mood": "happy", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
+        "say": [{ "who": "parent", "text": "Pizza or tacos tonight? You decide." }, { "who": "maya", "text": "I'll build a neuron for it. For science." }]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "confused", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Three clues: it's Friday, Leo's here, and we had pizza yesterday." }, { "who": "leo", "text": "You're turning dinner into math?" }]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "maya", "mood": "proud", "side": "left" }, { "who": "leo", "mood": "thinking", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Friday counts plus two. Leo loves pizza, plus three. Pizza yesterday, minus four." }, { "who": "leo", "text": "That adds up to plus one. Above zero, so pizza wins?" }]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "parent", "mood": "worried", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
+        "say": [{ "who": "parent", "text": "Pizza two nights in a row? Please, no." }, { "who": "maya", "text": "Wrong answer. The yesterday clue needs a bigger weight. Make it minus six." }]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "leo", "mood": "happy", "side": "left" }, { "who": "maya", "mood": "proud", "side": "right" }],
+        "say": [{ "who": "leo", "text": "Now it adds up to minus one. Tacos! You just trained it." }, { "who": "maya", "text": "Wrong answer, nudge a weight. That's how neurons learn." }],
+        "caption": "A neuron adds up weighted clues. Training nudges the weights whenever the answer comes out wrong."
+      }
+    ]
+  },
+  "sources": [
+    { "title": "The perceptron: A probabilistic model for information storage and organization in the brain", "publisher": "Frank Rosenblatt, Psychological Review", "url": "https://doi.org/10.1037/h0042519", "year": 1958 },
+    { "title": "Neural networks", "publisher": "3Blue1Brown", "url": "https://www.3blue1brown.com/topics/neural-networks" },
+    { "title": "Machine Learning Crash Course: Neural networks", "publisher": "Google for Developers", "url": "https://developers.google.com/machine-learning/crash-course/neural-networks" }
+  ]
+}
