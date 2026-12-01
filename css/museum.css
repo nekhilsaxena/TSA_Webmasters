@@ -313,23 +313,6 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
 /* Focus that reads on walnut */
 .museum :focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
 
-/* ---------- Phones ---------- */
-@media (max-width: 760px) {
-  .mu-bar { gap: var(--s-2); padding: var(--s-2) var(--s-3); flex-wrap: wrap; }
-  .mu-links { order: 3; width: 100%; overflow-x: auto; margin-right: 0; }
-  .mu-links a, .mu-tool { min-height: 36px; padding: 0 var(--s-2); font-size: var(--t-xs); }
-  .mu-tools { margin-left: auto; }
-  .mu-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .mu-tool--plain { font-size: var(--t-xs); }
-  .mu-map { top: 104px; right: var(--s-3); width: 120px; padding: 4px; }
-  .mu-list { left: var(--s-3); right: var(--s-3); bottom: var(--s-3); width: auto; max-height: 38dvh; }
-  .mu-hint { display: none; }
-  .mu-card { align-items: center; background: rgba(28, 19, 13, 0.9); }
-}
-@media (max-width: 760px) and (max-height: 500px) {
-  .mu-map { display: none; }
-}
-
 /* ---------- Black Box card (js/museum/blackbox.js) ---------- */
 .mu-boxcard {
   position: fixed; z-index: 45;
@@ -376,6 +359,97 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
 .mu-boxcard__close::before { transform: rotate(45deg); }
 .mu-boxcard__close::after { transform: rotate(-45deg); }
 body[data-open] .mu-boxcard { display: none; }
-@media (max-width: 760px) {
-  .mu-boxcard { left: var(--s-3); right: var(--s-3); bottom: calc(var(--s-3) + 66px); width: auto; padding: var(--s-4); }
+
+/* ---------- Phones ---------- */
+/* Toggles added by js/museum-phone.js: the minimap folds to a Map button, the exhibit list to a drawer */
+.mu-map__toggle, .mu-list__toggle { display: none; }
+.mu-links a, .mu-tool { white-space: nowrap; }
+
+@media (max-width: 760px), (max-height: 500px) {
+  /* One row: the mark, the links in a swipeable strip, Calm and the no-3D link */
+  .mu-bar {
+    --mu-bar-h: 3.5rem;
+    flex-wrap: nowrap; gap: var(--s-1);
+    min-height: calc(var(--mu-bar-h) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(var(--s-2), env(safe-area-inset-right)) 0 max(var(--s-2), env(safe-area-inset-left));
+  }
+  .mu-mark { flex: none; min-width: 44px; min-height: 44px; padding-inline: var(--s-1); }
+  .mu-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mu-links {
+    flex: 1; min-width: 0; margin-right: 0;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .mu-links::-webkit-scrollbar { display: none; }
+  .mu-links a, .mu-tool { min-height: 44px; padding: 0 var(--s-2); font-size: var(--t-sm); }
+  .mu-tools { flex: none; gap: var(--s-1); }
+  .mu-tool:not(.mu-tool--plain) { min-width: 44px; justify-content: center; }
+  .mu-tool:not(.mu-tool--plain) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mu-tool--plain { font-size: var(--t-xs); padding-inline: var(--s-1); }
+
+  /* Minimap: top right under the bar, folded to a button until asked for */
+  .mu-map {
+    top: calc(var(--mu-bar-h, 3.5rem) + env(safe-area-inset-top) + var(--s-2)); right: max(var(--s-3), env(safe-area-inset-right));
+    width: 132px; padding: 4px;
+  }
+  .mu-map__toggle {
+    display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+    width: 100%; min-height: 40px; padding: 0 var(--s-2);
+    border: 0; background: transparent; color: var(--gold-bright);
+    font: 600 var(--t-xs)/1 var(--font-sign); cursor: pointer;
+  }
+  .mu-map__toggle::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+  .mu-map__toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
+  .mu-map[data-folded] { width: auto; }
+  .mu-map[data-folded] svg { display: none; }
+
+  /* The progress bar (.mu-xp) moves to the top left, opposite the map: see css/achievements.css */
+
+  /* Exhibit list: a bottom drawer above the tour control; folded, it shows where you are and the area tabs */
+  .mu-list {
+    left: max(var(--s-3), env(safe-area-inset-left)); right: max(var(--s-3), env(safe-area-inset-right));
+    bottom: calc(var(--s-3) + 66px + env(safe-area-inset-bottom));
+    width: auto; max-height: 40dvh;
+  }
+  .mu-list__head { gap: var(--s-2); padding: var(--s-1) var(--s-1) var(--s-1) var(--s-3); }
+  .mu-list[data-folded] .mu-list__head { border-bottom: 0; }
+  .mu-list[data-folded] .mu-items { display: none; }
+  .mu-here { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mu-tabs button { min-width: 40px; height: 44px; }
+  .mu-list__toggle {
+    display: grid; place-items: center; flex: none;
+    width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--gold-line); border-radius: var(--r-sign);
+    background: transparent; color: var(--gold-bright); cursor: pointer;
+  }
+  .mu-list__toggle::before { content: ""; width: 9px; height: 9px; border-left: 2px solid currentColor; border-top: 2px solid currentColor; transform: translateY(2px) rotate(45deg); }
+  .mu-list__toggle[aria-expanded="true"]::before { transform: translateY(-2px) rotate(-135deg); }
+  .mu-item { min-height: 48px; }
+
+  /* Black Box card: above the folded drawer, and it folds the drawer while it is up */
+  .mu-boxcard {
+    left: max(var(--s-3), env(safe-area-inset-left)); right: max(var(--s-3), env(safe-area-inset-right));
+    bottom: calc(var(--s-3) + 66px + 60px + env(safe-area-inset-bottom));
+    width: auto; max-height: calc(100dvh - var(--mu-bar-h, 3.5rem) - 66px - 60px - 2 * var(--s-5) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto; padding: var(--s-4);
+  }
+  body:has(.mu-boxcard:not([hidden])) .mu-items { display: none; }
+  .mu-boxcard__close { width: 44px; height: 44px; top: var(--s-2); right: var(--s-2); }
+  .mu-boxcard__close::before, .mu-boxcard__close::after { left: 14px; top: 21px; }
+
+  .mu-hint { display: none; }
+  .mu-card { align-items: center; overflow-y: auto; background: rgba(28, 19, 13, 0.9); padding: max(var(--gutter), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); }
+  .mu-card__alt { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Phones held sideways: 390px of height, so the list sits on the left between the progress bar and the bottom */
+@media (max-height: 500px) and (min-width: 561px) {
+  .mu-list { right: auto; width: min(320px, 42vw); bottom: max(var(--s-3), env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--mu-bar-h, 3.5rem) - env(safe-area-inset-top) - 5.5rem); }
+  .mu-boxcard { left: auto; width: min(360px, 44vw); bottom: calc(var(--s-3) + 66px + env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--mu-bar-h, 3.5rem) - 66px - 2 * var(--s-4) - env(safe-area-inset-top)); }
+  body:has(.mu-boxcard:not([hidden])) .mu-map { display: none; }
+  .mu-card__inner { padding-bottom: 0; }
+  .mu-card__wings { margin-bottom: var(--s-3); }
+  .mu-card__title { font-size: clamp(2.5rem, 13vh, 4.5rem); }
+  .mu-card__line { margin: var(--s-2) 0 var(--s-4); font-size: var(--t-md); max-width: 30ch; }
+  .mu-card__enter { min-height: 48px; }
+  .mu-card__load { margin-top: var(--s-2); }
 }

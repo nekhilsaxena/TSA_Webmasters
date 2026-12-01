@@ -720,3 +720,31 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .builder-field textarea, .builder-field input, .builder-field select { border-radius: 2px; background: color-mix(in srgb, var(--paper) 70%, transparent); border-color: var(--rule-strong); }
 .builder-example { border-radius: 2px; border: 1px solid var(--gold-line); border-left: 3px solid var(--wing); }
 .builder-example__text { font-weight: 400; font-style: italic; }
+
+/* ---------- Phones and touch: thumb-sized controls in every widget ---------- */
+@media (max-width: 720px), (pointer: coarse) {
+  /* Slider thumbs: big enough to grab with a thumb (sliders, perceptron, textgen, feed).
+     input:is() outranks the per-widget sheets, which load after this one. */
+  input:is(.sliders-knob__range, .perceptron-range, .textgen-range, .feed-range) { height: 3rem; touch-action: pan-y; }
+  input:is(.sliders-knob__range, .perceptron-range, .textgen-range, .feed-range)::-webkit-slider-thumb { width: 1.75rem; height: 2.5rem; margin-top: calc(3px - 1.25rem); }
+  input:is(.sliders-knob__range, .perceptron-range, .textgen-range, .feed-range)::-moz-range-thumb { width: 1.75rem; height: 2.5rem; }
+  .sliders-input { min-height: 2.75rem; }
+  /* Sorter: a vertical swipe on a card scrolls the sheet; a sideways drag or tap-then-tap still sorts */
+  .sorter-card { touch-action: pan-y; min-height: 3rem; }
+  .sorter-bin { min-height: 5rem; }
+  /* Story choices and builder fields: roomy rows, 16px text so iOS doesn't zoom */
+  .story-choice { min-height: 3.25rem; padding-block: var(--s-3); }
+  .builder-field :is(input, select, textarea) { font-size: max(1rem, 16px); }
+  .builder-field textarea { min-height: 9rem; }
+}
+@media (max-width: 720px) {
+  /* Casefile inspect dialog: nearly full screen, clear of the notch and home indicator, scrolls inside */
+  .casefile-dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: auto;
+    padding: var(--s-4);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .casefile-dialog__foot .btn { flex: 1; }
+}

@@ -119,8 +119,19 @@ html[data-calm] .ach-toast--secret .ach-mini { animation: none; }
 .mu-levelup.is-in .mu-levelup__plate { transform: none; }
 .mu-levelup__kicker { font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; }
 .mu-levelup__name { font-family: var(--font-carve); font-size: var(--t-2xl); font-weight: 800; letter-spacing: 0.08em; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 -1px 0 rgba(0, 0, 0, 0.3); }
-@media (max-width: 700px) {
-  .mu-xp { top: auto; bottom: calc(var(--gutter) + 64px); left: var(--gutter); width: 12.5rem; }
+/* Phones: top left under the compact bar, opposite the minimap, clear of the exhibit drawer at the bottom */
+@media (max-width: 760px), (max-height: 500px) {
+  .mu-xp {
+    top: calc(3.5rem + env(safe-area-inset-top) + var(--s-2)); bottom: auto;
+    left: max(var(--s-3), env(safe-area-inset-left));
+    width: min(12.5rem, calc(100vw - 132px - 3 * var(--s-3)));
+    padding: var(--s-1) var(--s-2);
+  }
+  .mu-xp__plaques { min-height: 2.75rem; }
+}
+@media (max-height: 500px) {
+  .mu-xp__next { display: none; }
+  .mu-xp__plaques { min-height: 0; }
 }
 
 /* ---------- Passport medal case ---------- */

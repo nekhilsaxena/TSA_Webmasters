@@ -145,3 +145,14 @@
   .trainer-bar { grid-template-columns: minmax(4rem, 6rem) 1fr 3rem; }
 }
 .trainer-case__kind { display: block; color: var(--ink-faint); }
+
+/* ---------- Phones: the drawing pad and camera fill the width; drawing never scrolls the sheet ---------- */
+.trainer-video--back { transform: none; }
+@media (max-width: 640px) {
+  .trainer-eye { max-width: none; }
+  .trainer-viewer { padding: 4px; }
+  .trainer-pad { overscroll-behavior: contain; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .trainer-add { min-height: 3rem; }
+}

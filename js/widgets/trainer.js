@@ -90,15 +90,19 @@ export default function mount(el, config, ctx) {
   sync();
   el.replaceChildren(root);
 
-  async function useCamera() {
+  async function useCamera(facing) {
+    facing = typeof facing === 'string' ? facing : 'user'; // the selfie camera first; Flip swaps to the back one
     camNote.textContent = 'Asking for the camera…';
+    if (cam && cam.facing !== facing) { cam.stop(); cam = null; } // phones can't open both cameras at once
     try {
-      const c = await L.startCamera();
+      const c = await L.startCamera(facing);
       if (!alive) { c.stop(); return; }
       cam?.stop(); cam = c; source = 'cam';
       viewer.replaceChildren(c.video); clearBtn.hidden = true;
       camNote.textContent = 'Camera on. Hold a class button to record examples.';
-      sourceBtns.replaceChildren(h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => useDraw() }, 'Draw instead'));
+      const flip = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true, onclick: () => useCamera(c.facing === 'user' ? 'environment' : 'user') }, 'Flip camera');
+      sourceBtns.replaceChildren(h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => useDraw() }, 'Draw instead'), flip);
+      L.cameraCount().then((n) => { flip.hidden = n < 2; });
       relabel(); runLoop();
     } catch (err) {
       useDraw(`${err.message} You can draw instead.`);
