@@ -196,6 +196,8 @@ function stepper(steps) {
     at = i;
     steps.forEach((s, j) => { s.el.hidden = j !== i; });
     body.scrollTop = 0;
+    // phones in page mode scroll the page itself: bring the new step's top back into view
+    if (mode === 'page' && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start' });
     steps[i].onShow?.();
     sync();
     const head = steps[i].el.querySelector('.gbp-step__focus');
@@ -385,25 +387,19 @@ function escapeSteps(room, wing, next) {
 
 /* ---------- Pieces ---------- */
 
-function stripTags(s) { return String(s).replace(/<[^>]+>/g, ''); }
-
-/** 1–2 short lines from the wall text, with the rest behind "Read more". */
+/** One short line from the wall text, with the full text behind "Read more". */
 function keyIdea(room) {
   const paras = room.wallText || [];
   if (!paras.length) return null;
   const firstSentence = (p) => p.split(/(?<=[.!?])\s+(?=[A-Z<"])/)[0];
-  let lines = room.keyIdea ? [room.keyIdea] : [firstSentence(paras[0])];
-  if (!room.keyIdea && paras[1]) {
-    const second = firstSentence(paras[1]);
-    if (stripTags(lines[0] + second).length < 130) lines.push(second);
-  }
+  const lines = [room.keyIdea || firstSentence(paras[0])];
   const more = h('div', { class: 'gbp-more', id: `gbp-more-${room.id.replace('.', '-')}`, hidden: true, 'data-read': '' }, paras.map((p) => h('p', { html: p })));
-  const toggle = h('button', { class: 'gbp-more__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': more.id }, 'Show full text');
+  const toggle = h('button', { class: 'gbp-more__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': more.id }, 'Read more');
   toggle.addEventListener('click', () => {
     const open = more.hidden;
     more.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Show less' : 'Show full text';
+    toggle.textContent = open ? 'Show less' : 'Read more';
   });
   return h('div', { class: 'gbp-idea' },
     h('p', { class: 'gbp-idea__label' }, 'Key idea'),
@@ -505,9 +501,9 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
         h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, head),
         h('p', { class: 'gbp-prompt' }, sub),
         h('p', { class: 'gbp-rank' }, `${rank.name}, ${rank.xp} XP`))),
-    h('div', { class: 'gbp-reward__row' }, card, ticket),
-    h('div', { class: 'gbp-reward__actions' }, nextBtn,
-      h('a', { class: 'gbp-btn gbp-btn--ghost', href: 'passport.html' }, 'Open my passport')),
+    h('div', { class: 'gbp-reward__row' }, card, ticket,
+      h('div', { class: 'gbp-reward__actions' }, nextBtn,
+        h('a', { class: 'gbp-btn gbp-btn--ghost', href: 'passport.html' }, 'Open my passport'))),
     notebook());
   setTimeout(() => card.setAttribute('data-flipped', ''), isCalm() ? 0 : 500);
 }
