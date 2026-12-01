@@ -52,6 +52,7 @@ a:hover { text-decoration-thickness: 2px; }
   position: absolute;
   left: var(--s-4); top: -4rem;
   z-index: 100;
+  display: inline-flex; align-items: center; min-height: 2.75rem;
   padding: var(--s-2) var(--s-4);
   background: var(--lamp); color: var(--ink);
   font-weight: 600;
