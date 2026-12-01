@@ -3,6 +3,7 @@
   "wing": 1,
   "title": "Pattern detective",
   "render": "img/rooms/I.2.webp",
+  "wallColor": "#D9CAAA",
   "hook": "How does a machine learn from examples?",
   "predict": {
     "q": "A model learns to tell wolves from huskies by looking at labeled photos. What will it pay attention to?",
@@ -24,17 +25,58 @@
     "config": {
       "task": "In training, every wolf photo had snow and every husky photo had grass. Sort these new photos the way the model will label them, not the way you would.",
       "bins": [
-        { "id": "wolf", "label": "Model says wolf" },
-        { "id": "husky", "label": "Model says husky" }
+        {
+          "id": "wolf",
+          "label": "Model says wolf"
+        },
+        {
+          "id": "husky",
+          "label": "Model says husky"
+        }
       ],
       "cards": [
-        { "id": "c1", "text": "A husky sitting in deep snow", "bin": "wolf", "why": "The model learned that snow means wolf, so it calls this dog a wolf." },
-        { "id": "c2", "text": "A wolf standing on a green lawn", "bin": "husky", "why": "Grass meant husky in every training photo, so the real wolf gets the wrong label." },
-        { "id": "c3", "text": "A wolf in a snowy forest", "bin": "wolf", "why": "The model is right, but for the wrong reason. It saw the snow, not the wolf." },
-        { "id": "c4", "text": "A husky on a grassy trail", "bin": "husky", "why": "Right again, and again only because of the grass." },
-        { "id": "c5", "text": "A husky puppy playing in the snow at night", "bin": "wolf", "why": "Snow is the strongest clue the model has, so it says wolf." },
-        { "id": "c6", "text": "A gray wolf at the zoo, standing on grass", "bin": "husky", "why": "The model never learned what a wolf looks like. It learned what a snowy photo looks like." },
-        { "id": "c7", "text": "A stuffed toy wolf on a snowy porch", "bin": "wolf", "why": "It isn't even an animal. The snow is enough for the model to say wolf." }
+        {
+          "id": "c1",
+          "text": "A husky sitting in deep snow",
+          "bin": "wolf",
+          "why": "The model learned that snow means wolf, so it calls this dog a wolf."
+        },
+        {
+          "id": "c2",
+          "text": "A wolf standing on a green lawn",
+          "bin": "husky",
+          "why": "Grass meant husky in every training photo, so the real wolf gets the wrong label."
+        },
+        {
+          "id": "c3",
+          "text": "A wolf in a snowy forest",
+          "bin": "wolf",
+          "why": "The model is right, but for the wrong reason. It saw the snow, not the wolf."
+        },
+        {
+          "id": "c4",
+          "text": "A husky on a grassy trail",
+          "bin": "husky",
+          "why": "Right again, and again only because of the grass."
+        },
+        {
+          "id": "c5",
+          "text": "A husky puppy playing in the snow at night",
+          "bin": "wolf",
+          "why": "Snow is the strongest clue the model has, so it says wolf."
+        },
+        {
+          "id": "c6",
+          "text": "A gray wolf at the zoo, standing on grass",
+          "bin": "husky",
+          "why": "The model never learned what a wolf looks like. It learned what a snowy photo looks like."
+        },
+        {
+          "id": "c7",
+          "text": "A stuffed toy wolf on a snowy porch",
+          "bin": "wolf",
+          "why": "It isn't even an animal. The snow is enough for the model to say wolf."
+        }
       ]
     }
   },
@@ -54,7 +96,16 @@
     "back": "A model learns whatever pattern splits its examples. If the examples have a shortcut, like snow behind every wolf, the model will take it."
   },
   "sources": [
-    { "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier", "publisher": "Ribeiro, Singh and Guestrin, KDD", "url": "https://arxiv.org/abs/1602.04938", "year": 2016 },
-    { "title": "Machine Learning Crash Course", "publisher": "Google for Developers", "url": "https://developers.google.com/machine-learning/crash-course" }
+    {
+      "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier",
+      "publisher": "Ribeiro, Singh and Guestrin, KDD",
+      "url": "https://arxiv.org/abs/1602.04938",
+      "year": 2016
+    },
+    {
+      "title": "Machine Learning Crash Course",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/machine-learning/crash-course"
+    }
   ]
 }

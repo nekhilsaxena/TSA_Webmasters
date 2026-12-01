@@ -4,6 +4,7 @@
   "type": "escape",
   "title": "The Server Room",
   "render": "img/rooms/I.E.webp",
+  "wallColor": "#D1C5A6",
   "hook": "Three puzzles stand between you and the first latch.",
   "wallText": [
     "The fans are humming and the door has locked behind you. Three panels glow on the server racks. Each one hides a digit.",
@@ -19,16 +20,52 @@
         "config": {
           "task": "Sort the machines in the server room.",
           "bins": [
-            { "id": "ai", "label": "Uses AI" },
-            { "id": "no", "label": "Just follows rules" }
+            {
+              "id": "ai",
+              "label": "Uses AI"
+            },
+            {
+              "id": "no",
+              "label": "Just follows rules"
+            }
           ],
           "cards": [
-            { "id": "c1", "text": "A camera that learned to spot a person in a dark hallway", "bin": "ai", "why": "It learned what people look like from many example images." },
-            { "id": "c2", "text": "Fans that turn on when the room hits 27 degrees", "bin": "no", "why": "A thermostat rule: above 27, fans on. Nothing learned." },
-            { "id": "c3", "text": "A chatbot that answers questions about the servers", "bin": "ai", "why": "It learned to write by studying huge amounts of text." },
-            { "id": "c4", "text": "A door lock that opens for code 1234", "bin": "no", "why": "It checks one fixed code. The same rule every time." },
-            { "id": "c5", "text": "A filter that learned which network traffic looks like an attack", "bin": "ai", "why": "It learned from examples of normal and harmful traffic." },
-            { "id": "c6", "text": "A backup that runs every night at 2:00", "bin": "no", "why": "A timer. It runs on schedule whether anything changed or not." }
+            {
+              "id": "c1",
+              "text": "A camera that learned to spot a person in a dark hallway",
+              "bin": "ai",
+              "why": "It learned what people look like from many example images."
+            },
+            {
+              "id": "c2",
+              "text": "Fans that turn on when the room hits 27 degrees",
+              "bin": "no",
+              "why": "A thermostat rule: above 27, fans on. Nothing learned."
+            },
+            {
+              "id": "c3",
+              "text": "A chatbot that answers questions about the servers",
+              "bin": "ai",
+              "why": "It learned to write by studying huge amounts of text."
+            },
+            {
+              "id": "c4",
+              "text": "A door lock that opens for code 1234",
+              "bin": "no",
+              "why": "It checks one fixed code. The same rule every time."
+            },
+            {
+              "id": "c5",
+              "text": "A filter that learned which network traffic looks like an attack",
+              "bin": "ai",
+              "why": "It learned from examples of normal and harmful traffic."
+            },
+            {
+              "id": "c6",
+              "text": "A backup that runs every night at 2:00",
+              "bin": "no",
+              "why": "A timer. It runs on schedule whether anything changed or not."
+            }
           ]
         }
       }
@@ -43,19 +80,71 @@
           "task": "The door is open, it's after midnight, and a badge was scanned. The worker belongs here, but the alarm is ringing. Turn the badge weight down until the neuron says \"All clear.\"",
           "model": "neuron",
           "inputs": [
-            { "id": "w1", "label": "Door is open", "value": 1 },
-            { "id": "w2", "label": "It's after midnight", "value": 1 },
-            { "id": "w3", "label": "A badge was scanned", "value": 1 }
+            {
+              "id": "w1",
+              "label": "Door is open",
+              "value": 1
+            },
+            {
+              "id": "w2",
+              "label": "It's after midnight",
+              "value": 1
+            },
+            {
+              "id": "w3",
+              "label": "A badge was scanned",
+              "value": 1
+            }
           ],
           "knobs": [
-            { "id": "w1", "label": "Weight: door is open", "min": -3, "max": 3, "step": 0.5, "value": 1, "unit": "" },
-            { "id": "w2", "label": "Weight: after midnight", "min": -3, "max": 3, "step": 0.5, "value": 1, "unit": "" },
-            { "id": "w3", "label": "Weight: badge scanned", "min": -3, "max": 3, "step": 0.5, "value": 0, "unit": "" },
-            { "id": "bias", "label": "Bias", "min": -3, "max": 3, "step": 0.5, "value": 0, "unit": "" }
+            {
+              "id": "w1",
+              "label": "Weight: door is open",
+              "min": -3,
+              "max": 3,
+              "step": 0.5,
+              "value": 1,
+              "unit": ""
+            },
+            {
+              "id": "w2",
+              "label": "Weight: after midnight",
+              "min": -3,
+              "max": 3,
+              "step": 0.5,
+              "value": 1,
+              "unit": ""
+            },
+            {
+              "id": "w3",
+              "label": "Weight: badge scanned",
+              "min": -3,
+              "max": 3,
+              "step": 0.5,
+              "value": 0,
+              "unit": ""
+            },
+            {
+              "id": "bias",
+              "label": "Bias",
+              "min": -3,
+              "max": 3,
+              "step": 0.5,
+              "value": 0,
+              "unit": ""
+            }
           ],
           "threshold": 0,
-          "labels": { "on": "Alarm", "off": "All clear" },
-          "goal": { "knob": "w3", "min": -3, "max": -2, "fires": false }
+          "labels": {
+            "on": "Alarm",
+            "off": "All clear"
+          },
+          "goal": {
+            "knob": "w3",
+            "min": -3,
+            "max": -2,
+            "fires": false
+          }
         }
       }
     },
@@ -69,24 +158,74 @@
           "task": "Flag every answer from the server chatbot that's made up.",
           "flagLabel": "Made up",
           "items": [
-            { "id": "a", "kind": "chat", "title": "What does a GPU do?", "body": "A GPU does many small math problems at the same time. That's why AI training uses lots of them.", "flag": false, "why": "True. AI training is mostly huge piles of simple math, which GPUs do in parallel." },
-            { "id": "b", "kind": "chat", "title": "How was the chatbot trained?", "body": "I was trained by reading the whole internet in one second.", "flag": true, "why": "Made up. Training a large model takes weeks or months on thousands of chips, and it never sees the whole internet." },
-            { "id": "c", "kind": "chat", "title": "Why is it so cold in here?", "body": "Servers make a lot of heat. Data centers use cooling to stop the machines from overheating.", "flag": false, "why": "True. Cooling is one of the biggest jobs in any data center." },
-            { "id": "d", "kind": "citation", "title": "Where is that rule written?", "body": "See Server Room Safety Code 9.4, International Bureau of Cooling, 2021.", "flag": true, "why": "Made up for this exhibit. An official-sounding name and a section number are exactly what an invented source looks like." },
-            { "id": "e", "kind": "quote", "title": "A quote on the wall", "body": "\"Machines will never need electricity.\" Alan Turing, 1950", "flag": true, "why": "Turing never said this. It also makes no sense: every computer runs on electricity." }
+            {
+              "id": "a",
+              "kind": "chat",
+              "title": "What does a GPU do?",
+              "body": "A GPU does many small math problems at the same time. That's why AI training uses lots of them.",
+              "flag": false,
+              "why": "True. AI training is mostly huge piles of simple math, which GPUs do in parallel."
+            },
+            {
+              "id": "b",
+              "kind": "chat",
+              "title": "How was the chatbot trained?",
+              "body": "I was trained by reading the whole internet in one second.",
+              "flag": true,
+              "why": "Made up. Training a large model takes weeks or months on thousands of chips, and it never sees the whole internet."
+            },
+            {
+              "id": "c",
+              "kind": "chat",
+              "title": "Why is it so cold in here?",
+              "body": "Servers make a lot of heat. Data centers use cooling to stop the machines from overheating.",
+              "flag": false,
+              "why": "True. Cooling is one of the biggest jobs in any data center."
+            },
+            {
+              "id": "d",
+              "kind": "citation",
+              "title": "Where is that rule written?",
+              "body": "See Server Room Safety Code 9.4, International Bureau of Cooling, 2021.",
+              "flag": true,
+              "why": "Made up for this exhibit. An official-sounding name and a section number are exactly what an invented source looks like."
+            },
+            {
+              "id": "e",
+              "kind": "quote",
+              "title": "A quote on the wall",
+              "body": "\"Machines will never need electricity.\" Alan Turing, 1950",
+              "flag": true,
+              "why": "Turing never said this. It also makes no sense: every computer runs on electricity."
+            }
           ]
         }
       }
     }
   ],
-  "lock": { "prompt": "Enter the three digits from the server panels, in order." },
+  "lock": {
+    "prompt": "Enter the three digits from the server panels, in order."
+  },
   "card": {
     "title": "First latch",
     "back": "You told AI from plain rules, retrained a neuron and caught a chatbot making things up. That's wing I, opened."
   },
   "sources": [
-    { "title": "Five Big Ideas in AI", "publisher": "AI4K12 Initiative", "url": "https://ai4k12.org/" },
-    { "title": "Neural networks", "publisher": "3Blue1Brown", "url": "https://www.3blue1brown.com/topics/neural-networks" },
-    { "title": "Why language models hallucinate", "publisher": "OpenAI", "url": "https://openai.com/index/why-language-models-hallucinate/", "year": 2025 }
+    {
+      "title": "Five Big Ideas in AI",
+      "publisher": "AI4K12 Initiative",
+      "url": "https://ai4k12.org/"
+    },
+    {
+      "title": "Neural networks",
+      "publisher": "3Blue1Brown",
+      "url": "https://www.3blue1brown.com/topics/neural-networks"
+    },
+    {
+      "title": "Why language models hallucinate",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/why-language-models-hallucinate/",
+      "year": 2025
+    }
   ]
 }
