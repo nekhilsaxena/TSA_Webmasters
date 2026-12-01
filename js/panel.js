@@ -26,7 +26,8 @@ export async function openRoom(id, opts = {}) {
   panel.querySelector('.gbp-body').replaceChildren(h('p', { class: 'gbp-loading' }, 'Opening the room…'));
   show();
   try {
-    const [museum, room] = await Promise.all([getJSON('data/museum.json'), getJSON(`data/rooms/${id}.json`)]);
+    const dir = id.startsWith('L.') ? 'data/lab' : 'data/rooms';
+    const [museum, room] = await Promise.all([getJSON('data/museum.json'), getJSON(`${dir}/${id}.json`)]);
     if (token !== openToken) return;
     render(museum, room);
   } catch (err) {
@@ -116,11 +117,25 @@ function renderMissing(id) {
 /* ---------- Room flow ---------- */
 
 function roomOrder(museum) {
-  return museum.wings.flatMap((w) => [...w.rooms.map((r) => ({ ...r, wing: w.n })), { ...w.escape, wing: w.n }]);
+  const tool = museum.toolGallery;
+  const halls = museum.wings.flatMap((w) => [
+    ...w.rooms.map((r) => ({ ...r, wing: w.n })),
+    ...(tool && tool.wing === w.n ? [{ ...tool }] : []),
+    { ...w.escape, wing: w.n },
+  ]);
+  const lab = (museum.lab?.stations || []).map((s) => ({ ...s, wing: 4 }));
+  return [...halls, ...lab];
 }
 
+/** The Lab upstairs behaves like a fourth wing with five stations and no escape room. */
+function wingFor(museum, n) {
+  if (n === 4 && museum.lab) return { n: 4, numeral: museum.lab.numeral || 'IV', name: museum.lab.name, rooms: museum.lab.stations, lab: true };
+  return museum.wings.find((w) => w.n === n) || museum.wings[0];
+}
+const wingLabel = (wing) => (wing.lab ? wing.name : `Wing ${wing.numeral}: ${wing.name}`);
+
 function render(museum, room) {
-  const wing = museum.wings.find((w) => w.n === room.wing) || museum.wings[0];
+  const wing = wingFor(museum, room.wing);
   const order = roomOrder(museum);
   const next = order[order.findIndex((r) => r.id === room.id) + 1] || null;
 
@@ -134,7 +149,7 @@ function render(museum, room) {
   }
   panel.querySelector('.gbp-plate__num').textContent = room.id.replace('.E', '');
   panel.querySelector('.gbp-title').textContent = room.title;
-  panel.querySelector('.gbp-wing').textContent = `Wing ${wing.numeral}: ${wing.name}`;
+  panel.querySelector('.gbp-wing').textContent = wingLabel(wing);
 
   const flow = room.type === 'escape' ? escapeSteps(room, wing, next) : roomSteps(room, wing, next);
   stepper(flow);
@@ -263,6 +278,7 @@ function roomSteps(room, wing, next) {
           onPick: (i) => {
             checkCorrect = i === q.answer;
             try { record?.(room.id, checkCorrect); } catch {}
+            window.dispatchEvent(new CustomEvent('glassbox:answer', { detail: { room: room.id, correct: checkCorrect, source: 'room' } }));
             api.done(2);
           },
         }));
@@ -468,9 +484,10 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
 
   const done = P.punches(wing.n).length;
   const latch = P.latches().includes(wing.n);
-  const ticket = h('div', { class: 'gbp-ticket', 'aria-label': `Wing ${wing.numeral} ticket` },
-    h('p', { class: 'gbp-ticket__head' }, `Wing ${wing.numeral} ticket`),
-    h('p', { class: 'gbp-ticket__count' }, `${done} of 6 rooms`),
+  const ticketName = wing.lab ? 'Lab ticket' : `Wing ${wing.numeral} ticket`;
+  const ticket = h('div', { class: 'gbp-ticket', 'aria-label': ticketName },
+    h('p', { class: 'gbp-ticket__head' }, ticketName),
+    h('p', { class: 'gbp-ticket__count' }, `${done} of ${wing.rooms.length} ${wing.lab ? 'stations' : 'rooms'}`),
     h('ol', { class: 'gbp-punches', role: 'list' }, wing.rooms.map((r) => h('li', {
       class: 'gbp-punch',
       'data-done': P.isDone(r.id),
