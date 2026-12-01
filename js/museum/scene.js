@@ -5,14 +5,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export const C = {
   wall: '#F3F2EE', stone: '#E4E2DC', white: '#FFFFFF', ink: '#121212',
-  wing: { 1: '#1F7A55', 2: '#2F45B5', 3: '#C2412D' },
+  wing: { 1: '#1F7A55', 2: '#2F45B5', 3: '#C2412D', 4: '#5B2E86' },
   lamp: '#E8A317', brass: '#C9A23A',
 };
-export const NUMERAL = { 1: 'I', 2: 'II', 3: 'III' };
+export const NUMERAL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 export const FONT = '"Libre Franklin", "Helvetica Neue", Arial, sans-serif';
 
 // The plan lives in layout.js; these names stay for older callers.
-import { ROT, DOOR, VEST, HALL, WINGS, DESK, hallToWorld, worldToHall } from './layout.js';
+import { ROT, DOOR, VEST, HALL, WINGS, DESK, FLOOR, hallToWorld, worldToHall } from './layout.js';
 export { WINGS, hallToWorld, worldToHall };
 export const LOBBY = ROT.r;
 export const LOBBY_H = ROT.wallH;
@@ -259,34 +259,34 @@ export function buildBuilding(scene) {
     const w = new THREE.Mesh(geo, stoneDS()); w.position.y = H / 2;
     building.add(w); pick.push(w);
   }
-  const portals = [{ m: frameOf(1), n: 1 }, { m: frameOf(2), n: 2 }, { m: frameOf(3), n: 3 }, { m: new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 0, R), n: 0 }];
+  const portals = [1, 2, 3, 4].map((n) => ({ m: frameOf(n), n }));
   for (const { m, n } of portals) {
     const p = archWall(pw, H, 0.7); p.geometry.translate(0, 0, -0.18); p.applyMatrix4(m);
     building.add(p); pick.push(p);
-    if (n) {
+    building.add(portalRing(n, m));
+    if (n < 4) {
       // Click target filling the opening
       const door = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W * 2, DOOR_H), new THREE.MeshBasicMaterial({ visible: false }));
       door.position.set(0, DOOR_H / 2, 0.1); door.applyMatrix4(m);
       door.userData.action = { type: 'door', wing: n };
       building.add(door); pick.push(door);
-    } else {
-      // The entrance: an arched door full of daylight
-      const s = new THREE.Shape();
-      s.moveTo(-DOOR_W, 0); s.lineTo(DOOR_W, 0); s.lineTo(DOOR_W, DOOR_H); s.absarc(0, DOOR_H, DOOR_W, 0, Math.PI, false); s.lineTo(-DOOR_W, 0);
-      const day = new THREE.Mesh(new THREE.ShapeGeometry(s, 24), new THREE.MeshBasicMaterial({ color: '#FFF8EA' }));
-      day.position.z = -0.16; day.applyMatrix4(m);
-      building.add(day); pick.push(day);
     }
   }
 
   // Vestibules and hall floors, in each wing's frame
   const halls = {};
-  for (const n of [1, 2, 3]) {
+  for (const n of [1, 2, 3, 4]) {
     const F = frameOf(n), Hh = HALL[n];
     const g = new THREE.Group();
     g.position.copy(WINGS[n].pos); g.rotation.y = WINGS[n].ry;
     building.add(g);
     halls[n] = g;
+    if (n === 4) {
+      // The stair hall at ground level, the landing and the Lab upstairs (stairs and walls are in halls.js)
+      const piece = (w, z0, z1, y) => floorPiece(new THREE.PlaneGeometry(w, z0 - z1).translate(0, -(z0 + z1) / 2, 0), F, y);
+      building.add(piece(Hh.hw * 2, 2.8, Hh.top, 0.003), piece(Hh.hw * 2, Hh.top, Hh.landing - 0.3, FLOOR[4]), piece(Hh.lab.hw * 2, Hh.lab.z0 + 0.1, Hh.lab.z1, FLOOR[4]));
+      continue;
+    }
     const vl = VEST.z0 + 0.1 - VEST.z1;
     building.add(floorPiece(new THREE.PlaneGeometry(VEST.hw * 2 + 0.5, vl), new THREE.Matrix4().makeTranslation(0, 0, (VEST.z0 + 0.1 + VEST.z1) / 2).premultiply(F), 0.003));
     for (const s of [-1, 1]) {
@@ -311,15 +311,43 @@ export function buildBuilding(scene) {
   return { building, pick, floor, halls };
 }
 
+/* ---------- Portal completion: a gold arc over each hall portal fills as its rooms are finished ---------- */
+const portalArcs = {};
+const arcM = () => mat('portalArc', { color: '#F2C14E', emissive: '#E8A317', emissiveIntensity: 1.4, metalness: 0.6, roughness: 0.3 });
+const trackM = () => mat('portalTrack', { color: '#3A2E1E', roughness: 0.6 });
+function portalRing(n, m) {
+  const g = new THREE.Group();
+  const r0 = DOOR_W + 0.34, r1 = DOOR_W + 0.42;
+  const track = new THREE.Mesh(new THREE.RingGeometry(r0 - 0.02, r1 + 0.02, 48, 1, 0, Math.PI), trackM());
+  const arc = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48, 1, Math.PI, 0.0001), arcM());
+  track.position.set(0, DOOR_H, 0.6); arc.position.set(0, DOOR_H, 0.61);
+  arc.visible = false;
+  g.add(track, arc);
+  g.applyMatrix4(m);
+  portalArcs[n] = { arc, r0, r1 };
+  return g;
+}
+/** Show how much of wing n is finished (0..1) on its portal: n 1-3 the hall portals, 4 the stair to the Lab. */
+export function setPortalProgress(n, fraction) {
+  const p = portalArcs[n];
+  if (!p) return;
+  const f = Math.max(0, Math.min(1, fraction || 0));
+  p.arc.visible = f > 0.001;
+  if (!p.arc.visible) return;
+  p.arc.geometry.dispose();
+  p.arc.geometry = new THREE.RingGeometry(p.r0, p.r1, 48, 1, Math.PI - Math.PI * f, Math.PI * f);
+}
+
 /* ---------- Info desk ---------- */
 export function buildDesk(scene) {
   const g = new THREE.Group();
   g.position.set(DESK.x, 0, DESK.z);
   g.rotation.y = DESK.ry;
-  const front = at(box(2.6, 1.0, 0.7, M.white()), 0, 0.5, 0);
-  const top = at(box(2.7, 0.06, 0.8, M.ink()), 0, 1.03, 0);
-  const kick = at(box(2.5, 0.08, 0.6, M.ink()), 0, 0.04, 0);
-  g.add(front, top, kick, blobShadow(3.6, 1.8));
+  const front = at(box(2.6, 1.0, 0.7, mat('deskWalnut', { color: '#5A3824', roughness: 0.45 })), 0, 0.5, 0);
+  const top = at(box(2.76, 0.07, 0.86, mat('deskMarble', { color: '#EFE6D6', roughness: 0.2 })), 0, 1.035, 0);
+  const kick = at(box(2.66, 0.1, 0.76, mat('deskBase', { color: '#26221E', roughness: 0.2 })), 0, 0.05, 0);
+  const trim = at(box(2.78, 0.03, 0.03, M.brass()), 0, 0.995, 0.43);
+  g.add(front, top, kick, trim, blobShadow(3.6, 1.8));
   const tex = canvasTexture(1024, 256, (c, w, h) => {
     c.fillStyle = '#121212'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#FFFFFF'; c.font = `800 120px ${FONT}`; c.textBaseline = 'middle';

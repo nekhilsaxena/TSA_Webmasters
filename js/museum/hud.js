@@ -3,7 +3,7 @@ import { h, isCalm, toast } from '../shell.js';
 import { NUMERAL } from './scene.js';
 
 const CALM_KEY = 'glassbox.calm'; // same key shell.js reads
-const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
+const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It', 4: 'The Lab' };
 const svgNS = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
 
@@ -65,7 +65,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
       return [
         { key: 'blackbox', chip: '', cls: 'box', title: 'The Black Box', note: `${latchCount()} of 3 latches open` },
         { key: 'desk', chip: 'i', cls: 'desk', title: 'Visitor Desk', note: 'Sources and credits' },
-        ...[1, 2, 3].map((n) => ({ key: `door-${n}`, chip: NUMERAL[n], cls: `w${n}`, title: `Wing ${NUMERAL[n]}`, note: WING_NAMES[n] })),
+        ...[1, 2, 3, 4].map((n) => ({ key: `door-${n}`, chip: NUMERAL[n], cls: `w${n}`, title: n === 4 ? 'The Lab' : `Wing ${NUMERAL[n]}`, note: n === 4 ? 'Up the grand stair' : WING_NAMES[n] })),
       ];
     }
     return [
@@ -74,7 +74,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     ];
   }
   function render() {
-    here.textContent = zone === 'lobby' ? 'Lobby' : `Wing ${NUMERAL[zone]}: ${WING_NAMES[zone]}`;
+    here.textContent = zone === 'lobby' ? 'Lobby' : zone === 4 ? 'The Lab' : `Wing ${NUMERAL[zone]}: ${WING_NAMES[zone]}`;
     listEl.dataset.zone = String(zone);
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === String(zone))));
     ul.replaceChildren(...itemsFor(zone).map((it) => {

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { getJSON, isCalm } from '../shell.js';
 import * as P from '../progress.js';
-import { createRenderer, createScene, buildBuilding, buildDesk, hallToWorld, NUMERAL, LOBBY, HALL_LEN } from './scene.js';
+import { createRenderer, createScene, buildBuilding, buildDesk, setPortalProgress, NUMERAL } from './scene.js';
 import { buildBlackBox } from './blackbox.js';
 import { buildExhibits, animateExhibits } from './exhibits.js';
 import { createNav, SPOTS, zoneOf } from './nav.js'; // [nav] guided stops
@@ -41,7 +41,7 @@ async function boot() {
   buildDesk(scene);
   const exhibits = buildExhibits(scene, museum, halls);
   const byId = new Map(exhibits.map((e) => [e.id, e]));
-  buildDecor(scene, museum, halls, exhibits); // halls and lobby dressing
+  buildDecor(scene, museum, halls); // rotunda, vestibules and the four themed halls (decor.js, halls.js)
   progress('Placing the exhibits', 0.8);
 
   // [nav] Guided stops replace click-to-walk: no floor cursor or markers.
@@ -53,6 +53,7 @@ async function boot() {
   const syncProgress = () => {
     box.setLatches(P.latches());
     for (const e of exhibits) e.badge.visible = P.isDone(e.id);
+    for (const n of [1, 2, 3, 4]) setPortalProgress(n, P.punches(n).length / (P.ROOM_IDS[n]?.length || 1)); // gold arcs on the portals
   };
   syncProgress();
   P.onChange(() => { syncProgress(); hud.refresh(); });
@@ -166,6 +167,8 @@ async function boot() {
     const { action } = pickAt(e.clientX, e.clientY);
     if (!action) return;
     // [nav] click glides to that stop; clicking an exhibit at its stop opens it
+    if (action.secret) window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id: action.secret } })); // e.g. the gavel
+    if (action.type === 'secret') return action.click?.(); // hidden clickables in decor.js and halls.js
     if (action.type === 'exhibit') return (openId || (nav.current() === action.id && !nav.busy)) ? openExhibit(action.id) : nav.goTo(action.id);
     if (openId) return; // walking is paused while a room is open
     if (action.type === 'door') { hud.setZone(action.wing, { force: true }); return nav.goTo(`wing-${action.wing}`); }
@@ -231,7 +234,7 @@ async function boot() {
   const view = params.get('view');
   const startId = () => nav.resolveId(view) || 'rotunda'; // [nav] start at a tour stop
   const startSpot = () => nav.stop(startId());
-  window.__museum = { nav, exhibits, box, P }; // handy in the console
+  window.__museum = { nav, exhibits, box, P, renderer }; // handy in the console
   progress('Ready', 1);
   document.documentElement.dataset.museum = 'ready';
 
