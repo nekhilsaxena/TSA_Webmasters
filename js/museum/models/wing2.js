@@ -1,6 +1,6 @@
 // Wing II objects: Learning With It.
 import {
-  THREE, C, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, lathe, tube, rod, extrude, picFrame, plane, picMat, textTexture, roundRect, wrap,
+  THREE, C, WING, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, lathe, tube, rod, extrude, picFrame, plane, picMat, textTexture, roundRect, wrap,
 } from './kit.js';
 
 function pencil(len = 0.42) {
@@ -44,7 +44,7 @@ export const W2 = {
     for (let i = 0; i < 12; i++) g.add(at(box(0.002, i % 2 ? 0.01 : 0.018, 0.002, MX.ink()), -0.29 + i * 0.03, 0.672, -0.221));
     const hang = pencil(0.22); hang.rotation.z = PI / 2 - 0.1; hang.position.set(0.18, 0.56, -0.215); g.add(hang);
     // The prompt card and a big pencil on the bench
-    const card = plane(0.36, 0.225, picMat(cardTex('My prompt', ['Role: a patient tutor', 'Task: quiz me on cells', 'Format: 5 questions'], C.wing[n]))); card.rotation.set(-0.75, 0, 0.04); card.position.set(-0.1, 0.46, 0.04); g.add(card);
+    const card = plane(0.36, 0.225, picMat(cardTex('My prompt', ['Role: a patient tutor', 'Task: quiz me on cells', 'Format: 5 questions'], WING[n]))); card.rotation.set(-0.75, 0, 0.04); card.position.set(-0.1, 0.46, 0.04); g.add(card);
     g.add(rot(at(rbox(0.3, 0.02, 0.1, 0.006, MX.darkWood()), -0.1, 0.395, -0.01), 0, 0.04, 0), at(rbox(0.3, 0.014, 0.02, 0.004, MX.brass()), -0.1, 0.392, 0.11));
     const p = pencil(0.36); p.rotation.set(PI / 2, 0, -1.0); p.position.set(0.16, 0.405, 0.05); g.add(p);
     // Shavings
@@ -95,7 +95,7 @@ export const W2 = {
 
   'II.3'(n) {
     const g = G();
-    const titles = [['Field guide', C.wing[1]], ['Atlas', '#6B2E2E'], ['Encyclopedia', C.ink], ['Totally real facts', 'glow'], ['History of science', C.wing[2]]];
+    const titles = [['Field guide', WING[1]], ['Atlas', '#6B2E2E'], ['Encyclopedia', C.ink], ['Totally real facts', 'glow'], ['History of science', WING[2]]];
     let y = 0;
     titles.forEach(([title, col], i) => {
       const glow = col === 'glow';
@@ -106,7 +106,7 @@ export const W2 = {
       book.add(at(box(w - 0.02, hgt - 0.014, d - 0.01, MX.paper()), 0.012, 0, 0));
       const spine = textTexture(512, 80, (c, cw, ch) => {
         c.fillStyle = glow ? '#FFFFFF' : col; c.fillRect(0, 0, cw, ch);
-        c.fillStyle = glow ? C.wing[n] : '#E9D9A6'; c.fillRect(0, 8, cw, 4); c.fillRect(0, ch - 12, cw, 4);
+        c.fillStyle = glow ? WING[n] : '#E9D9A6'; c.fillRect(0, 8, cw, 4); c.fillRect(0, ch - 12, cw, 4);
         c.font = `800 36px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(title, cw / 2, ch / 2 + 2);
       });
       const sm = glow ? new THREE.MeshBasicMaterial({ map: spine, toneMapped: false }) : new THREE.MeshStandardMaterial({ map: spine, roughness: 0.6 });
@@ -126,8 +126,8 @@ export const W2 = {
     const g = G();
     g.add(at(rbox(0.42, 0.06, 0.16, 0.02, MX.darkWood()), 0, 0.03, 0));
     g.add(at(box(0.38, 0.012, 0.02, MX.brass()), 0, 0.062, 0.07));
-    const notes = cardTex('Cell notes', ['Mitochondria: energy', 'Nucleus: DNA', 'Ribosome: protein'], C.wing[3]);
-    const quiz = cardTex('Quiz me', ['Q: What makes energy?', 'A) Nucleus', 'B) Mitochondria'], C.wing[n]);
+    const notes = cardTex('Cell notes', ['Mitochondria: energy', 'Nucleus: DNA', 'Ribosome: protein'], WING[3]);
+    const quiz = cardTex('Quiz me', ['Q: What makes energy?', 'A) Nucleus', 'B) Mitochondria'], WING[n]);
     const back = MX.paper();
     const notesM = picMat(notes), quizM = picMat(quiz);
     for (let i = 0; i < 5; i++) {
@@ -170,7 +170,7 @@ export const W2 = {
     scr.add(at(rbox(0.16, 0.1, 0.008, 0.004, MX.steel()), 0, 0.05, 0));
     const code = textTexture(256, 160, (c, w, h) => {
       c.fillStyle = '#121A2E'; c.fillRect(0, 0, w, h);
-      const cols = [C.wing[n], '#F4C22B', '#8FD3B6', '#E58FA0', '#FFFFFF'];
+      const cols = [WING[n], '#F4C22B', '#8FD3B6', '#E58FA0', '#FFFFFF'];
       for (let i = 0; i < 8; i++) { c.fillStyle = cols[i % 5]; c.fillRect(14 + (i % 3) * 16, 14 + i * 17, 60 + ((i * 37) % 120), 8); }
     });
     scr.add(at(plane(0.145, 0.085, new THREE.MeshBasicMaterial({ map: code, toneMapped: false })), 0, 0.05, 0.0045));
@@ -208,7 +208,7 @@ export const W2 = {
     wrench.add(at(torus(0.025, 0.01, MX.chrome(), 8, 18), 0, -0.01, 0));
     wrench.position.set(0.05, 0.2, -0.08); wrench.rotation.z = -0.2; g.add(wrench);
     const sd = G();
-    sd.add(lathe([[0, 0], [0.026, 0.005], [0.03, 0.04], [0.024, 0.1], [0.028, 0.12], [0.012, 0.13], [0, 0.13]], MX.plastic(C.wing[3]), 12));
+    sd.add(lathe([[0, 0], [0.026, 0.005], [0.03, 0.04], [0.024, 0.1], [0.028, 0.12], [0.012, 0.13], [0, 0.13]], MX.plastic(WING[3]), 12));
     sd.add(at(cyl(0.006, 0.006, 0.16, MX.chrome(), 8), 0, 0.2, 0), at(box(0.016, 0.02, 0.003, MX.chrome()), 0, 0.285, 0));
     sd.position.set(0.18, 0.2, -0.04); sd.rotation.z = -0.45; g.add(sd);
     const chip = G();
