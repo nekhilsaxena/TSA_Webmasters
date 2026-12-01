@@ -437,6 +437,10 @@ body[data-open] .mu-boxcard { display: none; }
   .mu-boxcard__close { width: 44px; height: 44px; top: var(--s-2); right: var(--s-2); }
   .mu-boxcard__close::before, .mu-boxcard__close::after { left: 14px; top: 21px; }
 
+  /* Phone GPUs: re-blurring a live 3D canvas every frame under each glass panel is costly, and the
+     walnut glass is 90% opaque anyway, so the HUD drops the backdrop blur on phones */
+  :is(.mu-bar, .mu-map, .mu-list) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
   .mu-hint { display: none; }
   .mu-card { align-items: center; overflow-y: auto; background: rgba(28, 19, 13, 0.9); padding: max(var(--gutter), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); }
   .mu-card__alt { display: inline-flex; align-items: center; min-height: 44px; }

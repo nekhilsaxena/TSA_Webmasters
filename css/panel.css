@@ -480,7 +480,8 @@
 
 /* ---------- Phones: a bottom sheet ---------- */
 @media (max-width: 720px) {
-  .gbp { --gbp-radius: 6px; }
+  /* No backdrop blur over the live 3D view on phones (costly per frame); the sheet is near-opaque walnut */
+  .gbp { --gbp-radius: 6px; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .gbp--overlay {
     top: auto; left: 0; right: 0; bottom: 0;
     width: auto;
