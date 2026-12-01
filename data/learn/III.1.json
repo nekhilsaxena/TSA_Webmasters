@@ -1,0 +1,287 @@
+{
+  "id": "III.1",
+  "article": {
+    "title": "Where help ends and cheating starts",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Help or hand-off",
+        "body": [
+          "Using AI isn't cheating by itself. Turning in thinking that isn't yours, when the assignment asks for yours, is.",
+          "The same tool can do either. A chatbot that quizzes you on a chapter is helping you learn. A chatbot that writes the paragraph you hand in is doing the work for you.",
+          "Your teacher's rule decides where the line falls for each assignment. Read it before you open the chatbot."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "AI helped you learn",
+            "points": [
+              "It quizzed you on the reading",
+              "It explained a step you were stuck on",
+              "It gave feedback, and you made the changes"
+            ]
+          },
+          "right": {
+            "title": "AI did the work",
+            "points": [
+              "It wrote the paragraph you turned in",
+              "It solved the problems and you copied them",
+              "It summarized a book you never read"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "The explain-it test",
+        "body": [
+          "Here is a quick check that works for almost any assignment. Close the chatbot and try to explain every sentence and every idea in your own words.",
+          "If you can, AI probably helped you learn. If you can't, it probably did the thinking for you.",
+          "The test also tells you whether you're ready for the exam, where no chatbot will be sitting next to you."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Could you explain every sentence and every idea, without the chatbot open?"
+        }
+      },
+      {
+        "heading": "Why a detector can't decide",
+        "body": [
+          "An AI detector guesses whether text was written by AI. It gives a score, not proof.",
+          "In 2023, OpenAI tested its own detector. It caught only about a quarter of AI-written text, and it flagged real human writing as AI 9% of the time. OpenAI shut it down that summer.",
+          "A wrong flag on a student's own essay is called a false positive. For the student, it can mean a zero and a meeting they never deserved."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "OpenAI's own detector, in its 2023 tests",
+          "bars": [
+            {
+              "label": "AI-written text it caught",
+              "value": 0.26
+            },
+            {
+              "label": "Human writing it wrongly flagged",
+              "value": 0.09
+            }
+          ]
+        }
+      },
+      {
+        "heading": "Protect your own work",
+        "body": [
+          "The best defense is a record of your thinking. Keep notes and drafts, and write in a tool with version history so the changes show how your work grew.",
+          "When AI is allowed, say how you used it in one plain line. Being open is part of academic integrity."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Read the AI rule for this assignment",
+            "Keep notes and drafts as you work",
+            "Add one line saying how you used AI",
+            "Be ready to explain any part of it"
+          ]
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "AI detector",
+        "def": "A tool that guesses whether a piece of text was written by AI. It gives a score, not proof."
+      },
+      {
+        "term": "false positive",
+        "def": "When a test says yes but the true answer is no, like flagging a student's own essay as AI."
+      },
+      {
+        "term": "version history",
+        "def": "A saved record of every change to a document, with times. It can show how your work grew."
+      },
+      {
+        "term": "academic integrity",
+        "def": "Doing your own work honestly and giving credit for the help and ideas you used."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Why detectors flag the wrong students",
+        "body": [
+          "Many detectors measure how predictable the words are. AI text tends to use the most likely next word, so very predictable writing gets a higher AI score.",
+          "That causes a problem. People still learning English often write with simpler, more common words, which are also predictable. A 2023 Stanford study ran essays by non-native English speakers through seven detectors. On average, the detectors labeled more than half of those essays as AI-written. Essays by U.S. eighth graders were judged almost perfectly.",
+          "The tool makers know this. Turnitin's own guidance says its AI score shouldn't be the only basis for action against a student."
+        ]
+      },
+      {
+        "heading": "What fair schools do instead",
+        "body": [
+          "In 2025, ABC News in Australia reported on high school students who were pulled out of class to prove they had written their own work after a detector flagged it. One expert told the ABC that schools should look for evidence of learning, not hunt for cheating.",
+          "That can mean talking through your work, writing some parts in class, or showing drafts. Each of those checks your thinking, which is what the assignment was for in the first place."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "hq7RRGjpOmo",
+    "title": "AI-detector systems falsely accusing students of cheating | ABC NEWS",
+    "channel": "ABC News (Australia)",
+    "start": 0,
+    "end": 0,
+    "minutes": 5,
+    "watchFor": [
+      "What the students had to do to prove their work was their own",
+      "What a detector's score can and can't tell a teacher",
+      "What you would keep, like notes and drafts, to show your own thinking"
+    ],
+    "summary": "ABC News in Australia reports on high school students who say AI detectors wrongly marked their own assignments as AI-written. The students describe having to prove they did the work themselves, and the report asks how much schools should trust a detector's score. The takeaway matches this room: a detector score is a guess, not proof, and real evidence of learning comes from your drafts, your notes and your ability to explain what you wrote."
+  },
+  "comic": {
+    "title": "The essay that was flagged",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "My Dust Bowl essay is due tomorrow. Can you just write it?"
+          },
+          {
+            "who": "bot",
+            "text": "Your teacher allows brainstorming only. Want me to quiz you on the causes instead?"
+          }
+        ],
+        "caption": "The night before the deadline."
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "worried",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Fine. But what if I write it myself and a detector flags it anyway?"
+          },
+          {
+            "who": "bot",
+            "text": "Then your notes and drafts show your thinking. Keep them as you go."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "worried",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Leo, a detector says your essay is 70 percent AI."
+          },
+          {
+            "who": "leo",
+            "text": "I wrote it. Here are my notes and the version history."
+          }
+        ],
+        "caption": "Two days later."
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Walk me through your second paragraph."
+          },
+          {
+            "who": "leo",
+            "text": "Farmers plowed up the grass that held the soil. Then the drought came, and the wind took it."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "That's your thinking. A detector score is a guess, not proof."
+          },
+          {
+            "who": "leo",
+            "text": "And I noted at the end that AI quizzed me. That part was allowed."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "New AI classifier for indicating AI-written text",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/",
+      "year": 2023
+    },
+    {
+      "title": "GPT detectors are biased against non-native English writers",
+      "publisher": "Liang et al., Stanford University, arXiv",
+      "url": "https://arxiv.org/abs/2304.02819",
+      "year": 2023
+    },
+    {
+      "title": "High school students forced to fight false allegations of AI cheating",
+      "publisher": "ABC News (Australia)",
+      "url": "https://www.abc.net.au/news/2025-12-22/ai-detectors-incorrectly-brand-high-school-students-ai-cheats/106138394",
+      "year": 2025
+    }
+  ]
+}
