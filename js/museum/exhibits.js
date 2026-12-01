@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {
   C, at, canvasTexture, signTexture, signMesh, blobShadow,
-  hallToWorld, HALL_W, HALL_LEN,
 } from './scene.js';
+import { SLOTS, ESCAPES } from './layout.js';   // where everything stands comes from the plan
+import { escapeProp } from './decor.js';
 import { W1 } from './models/wing1.js';
 import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
@@ -36,11 +37,8 @@ export function buildExhibits(scene, museum, halls) {
     const n = wing.n;
     const hall = halls[n];
     wing.rooms.forEach((room, i) => {
-      const side = i % 2 === 0 ? -1 : 1;          // left first, then right
-      const z = -6 - 6 * Math.floor(i / 2);
-      const px = side * (HALL_W - 1.45);
-      const face = side < 0 ? PI / 2 : -PI / 2;    // turn +z front toward the hall center
-      const root = G(); root.position.set(px, 0, z); root.rotation.y = face;
+      const slot = SLOTS[n][i];
+      const root = G(); root.position.set(slot.x, 0, slot.z); root.rotation.y = slot.ry;
       const cased = VITRINE.has(room.id);
       root.add(pedestal(cased ? 'walnut' : 'marble', PLINTH_H, n), blobShadow(2.1, 2.1));
       // Turntable: a walnut disc with a brass rim; the model rides on it
@@ -63,9 +61,9 @@ export function buildExhibits(scene, museum, halls) {
       badge.position.set(0.3, 0.36, PLINTH_W / 2 + 0.003); badge.visible = false;
       root.add(badge);
       hall.add(root);
-      // Wall sign behind the plinth, raised to clear the larger objects
+      // Sign on its stand behind the plinth
       const sign = signMesh(signTexture(room.id, room.title, n), 1.5, 0.586);
-      sign.position.set(side * (HALL_W - 0.015), 2.6, z); sign.rotation.y = face;
+      sign.position.set(slot.sign.x, slot.sign.y, slot.sign.z); sign.rotation.y = slot.sign.ry;
       hall.add(sign);
       const action = { type: 'exhibit', id: room.id };
       root.traverse((o) => { if (o.isMesh) o.userData.action = action; });
@@ -73,30 +71,28 @@ export function buildExhibits(scene, museum, halls) {
       list.push({
         id: room.id, title: room.title, wing: n, kind: 'room', root, obj, badge, hover: 0, phase: i * 1.3,
         motion: inner.userData.motion || 'sway',
-        anchor: hallToWorld(n, px, 1.75, z),
-        view: { pos: hallToWorld(n, px - side * 2.4, 1.62, z + 0.35), target: hallToWorld(n, px, 1.36, z) },
-        back: { pos: hallToWorld(n, -side * 0.7, 1.68, z + 3.6), target: hallToWorld(n, px, 1.35, z) },
+        anchor: slot.anchor, view: slot.view, back: slot.back,
         meshes: [root, sign],
       });
     });
-    // Escape vault at the far end
-    const e = wing.escape;
-    const v = vaultDoor(n); v.position.set(0, 1.75, -HALL_LEN + 0.02);
+    // Escape room: the server vault, the rare-books cage or the judge's bench
+    const e = wing.escape, es = ESCAPES[n];
+    const v = es.prop === 'vault' ? vaultDoor(n) : escapeProp(n, es.prop);
+    v.position.set(es.door.x, es.door.y, es.door.z); v.rotation.y = es.door.ry;
     hall.add(v);
-    const esign = signMesh(signTexture(e.id, e.title, n), 2.1, 0.82);
-    esign.position.set(0, 3.68, -HALL_LEN + 0.02);
+    const esign = signMesh(signTexture(e.id, e.title, n), es.sign.w, es.sign.h);
+    esign.position.set(es.sign.x, es.sign.y, es.sign.z); esign.rotation.y = es.sign.ry;
     hall.add(esign);
     const action = { type: 'exhibit', id: e.id };
     v.traverse((o) => { if (o.isMesh) o.userData.action = action; });
     esign.userData.action = action;
     const badge = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), badgeM);
-    badge.position.set(1.76, 1.75, -HALL_LEN + 0.06); badge.visible = false;
+    const bo = v.userData.badgeAt || { x: 1.76, y: 0, z: 0.04 };
+    badge.position.set(es.door.x + bo.x, es.door.y + bo.y, es.door.z + bo.z); badge.visible = false;
     hall.add(badge);
     list.push({
       id: e.id, title: e.title, wing: n, kind: 'escape', root: v, obj: v.userData.wheel, badge, hover: 0, phase: 0,
-      anchor: hallToWorld(n, 0, 3.1, -HALL_LEN),
-      view: { pos: hallToWorld(n, 0, 1.65, -HALL_LEN + 4.6), target: hallToWorld(n, 0, 1.75, -HALL_LEN) },
-      back: { pos: hallToWorld(n, 0, 1.65, -HALL_LEN + 8), target: hallToWorld(n, 0, 1.6, -HALL_LEN) },
+      anchor: es.anchor, view: es.view, back: es.back,
       meshes: [v, esign],
     });
   }

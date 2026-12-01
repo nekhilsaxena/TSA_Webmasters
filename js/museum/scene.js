@@ -1,4 +1,5 @@
-// Renderer, light, and the building shell: marble floor, stone walls, arched doorways, Black Box, info desk.
+// Renderer, light, materials, and the building shell from layout.js: the rotunda drum and portals,
+// the vestibules, and marble floors. Hall architecture and ornament are in halls.js and decor.js.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -10,29 +11,16 @@ export const C = {
 export const NUMERAL = { 1: 'I', 2: 'II', 3: 'III' };
 export const FONT = '"Libre Franklin", "Helvetica Neue", Arial, sans-serif';
 
-// Layout (meters). Lobby is a square; each hall runs outward from one lobby wall.
-export const LOBBY = 9;          // half size
-export const LOBBY_H = 8.6;
-export const HALL_W = 4;         // half width
-export const HALL_LEN = 26;
-export const HALL_H = 5.0;
-export const DOOR_W = 2.4;       // half width of the lobby doorways
-export const DOOR_H = 3.8;
-export const WINGS = {
-  1: { pos: new THREE.Vector3(-LOBBY, 0, 0), ry: Math.PI / 2 },
-  2: { pos: new THREE.Vector3(0, 0, -LOBBY), ry: 0 },
-  3: { pos: new THREE.Vector3(LOBBY, 0, 0), ry: -Math.PI / 2 },
-};
-const UP = new THREE.Vector3(0, 1, 0);
-/** Hall-local point (x across, z along: 0 at the lobby wall, negative going in) to world. */
-export function hallToWorld(wing, x, y, z) {
-  const w = WINGS[wing];
-  return new THREE.Vector3(x, y, z).applyAxisAngle(UP, w.ry).add(w.pos);
-}
-export function worldToHall(wing, p) {
-  const w = WINGS[wing];
-  return p.clone().sub(w.pos).applyAxisAngle(UP, -w.ry);
-}
+// The plan lives in layout.js; these names stay for older callers.
+import { ROT, DOOR, VEST, HALL, WINGS, DESK, hallToWorld, worldToHall } from './layout.js';
+export { WINGS, hallToWorld, worldToHall };
+export const LOBBY = ROT.r;
+export const LOBBY_H = ROT.wallH;
+export const HALL_W = HALL[1].nave;
+export const HALL_LEN = -HALL[1].z1;
+export const HALL_H = HALL[1].wallH;
+export const DOOR_W = DOOR.w;
+export const DOOR_H = DOOR.h;
 
 /* ---------- Materials and small builders shared with exhibits ---------- */
 const matCache = new Map();
@@ -231,92 +219,103 @@ export function blobShadow(w, d) {
 
 /** Wall segment: a box in warm ashlar stone. */
 function wallBox(w, h, d) { return new THREE.Mesh(meterUV(new THREE.BoxGeometry(w, h, d), w, h, d), stoneM()); }
-/** Wall over a doorway with a round arch cut out of it, springing at DOOR_H. */
-function archLintel(H, T) {
+const stoneDS = () => mat('stoneWallDS', { color: '#FFFFFF', map: ashlarTexture(), roughness: 0.82, side: THREE.DoubleSide });
+/** A wall `hw` wide either side of x = 0 and `h` tall, with a round-arched doorway (half width dw) cut through it. */
+export function archWall(hw, h, depth, dw = DOOR_W, spring = DOOR_H) {
   const s = new THREE.Shape();
-  s.moveTo(-DOOR_W, DOOR_H); s.lineTo(-DOOR_W, H); s.lineTo(DOOR_W, H); s.lineTo(DOOR_W, DOOR_H);
-  s.absarc(0, DOOR_H, DOOR_W, 0, Math.PI, false);
-  const geo = new THREE.ExtrudeGeometry(s, { depth: T, bevelEnabled: false, curveSegments: 24 });
-  geo.translate(0, 0, -T / 2);
+  s.moveTo(-hw, 0); s.lineTo(-hw, h); s.lineTo(hw, h); s.lineTo(hw, 0); s.lineTo(dw, 0); s.lineTo(dw, spring);
+  s.absarc(0, spring, dw, 0, Math.PI, false);
+  s.lineTo(-dw, 0); s.lineTo(-hw, 0);
+  const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 24 });
   const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, uv.getY(i) / 2);
   return new THREE.Mesh(geo, stoneM());
 }
+/** Floor geometry in world space with UVs from world x/z, so the marble runs on across rooms. */
+let floorM;
+function floorPiece(geo, matrix, y = 0) {
+  geo.rotateX(-Math.PI / 2).applyMatrix4(matrix).translate(0, y, 0);
+  const p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 3, -p.getZ(i) / 3);
+  floorM ??= new THREE.MeshStandardMaterial({ map: floorTexture(), roughness: 0.16, metalness: 0, envMapIntensity: 1.15 });
+  const m = new THREE.Mesh(geo, floorM);
+  m.userData.action = { type: 'floor' };
+  return m;
+}
+const frameOf = (n) => new THREE.Matrix4().makeRotationY(WINGS[n].ry).setPosition(WINGS[n].pos);
 
 export function buildBuilding(scene) {
   const building = new THREE.Group();
   const pick = []; // meshes that block or receive clicks
-  const T = 0.24;
+  const R = ROT.r, H = ROT.wallH;
 
-  // Floor: one polished marble plane under everything
-  const ft = floorTexture();
-  ft.repeat.set(30, 30);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.16, metalness: 0, envMapIntensity: 1.15 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, 0, -12);
-  floor.userData.action = { type: 'floor' };
+  // Rotunda: a round marble floor and a drum wall opened by four arched portals
+  const floor = floorPiece(new THREE.CircleGeometry(R + 0.2, 72), new THREE.Matrix4());
   building.add(floor); pick.push(floor);
+  const pw = DOOR_W + 0.35, gap = Math.asin(pw / R);
+  for (let k = 0; k < 4; k++) {
+    const len = Math.PI / 2 - gap * 2;
+    const geo = new THREE.CylinderGeometry(R + 0.12, R + 0.12, H, 40, 1, true, k * Math.PI / 2 + gap, len);
+    const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * R * len) / 2, (uv.getY(i) * H) / 2);
+    const w = new THREE.Mesh(geo, stoneDS()); w.position.y = H / 2;
+    building.add(w); pick.push(w);
+  }
+  const portals = [{ m: frameOf(1), n: 1 }, { m: frameOf(2), n: 2 }, { m: frameOf(3), n: 3 }, { m: new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 0, R), n: 0 }];
+  for (const { m, n } of portals) {
+    const p = archWall(pw, H, 0.7); p.geometry.translate(0, 0, -0.18); p.applyMatrix4(m);
+    building.add(p); pick.push(p);
+    if (n) {
+      // Click target filling the opening
+      const door = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W * 2, DOOR_H), new THREE.MeshBasicMaterial({ visible: false }));
+      door.position.set(0, DOOR_H / 2, 0.1); door.applyMatrix4(m);
+      door.userData.action = { type: 'door', wing: n };
+      building.add(door); pick.push(door);
+    } else {
+      // The entrance: an arched door full of daylight
+      const s = new THREE.Shape();
+      s.moveTo(-DOOR_W, 0); s.lineTo(DOOR_W, 0); s.lineTo(DOOR_W, DOOR_H); s.absarc(0, DOOR_H, DOOR_W, 0, Math.PI, false); s.lineTo(-DOOR_W, 0);
+      const day = new THREE.Mesh(new THREE.ShapeGeometry(s, 24), new THREE.MeshBasicMaterial({ color: '#FFF8EA' }));
+      day.position.z = -0.16; day.applyMatrix4(m);
+      building.add(day); pick.push(day);
+    }
+  }
 
-  // Lobby walls with arched doorways on three sides
-  const L = LOBBY, H = LOBBY_H;
-  const sideLen = L - DOOR_W;
-  const addDoorWall = (cx, cz, ry) => {
-    const g = new THREE.Group();
-    g.position.set(cx, 0, cz); g.rotation.y = ry;
-    const a = at(wallBox(sideLen, H, T), -(DOOR_W + sideLen / 2), H / 2, 0);
-    const b = at(wallBox(sideLen, H, T), DOOR_W + sideLen / 2, H / 2, 0);
-    const lintel = archLintel(H, T);
-    g.add(a, b, lintel); pick.push(a, b, lintel);
-    building.add(g);
-    return g;
-  };
-  addDoorWall(0, -L, 0);              // Wing II, straight ahead
-  addDoorWall(-L, 0, Math.PI / 2);    // Wing I, left
-  addDoorWall(L, 0, -Math.PI / 2);    // Wing III, right
-  // Entrance wall behind the visitor: an arched door full of daylight
-  const south = addDoorWall(0, L, Math.PI);
-  const dayShape = new THREE.Shape();
-  dayShape.moveTo(-DOOR_W, 0); dayShape.lineTo(DOOR_W, 0); dayShape.lineTo(DOOR_W, DOOR_H);
-  dayShape.absarc(0, DOOR_H, DOOR_W, 0, Math.PI, false); dayShape.lineTo(-DOOR_W, 0);
-  const daylight = new THREE.Mesh(new THREE.ShapeGeometry(dayShape, 24), new THREE.MeshBasicMaterial({ color: '#FFF8EA' }));
-  daylight.position.z = -0.05;
-  south.add(daylight); pick.push(daylight);
-  // The lobby ceiling, dome and columns are in decor.js
-
-  // Wing halls
+  // Vestibules and hall floors, in each wing's frame
   const halls = {};
-  for (const n of [1, 2, 3]) halls[n] = buildHall(n, building, pick);
-
+  for (const n of [1, 2, 3]) {
+    const F = frameOf(n), Hh = HALL[n];
+    const g = new THREE.Group();
+    g.position.copy(WINGS[n].pos); g.rotation.y = WINGS[n].ry;
+    building.add(g);
+    halls[n] = g;
+    const vl = VEST.z0 + 0.1 - VEST.z1;
+    building.add(floorPiece(new THREE.PlaneGeometry(VEST.hw * 2 + 0.5, vl), new THREE.Matrix4().makeTranslation(0, 0, (VEST.z0 + 0.1 + VEST.z1) / 2).premultiply(F), 0.003));
+    for (const s of [-1, 1]) {
+      const w = at(wallBox(0.24, 4.6, vl), s * (VEST.hw + 0.12), 2.3, (VEST.z0 + 0.1 + VEST.z1) / 2);
+      g.add(w); pick.push(w);
+    }
+    // The hall-side portal wall, as wide as the hall front
+    const front = n === 2 ? VEST.hw + 0.24 : Hh.hw + 0.24, fh = n === 3 ? Hh.clereH : 8.6;
+    const fw = archWall(front, fh, 0.3); fw.position.z = VEST.z1 - 0.3;
+    g.add(fw); pick.push(fw);
+    // Hall floor
+    let geo;
+    if (n === 2) geo = new THREE.CircleGeometry(Hh.R + 0.1, 72).translate(0, -Hh.c, 0);
+    else geo = new THREE.PlaneGeometry(Hh.hw * 2, Hh.z0 - Hh.z1 + 0.6).translate(0, -(Hh.z0 + Hh.z1) / 2, 0);
+    const hf = floorPiece(geo, F, 0); building.add(hf); pick.push(hf);
+    if (n === 3) {
+      const apse = floorPiece(new THREE.CircleGeometry(Hh.apseR, 40, 0, Math.PI).translate(0, -Hh.z1, 0), F);
+      building.add(apse);
+    }
+  }
   scene.add(building);
   return { building, pick, floor, halls };
-}
-
-function buildHall(n, building, pick) {
-  const g = new THREE.Group();
-  g.position.copy(WINGS[n].pos); g.rotation.y = WINGS[n].ry;
-  const len = HALL_LEN, hw = HALL_W, H = HALL_H, T = 0.24;
-  const left = at(wallBox(T, H, len), -hw - T / 2, H / 2, -len / 2 - 0.12);
-  const right = at(wallBox(T, H, len), hw + T / 2, H / 2, -len / 2 - 0.12);
-  const end = at(wallBox(hw * 2 + T * 2, H, T), 0, H / 2, -len - T / 2);
-  // The vaulted ceiling, panelling and lamps are in decor.js
-  g.add(left, right, end);
-  pick.push(left, right, end);
-  // Doorway click target (invisible plane in the opening)
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W * 2, DOOR_H), new THREE.MeshBasicMaterial({ visible: false }));
-  door.position.set(0, DOOR_H / 2, 0.02);
-  door.userData.action = { type: 'door', wing: n };
-  g.add(door); pick.push(door);
-  // Wing color jambs framing the doorway
-  for (const s of [-1, 1]) g.add(at(box(0.14, DOOR_H, 0.32, M.wing(n)), s * (DOOR_W - 0.07), DOOR_H / 2, 0));
-  g.add(at(box(DOOR_W * 2, 0.14, 0.32, M.wing(n)), 0, DOOR_H - 0.07, 0));
-  building.add(g);
-  return g;
 }
 
 /* ---------- Info desk ---------- */
 export function buildDesk(scene) {
   const g = new THREE.Group();
-  g.position.set(5.6, 0, 4.2);
-  g.rotation.y = -0.6;
+  g.position.set(DESK.x, 0, DESK.z);
+  g.rotation.y = DESK.ry;
   const front = at(box(2.6, 1.0, 0.7, M.white()), 0, 0.5, 0);
   const top = at(box(2.7, 0.06, 0.8, M.ink()), 0, 1.03, 0);
   const kick = at(box(2.5, 0.08, 0.6, M.ink()), 0, 0.04, 0);
@@ -329,9 +328,9 @@ export function buildDesk(scene) {
     c.fillStyle = '#121212'; c.font = `900 70px ${FONT}`; c.textAlign = 'center'; c.fillText('i', w - 110, h / 2 + 4);
   });
   const sign = signMesh(tex, 2.0, 0.5);
-  sign.position.set(0, 2.5, 0);
-  const rodM = M.ink();
-  g.add(sign, at(cyl(0.012, 0.012, 1.0, rodM, 6), -0.8, 2.75 + 0.5, 0), at(cyl(0.012, 0.012, 1.0, rodM, 6), 0.8, 2.75 + 0.5, 0));
+  sign.position.set(0, 2.45, -0.2);
+  const rodM = M.brass();
+  g.add(sign, at(cyl(0.014, 0.014, 1.22, rodM, 8), -0.8, 1.7, -0.22), at(cyl(0.014, 0.014, 1.22, rodM, 8), 0.8, 1.7, -0.22));
   const face = signMesh(tex, 1.6, 0.4);
   face.position.set(0, 0.6, 0.352);
   g.add(face);
