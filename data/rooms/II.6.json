@@ -1,0 +1,62 @@
+{
+  "id": "II.6",
+  "wing": 2,
+  "title": "The right tool",
+  "render": "img/rooms/II.6.webp",
+  "hook": "When is AI the wrong tool for the job?",
+  "predict": {
+    "q": "Which of these is a chatbot weakest at?",
+    "options": [
+      "Brainstorming ideas for a project",
+      "Explaining a topic in different words",
+      "Knowing what happened at your school this morning",
+      "Writing practice questions"
+    ],
+    "answer": 2
+  },
+  "wallText": [
+    "Chatbots are strong at word jobs: brainstorming, explaining, rewording and making practice questions. When they get these a little wrong, it's easy to notice and cheap to fix.",
+    "They're weak at fresh or local facts, like today's bus schedule. They can invent exact details, like quotes and page numbers. And they shouldn't make big calls about your health, safety or money.",
+    "Before you ask, try two questions. <strong>What happens if it's wrong?</strong> <strong>Can I check it?</strong> If the answers are \"a lot\" and \"no,\" pick a different tool."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "Sort each task. Is a chatbot a good tool for it, or should you use something else?",
+      "bins": [
+        { "id": "good", "label": "Good job for AI" },
+        { "id": "else", "label": "Use something else" }
+      ],
+      "cards": [
+        { "id": "c1", "text": "Brainstorm 20 names for your robotics team", "bin": "good", "why": "Lots of ideas fast, and there's no wrong answer. You pick the best one." },
+        { "id": "c2", "text": "Find out if school starts late tomorrow because of snow", "bin": "else", "why": "A chatbot doesn't know your school's news. Check the school website or your messages." },
+        { "id": "c3", "text": "Explain photosynthesis another way after the textbook confused you", "bin": "good", "why": "Rewording an explanation is a strength. Check it against your textbook." },
+        { "id": "c4", "text": "Decide whether a rash on your arm is serious", "bin": "else", "why": "Health questions need a doctor, nurse or trusted adult. A wrong answer could hurt you." },
+        { "id": "c5", "text": "Turn your vocabulary list into practice questions", "bin": "good", "why": "Practice questions from your own list are quick to make and easy to check." },
+        { "id": "c6", "text": "Get an exact quote and page number for your essay", "bin": "else", "why": "Chatbots can invent quotes and page numbers. Find the passage in the book itself." },
+        { "id": "c7", "text": "Spot sentences in your essay that are hard to follow", "bin": "good", "why": "Feedback on clarity is useful, and you decide what to change in your own words." },
+        { "id": "c8", "text": "Write your personal reflection on what you learned this year", "bin": "else", "why": "The whole point is your own thinking. Nobody else, human or AI, can write that for you." }
+      ]
+    }
+  },
+  "check": {
+    "q": "You need the date of this year's science fair. What's the best tool?",
+    "options": [
+      "A chatbot",
+      "The school website or your teacher",
+      "An AI image generator",
+      "Your best guess"
+    ],
+    "answer": 1,
+    "why": "Local, fresh facts live with the people and pages that set them. A chatbot might confidently give a date from another school, or another year."
+  },
+  "card": {
+    "title": "Right tool",
+    "back": "AI is strong at brainstorming, explaining and practice. For fresh facts, high stakes or your own thinking, reach for something, or someone, else."
+  },
+  "sources": [
+    { "title": "Does ChatGPT tell the truth?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+    { "title": "AI risk assessments", "publisher": "Common Sense Media", "url": "https://www.commonsensemedia.org/ai-ratings" },
+    { "title": "Guidance for generative AI in education and research", "publisher": "UNESCO", "year": 2023 }
+  ]
+}
