@@ -25,6 +25,8 @@ python3 -m http.server 8000          # then open http://localhost:8000
 
 Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 wide and phone 390 wide) before you commit.
 
+**Disk space:** this Mac has little free disk, and each Chrome `--user-data-dir` profile is tens of MB. Reuse **one** profile folder for all your screenshots, for example `/private/tmp/claude-501/<your-task>/chrome`; don't make a new random one per run. Delete it, along with any repo copies or tar exports you made, before you finish. Stop any local server or headless Chrome you started. Check `df -h /` before long test batches, and stop if less than 5 GB is free.
+
 ## Files
 
 | File | Owns |
@@ -228,3 +230,61 @@ Visitor opens items, flags some, presses "Close the case", sees what they got ri
 - `glassbox:secret` `{ id }`, dispatched by hidden clickables in the 3D museum. Secret ids: `oculus` (click the light beam in the rotunda), `hidden-duck` (a small rubber duck hidden in the Reading Room), `big-gear` (click the large gear in the Hall of Machines 3 times), `gavel` (click the judge's gavel in the Hall of Justice), `lab-window` (click the window at the top of the Lab stairs).
 - `glassbox:train` `{ station, examples }`, dispatched by Lab widgets when a model is trained.
 Unlocks dispatch `glassbox:achievement` `{ id, tier }`.
+
+## Lessons: Learn step in every exhibit (added 2026-11-30)
+
+Each room panel runs **Guess → Learn → Try it → Check → Reward**. The Guess is the room's `predict`, one tap. **Learn** has three tabs: **Read** (illustrated article), **Watch** (one YouTube video) and **Comic** (a short story drawn in SVG). Lessons live in `data/learn/<id>.json`, one per room (`I.1`–`III.6`, `II.T`, `L.1`–`L.5`); escape rooms have none. The engine is in `js/learn/lesson.js`, `article.js`, `video.js` and `comic.js`, with `css/learn.css`. The panel shows the Learn step only when the lesson file exists.
+
+```json
+{
+  "id": "I.4",
+  "article": {
+    "title": "How a chatbot picks its next word",
+    "minutes": 3,
+    "sections": [
+      { "heading": "One word at a time", "body": ["Short paragraph.", "Short paragraph."], "figure": { "type": "bars", "label": "Chances for the next word", "bars": [{ "label": "alarm", "value": 0.42 }] } }
+    ],
+    "terms": [{ "term": "token", "def": "A word or piece of a word the model reads and writes." }],
+    "deeper": [{ "heading": "Why temperature exists", "body": ["..."] }]
+  },
+  "video": {
+    "youtube": "VIDEO_ID", "title": "Exact video title", "channel": "Channel name",
+    "start": 0, "end": 0, "minutes": 6,
+    "watchFor": ["One thing to notice", "Another"],
+    "summary": "Three or four sentences covering what the video teaches, for when YouTube is blocked."
+  },
+  "comic": {
+    "title": "The essay that wrote itself",
+    "panels": [
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "maya", "mood": "confused", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Twenty words or fewer." }, { "who": "bot", "text": "..." }],
+        "caption": "Optional narrator line."
+      }
+    ]
+  },
+  "sources": [{ "title": "...", "publisher": "...", "url": "https://...", "year": 2024 }]
+}
+```
+
+- **Article sections:** 3–5 per article, about 250–350 words in total in the core, and `deeper` is about 150–250 words. Paragraphs stay short. Terms are matched case-insensitively in the body text and become tappable definitions.
+- **Figure types:**
+
+  | Type | Shape | Use it for |
+  | --- | --- | --- |
+  | `steps` | `{ items: [] }` | Only a true sequence |
+  | `bars` | `{ label, bars: [{ label, value 0..1 }] }` | Chances or amounts |
+  | `compare` | `{ left: { title, points: [] }, right: { title, points: [] } }` | Two things side by side |
+  | `flow` | `{ nodes: ["Input", "Model", "Output"] }` | A process from start to end |
+  | `callout` | `{ text }` | One key idea |
+  | `example` | `{ prompt, response, note }` | A chat exchange, as chat bubbles |
+
+- **Video:** it must be a real, verified YouTube video. Check it with `curl -s "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=ID&format=json"`, which must return its title and channel. Use a trusted educational channel with content suitable for grades 9–12, ideally under 10 minutes, or set `start`/`end` to the relevant part. It is embedded with `youtube-nocookie.com` and loads only after a click.
+- **Comic:**
+  - 4–6 panels. Each speech bubble is 20 words or fewer.
+  - Cast `who`: `maya`, `leo` (students), `bot` (a chatbot character), `teacher`, `parent`.
+  - `mood`: `happy`, `confused`, `thinking`, `surprised`, `worried`, `proud`.
+  - `scene`: `classroom`, `bedroom`, `library`, `lab`, `courtroom`, `phone`, `kitchen`, `museum`.
+  - Comics are original stories that teach the room's idea through a school-life situation.
+- **Events:** when a tab is opened the panel dispatches `glassbox:learn` `{ room, format }`, which achievements can use.
