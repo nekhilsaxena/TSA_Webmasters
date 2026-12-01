@@ -1,0 +1,60 @@
+{
+  "id": "III.5",
+  "wing": 3,
+  "title": "The cost of a prompt",
+  "render": "img/rooms/III.5.webp",
+  "hook": "What does one question to a chatbot cost?",
+  "predict": {
+    "q": "Which usually uses more energy: one chatbot text answer, or one AI-generated image?",
+    "options": [
+      "The text answer, by a lot",
+      "The image, by a lot",
+      "Exactly the same",
+      "Neither uses any energy"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "Every prompt runs on computers in a data center, and those computers need electricity and water for cooling. In 2025, Google estimated that a typical Gemini text prompt uses about <strong>0.24 watt-hours</strong> and <strong>0.26 milliliters of water</strong>. That's about five drops.",
+    "Images cost more. A 2023 study measured image models using about 2.9 watt-hours per picture on average, more than ten times a text prompt.",
+    "One prompt is tiny. Billions a day are not. Data centers used about 1.5% of the world's electricity in 2024, and AI is a fast-growing part of that. All of these numbers are estimates, and they change as models change."
+  ],
+  "widget": {
+    "type": "sliders",
+    "config": {
+      "task": "Set a day of AI use. Find a mix of prompts and images that adds up to one full phone charge of energy.",
+      "model": "sum",
+      "knobs": [
+        { "id": "prompts", "label": "Text prompts per day", "min": 0, "max": 100, "step": 1, "value": 10, "unit": "" },
+        { "id": "images", "label": "AI images per day", "min": 0, "max": 20, "step": 1, "value": 0, "unit": "" }
+      ],
+      "outputs": [
+        { "id": "energy", "label": "Energy for one day (estimate)", "unit": "Wh", "terms": [{ "knob": "prompts", "times": 0.24 }, { "knob": "images", "times": 2.9 }], "compare": [{ "per": 22, "label": "full phone charges" }, { "per": 0.1667, "label": "minutes of a 10-watt LED bulb" }] },
+        { "id": "water", "label": "Water for one day of text prompts (estimate)", "unit": "mL", "terms": [{ "knob": "prompts", "times": 0.26 }], "compare": [{ "per": 5, "label": "teaspoons" }] },
+        { "id": "year", "label": "Energy for a 180-day school year (estimate)", "unit": "kWh", "terms": [{ "knob": "prompts", "times": 0.0432 }, { "knob": "images", "times": 0.522 }] }
+      ],
+      "goal": { "knob": "energy", "min": 22 },
+      "goalText": "Charging a smartphone takes about 22 watt-hours, an EPA figure. That's about 90 text prompts, or about 8 images. Estimates: 0.24 Wh per text prompt (Google, 2025) and 2.9 Wh per image (Luccioni et al., 2023)."
+    }
+  },
+  "check": {
+    "q": "Why are the numbers for a prompt's energy use called estimates?",
+    "options": [
+      "Because nobody has ever measured it",
+      "Because it changes with the model, the length of the answer, and what each company counts",
+      "Because prompts don't really use energy",
+      "Because the numbers are secret and made up"
+    ],
+    "answer": 1,
+    "why": "Bigger models and longer answers use more. Companies also decide what to include, like cooling and idle machines. That's why careful sources say \"about\" and show their method."
+  },
+  "card": {
+    "title": "Small times billions",
+    "back": "One text prompt uses about as much energy as a few seconds of TV. Images cost far more, and billions of prompts a day add up."
+  },
+  "sources": [
+    { "title": "Measuring the environmental impact of AI inference", "publisher": "Google Cloud Blog", "url": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference", "year": 2025 },
+    { "title": "Power Hungry Processing: Watts Driving the Cost of AI Deployment?", "publisher": "Luccioni, Jernite and Strubell, arXiv", "url": "https://arxiv.org/abs/2311.16863", "year": 2023 },
+    { "title": "Energy and AI", "publisher": "International Energy Agency", "url": "https://www.iea.org/reports/energy-and-ai", "year": 2025 }
+  ]
+}
