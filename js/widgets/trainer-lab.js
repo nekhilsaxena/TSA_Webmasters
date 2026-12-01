@@ -44,7 +44,7 @@ export function loadML(onStep = () => {}) {
 }
 
 /** A square canvas the student draws on. Paper and ink are separate layers so the paper can be swapped. */
-export function drawPad({ label = 'Drawing pad', onStroke = () => {} } = {}) {
+export function drawPad({ label = 'Drawing pad', onStroke = () => {}, ink: inkToken = '--walnut-deep', width = 18, alpha = 1 } = {}) {
   const view = h('canvas', { class: 'trainer-pad', width: SIZE * 2, height: SIZE * 2, role: 'img', 'aria-label': label, tabindex: '0' });
   const ink = document.createElement('canvas');
   ink.width = ink.height = SIZE * 2;
@@ -53,18 +53,20 @@ export function drawPad({ label = 'Drawing pad', onStroke = () => {} } = {}) {
   let paper = '#EFEAE0';
   let last = null;
   let strokes = 0;
+  let stamp = 0; // never resets: tells a new drawing from one already tested
 
   const paint = () => { vc.fillStyle = paper; vc.fillRect(0, 0, view.width, view.height); vc.drawImage(ink, 0, 0); };
   const at = (e) => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * (view.width / r.width), (e.clientY - r.top) * (view.height / r.height)]; };
   const line = (a, b) => {
-    ic.strokeStyle = inkColor();
-    ic.lineWidth = 18; ic.lineCap = 'round'; ic.lineJoin = 'round';
+    ic.strokeStyle = cssVar(inkToken, '#1C130D');
+    ic.globalAlpha = alpha;
+    ic.lineWidth = width; ic.lineCap = 'round'; ic.lineJoin = 'round';
     ic.beginPath(); ic.moveTo(...a); ic.lineTo(...b); ic.stroke();
     paint();
   };
   view.addEventListener('pointerdown', (e) => { e.preventDefault(); view.setPointerCapture(e.pointerId); last = at(e); line(last, last); });
   view.addEventListener('pointermove', (e) => { if (!last) return; const p = at(e); line(last, p); last = p; });
-  const up = () => { if (!last) return; last = null; strokes++; onStroke(); };
+  const up = () => { if (!last) return; last = null; strokes++; stamp++; onStroke(); };
   view.addEventListener('pointerup', up);
   view.addEventListener('pointercancel', up);
   // Keyboard: arrow keys draw from the center; a quick way to make marks without a mouse
@@ -74,21 +76,20 @@ export function drawPad({ label = 'Drawing pad', onStroke = () => {} } = {}) {
     if (!d) return;
     e.preventDefault();
     const next = [Math.max(10, Math.min(view.width - 10, cursor[0] + d[0])), Math.max(10, Math.min(view.height - 10, cursor[1] + d[1]))];
-    line(cursor, next); cursor = next; strokes++; onStroke();
+    line(cursor, next); cursor = next; strokes++; stamp++; onStroke();
   });
   paint();
 
   return {
     el: view,
     get empty() { return strokes === 0; },
+    get stamp() { return stamp; },
     setPaper(color) { paper = color; paint(); },
     clear() { ic.clearRect(0, 0, ink.width, ink.height); strokes = 0; cursor = [SIZE, SIZE]; paint(); },
     /** A copy of just the ink, to put on any paper later */
     takeInk() { const c = document.createElement('canvas'); c.width = c.height = SIZE; c.getContext('2d').drawImage(ink, 0, 0, SIZE, SIZE); return c; },
   };
 }
-
-function inkColor() { return cssVar('--walnut-deep', '#1C130D'); }
 
 export function cssVar(name, fallback) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
