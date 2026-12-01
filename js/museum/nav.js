@@ -1,20 +1,25 @@
-// Guided stops: a fixed tour graph, curved glides routed through the doorways,
-// and a gentle look that leans toward the pointer. No floor walking.
+// Getting around: free walking (arrow keys, WASD, the walk pad, clicking the floor) over the walkable plan
+// in walkmap.js, plus the guided tour's curved glides between stops, and a gentle look that leans
+// toward the pointer (hold the right button or Shift to look farther).
 import * as THREE from 'three';
 import { STOPS, zoneOf as layoutZone, waypoints } from './layout.js'; // positions and routes come from the plan
+import { floorAt, groundY, clearance, free, nearestFree, findPath, rayToFloor } from './walkmap.js';
 
 const EYE = 1.62;
+const WALK = 2.0, STRAFE = 1.4, TURN = 1.6;   // m/s, m/s, rad/s
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const LOOK_YAW = 0.13, LOOK_PITCH = 0.07; // how far the gentle look leans (radians)
+const KEYS = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', KeyQ: 'sl', KeyE: 'sr' };
+const KEY_NAMES = { w: 'KeyW', a: 'KeyA', s: 'KeyS', d: 'KeyD', q: 'KeyQ', e: 'KeyE' };
 
 export function lookAngles(pos, target) {
   const d = new THREE.Vector3().subVectors(target, pos);
   return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
 }
 
-/** Which part of the building a point is in: 'lobby', 1, 2, 3 or null. */
+/** Which part of the building a point is in: 'lobby', 1, 2, 3, 4 or null. */
 export const zoneOf = layoutZone;
 
 export const SPOTS = {
@@ -84,9 +89,14 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
   let shift = 0, shiftTarget = 0;
   const { stops, order } = buildStops(exhibits, hero);
   let here = 'entrance';
+  let away = false;                 // walked off the current stop (the tour label then reads "Near")
   let lastWing = 1;
   let lastNow = performance.now();
-  const motion = { gliding: false, vel: new THREE.Vector3(), yawRate: 0, pitchRate: 0 };
+  const motion = { gliding: false, walking: false, vel: new THREE.Vector3(), yawRate: 0, pitchRate: 0 };
+  // Walking state: held keys, walk pad buttons, smoothed speeds
+  const held = new Map(), pad = new Set();   // held: key code -> walk action
+  const walk = { f: 0, s: 0, t: 0, idle: 1, lastSide: 1 };
+  let paused = false;
 
   function apply() {
     camera.position.copy(pos);
@@ -98,22 +108,27 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     yaw = a.yaw; pitch = a.pitch;
     tween = null; apply();
   }
-  /** Glide along a curved, wall-safe path to a position facing a target. Resolves on arrival. */
-  function glide(toPos, toTarget, { duration } = {}) {
+  /** Glide along a curved, wall-safe path to a position facing a target. Resolves on arrival.
+   *  opts.path: walk these points instead of the tour route; opts.ground: follow the floor (a walk, no blur). */
+  function glide(toPos, toTarget, { duration, path, ground = false } = {}) {
     return new Promise((resolve) => {
       const a = toTarget ? lookAngles(toPos, toTarget) : { yaw, pitch };
       if (isCalm()) { pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); resolve(); return; }
       // Already (almost) there: only turn the head. A zero-length curve makes getPointAt divide by zero.
-      const pts = pos.distanceTo(toPos) < 0.05 ? null : route(pos, toPos);
+      const pts = pos.distanceTo(toPos) < 0.05 ? null : (path || route(pos, toPos));
       const curve = pts && pts.length >= 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal') : null;
       const len = curve ? curve.getLength() : 0;
       if (curve && !(len > 1e-4)) {
         pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); resolve(); return;
       }
-      const dur = duration ?? THREE.MathUtils.clamp(1000 + len * 26, 1150, 2500);
+      const dur = duration ?? (ground ? THREE.MathUtils.clamp(500 + len * 260, 700, 5200) : THREE.MathUtils.clamp(1000 + len * 26, 1150, 2500));
       tween?.resolve?.();
-      tween = { t0: performance.now(), dur: curve ? dur : 700, curve, len, to: toPos.clone(), fromYaw: yaw, toYaw: a.yaw, fromPitch: pitch, toPitch: a.pitch, resolve };
+      tween = { t0: performance.now(), dur: curve ? dur : 700, curve, len, ground, to: toPos.clone(), fromYaw: yaw, toYaw: a.yaw, fromPitch: pitch, toPitch: a.pitch, resolve };
     });
+  }
+  function cancelGlide() {
+    if (!tween) return;
+    const r = tween.resolve; tween = null; away = true; r();
   }
   // Pose at eased progress e along the current tween
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
@@ -121,6 +136,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     e = THREE.MathUtils.clamp(e, 0, 1);
     if (tw.curve) tw.curve.getPointAt(e, outPos);
     else outPos.copy(tw.to);   // turning in place
+    if (tw.ground && tw.curve) outPos.y += (groundY(outPos.x, outPos.z) + EYE - outPos.y) * smooth(0, 0.2, e); // follow stairs
     let y = tw.fromYaw + wrapAngle(tw.toYaw - tw.fromYaw) * e;
     let p = tw.fromPitch + (tw.toPitch - tw.fromPitch) * e;
     if (tw.len > 3) {
@@ -135,10 +151,91 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     }
     return { yaw: y, pitch: p };
   }
+
+  /* ---------- Walking with collision ---------- */
+  const input = (k) => pad.has(k) || [...held.values()].includes(k);
+  // Try the move, then the same move turned up to 75 degrees either way (shortened), so walls slide
+  const SLIDE = [0.26, 0.52, 0.79, 1.05, 1.31];
+  function canStep(x, z) {
+    const y1 = floorAt(x, z);
+    if (y1 == null) return false;
+    const y0 = floorAt(pos.x, pos.z);
+    if (y0 != null && Math.abs(y1 - y0) > 0.3) return false;
+    const c1 = clearance(x, z);
+    if (c1 >= 0) return true;
+    return c1 > clearance(pos.x, pos.z) + 1e-5; // already overlapping something: only step out of it
+  }
+  function step(sx, sz) {
+    if (canStep(pos.x + sx, pos.z + sz)) { pos.x += sx; pos.z += sz; return true; }
+    for (const a of SLIDE) {
+      for (const side of [walk.lastSide, -walk.lastSide]) {
+        const c = Math.cos(a), s = Math.sin(a * side);
+        const dx = (sx * c - sz * s) * c, dz = (sx * s + sz * c) * c;
+        if (canStep(pos.x + dx, pos.z + dz)) { pos.x += dx; pos.z += dz; walk.lastSide = side; return true; }
+      }
+    }
+    return false;
+  }
+  function moveBy(mx, mz) {
+    const len = Math.hypot(mx, mz);
+    if (len < 1e-7) return;
+    if (floorAt(pos.x, pos.z) == null) {
+      // Off the plan (a glide was cut short at an odd spot): hop onto the nearest standing spot
+      const p = nearestFree(pos.x, pos.z, 2.5);
+      if (p) { pos.x = p.x; pos.z = p.z; }
+      return;
+    }
+    const n = Math.ceil(len / 0.05);
+    for (let i = 0; i < n; i++) if (!step(mx / n, mz / n)) break;
+  }
+  function walkUpdate(dt) {
+    const f = (input('f') ? 1 : 0) - (input('b') ? 1 : 0);
+    const t = (input('l') ? 1 : 0) - (input('r') ? 1 : 0);
+    const s = (input('sr') ? 1 : 0) - (input('sl') ? 1 : 0);
+    if (paused) { walk.f = walk.s = walk.t = 0; return false; }
+    if ((f || t || s) && tween) cancelGlide(); // the visitor takes over
+    const calm = isCalm();
+    const k = calm ? 1 : 1 - Math.exp(-dt * 6), kt = calm ? 1 : 1 - Math.exp(-dt * 8);
+    walk.f += (f * WALK - walk.f) * k;
+    walk.s += (s * STRAFE - walk.s) * k;
+    walk.t += (t * TURN - walk.t) * kt;
+    if (!f && Math.abs(walk.f) < 0.02) walk.f = 0;
+    if (!s && Math.abs(walk.s) < 0.02) walk.s = 0;
+    if (!t && Math.abs(walk.t) < 0.02) walk.t = 0;
+    const moving = !!(walk.f || walk.s || walk.t);
+    if (!moving || tween) { walk.idle += dt; return false; }
+    walk.idle = 0;
+    away = true;
+    yaw += walk.t * dt;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    const x0 = pos.x, z0 = pos.z;
+    moveBy((fx * walk.f + rx * walk.s) * dt, (fz * walk.f + rz * walk.s) * dt);
+    motion.vel.set((pos.x - x0) / dt, 0, (pos.z - z0) / dt);
+    // Level the head while walking
+    if (walk.f || walk.s) pitch += (0 - pitch) * (calm ? 1 : 1 - Math.exp(-dt * 1.6));
+    return true;
+  }
+  /** After walking stops: the tour picks up from the nearest stop in this area. */
+  function settle() {
+    const z = zoneOf(pos);
+    let best = null, bd = Infinity;
+    for (const st of stops.values()) {
+      if (st.zone !== z) continue;
+      const d = Math.hypot(st.pos.x - pos.x, st.pos.z - pos.z) + Math.abs(st.pos.y - pos.y) * 2;
+      if (d < bd) { bd = d; best = st; }
+    }
+    if (!best) return;
+    here = best.id;
+    if (typeof best.zone === 'number') lastWing = best.zone;
+    away = bd > 0.6;
+  }
+
   function update(now) {
     const dt = Math.max(1e-3, Math.min(0.1, (now - lastNow) / 1000));
     lastNow = now;
-    motion.gliding = !!tween;
+    const walking = walkUpdate(dt);
+    motion.walking = walking;
+    motion.gliding = !!tween && !tween.ground;   // blur for tour glides only
     if (tween) {
       // The frame timestamp can be a little earlier than the glide's start time, so clamp to 0..1;
       // a negative position on the curve indexes point -1 and throws inside three.js.
@@ -157,7 +254,16 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       motion.yawRate = wrapAngle(o2.yaw - yaw) / span;
       motion.pitchRate = (o2.pitch - pitch) / span;
       if (t >= 1) { const r = tween.resolve; tween = null; r(); }
-    } else { motion.vel.set(0, 0, 0); motion.yawRate = 0; motion.pitchRate = 0; }
+    } else {
+      if (!walking) motion.vel.set(0, 0, 0);
+      motion.yawRate = walking ? walk.t : 0; motion.pitchRate = 0;
+      // The eye rides the floor while walking (and settles for a moment after)
+      if (walk.idle < 0.8) {
+        const gy = floorAt(pos.x, pos.z) ?? groundY(pos.x, pos.z);
+        pos.y += (gy + EYE - pos.y) * (isCalm() ? 1 : 1 - Math.exp(-dt * 10));
+      }
+      if (walk.idle >= 0.35 && walk.idle - dt < 0.35) settle();
+    }
     // Gentle look: ease toward the pointer target, recentre when it leaves
     const calm = isCalm();
     const k = calm ? 1 : 1 - Math.exp(-dt * 3.2);
@@ -176,10 +282,22 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     moveFns.forEach((fn) => fn(pos, yaw));
   }
 
-  /* ---------- Gentle look (mouse) and swipe nudge (touch) ---------- */
-  let swipe = null, swiped = false;
+  /* ---------- Look: gentle lean (mouse), right button or Shift to turn farther, swipe nudge (touch) ---------- */
+  let swipe = null, swiped = false, turning = null, lastMouse = null;
+  const turnBy = (dx, dy) => {
+    if (tween) return;
+    yaw -= dx * 0.0042;
+    pitch = THREE.MathUtils.clamp(pitch - dy * 0.0032, -0.85, 0.7);
+  };
+  dom.addEventListener('contextmenu', (e) => e.preventDefault());
   dom.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') {
+      const prev = lastMouse;
+      lastMouse = { x: e.clientX, y: e.clientY };
+      if (turning || e.shiftKey) {
+        if (prev) turnBy(e.clientX - prev.x, e.clientY - prev.y);
+        return; // the gentle look holds still while turning
+      }
       const r = dom.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
       lookTY = -nx * LOOK_YAW; lookTP = -ny * LOOK_PITCH;
@@ -190,19 +308,22 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       lookTP = THREE.MathUtils.clamp(dy * 0.003, -LOOK_PITCH * 1.6, LOOK_PITCH * 1.6);
     }
   });
-  dom.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { lookTY = 0; lookTP = 0; } });
+  dom.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { lookTY = 0; lookTP = 0; lastMouse = null; } });
   document.addEventListener('mouseleave', () => { lookTY = 0; lookTP = 0; });
   dom.addEventListener('pointerdown', (e) => {
     swiped = false;
+    if (e.pointerType === 'mouse' && e.button === 2) { turning = { id: e.pointerId }; lastMouse = { x: e.clientX, y: e.clientY }; dom.setPointerCapture?.(e.pointerId); return; }
     if (e.pointerType !== 'mouse') swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
   });
   const endSwipe = (e) => {
+    if (turning && e.pointerId === turning.id && (e.type !== 'pointerup' || e.button === 2)) turning = null;
     if (!swipe || e.pointerId !== swipe.id) return;
     swiped = swipe.moved; swipe = null;
     lookTY = 0; lookTP = 0; // spring back
   };
   window.addEventListener('pointerup', endSwipe);
   window.addEventListener('pointercancel', endSwipe);
+  window.addEventListener('blur', () => { held.clear(); pad.clear(); turning = null; });
 
   /* ---------- Stops ---------- */
   function resolveId(id) {
@@ -218,23 +339,24 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
   function goTo(id, opts) {
     const sid = resolveId(id);
     if (!sid) return Promise.resolve(false);
-    here = sid;
+    here = sid; away = false;
     const st = stops.get(sid);
     if (typeof st.zone === 'number') lastWing = st.zone;
     return glide(st.pos, st.target, opts).then(() => {
-      if (here === sid) arriveFns.forEach((fn) => { try { fn(sid, st); } catch (err) { console.error(err); } });
+      if (here === sid && !away) arriveFns.forEach((fn) => { try { fn(sid, st); } catch (err) { console.error(err); } });
       return true;
     });
   }
   function jumpTo(id) {
     const sid = resolveId(id);
     if (!sid) return false;
-    here = sid; const st = stops.get(sid);
+    here = sid; away = false; const st = stops.get(sid);
     if (typeof st.zone === 'number') lastWing = st.zone;
     set(st); return true;
   }
   function neighbour(dir) {
     if (here === 'desk') return dir > 0 ? 'rotunda' : 'entrance';
+    if (away && dir < 0) return here;            // Back from a walk returns to the nearest stop first
     let i = order.indexOf(here);
     if (i < 0) i = 0;
     const j = i + dir;
@@ -242,35 +364,38 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     if (j < 0) return null;
     return order[j];
   }
-  const step = (dir) => { const id = neighbour(dir); if (id) goTo(id); return id; };
-  function inward() {
-    const st = stops.get(here);
-    if (here === 'entrance' || here === 'desk') return goTo('rotunda');
-    if (here === 'rotunda') return goTo(lastWing === 4 ? 'stairs' : `wing-${lastWing}`);
-    if (here === 'stairs') return goTo('lab');
-    if (here === 'lab') return step(1);
-    if (here.startsWith('wing-')) return step(1);
-    if (st?.exhibit && !st.exhibit.endsWith('.E')) return step(1);
-    return null;
+  const step1 = (dir) => { const id = neighbour(dir); if (id) goTo(id); return id; };
+
+  /** Walk to a floor point along a safe route (click or tap on the floor). */
+  function walkTo(p) {
+    const end = nearestFree(p.x, p.z, 1.2);
+    if (!end) return Promise.resolve(false);
+    const path = findPath(pos, end);
+    if (!path) return Promise.resolve(false);
+    const pts = path.map((q, i) => new THREE.Vector3(q.x, i === 0 ? pos.y : groundY(q.x, q.z) + EYE, q.z));
+    pts[0].copy(pos);
+    if (pts.length === 2) pts.splice(1, 0, pts[0].clone().lerp(pts[1], 0.5));
+    const last = pts[pts.length - 1], prev = pts[pts.length - 2];
+    const dir = new THREE.Vector3(last.x - prev.x, 0, last.z - prev.z);
+    if (dir.lengthSq() < 1e-6) dir.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const target = last.clone().addScaledVector(dir.normalize(), 4).setY(last.y - 0.15);
+    away = true; walk.idle = 1;
+    return glide(last, target, { path: pts, ground: true }).then(() => { settle(); return true; });
   }
-  function outward() {
-    const st = stops.get(here);
-    if (st?.exhibit) return goTo(st.zone === 4 ? 'lab' : `wing-${st.zone}`);
-    if (here === 'lab') return goTo('stairs');
-    if (here === 'stairs') return goTo('rotunda');
-    if (here.startsWith('wing-')) return goTo('rotunda');
-    if (here === 'rotunda' || here === 'desk') return goTo('entrance');
-    return null;
-  }
-  /** Arrow keys and W/S. Returns true when the key was used. */
+
+  /** Arrow keys and WASD walk (Q/E strafe), [ and ] step the tour. Returns true when the key was used. */
   function handleKey(e) {
-    const k = e.key;
-    if (k === 'ArrowRight') step(1);
-    else if (k === 'ArrowLeft') step(-1);
-    else if (k === 'ArrowUp' || k === 'w' || k === 'W') inward();
-    else if (k === 'ArrowDown' || k === 's' || k === 'S') outward();
-    else return false;
+    if (e.key === '[') { step1(-1); return true; }
+    if (e.key === ']') { step1(1); return true; }
+    const code = KEYS[e.code] ? e.code : KEY_NAMES[e.key?.toLowerCase?.()] || e.key;
+    const act = KEYS[code];
+    if (!act) return false;
+    held.set(code, act);
     return true;
+  }
+  function handleKeyUp(e) {
+    const code = KEYS[e.code] ? e.code : KEY_NAMES[e.key?.toLowerCase?.()] || e.key;
+    return held.delete(code);
   }
 
   const api = {
@@ -281,18 +406,34 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
 
   return {
     get pos() { return pos; }, get yaw() { return yaw + lookYaw; },
-    set, glide, update, goTo, jumpTo, handleKey, api, motion,
-    next: () => step(1), prev: () => step(-1),
+    set, glide, update, goTo, jumpTo, handleKey, handleKeyUp, api, motion, walkTo,
+    next: () => step1(1), prev: () => step1(-1),
     current: () => here,
-    setHere(id) { const sid = resolveId(id); if (sid) { here = sid; const z = stops.get(sid).zone; if (typeof z === 'number') lastWing = z; } },
+    get away() { return away; },
+    /** True when standing at stop id (not walked off it). */
+    atStop: (id) => here === resolveId(id) && !away,
+    setHere(id) { const sid = resolveId(id); if (sid) { here = sid; away = false; const z = stops.get(sid).zone; if (typeof z === 'number') lastWing = z; } },
     stop: (id) => stops.get(resolveId(id) || ''),
     nameOf: (id) => stops.get(id)?.name || '',
     neighbour,
     resolveId,
     freeze(t) { freezeAt = t; },
     consumeDrag() { const d = swiped; swiped = false; return d; },
-    get busy() { return !!tween; },
+    get busy() { return !!tween || motion.walking; },   // gliding or walking (the Black Box waits for this)
+    get moving() { return !!tween || motion.walking; },
     setShift(on) { shiftTarget = on ? 1 : 0; },
+    /** Hold or release a walk pad direction: 'f', 'b', 'l', 'r', 'sl', 'sr'. */
+    press(dir, on) { if (on) pad.add(dir); else pad.delete(dir); },
+    /** Stop walking and ignore walk input (while a room panel is open). */
+    pause(on) { paused = !!on; held.clear(); pad.clear(); },
+    /** Where a pick ray meets walkable floor, or null. */
+    floorTarget(ray, maxDist) {
+      const p = rayToFloor(ray, maxDist);
+      if (!p) return null;
+      const q = nearestFree(p.x, p.z, 0.6);
+      return q ? { x: q.x, y: groundY(q.x, q.z), z: q.z } : null;
+    },
+    canStand: (x, z) => free(x, z),
     onMove(fn) { moveFns.add(fn); },
     onArrive: api.onArrive,
     EYE,
