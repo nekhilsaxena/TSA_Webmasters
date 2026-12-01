@@ -1,0 +1,148 @@
+{
+  "id": "II.3",
+  "article": {
+    "title": "Checking the sources a chatbot gives you",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Why chatbots invent sources",
+        "body": [
+          "A chatbot writes a source the same way it writes everything else: by predicting what usually comes next. Author, title, journal, year. That pattern is easy to copy.",
+          "The facts behind it are not. A citation can have every part a real one has and still point to nothing. When an AI states something made up as if it were true, it's called a hallucination."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "Give me a journal article about the Apollo 11 landing site.",
+          "response": "Peterson, R. and Liu, J. (2019). Footprint dust patterns confirm the Apollo 11 landing site. Journal of Lunar History, 14(2), 45 to 61.",
+          "note": "Invented for this exhibit. It looks perfect, and the journal doesn't exist."
+        }
+      },
+      {
+        "heading": "How often it happens",
+        "body": [
+          "In a 2023 study, researchers asked ChatGPT to write short research reviews with sources. More than half of the sources from GPT-3.5 were made up. The newer GPT-4 did better but still invented almost 1 in 5. The made-up ones looked just as real as the rest.",
+          "Chatbots that search the web can link real pages. That helps, but the page may not say what the chatbot claims it says."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "Made-up sources in a 2023 study",
+          "bars": [
+            { "label": "GPT-3.5", "value": 0.55 },
+            { "label": "GPT-4", "value": 0.18 }
+          ]
+        }
+      },
+      {
+        "heading": "Three checks",
+        "body": [
+          "Find it: search the exact title in your library catalog or Google Scholar. Open it: read the real page, not the chatbot's summary of it. Find the claim: locate the sentence that backs up what you plan to write.",
+          "Search the author's name too. A real researcher usually has other work, a school or a profile you can find.",
+          "If a source fails any check, it stays out of your bibliography. A perfect format proves nothing."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": ["Find it", "Open it", "Find the claim inside it"]
+        }
+      },
+      {
+        "heading": "Read sideways",
+        "body": [
+          "Professional fact-checkers don't judge a source by how official it looks. They open new tabs and search what others say about it. This habit is called lateral reading.",
+          "Use it on anything a chatbot hands you: the source, the author, the publisher. A real expert shows up in other places. A made-up one doesn't."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "Reading down", "points": ["Stays on one page", "Trusts how it looks", "Easy to fool"] },
+          "right": { "title": "Reading sideways", "points": ["Opens new tabs", "Checks who made it", "What fact-checkers do"] }
+        }
+      }
+    ],
+    "terms": [
+      { "term": "citation", "def": "A short note naming a source: who wrote it, what it's called, and where and when it was published." },
+      { "term": "hallucination", "def": "When an AI states something made up as if it were true." },
+      { "term": "lateral reading", "def": "Checking a source by opening new tabs to see what other sources say about it." },
+      { "term": "bibliography", "def": "The list of sources at the end of a report." }
+    ],
+    "deeper": [
+      {
+        "heading": "Why you can't just ask the chatbot",
+        "body": [
+          "Asking \"Is this source real?\" doesn't settle it. The chatbot predicts a likely reply, and \"Yes, it's a real article\" is a very likely reply. Only a search outside the chat can show that a source exists.",
+          "Even real sources can come back wrong. In the same 2023 study, many of the real citations had mistakes, like the wrong year, volume or page numbers. So check the details, not just the title. If a citation has a DOI, paste it into doi.org. A made-up one leads nowhere."
+        ]
+      },
+      {
+        "heading": "What the experts do",
+        "body": [
+          "Stanford researchers watched professional fact-checkers, history professors and college students judge websites. The fact-checkers were the fastest and the most accurate. The historians read closely, as they're trained to, and were sometimes fooled.",
+          "Their secret was leaving the page early to see what other sources said about it. They read less of the page itself and learned more about who was behind it. That same move works on any source a chatbot cites."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "GoQG6Tin-1E",
+    "title": "Check Yourself with Lateral Reading: Crash Course Navigating Digital Information #3",
+    "channel": "CrashCourse",
+    "start": 0,
+    "end": 330,
+    "minutes": 6,
+    "watchFor": [
+      "What lateral reading means, and how it differs from reading down a page",
+      "Why fact-checkers leave a site to judge it",
+      "How a few searches reveal who is behind a website"
+    ],
+    "summary": "John Green explains lateral reading: instead of judging a website by how it looks, you open new tabs and search what other sources say about it. Fact-checkers work this way, and it helps them decide what to trust faster than people who read one page closely. He tries it on a website campaigning against a city-run internet service in Missouri, and outside searches reveal who was really behind it. The same move works on a chatbot's sources: look them up outside the chat before you trust them."
+  },
+  "comic": {
+    "title": "The bee article that wasn't",
+    "panels": [
+      {
+        "scene": "library",
+        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "Five sources on honeybees in ten seconds. My bibliography is done!" },
+          { "who": "bot", "text": "Ruiz, A. (2017). The secret dance of bees. Journal of Hive Science, 8(3), 112 to 130." }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [{ "who": "teacher", "mood": "thinking", "side": "left" }, { "who": "maya", "mood": "confused", "side": "right" }],
+        "say": [
+          { "who": "teacher", "text": "Did you find each one yourself?" },
+          { "who": "maya", "text": "They have authors and page numbers. Doesn't that mean they're real?" }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [{ "who": "maya", "mood": "surprised", "side": "left" }],
+        "say": [
+          { "who": "maya", "text": "Nothing in the catalog. Nothing in Google Scholar. That journal doesn't even exist." }
+        ],
+        "caption": "Maya searches the exact title."
+      },
+      {
+        "scene": "phone",
+        "cast": [{ "who": "maya", "mood": "worried", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "Is the Ruiz article real?" },
+          { "who": "bot", "text": "Yes, it's a real article published in 2017." }
+        ],
+        "caption": "A chatbot can invent a yes as easily as a source."
+      },
+      {
+        "scene": "library",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "maya", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "teacher", "text": "Find it, open it, then find the claim inside it." },
+          { "who": "maya", "text": "Three of the five passed. Only those three go in." }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT", "publisher": "Walters and Wilder, Scientific Reports", "url": "https://www.nature.com/articles/s41598-023-41032-5", "year": 2023 },
+    { "title": "Lateral reading and the nature of expertise: Reading less and learning more when evaluating digital information", "publisher": "Wineburg and McGrew, Teachers College Record", "url": "https://doi.org/10.1177/016146811912101102", "year": 2019 },
+    { "title": "Does ChatGPT tell the truth?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" }
+  ]
+}

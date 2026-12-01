@@ -1,0 +1,155 @@
+{
+  "id": "II.4",
+  "article": {
+    "title": "Make your notes quiz you",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Rereading fools you",
+        "body": [
+          "Reading your notes again makes them feel familiar, and familiar feels like knowing. But a test doesn't ask you to recognize an answer. It asks you to pull it out of memory. Highlighting has the same problem: it marks what looks important but doesn't make you remember it.",
+          "That pulling is called retrieval practice. Each time you do it, the memory gets a little stronger and a little easier to find next time."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "Rereading", "points": ["Feels easy", "Builds familiarity", "Fades fast"] },
+          "right": { "title": "Quizzing yourself", "points": ["Feels harder", "Builds recall", "Lasts longer"] }
+        }
+      },
+      {
+        "heading": "The proof",
+        "body": [
+          "In a well-known 2006 study, students learned short passages. Some read them four times. Others read once, then tested themselves three times.",
+          "Five minutes later, the rereaders did slightly better. One week later, the testers remembered far more, even though the rereaders had felt more confident. Their confidence came from familiarity, not memory."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "Remembered one week later",
+          "bars": [
+            { "label": "Read it four times", "value": 0.40 },
+            { "label": "Read once, tested three times", "value": 0.61 }
+          ]
+        }
+      },
+      {
+        "heading": "Let AI write the questions",
+        "body": [
+          "Writing good practice questions takes time. A chatbot can turn your notes into a quiz in seconds.",
+          "Paste in your notes and tell it to use only them. Say how many questions you want. Then ask it to wait for your answer before it shows the right one, so you do the remembering.",
+          "Ask for a mix of question types, like fill in the blank, short answer and explain why."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "Here are my notes on photosynthesis. Using only these notes, quiz me with 5 questions, one at a time. Wait for my answer each time.",
+          "response": "Question 1: What three things does a plant use to make sugar?",
+          "note": "It waits, so your memory does the work."
+        }
+      },
+      {
+        "heading": "Check the answer key",
+        "body": [
+          "AI questions can come with wrong answers, stated just as confidently as right ones. If the quiz disagrees with your notes, trust your notes and tell the chatbot.",
+          "Then come back in a few days and quiz yourself again. Spacing your practice out makes memories last longer than one big session. Start each new session with the questions you missed last time."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Use only your notes. Try first. Check its answers."
+        }
+      }
+    ],
+    "terms": [
+      { "term": "retrieval practice", "def": "Pulling information out of your memory, like answering a quiz question without looking." },
+      { "term": "spacing", "def": "Spreading study sessions out over days instead of cramming them into one night." },
+      { "term": "familiar", "def": "Easy to recognize when you see it. Not the same as being able to recall it." }
+    ],
+    "deeper": [
+      {
+        "heading": "Why harder feels worse but works better",
+        "body": [
+          "Retrieval feels slow and a little uncomfortable, especially when you get things wrong. That effort is the point. Each time you search your memory, you strengthen the path back to the answer. Wrong answers during practice aren't wasted either, as long as you check the right one afterward.",
+          "Rereading feels smooth, so it seems like it's working. In the 2006 study, the students who reread felt more sure they'd remember. A week later, they remembered less."
+        ]
+      },
+      {
+        "heading": "Mix it up and space it out",
+        "body": [
+          "Two more habits help. Mix topics in one session instead of drilling one topic at a time, so you practice picking the right idea. And spread sessions over days instead of cramming the night before. Short and often beats long and once.",
+          "A chatbot can help with both. Ask for a mixed quiz on everything in this unit, using only your notes, then ask for a new one in two days. Each round, you'll find out what you really know and what still needs work."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "TjPFZaMe2yw",
+    "title": "3 tips on how to study effectively",
+    "channel": "TED-Ed",
+    "start": 0,
+    "end": 0,
+    "minutes": 5,
+    "watchFor": [
+      "What happens in your brain when you recall a fact",
+      "The right way to use flashcards",
+      "Why the video says to mix the deck and space out your study"
+    ],
+    "summary": "The video opens with a 2006 study of surgical residents: the group that studied with specific methods did much better on a test a month later. It explains how the brain stores information, and why memories get stronger each time you pull them back out. Its three tips: test yourself with flashcards instead of rereading, mix up the deck, and space your study sessions out over days instead of cramming."
+  },
+  "comic": {
+    "title": "Read it three times",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "maya", "mood": "proud", "side": "left" }, { "who": "leo", "mood": "thinking", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "I read my cell notes three times. I know this stuff." },
+          { "who": "leo", "text": "Quick: what do mitochondria do?" }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "maya", "mood": "worried", "side": "left" }, { "who": "leo", "mood": "surprised", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "They... the... I literally read that part!" },
+          { "who": "leo", "text": "Reading it and remembering it are different things." }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "Using only my notes, quiz me with 5 questions. One at a time. Wait for my answer." },
+          { "who": "bot", "text": "Question 1: Which part of the cell makes proteins?" },
+          { "who": "maya", "text": "Ribosomes!" }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "maya", "mood": "surprised", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "bot", "text": "Answer to question 3: the cell wall controls what enters an animal cell." },
+          { "who": "maya", "text": "My notes say cell membrane. Animal cells don't even have walls." }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "thinking", "side": "right" }],
+        "say": [
+          { "who": "bot", "text": "You're right. It's the cell membrane. Thanks for checking." },
+          { "who": "maya", "text": "Quiz me again on Thursday." }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "maya", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "teacher", "text": "Question 1: what do mitochondria do?" },
+          { "who": "maya", "text": "They release energy from food. I've pulled that answer out four times this week." }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Test-enhanced learning: Taking memory tests improves long-term retention", "publisher": "Roediger and Karpicke, Psychological Science", "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x", "year": 2006 },
+    { "title": "Improving students' learning with effective learning techniques", "publisher": "Dunlosky et al., Psychological Science in the Public Interest", "url": "https://doi.org/10.1177/1529100612453266", "year": 2013 },
+    { "title": "3 tips on how to study effectively", "publisher": "TED-Ed", "url": "https://ed.ted.com/lessons/3-tips-on-how-to-study-effectively", "year": 2023 }
+  ]
+}
