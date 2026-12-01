@@ -431,7 +431,7 @@ function keyIdea(room) {
     toggle.textContent = open ? 'Show less' : 'Read more';
   });
   return h('div', { class: 'gbp-idea' },
-    h('p', { class: 'gbp-idea__label' }, 'Key idea'),
+    h('p', { class: 'gbp-idea__label' }, room.type === 'escape' ? 'The setup' : 'Key idea'),
     lines.map((l) => h('p', { class: 'gbp-idea__line', html: l })),
     toggle, more);
 }
