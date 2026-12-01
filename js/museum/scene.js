@@ -281,7 +281,7 @@ function floorPiece(geo, matrix, y = 0) {
   geo.rotateX(-Math.PI / 2).applyMatrix4(matrix).translate(0, y, 0);
   const p = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 3, -p.getZ(i) / 3);
-  floorM ??= new THREE.MeshStandardMaterial({ map: floorTexture(), roughness: 0.13, metalness: 0, envMapIntensity: 1.25 }); // polished: lighting.js gives it its own env strength
+  floorM ??= new THREE.MeshStandardMaterial({ map: floorTexture(), color: '#E4D8C4', roughness: 0.13, metalness: 0, envMapIntensity: 0.7 }); // polished: lighting.js gives it its own env strength
   const m = new THREE.Mesh(geo, floorM);
   m.userData.action = { type: 'floor' };
   return m;

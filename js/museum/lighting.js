@@ -37,11 +37,11 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const WARM = '#FFD9A6';
 // box: [x0, x1, y0, y1, z0, z1] in the wing's own frame (lobby: world); dir: toward the light, same frame
 const AREAS = {
-  lobby: { box: [-9.4, 9.4, 0, 8.8, -9.4, 9.4], dir: v3(0.16, 1, 0.26), key: 2.6, fog: [30, 120] },
-  1: { n: 1, box: [-6.9, 6.9, -3.2, 8.2, -44.4, 1.2], dir: v3(0.34, 1, -0.22), key: 3.0, fog: [16, 80] },
-  2: { n: 2, box: [-11.3, 11.3, 0, 9.4, HALL[2].c - 11.4, 1.2], dir: v3(0.14, 1, 0.24), key: 2.4, fog: [18, 90] },
-  3: { n: 3, box: [-7.4, 7.4, 0, 10.2, HALL[3].z1 - 4.4, 1.2], dir: v3(0.22, 1, -0.36), key: 2.8, fog: [16, 80] },
-  4: { n: 4, box: [-8.4, 8.4, 0, FLOOR[4] + 7.3, HALL[4].lab.z1 - 0.5, 3.0], dir: v3(0.12, 1, 0.3), key: 2.6, fog: [18, 90] },
+  lobby: { box: [-9.4, 9.4, 0, 8.8, -9.4, 9.4], dir: v3(0.3, 1, -0.42), key: 3.4, fog: [30, 120] },   // backlit from the far side, so shadows fall toward the visitor
+  1: { n: 1, box: [-6.9, 6.9, -3.2, 8.2, -44.4, 1.2], dir: v3(0.42, 1, -0.5), key: 3.6, fog: [16, 80] },
+  2: { n: 2, box: [-11.3, 11.3, 0, 9.4, HALL[2].c - 11.4, 1.2], dir: v3(0.22, 1, -0.3), key: 3.0, fog: [18, 90] },
+  3: { n: 3, box: [-7.4, 7.4, 0, 10.2, HALL[3].z1 - 4.4, 1.2], dir: v3(0.38, 1, -0.45), key: 3.4, fog: [16, 80] },
+  4: { n: 4, box: [-8.4, 8.4, 0, FLOOR[4] + 7.3, HALL[4].lab.z1 - 0.5, 3.0], dir: v3(0.25, 1, -0.38), key: 3.2, fog: [18, 90] },
 };
 function areaFrame(id) {
   const A = AREAS[id], [x0, x1, y0, y1, z0, z1] = A.box;
@@ -64,7 +64,7 @@ function spotFor(target, front, { up = 3.4, out = 1.3, lux = 5, angle = 0.42 } =
 function spotCandidates(exhibits) {
   const by = { lobby: [], 1: [], 2: [], 3: [], 4: [] };
   // The oculus spot on the Black Box always comes first in the rotunda
-  by.lobby.push({ key: 'oculus', fixed: true, pos: v3(0.9, 17.4, 1.5), target: v3(0, 1.5, 0), power: 7 * 17 * 17, angle: 0.14, penumbra: 0.55 });
+  by.lobby.push({ key: 'oculus', fixed: true, pos: v3(0.9, 17.4, 1.5), target: v3(0, 1.5, 0), power: 4.5 * 17 * 17, angle: 0.15, penumbra: 0.6 });
   const desk = v3(DESK.x, 1.05, DESK.z);
   by.lobby.push({ key: 'desk', ...spotFor(desk, desk.clone().negate(), { up: 3.6, out: 1.2, lux: 4 }) });
   for (const th of [-Math.PI * 0.75, Math.PI * 0.75, Math.PI * 0.25, -Math.PI * 0.25]) {
@@ -225,8 +225,8 @@ function tuneReflections(scene) {
       if (seen.has(m) || !m.isMeshStandardMaterial || m.envMap) continue;
       seen.add(m);
       if (m.envMapIntensity !== 1) m.envMap = env;                                   // set on purpose (floors, stone)
-      else if (m.metalness >= 0.5) { m.envMap = env; m.envMapIntensity = 0.95; }      // gilt, brass, iron
-      else if (m.roughness <= 0.25) { m.envMap = env; m.envMapIntensity = 0.7; }      // polished marble, lacquer
+      else if (m.metalness >= 0.5) { m.envMap = env; m.envMapIntensity = 0.9; }       // gilt, brass, iron
+      else if (m.roughness <= 0.25) { m.envMap = env; m.envMapIntensity = 0.55; }     // polished marble, lacquer
       else continue;
       m.needsUpdate = true;
     }
@@ -240,15 +240,15 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
 
   // Hemisphere and environment are fill only now: low, so the key and the lamps carry the scene
   const hemi = scene.children.find((o) => o.isHemisphereLight);
-  if (hemi) { hemi.color.set('#FFE7C7'); hemi.groundColor.set('#3B2C1E'); hemi.intensity = 0.42; }
-  scene.environmentIntensity = 0.42;
+  if (hemi) { hemi.color.set('#FFE7C7'); hemi.groundColor.set('#3B2C1E'); hemi.intensity = 0.28; }
+  scene.environmentIntensity = 0.3;
 
   // Warm key with shadows, re-aimed per area
   const key = new THREE.DirectionalLight(WARM, 2.6);
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.035; key.shadow.radius = 3;
   scene.add(key, key.target);
   // Cool sky fill from the opposite side, no shadows
-  const fill = new THREE.DirectionalLight('#A9BEDD', 0.38);
+  const fill = new THREE.DirectionalLight('#A9BEDD', 0.3);
   scene.add(fill, fill.target);
 
   // Spotlights (a fixed pool, so shader programs never change) and two warm lamps
@@ -280,7 +280,7 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
 
   /* Area changes: blend the key's direction and the shadow box over half a second */
   const frames = Object.fromEntries(Object.keys(AREAS).map((k) => [k, areaFrame(k)]));
-  let zone = 'lobby', from = null, to = frames.lobby, blend = 1;
+  let zone = 'lobby', from = null, to = frames.lobby, blend = 1, blendAt = 0, first = true;
   const cur = { center: to.center.clone(), dir: to.dir.clone(), up: to.up.clone(), key: to.key, fog: [...to.fog], corners: to.corners.map((c) => c.clone()) };
   const tmp = new THREE.Vector3();
   function fit() {
@@ -310,7 +310,7 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
     zone = id;
     from = { center: cur.center.clone(), dir: cur.dir.clone(), up: cur.up.clone(), key: cur.key, fog: [...cur.fog], corners: cur.corners.map((c) => c.clone()) };
     to = frames[id];
-    blend = isCalm() ? 1 : 0;
+    blend = isCalm() || first ? 1 : 0; blendAt = performance.now(); first = false;   // arriving by a jump: no blend
     if (blend === 1) applyBlend(1);
     for (const [k, p] of Object.entries(dust)) p.visible = k === id && post.tier !== 'low';
     for (const [k, m] of Object.entries(cones)) m.visible = k === id;
@@ -373,15 +373,17 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
   applyTier();
   window.addEventListener('glassbox:settings', (e) => { const k = e.detail?.key; if (k === 'quality' || k == null) applyTier(); });
 
-  let t = 0;
-  function update(dt, camPos) {
+  let t = 0, last = performance.now();
+  function update(frameDt, camPos) {
+    // Fades run on the wall clock, so a slow device still finishes them on time
+    const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now;
     post.calm = isCalm();
-    if (blend < 1) { blend = Math.min(1, blend + dt / 0.6); applyBlend(blend); }
+    if (blend < 1) { blend = Math.min(1, (now - blendAt) / 600); applyBlend(blend); }
     if (camPos && --pickTick <= 0) { pickTick = 12; pick(camPos); }
     const fade = post.calm ? 1 : Math.min(1, dt * 2.5);
     for (const s of spots) { s.k += ((s.c ? 1 : 0) - s.k) * fade; s.l.intensity = s.c ? s.c.power * s.k : 0; }
     for (const s of lamps) { s.k += ((s.c ? 1 : 0) - s.k) * fade; s.l.intensity = s.c ? s.c.power * s.k : 0; }
-    if (!post.calm) t += dt;                                     // Calm mode: the dust holds still
+    if (!post.calm) t += Math.min(frameDt, 0.1);                 // Calm mode: the dust holds still
     dm.uniforms.uTime.value = t;
     dm.uniforms.uScale.value = renderer.domElement.height * 0.9;
   }
