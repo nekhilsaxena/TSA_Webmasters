@@ -1,33 +1,38 @@
 /* Glassbox design tokens. Every color on the site comes from here. */
 :root {
-  /* Paper and ink: the museum floor and the wall vinyl */
-  --paper: #E8E2D6;
-  --paper-deep: #DCD4C4;   /* plinth sides, inset panels */
-  --paper-lift: #F1ECE3;   /* plinth tops, open card faces */
-  --ink: #1B1916;
-  --ink-soft: #4A453D;     /* secondary text, 8.6:1 on paper */
-  --ink-faint: #6E675B;    /* captions, 4.9:1 on paper */
-  --rule: rgba(27, 25, 22, 0.16);
-  --rule-strong: rgba(27, 25, 22, 0.42);
+  /* Gallery white and stone: modern museum walls, black signage type */
+  --paper: #F3F2EE;        /* gallery wall */
+  --paper-deep: #E4E2DC;   /* stone: plinth sides, inset panels */
+  --paper-lift: #FFFFFF;   /* panels, plinth tops, card faces */
+  --ink: #121212;
+  --ink-soft: #3D3D3A;     /* secondary text */
+  --ink-faint: #67665F;    /* captions, 5.3:1 on --paper */
+  --rule: rgba(18, 18, 18, 0.12);
+  --rule-strong: rgba(18, 18, 18, 0.38);
 
-  /* Wings */
-  --wing-1: #4E6B54;       /* How It Works: green */
-  --wing-2: #4A5272;       /* Learning With It: indigo */
-  --wing-3: #7E3A2E;       /* Living With It: oxblood */
+  /* Wings: bold blocks of color, like modern museum wayfinding */
+  --wing-1: #1F7A55;       /* How It Works: green */
+  --wing-2: #2F45B5;       /* Learning With It: blue */
+  --wing-3: #C2412D;       /* Living With It: vermilion */
   --wing: var(--ink);      /* the current wing, switched by [data-wing] */
-  --wing-ink: #F1ECE3;     /* text on a wing color */
+  --wing-ink: #FFFFFF;     /* text on a wing color */
 
-  /* The one highlight: pins, "you are here", the gold punch */
-  --lamp: #C56A24;
-  --lamp-soft: rgba(197, 106, 36, 0.14);
+  /* The one highlight: "you are here", the gold punch, focus */
+  --lamp: #E8A317;
+  --lamp-soft: rgba(232, 163, 23, 0.16);
 
-  /* Feedback (quiet, never neon) */
-  --right: #3F6B4A;
-  --wrong: #9A3B2C;
+  /* Feedback */
+  --right: #1F7A55;
+  --wrong: #C2412D;
 
-  /* Type */
-  --font-wall: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
-  --font-sign: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  /* Glass panels over the 3D museum */
+  --glass: rgba(255, 255, 255, 0.82);
+  --glass-edge: rgba(255, 255, 255, 0.6);
+  --glass-blur: 18px;
+
+  /* Type: one family, like real museum signage */
+  --font-wall: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --font-sign: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
 
   /* Classical scale (Bringhurst): 12 14 17 21 24 30 36 48 60 72 */
   --t-xs: 0.75rem;
@@ -38,7 +43,7 @@
   --t-xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
   --t-2xl: clamp(2rem, 1.4rem + 2.6vw, 3rem);
   --t-3xl: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem);
-  --leading-wall: 1.62;
+  --leading-wall: 1.55;
   --leading-sign: 1.25;
   --measure: 62ch;
 
