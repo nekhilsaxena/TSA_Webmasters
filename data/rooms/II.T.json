@@ -1,0 +1,96 @@
+{
+  "id": "II.T",
+  "wing": 2,
+  "title": "The tool gallery",
+  "hook": "Which AI tool fits which school job, and what does each one cost you?",
+  "predict": {
+    "q": "ChatGPT's terms let a 15-year-old use it. What else do they require?",
+    "options": [
+      "Nothing else",
+      "Permission from a parent or legal guardian",
+      "A school email address",
+      "A paid plan"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "No AI tool is good at every school job. A search tool that links sources is a poor math tutor, and a tutor built to give hints won't find your citations.",
+    "Every tool also costs something besides money: an age rule you must meet, and a setting that decides whether your chats train its next model.",
+    "These labels were checked against each company's own pages on November 30, 2026. Plans and rules change, so check again before you sign up."
+  ],
+  "widget": {
+    "type": "gallery",
+    "config": {
+      "source": "data/tools.json",
+      "task": "Walk the gallery. Filter by the job you need, then open a case to read its label: what it's good at, where it goes wrong, and what it costs you.",
+      "challenge": {
+        "title": "Which tool for this job?",
+        "after": "The best fit depends on the job, your age, your teacher's rules and what happens to your data. Sometimes the best fit is no AI at all.",
+        "scenarios": [
+          {
+            "id": "q1",
+            "text": "You're starting a report on your town's water quality and want recent web pages you can open and check.",
+            "options": ["perplexity", "grammarly", "ghcopilot", "none"],
+            "answer": "perplexity",
+            "why": "Perplexity is built around web search and numbers every source. You still open each link and find the claim on the page. Check its age rule too: new terms from January 1, 2027 require users to be 18."
+          },
+          {
+            "id": "q2",
+            "text": "Your teacher posted four readings. You want a study guide that uses only those readings and shows where each point came from.",
+            "options": ["notebook", "perplexity", "khanmigo", "none"],
+            "answer": "notebook",
+            "why": "Gemini Notebook answers from the sources you add and cites the exact passage. A web search tool would pull in pages your teacher didn't assign."
+          },
+          {
+            "id": "q3",
+            "text": "You keep getting stuck factoring quadratics. You want hints that get you unstuck, not the finished answers.",
+            "options": ["khanmigo", "ghcopilot", "grammarly", "none"],
+            "answer": "khanmigo",
+            "why": "Khanmigo is designed to coach you toward the answer step by step instead of handing it over, so you still do the thinking the homework is for."
+          },
+          {
+            "id": "q4",
+            "text": "Your English syllabus says no AI on this take-home essay. You want help polishing your conclusion tonight.",
+            "options": ["grammarly", "chatgpt", "claude", "none"],
+            "answer": "none",
+            "why": "Your teacher's rule comes first, whatever the tool. Even AI rewrite suggestions can break it. Reread your draft aloud, or ask your teacher or a writing center for help."
+          },
+          {
+            "id": "q5",
+            "text": "Your Python program crashes with an error you don't understand. Your CS teacher allows AI help with debugging.",
+            "options": ["ghcopilot", "grammarly", "notebook", "none"],
+            "answer": "ghcopilot",
+            "why": "GitHub Copilot works inside your code editor and can explain the error line by line. Verified students can get its Student plan free. Test any fix it suggests before you trust it."
+          }
+        ]
+      }
+    }
+  },
+  "check": {
+    "q": "A friend says AI tools never learn from what you type into them. Based on the gallery, what's true?",
+    "options": [
+      "Your friend is right: none of them keep your chats",
+      "Several tools can train on personal accounts' chats by default unless you turn a setting off",
+      "Only paid plans ever train on chats",
+      "Only tools made for schools train on chats"
+    ],
+    "answer": 1,
+    "why": "ChatGPT, Grammarly and GitHub Copilot, for example, have training settings that are on by default for personal accounts. Find the setting and switch it off, or use a temporary chat. Khan Academy says student content isn't used to train its models."
+  },
+  "card": {
+    "title": "Right tool, right job",
+    "back": "Pick a tool by the job, not the brand. Then check two things on its label: the age rule and the training setting."
+  },
+  "sources": [
+    { "title": "Terms of Use", "publisher": "OpenAI", "url": "https://openai.com/policies/terms-of-use/", "year": 2026 },
+    { "title": "Data Controls FAQ", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/7730893-data-controls-faq", "year": 2026 },
+    { "title": "Gemini Apps Privacy Hub", "publisher": "Google", "url": "https://support.google.com/gemini/answer/13594961", "year": 2026 },
+    { "title": "Consumer Terms of Service", "publisher": "Anthropic", "url": "https://www.anthropic.com/legal/consumer-terms", "year": 2025 },
+    { "title": "Privacy FAQ for Microsoft Copilot", "publisher": "Microsoft Support", "url": "https://support.microsoft.com/en-us/microsoft-copilot/privacy-faq-for-microsoft-copilot", "year": 2026 },
+    { "title": "Khanmigo for learners", "publisher": "Khan Academy", "url": "https://www.khanmigo.ai/learners", "year": 2026 },
+    { "title": "Terms of Service (effective January 1, 2027)", "publisher": "Perplexity AI", "url": "https://www.perplexity.ai/hub/legal/terms-of-service", "year": 2026 },
+    { "title": "Product Improvement and Training setting", "publisher": "Grammarly Support", "url": "https://support.grammarly.com/hc/en-us/articles/25555503115277", "year": 2026 },
+    { "title": "NotebookLM is now Gemini Notebook", "publisher": "Google", "url": "https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/", "year": 2026 },
+    { "title": "Copilot individual plans", "publisher": "GitHub Docs", "url": "https://docs.github.com/en/copilot/concepts/billing/individual-plans", "year": 2026 }
+  ]
+}

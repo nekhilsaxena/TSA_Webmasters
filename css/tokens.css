@@ -28,6 +28,18 @@
   --wing-ink: #F3ECDD;     /* text on a wing color */
   --wing-text: var(--wing);/* the wing color when used as text (lightened on walnut) */
 
+  /* Plaque tiers (achievements): cast bronze, silver, gilt, and marble with a gold inlay */
+  --tier-plaster: #A79C8E;
+  --tier-plaster-deep: #7E7466;
+  --tier-bronze: #9A6236;
+  --tier-bronze-lift: #C98C55;
+  --tier-silver: #A9AEB5;
+  --tier-silver-lift: #E4E7EA;
+  --tier-gold: #B8913A;
+  --tier-gold-lift: #EDD38A;
+  --tier-marble: #F4F0E8;
+  --tier-marble-vein: #CFC6B6;
+
   /* The one highlight: "you are here", the gold punch, focus */
   --lamp: #C9A24E;
   --lamp-soft: rgba(201, 162, 78, 0.2);

@@ -9,6 +9,7 @@ import { createNav, SPOTS, zoneOf } from './nav.js'; // [nav] guided stops
 import { createBlur } from './blur.js'; // [nav] glide motion blur
 import { createHUD } from './hud.js';
 import { buildDecor, showZone } from './decor.js';
+import { createProgressHud } from './progress-hud.js'; // [achievements] level bar, XP pop-ups, rank ceremony
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -120,6 +121,7 @@ async function boot() {
     onPreview: preview, onActivate: activate, onJump: (k) => { hud.setZone(k, { force: true }); jump(k); },
     onTour: (dir) => { if (!openId) (dir > 0 ? nav.next() : nav.prev()); }, // [nav]
   });
+  createProgressHud(); // [achievements]
   box.wire({ nav, hud, goTo: (id) => { const ex = byId.get(id); if (ex) hud.setZone(ex.wing, { force: true }); nav.goTo(id); } }); // [nav] goTo routes via tour stops
   // [nav] keep the Prev/Next control and list in step with the tour
   const syncTour = () => {
