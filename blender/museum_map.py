@@ -11,7 +11,7 @@ import hero
 PI = math.pi
 ROOMS = {
     # name: (cx, cy, w, d, accent, doors)
-    'lobby': (0.0, -2.5, 4.2, 2.6, 'lamp', 'n'),
+    'lobby': (0.0, -2.5, 4.2, 2.6, 'ink_soft', 'n'),
     'wing-1': (-3.1, 0.7, 3.4, 3.6, 'w1', 'e'),
     'wing-3': (3.1, 0.7, 3.4, 3.6, 'w3', 'w'),
     'wing-2': (0.0, 4.3, 4.6, 3.2, 'w2', 's'),
@@ -40,8 +40,10 @@ def side(a, b, h, accent, door):
 
 def room(cx, cy, w, d, accent, doors):
     x0, x1, y0, y1 = cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2
-    box((w, d, 0.06), (cx, cy, 0.27), M('paper_lift'), bevel=0.006)
-    box((w - 0.9, d - 0.9, 0.012), (cx, cy, 0.306), M(accent), bevel=0.004)
+    box((w + WALL_T, d + WALL_T, 0.3), (cx, cy, 0.15), M('paper_deep'), bevel=0.01)
+    box((w, d, 0.01), (cx, cy, 0.3), M('paper_lift'), bevel=0.003)
+    rug = 'paper_deep' if accent == 'ink_soft' else accent
+    box((w - 0.9, d - 0.9, 0.012), (cx, cy, 0.306), M(rug), bevel=0.004)
     side((x0, y1), (x1, y1), 1.1, accent, 'n' in doors)          # back walls tall
     side((x0, y0), (x0, y1), 0.7, accent, 'w' in doors)
     side((x1, y0), (x1, y1), 0.7, accent, 'e' in doors)
@@ -64,8 +66,8 @@ def render(test=False):
     G.world('#CFC9BE', 0.5, diffuse=False)
     G.shadow_catcher(40)
     # base slab and the central hall
-    box((9.9, 10.4, 0.24), (0, 0.9, 0.12), M('paper_deep'), bevel=0.02)
-    box((2.8, 4.0, 0.06), (0, 0.7, 0.27), M('paper_lift'), bevel=0.006)
+    box((2.8, 4.2, 0.3), (0, 0.7, 0.15), M('paper_deep'), bevel=0.01)
+    box((2.8, 4.2, 0.01), (0, 0.7, 0.3), M('paper_lift'), bevel=0.003)
     for name, r in ROOMS.items():
         room(*r)
     z = 0.312
@@ -91,8 +93,8 @@ def render(test=False):
         box((0.9, 0.32, 0.2), (bx, -3.0, z + 0.1), M('ink_soft'), bevel=0.02)
     lo, hi = Vector((-5.0, -4.0, 0)), Vector((5.0, 6.1, 1.5))
     G.studio_lights((0, 0.8, 0.5), scale=4.0)
-    cam = G.camera((0, -30, 25), (0, 0.9, 0.2), ortho=12.4)
-    cam.data.shift_y = -0.01
+    cam = G.camera((0, -30, 19), (0, 0.9, 0.3), ortho=11.6)
+    cam.data.shift_y = 0.04
     out = G.save('img/map/museum.webp', quality=80)
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene
