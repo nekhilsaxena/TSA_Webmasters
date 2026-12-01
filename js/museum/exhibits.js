@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {
   C, at, canvasTexture, signTexture, signMesh, blobShadow,
-  hallToWorld, HALL_W, HALL_LEN,
 } from './scene.js';
+import { SLOTS, ESCAPES, hallToWorld } from './layout.js'; // every position comes from the plan
 import { W1 } from './models/wing1.js';
 import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
@@ -111,55 +111,66 @@ export function buildEscape(n) {
   return { root, obj: u.moving, badge, motion: u.motion, focus: new THREE.Vector3(0, u.focusY, 0.5) };
 }
 
-/** Build all exhibits along the current wing halls. Returns the records navigation and the HUD share. */
+/** Place every station, the Tool Gallery, the Lab and the escape pieces at their layout.js slots.
+ *  Returns the records navigation and the HUD share. */
 export function buildExhibits(scene, museum, halls) {
   const list = [];
+  const world = (n, slot, local) => {
+    const c = Math.cos(slot.ry), s = Math.sin(slot.ry);
+    return hallToWorld(n, slot.x + local.x * c + local.z * s, (slot.y || 0) + local.y, slot.z - local.x * s + local.z * c);
+  };
+  const place = (room, n, slot, phase) => {
+    const st = buildStation(room, n);
+    const root = st.root; root.position.set(slot.x, slot.y || 0, slot.z); root.rotation.y = slot.ry;
+    halls[n].add(root);
+    const sign = signMesh(signTexture(room.id, room.title, n), 1.5, 0.586);
+    sign.position.set(slot.sign.x, slot.sign.y, slot.sign.z); sign.rotation.y = slot.sign.ry;
+    halls[n].add(sign);
+    const action = { type: 'exhibit', id: room.id };
+    root.traverse((o) => { if (o.isMesh) o.userData.action = action; });
+    sign.userData.action = action;
+    const focus = world(n, slot, st.focus);
+    list.push({
+      id: room.id, title: room.title, wing: n, kind: 'room', root, obj: st.obj, badge: st.badge, hover: 0, phase,
+      motion: st.motion, baseY: st.baseY,
+      anchor: slot.anchor,
+      view: { pos: slot.view.pos, target: focus },
+      back: { pos: slot.back.pos, target: focus.clone().setY(focus.y - 0.05) },
+      meshes: [root, sign],
+    });
+  };
   for (const wing of museum.wings) {
     const n = wing.n;
-    const hall = halls[n];
-    wing.rooms.forEach((room, i) => {
-      const side = i % 2 === 0 ? -1 : 1;          // left first, then right
-      const z = -6 - 6 * Math.floor(i / 2);
-      const px = side * (HALL_W - 1.45);
-      const face = side < 0 ? PI / 2 : -PI / 2;    // turn +z front toward the hall center
-      const st = buildStation(room, n);
-      const root = st.root; root.position.set(px, 0, z); root.rotation.y = face;
-      hall.add(root);
-      // Wall sign behind the plinth, raised to clear the larger objects
-      const sign = signMesh(signTexture(room.id, room.title, n), 1.5, 0.586);
-      sign.position.set(side * (HALL_W - 0.015), 2.6, z); sign.rotation.y = face;
-      hall.add(sign);
-      const action = { type: 'exhibit', id: room.id };
-      root.traverse((o) => { if (o.isMesh) o.userData.action = action; });
-      sign.userData.action = action;
-      list.push({
-        id: room.id, title: room.title, wing: n, kind: 'room', root, obj: st.obj, badge: st.badge, hover: 0, phase: i * 1.3,
-        motion: st.motion, baseY: st.baseY,
-        anchor: hallToWorld(n, px, 1.75, z),
-        view: { pos: hallToWorld(n, px - side * 2.4, 1.62, z + 0.35), target: hallToWorld(n, px, 1.36, z) },
-        back: { pos: hallToWorld(n, -side * 0.7, 1.68, z + 3.6), target: hallToWorld(n, px, 1.35, z) },
-        meshes: [root, sign],
-      });
-    });
-    // Escape piece against the far wall
-    const e = wing.escape;
+    wing.rooms.forEach((room, i) => place(room, n, SLOTS[n][i], i * 1.3));
+    if (n === 2 && museum.toolGallery) place(museum.toolGallery, 2, SLOTS[2][6], 0);
+    // Escape piece against its wall
+    const e = wing.escape, slot = ESCAPES[n];
     const es = buildEscape(n);
-    const v = es.root; v.position.set(0, 0, -HALL_LEN + 0.02);
-    hall.add(v);
-    const esign = signMesh(signTexture(e.id, e.title, n), 2.1, 0.82);
-    esign.position.set(0, 3.68, -HALL_LEN + 0.02);
-    hall.add(esign);
+    const v = es.root; v.position.set(slot.root.x, slot.root.y, slot.root.z); v.rotation.y = slot.root.ry;
+    halls[n].add(v);
+    const esign = signMesh(signTexture(e.id, e.title, n), slot.sign.w, slot.sign.h);
+    esign.position.set(slot.sign.x, slot.sign.y, slot.sign.z); esign.rotation.y = slot.sign.ry;
+    halls[n].add(esign);
     const action = { type: 'exhibit', id: e.id };
     v.traverse((o) => { if (o.isMesh) o.userData.action = action; });
     esign.userData.action = action;
+    if (n === 3) {
+      // The judge's gavel: an invisible hit box over it opens III.E and also counts as a secret find
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.42), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.set(0.82, 1.54, 1.12); hit.userData.action = { ...action, secret: 'gavel' };
+      v.add(hit);
+    }
+    const focus = world(n, { ...slot.root, y: slot.root.y }, es.focus);
     list.push({
       id: e.id, title: e.title, wing: n, kind: 'escape', root: v, obj: es.obj, badge: es.badge, hover: 0, phase: 0, motion: es.motion,
-      anchor: hallToWorld(n, 0, 3.1, -HALL_LEN),
-      view: { pos: hallToWorld(n, 0, 1.65, -HALL_LEN + 4.6), target: hallToWorld(n, 0, es.focus.y, -HALL_LEN) },
-      back: { pos: hallToWorld(n, 0, 1.65, -HALL_LEN + 8), target: hallToWorld(n, 0, 1.6, -HALL_LEN) },
+      anchor: slot.anchor,
+      view: { pos: slot.view.pos, target: focus },
+      back: { pos: slot.back.pos, target: slot.back.target },
       meshes: [v, esign],
     });
   }
+  // The Lab upstairs
+  (museum.lab?.stations || []).forEach((room, i) => { if (SLOTS[4][i]) place(room, 4, SLOTS[4][i], i * 1.1); });
   return list;
 }
 
