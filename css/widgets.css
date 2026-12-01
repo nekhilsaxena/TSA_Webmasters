@@ -28,7 +28,7 @@
   overflow-wrap: anywhere;
 }
 .sliders-sentence__word {
-  color: var(--wing);
+  color: var(--wing-text);
   text-decoration: underline 2px var(--wing);
   text-underline-offset: 0.18em;
 }
@@ -66,7 +66,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   font-weight: 800;
   font-size: var(--t-lg);
   font-variant-numeric: tabular-nums;
-  color: var(--wing);
+  color: var(--wing-text);
   min-width: 3ch;
   text-align: right;
 }
@@ -319,7 +319,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sorter-target--pile { width: auto; min-height: 2.25rem; background: transparent; color: var(--ink); border: 1.5px solid var(--rule-strong); font-weight: 600; font-size: var(--t-sm); }
 .sorter:not([data-holding]) .sorter-target--pile { display: none; }
 .sorter[data-holding] .sorter-bin { border-color: var(--wing); cursor: pointer; }
-.sorter-bin[data-over], .sorter-pile[data-over] { border-style: solid; border-color: var(--ink); background: rgba(18, 18, 18, 0.05); }
+.sorter-bin[data-over], .sorter-pile[data-over] { border-style: solid; border-color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .sorter[data-checked] .sorter-bin { border-style: solid; border-color: var(--rule); }
 
 /* Check and results */
@@ -357,7 +357,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   margin: 0;
   padding: var(--s-6) var(--s-5);
   list-style: none;
-  background: rgba(18, 18, 18, 0.05);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   border-radius: 16px;
 }
 .casefile-desk > .casefile-item {
@@ -399,7 +399,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 }
 
 /* Quote: a clipped pull quote */
-.casefile-item--quote .casefile-quote-mark { font-family: var(--font-wall); font-size: 3.5rem; line-height: 0.6; height: 1.4rem; color: var(--wing); }
+.casefile-item--quote .casefile-quote-mark { font-family: var(--font-wall); font-size: 3.5rem; line-height: 0.6; height: 1.4rem; color: var(--wing-text); }
 .casefile-item--quote .casefile-body { font-style: italic; font-size: var(--t-md); line-height: 1.4; }
 .casefile-item--quote .casefile-title { font-size: var(--t-sm); }
 
@@ -546,7 +546,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .story-trail__item::before { content: counter(story); color: var(--ink-faint); font-weight: 600; font-variant-numeric: tabular-nums; }
 .story-trail__speaker { font-weight: 600; color: var(--ink-soft); }
 .story-trail__choice { grid-column: 3; font-family: var(--font-wall); color: var(--ink); }
-.story-trail__you { font-family: var(--font-sign); font-weight: 600; color: var(--wing); }
+.story-trail__you { font-family: var(--font-sign); font-weight: 600; color: var(--wing-text); }
 
 .story-scene, .story-ending {
   display: grid;
@@ -564,7 +564,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   font-weight: 700;
   font-size: var(--t-sm);
   line-height: 1.3;
-  color: var(--wing);
+  color: var(--wing-text);
   border-top: 2px solid var(--wing);
   padding-block-start: var(--s-2);
 }
@@ -586,7 +586,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   border-radius: 12px;
   transition: border-color 120ms, background 120ms;
 }
-.story-choice:hover { border-color: var(--ink); background: rgba(18, 18, 18, 0.04); }
+.story-choice:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .story-choice__key {
   display: grid; place-items: center;
   width: 1.75rem; height: 1.75rem;
@@ -667,35 +667,67 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .builder-example__head { font-weight: 600; font-size: var(--t-sm); color: var(--ink-soft); }
 .builder-example__text { margin: var(--s-2) 0 0; font-family: var(--font-wall); font-size: var(--t-base); line-height: 1.6; white-space: pre-line; }
 
-/* ---------- Modern museum identity: shared type for every widget ---------- */
-/* Heavy signage type for task lines, scores and titles; white cards on the glass. */
+/* ---------- Palace identity: shared finish for every widget ---------- */
+/* Inside the walnut case the tokens are already ivory-on-walnut (css/panel.css).
+   Here: Caslon for what is read, Cinzel for scores and titles, brass edges instead of soft cards. */
 .sliders-task, .sorter-task, .casefile-task, .builder-task {
+  font-style: italic;
+  font-weight: 400;
+}
+.sliders-task, .sorter-task, .casefile-task { border-left: 1px solid var(--gold); padding-left: var(--s-4); box-shadow: -4px 0 0 -2px transparent, -5px 0 0 -2px var(--gold-line); }
+.sliders-sentence {
+  border: 1px solid var(--gold-line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--paper) 70%, transparent), inset 0 0 0 4px var(--rule);
+}
+.sliders-sentence__text { font-weight: 400; letter-spacing: 0; }
+.sliders-bar__word, .sliders-pick__word { font-weight: 400; }
+.sliders-bar__track { border-radius: 1px; box-shadow: inset 0 0 0 1px var(--rule); }
+.sliders-bar[data-picked] .sliders-bar__fill { background: var(--lamp); }
+.sliders-knob__range::-webkit-slider-thumb { background: linear-gradient(180deg, #E4CA88, var(--gold) 55%, #A4823A); border-color: var(--walnut-deep); box-shadow: 0 0 0 1px var(--gold), var(--shadow-lift); }
+.sliders-knob__range::-moz-range-thumb { background: var(--gold); border-color: var(--walnut-deep); box-shadow: 0 0 0 1px var(--gold); }
+.sliders-knob__value, .sliders-total__num { font-family: var(--font-carve); font-weight: 700; }
+.sliders-stage__title, .story-ending__title, .sorter-score, .casefile-score {
+  font-family: var(--font-carve);
   font-weight: 600;
-  letter-spacing: -0.005em;
+  letter-spacing: 0.04em;
 }
-.sliders-task, .sorter-task, .casefile-task { border-left-width: 4px; }
-.sliders-sentence { border: 1px solid var(--rule); box-shadow: none; }
-.sliders-sentence__text { font-weight: 600; letter-spacing: -0.015em; }
-.sliders-bar__word, .sliders-pick__word { font-weight: 600; }
-.sliders-bar__track { border-radius: 6px; }
-.sliders-stage__title, .story-ending__title, .sorter-score, .casefile-score, .sliders-total__num {
-  font-weight: 900;
-  letter-spacing: -0.02em;
+.sliders-goal { border-radius: 2px; border: 1px solid var(--gold-line); border-left: 4px solid var(--wing); }
+.sliders-neuron__cell { border-color: var(--gold); }
+.sliders-neuron__verdict strong { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.03em; }
+.sliders-input { border-color: var(--rule-strong); border-radius: 2px; }
+.sliders-input__box { border-color: var(--gold); }
+.sorter-pile { border: 1px solid var(--gold-line); border-radius: 2px; }
+.sorter-card {
+  font-weight: 400;
+  border: 1px solid var(--gold-line);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 225, 160, 0.1), 0 2px 0 rgba(0, 0, 0, 0.25), 0 8px 14px -10px rgba(0, 0, 0, 0.6);
 }
-.sliders-goal { border-radius: 0 12px 12px 0; border: 1px solid var(--rule); border-left: 4px solid var(--wing); }
-.sorter-pile { border: 1px solid var(--rule); }
-.sorter-card { font-weight: 600; border-color: var(--rule); box-shadow: 0 1px 0 var(--rule), 0 6px 14px -10px rgba(18, 18, 18, 0.45); }
-.sorter-bin { border-radius: 14px; }
-.sorter-target { font-weight: 800; }
-.casefile-item { border-radius: 10px; }
-.casefile-item--quote .casefile-body { font-weight: 500; }
-.casefile-flag { font-weight: 700; }
-.casefile-stamp { font-weight: 900; }
-.story-text { font-weight: 500; }
-.story-choice { background: var(--paper-lift); border: 2px solid var(--rule); border-radius: 12px; font-weight: 600; min-height: 3.25rem; align-items: center; }
-.story-choice:hover { border-color: var(--wing); background: var(--paper-lift); }
-.story-choice__key { border-radius: 8px; border-color: var(--wing); color: var(--wing); font-weight: 900; }
-.story-speaker { font-weight: 800; }
-.builder-field textarea, .builder-field input, .builder-field select { border-radius: 10px; }
-.builder-example { border-radius: 0 12px 12px 0; border: 1px solid var(--rule); border-left: 3px solid var(--wing); }
-.builder-example__text { font-weight: 500; }
+.sorter-card:hover { border-color: var(--gold); }
+.sorter-bin { border-radius: 2px; border: 1px dashed var(--rule-strong); }
+.sorter-target { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.04em; border-radius: 1px; box-shadow: inset 0 0 0 1px var(--gold); }
+.casefile-desk { border-radius: 2px; box-shadow: inset 0 0 0 1px var(--gold-line); }
+.casefile-item { border-radius: 2px; box-shadow: 0 0 0 1px var(--rule), var(--shadow-lift); }
+.casefile-item--quote .casefile-body { font-weight: 400; }
+.casefile-title { font-family: var(--font-sign); font-weight: 600; }
+.casefile-flag { font-weight: 600; border-radius: 2px; border-color: var(--gold-line); }
+.casefile-stamp { font-family: var(--font-carve); font-weight: 700; border-radius: 2px; color: var(--walnut-deep); }
+.casefile-dialog { border: 1px solid var(--gold); border-radius: 3px; box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--gold-line), var(--shadow-lift); }
+.story-text { font-weight: 400; }
+.story-choice {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper-lift) 85%, white 4%), var(--paper-lift));
+  border: 1px solid var(--gold-line);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--rule);
+  font-weight: 400;
+  min-height: 3.25rem;
+  align-items: center;
+}
+.story-choice:hover { border-color: var(--gold); background: var(--paper-lift); }
+.story-choice__key { border-radius: 50%; border: 1px solid var(--gold); color: var(--gold-bright, var(--gold)); font-family: var(--font-carve); font-weight: 700; }
+.story-speaker { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.05em; border-top: 1px solid var(--gold); }
+.builder-field textarea, .builder-field input, .builder-field select { border-radius: 2px; background: color-mix(in srgb, var(--paper) 70%, transparent); border-color: var(--rule-strong); }
+.builder-example { border-radius: 2px; border: 1px solid var(--gold-line); border-left: 3px solid var(--wing); }
+.builder-example__text { font-weight: 400; font-style: italic; }

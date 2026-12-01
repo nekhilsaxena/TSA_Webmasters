@@ -98,3 +98,30 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
   .pp-cardrow__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
   .pp-tickets { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Palace finish ---------- */
+/* Rank: a marble tablet in a gilt frame, the rank cut in Cinzel */
+.pp-rank { background: var(--veins), var(--paper-lift); border-radius: var(--r-paper); box-shadow: var(--frame-gilt), var(--shadow-plinth); padding: var(--s-5) var(--s-6); }
+.pp-rank__name { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; line-height: 1; text-shadow: 0 1px 0 rgba(255, 250, 240, 0.8); }
+.pp-rank__xp { font-family: var(--font-sign); font-weight: 600; color: var(--gold-ink); }
+.pp-rank__bar { height: 5px; border-radius: 0; background: var(--paper-deep); box-shadow: inset 0 0 0 1px var(--rule); }
+.pp-rank__bar span { background: linear-gradient(90deg, #A4823A, var(--lamp), #E4CA88); }
+.pp-rank__ladder { border-top: 3px double var(--gold-line); font-family: var(--font-carve); letter-spacing: 0.03em; }
+.pp-rank__ladder li[aria-current] { box-shadow: inset 0 -1px 0 var(--gold-ink); color: var(--gold-ink); }
+/* Admission tickets: a jewel band, an engraved count, a perforated stub */
+.pp-ticket .ticket__main, .pp-ticket__stub { border-top: 0; }
+.pp-ticket { background: linear-gradient(180deg, var(--wing) 0 8px, transparent 8px), repeating-linear-gradient(135deg, transparent 0 5px, rgba(110, 80, 22, 0.035) 5px 6px), radial-gradient(ellipse at 30% 20%, #F6F1E6, var(--paper-lift) 70%); }
+.pp-ticket .ticket__main { padding-top: var(--s-6); }
+.pp-ticket__wing { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; color: var(--wing-text); }
+.pp-ticket__count { font-family: var(--font-wall); font-weight: 700; font-size: var(--t-lg); letter-spacing: 0; }
+.pp-ticket__stub { padding: var(--s-6) calc(var(--s-2) + 10px) var(--s-4) var(--s-2); }
+.pp-ticket__stub a { display: block; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
+.pp-ticket__latch { font-family: var(--font-sign); font-weight: 600; font-size: var(--t-xs); }
+.pp-ticket__stub a { font-size: var(--t-xs); font-style: italic; }
+/* Card wall: gilt-edged plates on a walnut rail */
+.pp-cardrow__label { border-top: 1px solid var(--wing); box-shadow: 0 -4px 0 -3px var(--gold); font-family: var(--font-carve); letter-spacing: 0.05em; color: var(--wing-text); }
+.pp-card__title { font-size: 0.8125rem; letter-spacing: 0.02em; }
+.pp-card__num { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.03em; }
+.pp-card[data-earned="no"] .gcard__face--back { box-shadow: inset 0 0 0 4px var(--walnut-deep), inset 0 0 0 5px var(--gold-line), var(--shadow-lift); opacity: 0.85; }
+a.pp-card:hover .gcard__face--front { box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--gold), 0 0 0 2px var(--gold), var(--shadow-lift); }
+.pp-notes__text { font-weight: 400; font-style: italic; }
