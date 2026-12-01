@@ -1,0 +1,69 @@
+{
+  "id": "L.4",
+  "wing": 4,
+  "title": "One neuron, learning",
+  "hook": "How does a model fix its own mistakes?",
+  "predict": {
+    "q": "A neuron draws a line to split two colors and gets some points wrong. How does it get better?",
+    "options": [
+      "A person drags the line into place",
+      "It nudges its weights a little in the direction that shrinks its mistakes, again and again",
+      "It memorizes where every point is",
+      "It tries a random new line each time"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "This neuron has two weights and a bias. Together they draw a line: purple on one side, gold on the other.",
+    "The loss measures how wrong it is. Each training step works out which way to nudge each number to make the loss smaller, then takes a small step that way. That is <strong>gradient descent</strong>.",
+    "The learning rate is the size of each step. Too small and it crawls. Too big and it jumps right past the answer."
+  ],
+  "widget": {
+    "type": "perceptron",
+    "config": {
+      "station": "L.4",
+      "task": "Train the neuron until the line splits the colors. Then try a huge learning rate, and the opposite-corners puzzle.",
+      "preset": "easy",
+      "rate": 1,
+      "layersText": [
+        "Purple sits in two opposite corners. Every straight line leaves some points on the wrong side, so a single neuron can never get them all. In 1969, Marvin Minsky and Seymour Papert pointed out this limit of one-layer networks.",
+        "Networks fix it by stacking neurons in layers. Two neurons can each draw a line, and a third neuron combines them, so together they can fence off opposite corners. Stack more layers and the boundary can bend into almost any shape. That is the deep in deep learning."
+      ]
+    }
+  },
+  "check": {
+    "q": "The loss keeps jumping up and down instead of going down. What should you change?",
+    "options": [
+      "Raise the learning rate even more",
+      "Lower the learning rate, so each step is smaller",
+      "Add more points of one color",
+      "Nothing. Bouncing means training is finished"
+    ],
+    "answer": 1,
+    "why": "A learning rate that is too big makes each step overshoot the best weights, so the loss bounces. Smaller steps settle down. Picking a good learning rate is a real part of training any model."
+  },
+  "card": {
+    "title": "Gradient descent",
+    "back": "Measure the mistake, nudge every weight a little in the direction that shrinks it, repeat. Every neural network learns this way."
+  },
+  "sources": [
+    {
+      "title": "The perceptron: a probabilistic model for information storage and organization in the brain",
+      "publisher": "F. Rosenblatt, Psychological Review",
+      "url": "https://doi.org/10.1037/h0042519",
+      "year": 1958
+    },
+    {
+      "title": "Gradient descent, how neural networks learn",
+      "publisher": "3Blue1Brown",
+      "url": "https://www.3blue1brown.com/lessons/gradient-descent",
+      "year": 2017
+    },
+    {
+      "title": "Logistic regression",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/logistic-regression",
+      "year": 2024
+    }
+  ]
+}
