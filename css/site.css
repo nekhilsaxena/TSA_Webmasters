@@ -491,9 +491,24 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .gcard__art {
   flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.55rem 0.6rem;
   border-radius: 3px;
-  background: var(--wing) center / cover no-repeat;
+  background-color: var(--wing);
+  color: var(--wing-ink);
   min-height: 0;
+  overflow: hidden;
+}
+/* Each wing gets its own pattern: a node grid (how it works), notebook ruling (learning), hatching (living with it) */
+.gcard__art[data-wing="1"] { background-image: radial-gradient(circle, rgba(255, 255, 255, 0.38) 1.5px, transparent 2px); background-size: 13px 13px; }
+.gcard__art[data-wing="2"] { background-image: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(255, 255, 255, 0.3) 12px 13px); }
+.gcard__art[data-wing="3"] { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(255, 255, 255, 0.24) 8px 9px); }
+.gcard__glyph {
+  font-weight: 900;
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.4rem);
+  letter-spacing: -0.045em;
+  line-height: 0.85;
 }
 .gcard__title { font-family: var(--font-sign); font-size: var(--t-md); font-weight: 900; letter-spacing: -0.025em; line-height: 1.05; }
 .gcard__text { font-size: var(--t-sm); color: var(--ink-soft); line-height: 1.45; }
