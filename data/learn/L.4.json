@@ -1,0 +1,278 @@
+{
+  "id": "L.4",
+  "article": {
+    "title": "How one neuron learns from its mistakes",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "A neuron draws a line",
+        "body": [
+          "This neuron looks at a point's position, x and y. It multiplies each by a weight, adds them up and adds one more number called the bias.",
+          "If the total is above zero, it says purple. If not, gold. Every point where the total is exactly zero falls on a straight line, so the weight and bias numbers decide where that line sits and which way it tilts.",
+          "Learning means finding numbers that put the line in the right place. At this station, you place the points, and the neuron has to move its own line to fit them."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "A point's x and y",
+            "Multiply by the weights",
+            "Add the bias",
+            "Above zero means purple"
+          ]
+        }
+      },
+      {
+        "heading": "Measuring the mistake",
+        "body": [
+          "The neuron doesn't just pick a color. It gives each point a chance of being purple, from 0 to 1.",
+          "The loss turns those chances into one score for how wrong it is. Being confident and wrong costs a lot. Being unsure costs a little. A loss of 0 means every point is right and the neuron is sure of each one."
+        ]
+      },
+      {
+        "heading": "Downhill, one step at a time",
+        "body": [
+          "Picture the loss as hilly ground, and you're standing on it in thick fog. You can't see the lowest valley, but you can feel which way the ground slopes under your feet.",
+          "So you take a small step downhill, feel the slope again and take another. That's gradient descent. The gradient is the slope, worked out for every weight and the bias at once."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Measure the loss",
+            "Work out which way each number should move",
+            "Take a small step that way",
+            "Repeat until the loss stops dropping"
+          ]
+        }
+      },
+      {
+        "heading": "Choosing the step size",
+        "body": [
+          "The learning rate sets how big each step is. It's one of the most important choices in training any model.",
+          "Too small, and the neuron crawls toward the answer. Too big, and each step jumps right over the valley, so the loss bounces up and down instead of settling."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Learning rate too small",
+            "points": [
+              "Tiny, careful steps",
+              "Loss drops very slowly",
+              "Needs many more steps"
+            ]
+          },
+          "right": {
+            "title": "Learning rate too big",
+            "points": [
+              "Huge, wild steps",
+              "Jumps past the bottom",
+              "Loss bounces up and down"
+            ]
+          }
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "weight",
+        "def": "A number that sets how much one input counts toward the neuron's total."
+      },
+      {
+        "term": "bias",
+        "def": "An extra number added to the total. It slides the neuron's line without tilting it."
+      },
+      {
+        "term": "loss",
+        "def": "One score for how wrong the model is on its training examples. Training tries to make it smaller."
+      },
+      {
+        "term": "gradient descent",
+        "def": "Training by stepping each number a little in the direction that makes the loss go down, again and again."
+      },
+      {
+        "term": "learning rate",
+        "def": "How big each gradient descent step is."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "How the neuron finds downhill",
+        "body": [
+          "For each point, the neuron compares its chance of purple with the truth, 1 for purple and 0 for gold. The difference is its error on that point.",
+          "Multiply that error by the point's x, average over all the points, and you get the slope for the first weight. Use y for the second weight, and the error alone for the bias. Each step subtracts a little of each slope, scaled by the learning rate. That's all the training button does, many times a second."
+        ]
+      },
+      {
+        "heading": "Same idea, billions of times",
+        "body": [
+          "Frank Rosenblatt described a neuron like this one, the perceptron, in 1958. A single neuron can only draw a straight line, which is why the opposite-corners puzzle beats it. Stacking neurons in layers lets the boundary bend.",
+          "Big networks have billions of weights instead of three. A method called backpropagation works out the slope for every one of them, and training still takes small steps downhill, just like this one neuron."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "IHZwWFHWa-w",
+    "title": "Gradient descent, how neural networks learn | Deep Learning Chapter 2",
+    "channel": "3Blue1Brown",
+    "start": 181,
+    "end": 781,
+    "minutes": 10,
+    "watchFor": [
+      "How the cost is worked out for one training example",
+      "The picture of a ball rolling downhill to find a low point",
+      "Why steps should shrink as the slope flattens out"
+    ],
+    "summary": "Grant Sanderson shows how a network that reads handwritten digits learns. A cost function adds up how far the network's outputs are from the right answers, averaged over thousands of training examples. Learning means finding weights and biases that make that cost small: work out the slope, called the gradient, and step downhill again and again. The negative gradient tells each of the network's roughly 13,000 weights and biases which way to move and how much it matters."
+  },
+  "comic": {
+    "title": "The cookie experiment",
+    "panels": [
+      {
+        "scene": "kitchen",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "worried",
+            "side": "left"
+          },
+          {
+            "who": "parent",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "At 300 degrees they were pale and gooey. At 400 they burned."
+          },
+          {
+            "who": "parent",
+            "text": "Your jumps are huge. Try smaller steps."
+          }
+        ],
+        "caption": "Maya is baking cookies for the class bake sale."
+      },
+      {
+        "scene": "kitchen",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "parent",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "400 burned, so go down a little. Let's try 375."
+          },
+          {
+            "who": "parent",
+            "text": "Still a bit dark. Which way next?"
+          }
+        ]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "parent",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Down again, but a smaller step. 360. Golden."
+          },
+          {
+            "who": "parent",
+            "text": "You used each mistake to pick the direction."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "That's gradient descent. Measure the mistake, then step the way that shrinks it."
+          },
+          {
+            "who": "teacher",
+            "text": "And the step size is the learning rate. Too big, and you bounce."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "So a neural network basically bakes cookies?"
+          },
+          {
+            "who": "maya",
+            "text": "It nudges billions of numbers instead of one oven dial. Same idea."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Gradient descent, how neural networks learn",
+      "publisher": "3Blue1Brown",
+      "url": "https://www.3blue1brown.com/lessons/gradient-descent",
+      "year": 2017
+    },
+    {
+      "title": "Linear regression: Gradient descent",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+      "year": 2024
+    },
+    {
+      "title": "The perceptron: a probabilistic model for information storage and organization in the brain",
+      "publisher": "F. Rosenblatt, Psychological Review",
+      "url": "https://doi.org/10.1037/h0042519",
+      "year": 1958
+    }
+  ]
+}

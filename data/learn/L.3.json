@@ -1,0 +1,290 @@
+{
+  "id": "L.3",
+  "article": {
+    "title": "A writer made of counts",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Counting what comes next",
+        "body": [
+          "The Ghostwriter is a tiny language model: a program that predicts the next word.",
+          "It learns in one pass. It reads your text and, for every word, counts which word came right after it. In the sample school announcements, the word \"the\" appears 16 times. Four of those times it's followed by \"library\", so \"library\" gets a 25% chance after \"the\".",
+          "That table of counts is the whole model. There are no rules about grammar and no idea what a library is."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "What follows \"the\" in the sample school announcements",
+          "bars": [
+            {
+              "label": "library",
+              "value": 0.25
+            },
+            {
+              "label": "robotics",
+              "value": 0.125
+            },
+            {
+              "label": "cafeteria",
+              "value": 0.125
+            },
+            {
+              "label": "field",
+              "value": 0.125
+            },
+            {
+              "label": "six other words",
+              "value": 0.375
+            }
+          ]
+        }
+      },
+      {
+        "heading": "Writing one word at a time",
+        "body": [
+          "To write, the model looks at the last word, checks its table and picks a next word, using the counts as chances. Then it does the same thing again with the word it just picked.",
+          "The temperature knob changes how it picks. Low temperature almost always takes the most common word. High temperature gives rare words a better shot, which is more surprising and more likely to go off track."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Look at the last word",
+            "Find what followed it in the training text",
+            "Pick one, using the counts as chances",
+            "Add it to the story and repeat"
+          ]
+        }
+      },
+      {
+        "heading": "Look back more, copy more",
+        "body": [
+          "The words the model looks back at are its context. Looking back two words instead of one makes the writing smoother, but there's a catch.",
+          "In a short text, most two-word pairs appear only once, so there's only one possible next word. The model starts copying long runs of the original. More training text would give it choices again."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Look back 1 word",
+            "points": [
+              "Many choices after each word",
+              "Mixes the text in new ways",
+              "Often wanders off topic"
+            ]
+          },
+          "right": {
+            "title": "Look back 2 words",
+            "points": [
+              "Few choices after each pair",
+              "Copies long runs of the original",
+              "Smoother, but less new"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "From counting to chatbots",
+        "body": [
+          "A chatbot is a large language model. It still writes one word at a time, but instead of a table it uses a neural network that can look back thousands of words, trained on trillions of words of text.",
+          "Same basic job, very different scale. However smart a chatbot sounds, it is still picking one likely word after another."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "term": "language model",
+        "def": "A program that predicts which word is likely to come next, given the words before it."
+      },
+      {
+        "term": "temperature",
+        "def": "A setting for how adventurous the model's word choices are. Low picks the most likely word, high takes more chances."
+      },
+      {
+        "term": "context",
+        "def": "The words a model looks back at when it picks the next word."
+      },
+      {
+        "term": "n-gram",
+        "def": "A run of n words in a row. Counting n-grams is the oldest way to build a language model."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Shannon's book trick",
+        "body": [
+          "In 1948, Claude Shannon, the founder of information theory, built a model like this one by hand. He opened a book at random, wrote down a word, then flipped to another page until he found that word again and wrote down whatever came after it.",
+          "His results read like almost-English, with short stretches that make sense and long ones that don't. That's what you'll see at this station too. Shannon was showing that a few counts can capture a surprising amount of language."
+        ]
+      },
+      {
+        "heading": "Why not look back fifty words",
+        "body": [
+          "With counting, a longer look-back quickly runs out of examples. Almost every run of fifty words has appeared only once, if ever, so an n-gram model would either copy or get stuck.",
+          "Neural networks solve this by turning words into lists of numbers, so similar contexts share what they learned. A model that has seen \"the library opens at\" can make a good guess about \"the gym opens at\" without ever seeing it."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "LPZh9BOjkQs",
+    "title": "Large Language Models explained briefly",
+    "channel": "3Blue1Brown",
+    "start": 0,
+    "end": 0,
+    "minutes": 8,
+    "watchFor": [
+      "Why the same prompt can give a different answer each time",
+      "How long one person would need to read the text GPT-3 was trained on",
+      "What attention lets each word do"
+    ],
+    "summary": "Grant Sanderson explains that a large language model is a function that gives a probability to every possible next word, and a chatbot writes by repeatedly picking a word from those chances, so the same prompt can give different answers. The model learns by tuning hundreds of billions of numbers called parameters during pretraining on enormous amounts of text, then gets more training from people who flag unhelpful answers. Transformers read all the words at once and use attention, which lets each word's numbers change based on the words around it."
+  },
+  "comic": {
+    "title": "Auto-reply",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "I trained a next-word model on all my texts. Now it can answer Mom for me."
+          },
+          {
+            "who": "maya",
+            "text": "What could possibly go wrong."
+          }
+        ]
+      },
+      {
+        "scene": "phone",
+        "cast": [
+          {
+            "who": "parent",
+            "mood": "confused",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "parent",
+            "text": "I asked if you finished your homework. It said 'yeah lol on my way pizza.'"
+          },
+          {
+            "who": "leo",
+            "text": "That's not what I meant to say."
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "It only uses words I've typed. Why is it so random?"
+          },
+          {
+            "who": "maya",
+            "text": "It only looks at the last word. After 'my', you usually type 'way'."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Look back two words and it copies more. Feed it more text and it gets choices back."
+          },
+          {
+            "who": "leo",
+            "text": "So chatbots do this with way more text and a neural network?"
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Still next-word guessing. Just with a lot more practice."
+          },
+          {
+            "who": "maya",
+            "text": "Also, maybe answer your mom yourself."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "A Mathematical Theory of Communication",
+      "publisher": "C. E. Shannon, Bell System Technical Journal",
+      "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf",
+      "year": 1948
+    },
+    {
+      "title": "Speech and Language Processing, chapter 3: N-gram language models",
+      "publisher": "Jurafsky and Martin, Stanford University",
+      "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf",
+      "year": 2025
+    },
+    {
+      "title": "Large Language Models explained briefly",
+      "publisher": "3Blue1Brown",
+      "url": "https://www.3blue1brown.com/lessons/mini-llm",
+      "year": 2024
+    }
+  ]
+}
