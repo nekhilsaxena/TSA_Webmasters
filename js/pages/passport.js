@@ -1,6 +1,7 @@
 // Passport: wing tickets, rank, card collection, notebook, certificate, save codes, start over.
 import { h, getJSON, toast, observeReveals } from '../shell.js';
 import * as P from '../progress.js';
+import * as A from '../achievements.js';
 
 const main = document.getElementById('main');
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -18,6 +19,7 @@ async function init() {
   museum = await getJSON('data/museum.json');
   render();
   P.onChange(render);
+  A.onChange(render);
   // Fill earned cards with their real titles once the room files arrive
   const earned = P.cards();
   const results = await Promise.allSettled(earned.map((id) => getJSON(`data/rooms/${id}.json`)));
@@ -37,6 +39,7 @@ function render() {
       h('h2', { class: 'subhead', id: 'pp-cards' }, 'Card collection'),
       h('p', { class: 'pp-sub' }, `${P.cards().length} of 21 cards. Finish a room to turn its card over.`),
       h('div', { class: 'pp-wall' }, museum.wings.map(cardRow))),
+    plaquesCase(),
     h('section', { class: 'wrap pp-section pp-split' }, notebook(), desk()));
   if (keep) document.getElementById(keep)?.focus();
   observeReveals(main);
@@ -115,6 +118,21 @@ function card(r) {
           h('span', { class: 'gcard__glyph' }, r.id)),
         h('p', { class: 'gcard__id' }, r.id),
         h('p', { class: 'gcard__title pp-card__title' }, title))));
+}
+
+/* ---------- Plaques: a compact medal case ---------- */
+
+function plaquesCase() {
+  const c = A.counts();
+  const earned = A.list().filter((s) => s.earned).sort((a, b) => b.shown - a.shown).slice(0, 12);
+  return h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-plaques' },
+    h('h2', { class: 'subhead', id: 'pp-plaques' }, 'Plaques'),
+    h('p', { class: 'pp-sub' }, `${c.earned} of ${c.total} plaques earned, ${c.secrets} of ${c.secretTotal} secrets found. Turn them in 3D, engrave your name and fit upgrades in the Plaque Hall.`),
+    earned.length
+      ? h('ul', { class: 'ach-case', role: 'list' }, earned.map((s) => h('li', {},
+        h('a', { href: `plaques.html#${s.id}`, 'aria-label': `${s.def.title}, ${A.TIERS[s.shown]}` }, A.miniPlaque(s, { size: 'md' }), h('span', {}, s.def.title)))))
+      : h('div', { class: 'ach-case' }, h('p', { class: 'ach-case__empty' }, 'The case is empty. Make your first prediction in any room to cast a bronze plaque.')),
+    h('div', { class: 'btn-row', style: { marginTop: 'var(--s-4)' } }, h('a', { class: 'btn btn--ghost btn--small', href: 'plaques.html' }, 'Open the Plaque Hall')));
 }
 
 /* ---------- Notebook ---------- */

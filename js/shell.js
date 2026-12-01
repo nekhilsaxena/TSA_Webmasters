@@ -1,6 +1,7 @@
 // Shared page shell: header, footer, Calm Mode, Read Aloud, fade-up observer, small helpers.
 import * as Settings from './settings.js'; // first, so fonts, size and contrast apply before anything draws
 import './progress.js'; // reads ?key=curator on every page
+import './achievements.js'; // plaques, secret badges and the unlock banner on every page
 
 Settings.apply();
 Settings.redirectIfNo3D();

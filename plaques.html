@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plaque Hall · Glassbox</title>
+  <meta name="description" content="Your Glassbox plaques: engraved achievements you can turn in 3D, sign with your name and upgrade from bronze to marble and gold.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:ital,wght@0,300..900;1,400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/achievements.css">
+  <link rel="stylesheet" href="css/pages/plaques.css">
+  <script type="importmap">
+    {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="js/shell.js"></script>
+</head>
+<body data-page="plaques">
+  <header data-shell></header>
+  <main id="main">
+    <section class="wrap ph-top">
+      <div class="ph-intro" data-read>
+        <h1 class="headline">The Plaque Hall</h1>
+        <p class="lede">Every plaque here is cast when you learn something new. Do more of the same thing to upgrade it from bronze to silver, gold, and finally marble with a gold inlay.</p>
+      </div>
+      <form class="ph-name" id="ph-name-form">
+        <label class="field">
+          <span>Name engraved on your plaques</span>
+          <input class="input" id="ph-name" name="visitor-name" maxlength="28" autocomplete="nickname" placeholder="Your first name or a nickname">
+        </label>
+        <p class="small">Stays in this browser. Use a nickname if you share this computer.</p>
+      </form>
+    </section>
+    <div class="ph-wall" id="ph-wall" aria-live="polite">
+      <p class="wrap small">Hanging the plaques…</p>
+    </div>
+  </main>
+
+  <dialog class="ph-dialog" id="ph-dialog" aria-labelledby="ph-d-title">
+    <div class="ph-dialog__stage">
+      <canvas class="ph-dialog__canvas" id="ph-canvas" tabindex="0" aria-label="The plaque in 3D. Drag to turn it, scroll or pinch to zoom, arrow keys to pan."></canvas>
+      <div class="ph-dialog__flat" id="ph-flat" hidden></div>
+      <div class="ph-dialog__controls" role="group" aria-label="View controls">
+        <button type="button" class="ph-ctl" data-view="left" aria-label="Turn left">Turn left</button>
+        <button type="button" class="ph-ctl" data-view="right" aria-label="Turn right">Turn right</button>
+        <button type="button" class="ph-ctl" data-view="in" aria-label="Zoom in">Zoom in</button>
+        <button type="button" class="ph-ctl" data-view="out" aria-label="Zoom out">Zoom out</button>
+        <button type="button" class="ph-ctl" data-view="reset">Reset view</button>
+      </div>
+      <p class="ph-dialog__ribbon" id="ph-ribbon" hidden>Preview</p>
+    </div>
+    <div class="ph-dialog__side">
+      <button type="button" class="ph-dialog__close" id="ph-close" aria-label="Close the plaque">Close</button>
+      <p class="ph-dialog__tier" id="ph-d-tier"></p>
+      <h2 class="ph-dialog__title" id="ph-d-title"></h2>
+      <p class="ph-dialog__what" id="ph-d-what"></p>
+      <label class="field ph-engrave">
+        <span>Engrave your name</span>
+        <input class="input" id="ph-d-name" maxlength="28" autocomplete="nickname" placeholder="Type to engrave">
+      </label>
+      <section class="ph-path" aria-labelledby="ph-path-h">
+        <h3 class="ph-path__h" id="ph-path-h">Upgrade path</h3>
+        <ol class="ph-path__list" id="ph-path"></ol>
+        <p class="ph-path__next" id="ph-next"></p>
+        <button type="button" class="btn btn--small ph-fit" id="ph-fit" hidden></button>
+      </section>
+    </div>
+  </dialog>
+
+  <footer data-shell></footer>
+  <script type="module" src="js/pages/plaques.js"></script>
+</body>
+</html>
