@@ -3,7 +3,6 @@
   "wing": 2,
   "type": "escape",
   "title": "The Library After Hours",
-  "render": "img/rooms/II.E.webp",
   "hook": "The reading room is locked. Study your way out.",
   "wallText": [
     "The doors are locked, and the night librarian bot only opens the reading room for real studiers.",
@@ -19,16 +18,52 @@
         "config": {
           "task": "Shelve each request by whether it helps you learn or does the work for you.",
           "bins": [
-            { "id": "learn", "label": "Helps me learn" },
-            { "id": "does", "label": "Does it for me" }
+            {
+              "id": "learn",
+              "label": "Helps me learn"
+            },
+            {
+              "id": "does",
+              "label": "Does it for me"
+            }
           ],
           "cards": [
-            { "id": "c1", "text": "\"Give me a hint for the first step, but don't solve it.\"", "bin": "learn", "why": "A hint keeps the thinking with you." },
-            { "id": "c2", "text": "\"Write my book report on Hatchet.\"", "bin": "does", "why": "The report is the assignment. If the AI writes it, you skip the learning." },
-            { "id": "c3", "text": "\"Quiz me on chapter 3, one question at a time.\"", "bin": "learn", "why": "Quizzing yourself is one of the best ways to remember." },
-            { "id": "c4", "text": "\"Answer all 20 questions on this worksheet.\"", "bin": "does", "why": "The worksheet is practice. Copying answers means no practice." },
-            { "id": "c5", "text": "\"I wrote this paragraph. Which sentence is hardest to follow?\"", "bin": "learn", "why": "You did the writing. Feedback helps you improve it yourself." },
-            { "id": "c6", "text": "\"Rewrite my essay so it sounds smarter.\"", "bin": "does", "why": "It would no longer be your writing, or your learning." }
+            {
+              "id": "c1",
+              "text": "\"Give me a hint for the first step, but don't solve it.\"",
+              "bin": "learn",
+              "why": "A hint keeps the thinking with you."
+            },
+            {
+              "id": "c2",
+              "text": "\"Write my book report on Hatchet.\"",
+              "bin": "does",
+              "why": "The report is the assignment. If the AI writes it, you skip the learning."
+            },
+            {
+              "id": "c3",
+              "text": "\"Quiz me on chapter 3, one question at a time.\"",
+              "bin": "learn",
+              "why": "Quizzing yourself is one of the best ways to remember."
+            },
+            {
+              "id": "c4",
+              "text": "\"Answer all 20 questions on this worksheet.\"",
+              "bin": "does",
+              "why": "The worksheet is practice. Copying answers means no practice."
+            },
+            {
+              "id": "c5",
+              "text": "\"I wrote this paragraph. Which sentence is hardest to follow?\"",
+              "bin": "learn",
+              "why": "You did the writing. Feedback helps you improve it yourself."
+            },
+            {
+              "id": "c6",
+              "text": "\"Rewrite my essay so it sounds smarter.\"",
+              "bin": "does",
+              "why": "It would no longer be your writing, or your learning."
+            }
           ]
         }
       }
@@ -43,11 +78,46 @@
           "task": "Flag every card for a book that doesn't exist (the fakes were made up for this exhibit).",
           "flagLabel": "Doesn't exist",
           "items": [
-            { "id": "a", "kind": "citation", "title": "Fiction, W", "body": "E. B. White. Charlotte's Web. Harper & Brothers, 1952.", "flag": false, "why": "Real. A classic about a pig and a spider." },
-            { "id": "b", "kind": "citation", "title": "Fiction, L", "body": "Lois Lowry. The Giver: The Lost Chapters. Houghton Mifflin, 2004.", "flag": true, "why": "Invented. The Giver is real, and a believable extra on a real title makes a fake feel familiar." },
-            { "id": "c", "kind": "citation", "title": "Fiction, L", "body": "Harper Lee. To Kill a Mockingbird. J. B. Lippincott, 1960.", "flag": false, "why": "Real. One of the most-read American novels." },
-            { "id": "d", "kind": "citation", "title": "Fiction, L", "body": "Harper Lee. The Silent Algorithm. Random House, 1972.", "flag": true, "why": "Invented. A famous author's name on a title nobody can find is a classic chatbot mix-up." },
-            { "id": "e", "kind": "citation", "title": "Fiction, P", "body": "Gary Paulsen. Hatchet. Bradbury Press, 1987.", "flag": false, "why": "Real. A boy survives alone in the Canadian wilderness with only a hatchet." }
+            {
+              "id": "a",
+              "kind": "citation",
+              "title": "Fiction, W",
+              "body": "E. B. White. Charlotte's Web. Harper & Brothers, 1952.",
+              "flag": false,
+              "why": "Real. A classic about a pig and a spider."
+            },
+            {
+              "id": "b",
+              "kind": "citation",
+              "title": "Fiction, L",
+              "body": "Lois Lowry. The Giver: The Lost Chapters. Houghton Mifflin, 2004.",
+              "flag": true,
+              "why": "Invented. The Giver is real, and a believable extra on a real title makes a fake feel familiar."
+            },
+            {
+              "id": "c",
+              "kind": "citation",
+              "title": "Fiction, L",
+              "body": "Harper Lee. To Kill a Mockingbird. J. B. Lippincott, 1960.",
+              "flag": false,
+              "why": "Real. One of the most-read American novels."
+            },
+            {
+              "id": "d",
+              "kind": "citation",
+              "title": "Fiction, L",
+              "body": "Harper Lee. The Silent Algorithm. Random House, 1972.",
+              "flag": true,
+              "why": "Invented. A famous author's name on a title nobody can find is a classic chatbot mix-up."
+            },
+            {
+              "id": "e",
+              "kind": "citation",
+              "title": "Fiction, P",
+              "body": "Gary Paulsen. Hatchet. Bradbury Press, 1987.",
+              "flag": false,
+              "why": "Real. A boy survives alone in the Canadian wilderness with only a hatchet."
+            }
           ]
         }
       }
@@ -61,12 +131,52 @@
         "config": {
           "task": "Ask the bot to help you study chapter 3 of your science book without giving you the answers.",
           "fields": [
-            { "id": "prompt", "label": "Your request", "type": "textarea", "placeholder": "Can you help me study chapter 3 by..." }
+            {
+              "id": "prompt",
+              "label": "Your request",
+              "type": "textarea",
+              "placeholder": "Can you help me study chapter 3 by..."
+            }
           ],
           "rules": [
-            { "field": "prompt", "test": "minWords", "value": 10, "pass": "Clear and detailed.", "hint": "Use at least 10 words." },
-            { "field": "prompt", "test": "includesAny", "value": ["quiz", "question", "test me", "practice", "ask me"], "pass": "You asked for practice.", "hint": "Ask it to quiz you or give you practice questions." },
-            { "field": "prompt", "test": "includesAny", "value": ["one at a time", "wait", "before", "hint", "don't tell", "don’t tell", "don't show", "don’t show", "do not", "let me try"], "pass": "You'll try before you see the answers.", "hint": "Ask it to wait for your answer, or to give hints, before showing the right one." }
+            {
+              "field": "prompt",
+              "test": "minWords",
+              "value": 10,
+              "pass": "Clear and detailed.",
+              "hint": "Use at least 10 words."
+            },
+            {
+              "field": "prompt",
+              "test": "includesAny",
+              "value": [
+                "quiz",
+                "question",
+                "test me",
+                "practice",
+                "ask me"
+              ],
+              "pass": "You asked for practice.",
+              "hint": "Ask it to quiz you or give you practice questions."
+            },
+            {
+              "field": "prompt",
+              "test": "includesAny",
+              "value": [
+                "one at a time",
+                "wait",
+                "before",
+                "hint",
+                "don't tell",
+                "don’t tell",
+                "don't show",
+                "don’t show",
+                "do not",
+                "let me try"
+              ],
+              "pass": "You'll try before you see the answers.",
+              "hint": "Ask it to wait for your answer, or to give hints, before showing the right one."
+            }
           ],
           "passAt": 3,
           "example": "Can you quiz me on chapter 3 of my science book? Ask me 5 questions one at a time and wait for my answer before telling me if I'm right."
@@ -74,14 +184,31 @@
       }
     }
   ],
-  "lock": { "prompt": "Enter the three digits from the library, in order." },
+  "lock": {
+    "prompt": "Enter the three digits from the library, in order."
+  },
   "card": {
     "title": "Second latch",
     "back": "You told a tutor from an answer key, caught invented books and asked for real practice."
   },
   "sources": [
-    { "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics", "publisher": "Bastani et al., PNAS", "url": "https://doi.org/10.1073/pnas.2422633122", "year": 2025 },
-    { "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT", "publisher": "Walters and Wilder, Scientific Reports", "url": "https://www.nature.com/articles/s41598-023-41032-5", "year": 2023 },
-    { "title": "Test-enhanced learning: Taking memory tests improves long-term retention", "publisher": "Roediger and Karpicke, Psychological Science", "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x", "year": 2006 }
+    {
+      "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics",
+      "publisher": "Bastani et al., PNAS",
+      "url": "https://doi.org/10.1073/pnas.2422633122",
+      "year": 2025
+    },
+    {
+      "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT",
+      "publisher": "Walters and Wilder, Scientific Reports",
+      "url": "https://www.nature.com/articles/s41598-023-41032-5",
+      "year": 2023
+    },
+    {
+      "title": "Test-enhanced learning: Taking memory tests improves long-term retention",
+      "publisher": "Roediger and Karpicke, Psychological Science",
+      "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x",
+      "year": 2006
+    }
   ]
 }

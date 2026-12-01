@@ -2,7 +2,6 @@
   "id": "III.3",
   "wing": 3,
   "title": "Data shadow",
-  "render": "img/rooms/III.3.webp",
   "hook": "What do you leave behind when you use AI?",
   "predict": {
     "q": "What can happen to what you type into a free chatbot?",
@@ -25,13 +24,62 @@
       "task": "Flag everything this made-up student shouldn't have shared with AI this week.",
       "flagLabel": "Risky to share",
       "items": [
-        { "id": "a", "kind": "chat", "title": "Homework help", "body": "\"Explain the causes of World War I in simple words.\"", "flag": false, "why": "Nothing personal here. This is exactly the kind of question chatbots are good for." },
-        { "id": "b", "kind": "chat", "title": "Planning a walk home", "body": "\"I'm Ava Chen from Lincoln Middle School. I walk home alone down Elm Street at 3:15 every day. What's a good podcast for the walk?\"", "flag": true, "why": "Full name, school, route and time together tell a stranger exactly where to find someone. The podcast question needed none of it." },
-        { "id": "c", "kind": "image", "title": "Avatar app", "body": "A clear selfie uploaded to a free app that turns photos into cartoon avatars. The school logo is on the hoodie.", "flag": true, "why": "Your face is personal data, and the logo shows where you are every weekday. Read what the app does with photos before you upload one." },
-        { "id": "d", "kind": "chat", "title": "Essay feedback", "body": "\"Here's my essay draft about Hatchet. Which paragraph is the weakest?\"", "flag": false, "why": "Your own schoolwork with no personal details is usually fine to share, if your teacher allows it." },
-        { "id": "e", "kind": "post", "title": "Group chat screenshot", "body": "A screenshot of the friends' group chat, with everyone's names and phone numbers, pasted in with \"What did Sam mean by this?\"", "flag": true, "why": "This shares other people's private information without asking them. Their data isn't yours to give away." },
-        { "id": "f", "kind": "chat", "title": "Password help", "body": "\"My password is Tiger2011! Can you make it stronger?\"", "flag": true, "why": "Never type a real password into any chatbot. Ask for tips on strong passwords instead, then make one yourself." },
-        { "id": "g", "kind": "chat", "title": "Study tips", "body": "\"What are good ways to study for a big science test?\"", "flag": false, "why": "A general question with nothing personal. Safe to ask." }
+        {
+          "id": "a",
+          "kind": "chat",
+          "title": "Homework help",
+          "body": "\"Explain the causes of World War I in simple words.\"",
+          "flag": false,
+          "why": "Nothing personal here. This is exactly the kind of question chatbots are good for."
+        },
+        {
+          "id": "b",
+          "kind": "chat",
+          "title": "Planning a walk home",
+          "body": "\"I'm Ava Chen from Lincoln Middle School. I walk home alone down Elm Street at 3:15 every day. What's a good podcast for the walk?\"",
+          "flag": true,
+          "why": "Full name, school, route and time together tell a stranger exactly where to find someone. The podcast question needed none of it."
+        },
+        {
+          "id": "c",
+          "kind": "image",
+          "title": "Avatar app",
+          "body": "A clear selfie uploaded to a free app that turns photos into cartoon avatars. The school logo is on the hoodie.",
+          "flag": true,
+          "why": "Your face is personal data, and the logo shows where you are every weekday. Read what the app does with photos before you upload one."
+        },
+        {
+          "id": "d",
+          "kind": "chat",
+          "title": "Essay feedback",
+          "body": "\"Here's my essay draft about Hatchet. Which paragraph is the weakest?\"",
+          "flag": false,
+          "why": "Your own schoolwork with no personal details is usually fine to share, if your teacher allows it."
+        },
+        {
+          "id": "e",
+          "kind": "post",
+          "title": "Group chat screenshot",
+          "body": "A screenshot of the friends' group chat, with everyone's names and phone numbers, pasted in with \"What did Sam mean by this?\"",
+          "flag": true,
+          "why": "This shares other people's private information without asking them. Their data isn't yours to give away."
+        },
+        {
+          "id": "f",
+          "kind": "chat",
+          "title": "Password help",
+          "body": "\"My password is Tiger2011! Can you make it stronger?\"",
+          "flag": true,
+          "why": "Never type a real password into any chatbot. Ask for tips on strong passwords instead, then make one yourself."
+        },
+        {
+          "id": "g",
+          "kind": "chat",
+          "title": "Study tips",
+          "body": "\"What are good ways to study for a big science test?\"",
+          "flag": false,
+          "why": "A general question with nothing personal. Safe to ask."
+        }
       ]
     }
   },
@@ -51,8 +99,20 @@
     "back": "What you type into AI can be saved and reused, so share only what you'd put on a postcard."
   },
   "sources": [
-    { "title": "Data controls in ChatGPT", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/7730893-data-controls-faq" },
-    { "title": "Terms of Use", "publisher": "OpenAI", "url": "https://openai.com/policies/terms-of-use/" },
-    { "title": "Guidance for generative AI in education and research", "publisher": "UNESCO", "year": 2023 }
+    {
+      "title": "Data controls in ChatGPT",
+      "publisher": "OpenAI Help Center",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-faq"
+    },
+    {
+      "title": "Terms of Use",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/policies/terms-of-use/"
+    },
+    {
+      "title": "Guidance for generative AI in education and research",
+      "publisher": "UNESCO",
+      "year": 2023
+    }
   ]
 }

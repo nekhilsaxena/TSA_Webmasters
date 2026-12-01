@@ -2,7 +2,6 @@
   "id": "III.1",
   "wing": 3,
   "title": "The line",
-  "render": "img/rooms/III.1.webp",
   "hook": "Where is the line between help and cheating?",
   "predict": {
     "q": "A website says it can tell whether an essay was written by AI. How reliable are tools like this?",
@@ -29,40 +28,70 @@
           "speaker": "Sunday, 7:00 p.m.",
           "text": "Jordan's persuasive essay is due tomorrow: \"Should our town build a skate park?\" The class rule says AI is fine for brainstorming and feedback, as long as you say how you used it. Jordan has a blank page.",
           "choices": [
-            { "text": "Ask the chatbot for arguments on both sides, then pick the ones Jordan believes.", "to": "brainstorm" },
-            { "text": "Ask the chatbot to write the whole essay.", "to": "full" }
+            {
+              "text": "Ask the chatbot for arguments on both sides, then pick the ones Jordan believes.",
+              "to": "brainstorm"
+            },
+            {
+              "text": "Ask the chatbot to write the whole essay.",
+              "to": "full"
+            }
           ]
         },
         "brainstorm": {
           "speaker": "8:30 p.m.",
           "text": "Jordan picks three arguments and writes a rough draft in their own words. It's clunky in places. The chatbot is still open.",
           "choices": [
-            { "text": "Ask: \"Which paragraph is weakest, and why?\" Then fix it.", "to": "feedback" },
-            { "text": "Paste the draft in and ask the chatbot to rewrite it so it sounds better.", "to": "rewrite" }
+            {
+              "text": "Ask: \"Which paragraph is weakest, and why?\" Then fix it.",
+              "to": "feedback"
+            },
+            {
+              "text": "Paste the draft in and ask the chatbot to rewrite it so it sounds better.",
+              "to": "rewrite"
+            }
           ]
         },
         "feedback": {
           "speaker": "9:15 p.m.",
           "text": "The chatbot says paragraph two has no evidence. Jordan adds a fact from the town's website. The essay is done.",
           "choices": [
-            { "text": "Add a note: \"I used a chatbot to brainstorm arguments and get feedback on paragraph two.\"", "to": "end-good" },
-            { "text": "Skip the note. It's mostly Jordan's work anyway.", "to": "end-mixed" }
+            {
+              "text": "Add a note: \"I used a chatbot to brainstorm arguments and get feedback on paragraph two.\"",
+              "to": "end-good"
+            },
+            {
+              "text": "Skip the note. It's mostly Jordan's work anyway.",
+              "to": "end-mixed"
+            }
           ]
         },
         "rewrite": {
           "speaker": "9:00 p.m.",
           "text": "The new version is smooth, with words Jordan would never use. It reads well. It doesn't really sound like Jordan.",
           "choices": [
-            { "text": "Go back to the original draft and only fix the parts Jordan understands.", "to": "feedback" },
-            { "text": "Turn in the rewritten version.", "to": "end-mixed" }
+            {
+              "text": "Go back to the original draft and only fix the parts Jordan understands.",
+              "to": "feedback"
+            },
+            {
+              "text": "Turn in the rewritten version.",
+              "to": "end-mixed"
+            }
           ]
         },
         "full": {
           "speaker": "7:05 p.m.",
           "text": "A full essay appears in ten seconds. It's good. It also has a statistic about skate parks with no source.",
           "choices": [
-            { "text": "Close it, and use it only as a list of ideas for Jordan's own draft.", "to": "brainstorm" },
-            { "text": "Put Jordan's name on it and turn it in.", "to": "end-bad" }
+            {
+              "text": "Close it, and use it only as a list of ideas for Jordan's own draft.",
+              "to": "brainstorm"
+            },
+            {
+              "text": "Put Jordan's name on it and turn it in.",
+              "to": "end-bad"
+            }
           ]
         },
         "end-good": {
@@ -99,8 +128,22 @@
     "back": "Follow your teacher's rules, say how you used AI, and be able to explain every idea without it."
   },
   "sources": [
-    { "title": "New AI classifier for indicating AI-written text", "publisher": "OpenAI", "url": "https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/", "year": 2023 },
-    { "title": "GPT detectors are biased against non-native English writers", "publisher": "Liang et al., Patterns", "url": "https://arxiv.org/abs/2304.02819", "year": 2023 },
-    { "title": "AI Guidance for Schools Toolkit", "publisher": "TeachAI", "url": "https://www.teachai.org/toolkit" }
+    {
+      "title": "New AI classifier for indicating AI-written text",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/",
+      "year": 2023
+    },
+    {
+      "title": "GPT detectors are biased against non-native English writers",
+      "publisher": "Liang et al., Patterns",
+      "url": "https://arxiv.org/abs/2304.02819",
+      "year": 2023
+    },
+    {
+      "title": "AI Guidance for Schools Toolkit",
+      "publisher": "TeachAI",
+      "url": "https://www.teachai.org/toolkit"
+    }
   ]
 }

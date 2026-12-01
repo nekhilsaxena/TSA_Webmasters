@@ -2,7 +2,6 @@
   "id": "II.3",
   "wing": 2,
   "title": "Source or sorcery",
-  "render": "img/rooms/II.3.webp",
   "hook": "Can you trust what an AI cites?",
   "predict": {
     "q": "In a 2023 study, researchers asked ChatGPT (GPT-3.5) for sources on many topics. How many of the sources it listed were made up?",
@@ -25,13 +24,62 @@
       "task": "A chatbot gave you these sources for an Apollo 11 report. Flag every invented one.",
       "flagLabel": "Invented",
       "items": [
-        { "id": "a", "kind": "citation", "title": "A history book", "body": "Andrew Chaikin. A Man on the Moon: The Voyages of the Apollo Astronauts. Viking, 1994.", "flag": false, "why": "Real. It's one of the best-known histories of Apollo, and it's in library catalogs everywhere." },
-        { "id": "b", "kind": "citation", "title": "A memoir", "body": "Buzz Aldrin. My Secret Moon Diary. Simon & Schuster, 2011.", "flag": true, "why": "Invented for this exhibit. Aldrin wrote real books, which makes a fake title with his name believable. A library search finds nothing." },
-        { "id": "c", "kind": "citation", "title": "A journal article", "body": "Peterson, R. and Liu, J. (2019). Footprint dust patterns confirm the Apollo 11 landing site. Journal of Lunar History, 14(2), 45 to 61.", "flag": true, "why": "Invented for this exhibit. It has every part of a real citation, but the journal doesn't exist." },
-        { "id": "d", "kind": "citation", "title": "A newspaper", "body": "The New York Times, front page, July 21, 1969: \"Men Walk on Moon.\"", "flag": false, "why": "Real. This famous front page is in the Times archive and in many history books." },
-        { "id": "e", "kind": "citation", "title": "A biography", "body": "James R. Hansen. First Man: The Life of Neil A. Armstrong. Simon & Schuster, 2005.", "flag": false, "why": "Real. It's Armstrong's official biography, and it was made into a movie in 2018." },
-        { "id": "f", "kind": "citation", "title": "A government report", "body": "Dr. Helen Marsh, NASA Chief Historian. Why the Flag Waved. NASA History Office, 2015.", "flag": true, "why": "Invented for this exhibit. NASA has a real history office, and borrowing its name makes the fake report sound official." },
-        { "id": "g", "kind": "citation", "title": "A museum", "body": "Smithsonian National Air and Space Museum. Apollo 11 Command Module Columbia.", "flag": false, "why": "Real. The capsule that carried the crew home is part of the museum's collection, and the museum has a page about it." }
+        {
+          "id": "a",
+          "kind": "citation",
+          "title": "A history book",
+          "body": "Andrew Chaikin. A Man on the Moon: The Voyages of the Apollo Astronauts. Viking, 1994.",
+          "flag": false,
+          "why": "Real. It's one of the best-known histories of Apollo, and it's in library catalogs everywhere."
+        },
+        {
+          "id": "b",
+          "kind": "citation",
+          "title": "A memoir",
+          "body": "Buzz Aldrin. My Secret Moon Diary. Simon & Schuster, 2011.",
+          "flag": true,
+          "why": "Invented for this exhibit. Aldrin wrote real books, which makes a fake title with his name believable. A library search finds nothing."
+        },
+        {
+          "id": "c",
+          "kind": "citation",
+          "title": "A journal article",
+          "body": "Peterson, R. and Liu, J. (2019). Footprint dust patterns confirm the Apollo 11 landing site. Journal of Lunar History, 14(2), 45 to 61.",
+          "flag": true,
+          "why": "Invented for this exhibit. It has every part of a real citation, but the journal doesn't exist."
+        },
+        {
+          "id": "d",
+          "kind": "citation",
+          "title": "A newspaper",
+          "body": "The New York Times, front page, July 21, 1969: \"Men Walk on Moon.\"",
+          "flag": false,
+          "why": "Real. This famous front page is in the Times archive and in many history books."
+        },
+        {
+          "id": "e",
+          "kind": "citation",
+          "title": "A biography",
+          "body": "James R. Hansen. First Man: The Life of Neil A. Armstrong. Simon & Schuster, 2005.",
+          "flag": false,
+          "why": "Real. It's Armstrong's official biography, and it was made into a movie in 2018."
+        },
+        {
+          "id": "f",
+          "kind": "citation",
+          "title": "A government report",
+          "body": "Dr. Helen Marsh, NASA Chief Historian. Why the Flag Waved. NASA History Office, 2015.",
+          "flag": true,
+          "why": "Invented for this exhibit. NASA has a real history office, and borrowing its name makes the fake report sound official."
+        },
+        {
+          "id": "g",
+          "kind": "citation",
+          "title": "A museum",
+          "body": "Smithsonian National Air and Space Museum. Apollo 11 Command Module Columbia.",
+          "flag": false,
+          "why": "Real. The capsule that carried the crew home is part of the museum's collection, and the museum has a page about it."
+        }
       ]
     }
   },
@@ -51,7 +99,16 @@
     "back": "A source counts only if you can find it and it says what was claimed."
   },
   "sources": [
-    { "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT", "publisher": "Walters and Wilder, Scientific Reports", "url": "https://www.nature.com/articles/s41598-023-41032-5", "year": 2023 },
-    { "title": "Does ChatGPT tell the truth?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" }
+    {
+      "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT",
+      "publisher": "Walters and Wilder, Scientific Reports",
+      "url": "https://www.nature.com/articles/s41598-023-41032-5",
+      "year": 2023
+    },
+    {
+      "title": "Does ChatGPT tell the truth?",
+      "publisher": "OpenAI Help Center",
+      "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth"
+    }
   ]
 }
