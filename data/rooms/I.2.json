@@ -1,0 +1,60 @@
+{
+  "id": "I.2",
+  "wing": 1,
+  "title": "Pattern detective",
+  "render": "img/rooms/I.2.webp",
+  "hook": "How does a machine learn from examples?",
+  "predict": {
+    "q": "A model learns to tell wolves from huskies by looking at labeled photos. What will it pay attention to?",
+    "options": [
+      "Only the animal's face, like an expert would",
+      "Whatever pattern best splits the examples, even the background",
+      "The words written in each photo's file name",
+      "Nothing. It guesses at random"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "To train a model, you show it lots of examples with the right answer attached. This photo is a wolf. This one is a husky. The model hunts for any pattern that splits the two groups.",
+    "The model doesn't know which patterns <em>should</em> matter. It only knows which ones <em>work</em> on the examples it saw.",
+    "In a famous 2016 experiment, researchers trained a model on wolf photos that all had snow behind them. The model scored well, but it had learned \"snow means wolf.\" It was looking at the background, not the animal."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "In training, every wolf photo had snow and every husky photo had grass. Sort these new photos the way the model will label them, not the way you would.",
+      "bins": [
+        { "id": "wolf", "label": "Model says wolf" },
+        { "id": "husky", "label": "Model says husky" }
+      ],
+      "cards": [
+        { "id": "c1", "text": "A husky sitting in deep snow", "bin": "wolf", "why": "The model learned that snow means wolf, so it calls this dog a wolf." },
+        { "id": "c2", "text": "A wolf standing on a green lawn", "bin": "husky", "why": "Grass meant husky in every training photo, so the real wolf gets the wrong label." },
+        { "id": "c3", "text": "A wolf in a snowy forest", "bin": "wolf", "why": "The model is right, but for the wrong reason. It saw the snow, not the wolf." },
+        { "id": "c4", "text": "A husky on a grassy trail", "bin": "husky", "why": "Right again, and again only because of the grass." },
+        { "id": "c5", "text": "A husky puppy playing in the snow at night", "bin": "wolf", "why": "Snow is the strongest clue the model has, so it says wolf." },
+        { "id": "c6", "text": "A gray wolf at the zoo, standing on grass", "bin": "husky", "why": "The model never learned what a wolf looks like. It learned what a snowy photo looks like." },
+        { "id": "c7", "text": "A stuffed toy wolf on a snowy porch", "bin": "wolf", "why": "It isn't even an animal. The snow is enough for the model to say wolf." }
+      ]
+    }
+  },
+  "check": {
+    "q": "You train a model to spot ripe bananas. Every ripe banana photo was taken in your kitchen, and every unripe one outside. What might go wrong?",
+    "options": [
+      "Nothing. More photos always fix everything",
+      "It may learn \"kitchen means ripe\" instead of looking at the banana",
+      "It will refuse to give any answer",
+      "It will learn the color of bananas perfectly"
+    ],
+    "answer": 1,
+    "why": "The kitchen is an easy shortcut that splits the examples. Fix it by mixing places: ripe and unripe bananas in both spots."
+  },
+  "card": {
+    "title": "Shortcut learning",
+    "back": "A model learns whatever pattern splits its examples. If the examples have a shortcut, like snow behind every wolf, the model will take it."
+  },
+  "sources": [
+    { "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier", "publisher": "Ribeiro, Singh and Guestrin, KDD", "url": "https://arxiv.org/abs/1602.04938", "year": 2016 },
+    { "title": "Machine Learning Crash Course", "publisher": "Google for Developers", "url": "https://developers.google.com/machine-learning/crash-course" }
+  ]
+}
