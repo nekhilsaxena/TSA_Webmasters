@@ -158,8 +158,8 @@ function machines(hall, secret) {
   glow.position.set(0, -D + 1.75, S.z1 + 0.02); glow.raycast = noop; hall.add(glow);
   // Floor: emerald inlay lines along the nave and dark borders under the columns
   for (const s of [-1, 1]) {
-    B.add(pl(0.06, len - 1).rotateX(-PI / 2), MAT.jewelStone(1), s * 1.45, 0.004, zc);
-    B.add(pl(0.2, len - 1).rotateX(-PI / 2), MAT.dark(), s * 3.6, 0.004, zc);
+    B.add(pl(0.06, len - 1).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(1)), s * 1.45, 0.004, zc);
+    B.add(pl(0.2, len - 1).rotateX(-PI / 2), MAT.inlay(MAT.dark()), s * 3.6, 0.004, zc);
   }
   pools(hall, 1);
   B.flush(hall, { pick: [MAT.stone()] });
@@ -325,8 +325,8 @@ function justice(hall, secret) {
   const relief = panel(3.0, 2.25, scales, 'scalesRelief', { transparent: true, metal: 0.7 });
   relief.position.set(0, 4.55, ac - AR + 0.25); hall.add(relief);
   // Floor: a garnet marble runner up the nave
-  B.add(pl(2.4, len - 0.6).rotateX(-PI / 2), MAT.jewelStone(3), 0, 0.004, zc);
-  for (const s of [-1, 1]) B.add(pl(0.1, len - 0.6).rotateX(-PI / 2), MAT.gold(), s * 1.28, 0.005, zc);
+  B.add(pl(2.4, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(3)), 0, 0.004, zc);
+  for (const s of [-1, 1]) B.add(pl(0.1, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.gold()), s * 1.28, 0.005, zc);
   pools(hall, 3);
   B.flush(hall, { pick: [MAT.stone()] });
 }
@@ -353,7 +353,7 @@ function lab(hall, secret, museum) {
   for (let i = 0; i < H.steps; i++) {
     const top = rise * (i + 1);
     B.add(bx(H.stairHW * 2, top, run), MAT.marble(), 0, top / 2, H.foot - run * (i + 0.5));
-    B.add(pl(H.stairHW * 2 - 0.9, run).rotateX(-PI / 2), MAT.velvet(4), 0, top + 0.004, H.foot - run * (i + 0.5));
+    B.add(pl(H.stairHW * 2 - 0.9, run).rotateX(-PI / 2), MAT.inlay(MAT.velvet(4)), 0, top + 0.004, H.foot - run * (i + 0.5));
     for (const s of [-1, 1]) B.add(new THREE.CylinderGeometry(0.02, 0.026, 0.9, 8), MAT.gold(), s * (H.stairHW - 0.08), top + 0.45, H.foot - run * (i + 0.5));
   }
   for (const s of [-1, 1]) {
@@ -385,6 +385,9 @@ function lab(hall, secret, museum) {
   const win = new THREE.Mesh(new THREE.CircleGeometry(LAB_WINDOW.r, 40), new THREE.MeshBasicMaterial({ map: rose, color: new THREE.Color(1.6, 1.55, 1.5), fog: false }));
   win.position.set(LAB_WINDOW.x, LAB_WINDOW.y, LAB_WINDOW.z); secret(win, 'lab-window'); hall.add(win);
   B.add(new THREE.TorusGeometry(LAB_WINDOW.r + 0.06, 0.08, 8, 48), MAT.gold(), LAB_WINDOW.x, LAB_WINDOW.y, LAB_WINDOW.z + 0.03);
+  // The laboratory gets its own group, so it can be hidden where it can't be seen (decor.js)
+  B.flush(hall, { pick: [MAT.stone()] });
+  const labRoom = new THREE.Group(); labRoom.userData.deepHall = 4; hall.add(labRoom); hall = labRoom;
   // The laboratory: amethyst panels over glass cabinets, a skylight, an orrery, a blackboard
   const lz = (L.z0 + L.z1) / 2, ll = L.z0 - L.z1, top = F + L.wallH;
   for (const s of [-1, 1]) {
@@ -444,16 +447,21 @@ function lab(hall, secret, museum) {
     if (s < 0) B.add(new THREE.CylinderGeometry(0.06, 0.09, 1.3, 16), MAT.gold(), x, F + 1.45, z, 0, 0, -0.9);
     else { B.add(new THREE.SphereGeometry(0.32, 20, 14), mat('labGlobe', { color: '#3A5A7A', roughness: 0.4 }), x, F + 1.55, z); B.add(new THREE.TorusGeometry(0.36, 0.015, 6, 32), MAT.gold(), x, F + 1.55, z, 0, 0, 0.4); }
   }
-  B.add(pl(2.0, ll - 1).rotateX(-PI / 2), MAT.jewelStone(4), 0, F + 0.004, lz);
-  for (const s of [-1, 1]) B.add(pl(0.08, ll - 1).rotateX(-PI / 2), MAT.gold(), s * 1.08, F + 0.005, lz);
+  B.add(pl(2.0, ll - 1).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(4)), 0, F + 0.004, lz);
+  for (const s of [-1, 1]) B.add(pl(0.08, ll - 1).rotateX(-PI / 2), MAT.inlay(MAT.gold()), s * 1.08, F + 0.005, lz);
   pools(hall, 4);
   B.flush(hall, { pick: [MAT.stone()] });
 }
 
+/** Build one themed room into its own group inside wing n's frame; returns the group. */
+export function buildHall(n, museum, halls, { secret }) {
+  const g = new THREE.Group();
+  g.userData.interior = n;
+  halls[n].add(g);
+  ({ 1: machines, 2: reading, 3: justice, 4: lab })[n](g, secret, museum);
+  return g;
+}
 /** Build all four themed rooms into their wing groups. */
 export function buildHalls(scene, museum, halls, { secret }) {
-  machines(halls[1], secret);
-  reading(halls[2], secret);
-  justice(halls[3], secret);
-  lab(halls[4], secret, museum);
+  for (const n of [1, 2, 3, 4]) buildHall(n, museum, halls, { secret });
 }

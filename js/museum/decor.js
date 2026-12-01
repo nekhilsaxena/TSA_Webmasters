@@ -9,7 +9,7 @@ import {
   PI, JEWEL, GOLD, noop, tex, rng, goldFill, cofferTex, MAT, bx, pl, uvScale, frame, batch, giltFrame, column, ringRect,
   urn, lightMats, introTexture, roundelTexture, engraveTexture, bannerTexture, panel, insideOf, polar, damask,
 } from './craft.js';
-import { buildHalls } from './halls.js';
+import { buildHall } from './halls.js';
 
 const AXIS = { 1: -PI / 2, 2: PI, 3: PI / 2, 4: 0 };   // where each portal sits on the drum (theta 0 = +z, south)
 
@@ -200,9 +200,9 @@ function buildRotunda(scene, museum) {
   });
   const rm = new THREE.Mesh(pl(7.4, 7.4).rotateX(-PI / 2), mat('rosette', { map: rose, transparent: true, roughness: 0.16, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   rm.position.y = 0.004; rm.raycast = noop; rm.renderOrder = 1; g.add(rm);
-  B.add(new THREE.RingGeometry(RC - 0.95, RC - 0.78, 128).rotateX(-PI / 2), MAT.dark(), 0, 0.003, 0);
-  B.add(new THREE.RingGeometry(RC - 0.74, RC - 0.71, 128).rotateX(-PI / 2), MAT.gold(), 0, 0.003, 0);
-  B.add(new THREE.RingGeometry(R - 0.62, R - 0.42, 128).rotateX(-PI / 2), MAT.dark(), 0, 0.003, 0);
+  B.add(new THREE.RingGeometry(RC - 0.95, RC - 0.78, 128).rotateX(-PI / 2), MAT.inlay(MAT.dark()), 0, 0.003, 0);
+  B.add(new THREE.RingGeometry(RC - 0.74, RC - 0.71, 128).rotateX(-PI / 2), MAT.inlay(MAT.gold()), 0, 0.003, 0);
+  B.add(new THREE.RingGeometry(R - 0.62, R - 0.42, 128).rotateX(-PI / 2), MAT.inlay(MAT.dark()), 0, 0.003, 0);
 
   B.flush(g);
   scene.add(g);
@@ -254,8 +254,8 @@ function buildVestibule(n, hall, wing) {
   const fr = panel(5.4, 0.3, engraveTexture(WINGS[n].title, 60), 'hallTitle' + n, { transparent: true, metal: 0.4 });
   fr.position.set(0, 6.5, zf + 0.205); hall.add(fr);
   // Jewel thresholds and a bronze lantern
-  B.add(pl(DOOR.w * 2, 0.4).rotateX(-PI / 2), MAT.jewelStone(n), 0, 0.006, 0.45);
-  B.add(pl(DOOR.w * 2, 0.4).rotateX(-PI / 2), MAT.jewelStone(n), 0, 0.006, zf - 0.15);
+  B.add(pl(DOOR.w * 2, 0.4).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(n)), 0, 0.006, 0.45);
+  B.add(pl(DOOR.w * 2, 0.4).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(n)), 0, 0.006, zf - 0.15);
   const ly = 6.0;
   B.add(new THREE.CylinderGeometry(0.012, 0.012, 2.4, 6), MAT.bronze(), 0, sp + hw - 1.2, zc);
   B.add(new THREE.CylinderGeometry(0.22, 0.16, 0.5, 8, 1, true), MAT.glow(), 0, ly, zc);
@@ -265,22 +265,68 @@ function buildVestibule(n, hall, wing) {
   B.flush(hall);
 }
 
-const zoneFns = new Set();
+const zoneFns = new Set(), builtFns = new Set();
 /** Called with the new area whenever showZone runs (lighting.js re-aims its key light and shadows). */
 export function onZone(fn) { zoneFns.add(fn); }
-/** Only draw the exhibits the camera could see: all of them from the rotunda, just this wing's from inside a wing.
- *  (Architecture always stays, so nothing pops; far exhibits behind two portals are what we skip.) */
+/** Called with each hall group built after first paint (lighting.js sets its shadow flags). */
+export function onBuilt(fn) { builtFns.add(fn); }
+
+/* ---------- Only draw what can be seen ----------
+   Halls sit on a cross, so from inside a wing the two side wings' interiors (beyond their vestibules)
+   can't be seen: Wing II and the Lab upstairs from Wings I and III, Wings I and III from Wing II and the
+   stair hall. Their vestibules, the stair hall and the rotunda always stay, so nothing visible pops. */
+const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set() };
+const HIDE = { 1: [2, 4], 3: [2, 4], 2: [1, 3], 4: [1, 3] };
+let zoneNow = 'lobby', exhibitParts = null;
+function hallVisibility() {
+  const hide = HIDE[zoneNow] || [];
+  for (const n of [1, 2, 3, 4]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
+}
+function collectDeep(root) {
+  root.traverse((o) => { if (o.userData.deepHall) deep[o.userData.deepHall].add(o); });
+}
+
+/** Only draw the exhibits the camera could see: all of them from the rotunda, just this wing's from inside a wing,
+ *  and hide the hall interiors that can't be seen from here. */
 export function showZone(exhibits, zone) {
+  exhibitParts ??= new Set(exhibits.flatMap((e) => e.meshes || [e.root]));
   for (const e of exhibits) {
     const on = zone == null || zone === 'lobby' || zone === e.wing;
     for (const m of e.meshes || [e.root]) m.visible = on;
   }
+  zoneNow = zone ?? 'lobby';
+  if (typeof zoneNow === 'number') ensureHall(zoneNow);   // arrived before idle time built it
+  hallVisibility();
   for (const fn of zoneFns) fn(zone);
 }
+
+/* ---------- Build the start hall now, the rest in idle time after first paint ---------- */
+let pending = [], buildHallNow = null;
+function ensureHall(n) { if (pending.includes(n)) { pending = pending.filter((k) => k !== n); buildHallNow(n); } }
+/** The wing the first view looks into: ?view= or ?open= names it; the entrance and rotunda look north into Wing II. */
+function startWing() {
+  const p = new URLSearchParams(location.search), v = p.get('open') || p.get('view') || '';
+  const w = /^wing-(\d)$/.exec(v); if (w) return Number(w[1]);
+  if (/^(L\.|lab|stairs)/i.test(v)) return 4;
+  const r = /^(I{1,3})\./.exec(v); if (r) return r[1].length;
+  return 2;
+}
+const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 60));
 
 /** Dress the building: the rotunda, the vestibules and the four themed halls. */
 export function buildDecor(scene, museum, halls) {
   buildRotunda(scene, museum);
   for (const n of [1, 2, 3]) buildVestibule(n, halls[n], museum?.wings?.find((w) => w.n === n));
-  buildHalls(scene, museum, halls, { secret });
+  collectDeep(scene);                                   // hall floors from scene.js
+  buildHallNow = (n) => {
+    const g = buildHall(n, museum, halls, { secret });
+    if (n < 4) { g.userData.deepHall = n; deep[n].add(g); } else collectDeep(g);   // the stair hall stays; the Lab room can hide
+    hallVisibility();
+    for (const fn of builtFns) fn(g);
+  };
+  const first = startWing();
+  pending = [1, 2, 3, 4].filter((n) => n !== first);
+  buildHallNow(first);
+  const next = () => { if (!pending.length) return; ensureHall(pending[0]); idle(next); };
+  requestAnimationFrame(() => idle(next));              // after first paint
 }

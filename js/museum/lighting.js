@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { get as getSetting } from '../settings.js';
 import { ROT, HALL, VEST, DESK, FLOOR, hallToWorld } from './layout.js';
-import { onZone } from './decor.js';
+import { onZone, onBuilt } from './decor.js';
 
 /* ---------- Quality ---------- */
 const PARAM = new URLSearchParams(location.search).get('quality');
@@ -195,9 +195,11 @@ function mergeList(list) {
 
 /* ---------- Shadow flags, set once by walking the finished scene ---------- */
 function isLit(m) { return m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial); }
-function flagShadows(scene) {
+function flagShadows(root) {
   const box = new THREE.Box3();
-  scene.traverse((o) => {
+  let top = root; while (top.parent) top = top.parent;
+  top.updateMatrixWorld(true);                                   // world boxes need world matrices
+  root.traverse((o) => {
     if (!o.isMesh) return;
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!isLit(m) || m.visible === false) return;
@@ -217,10 +219,10 @@ function flagShadows(scene) {
 /** Per-material reflections: polished marble, lacquer and gilt keep strong reflections while matte stone
  *  and plaster take the low global fill. (scene.environmentIntensity overrides envMapIntensity unless a
  *  material has its own envMap, so those materials get one.) */
-function tuneReflections(scene) {
-  const env = scene.environment, seen = new Set();
+function tuneReflections(root, env) {
+  const seen = new Set();
   if (!env) return;
-  scene.traverse((o) => {
+  root.traverse((o) => {
     for (const m of [].concat(o.material || [])) {
       if (seen.has(m) || !m.isMeshStandardMaterial || m.envMap) continue;
       seen.add(m);
@@ -237,6 +239,8 @@ function tuneReflections(scene) {
 export function createLighting(renderer, scene, camera, { exhibits = [], isCalm = () => false } = {}) {
   const tierNow = () => tier();
   post.tier = tierNow();
+  // Depth precision: a 5 cm near plane left 3 mm floor inlays fighting the floor 30 m down a hall
+  if (camera.near < 0.1) { camera.near = 0.1; camera.updateProjectionMatrix(); }
 
   // Hemisphere and environment are fill only now: low, so the key and the lamps carry the scene
   const hemi = scene.children.find((o) => o.isHemisphereLight);
@@ -276,7 +280,8 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
   const cones = buildCones(scene, exhibits);
 
   flagShadows(scene);
-  tuneReflections(scene);
+  tuneReflections(scene, scene.environment);
+  onBuilt((g) => { flagShadows(g); tuneReflections(g, scene.environment); });   // halls built after first paint
 
   /* Area changes: blend the key's direction and the shadow box over half a second */
   const frames = Object.fromEntries(Object.keys(AREAS).map((k) => [k, areaFrame(k)]));
