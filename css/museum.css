@@ -17,10 +17,8 @@ body.museum {
   width: 100%; height: 100%;
   display: block;
   touch-action: none;
-  cursor: grab;
   outline: none;
 }
-.mu-canvas.is-dragging { cursor: grabbing; }
 
 /* ---------- Top bar ---------- */
 .mu-bar {
@@ -184,6 +182,62 @@ body:not([data-started]) .mu-list { visibility: hidden; }
 body[data-open] .mu-map,
 body[data-open] .mu-list,
 body[data-open] .mu-hint { opacity: 0; visibility: hidden; }
+
+/* ---------- Tour control: Prev / current stop / Next (bottom centre) ---------- */
+.mu-tour {
+  position: fixed; z-index: 35; left: 50%; bottom: var(--gutter);
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--rule);
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-lift);
+  max-width: calc(100vw - 2 * var(--gutter));
+}
+.mu-tour__btn {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-width: 112px; min-height: 52px; padding: 0 var(--s-4);
+  border: 0; border-radius: var(--r-sign);
+  background: var(--ink); color: var(--paper-lift);
+  font: 800 var(--t-base)/1 var(--font-sign);
+  cursor: pointer;
+}
+.mu-tour__btn--next { justify-content: flex-end; }
+.mu-tour__btn:hover { background: #000; }
+.mu-tour__btn:disabled { opacity: 0.35; cursor: default; }
+.mu-tour__arrow {
+  width: 10px; height: 10px; flex: none;
+  border-left: 3px solid currentColor; border-bottom: 3px solid currentColor;
+  transform: rotate(45deg); margin-left: 4px;
+}
+.mu-tour__btn--next .mu-tour__arrow { order: 2; transform: rotate(-135deg); margin: 0 4px 0 0; }
+.mu-tour__stop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 200px; max-width: 300px; margin: 0; padding: 0 var(--s-3);
+  text-align: center;
+}
+.mu-tour__kicker { color: var(--ink-faint); font: 600 var(--t-xs)/1.2 var(--font-sign); }
+.mu-tour__name {
+  font: 800 var(--t-base)/1.2 var(--font-sign); letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+/* the hint sits just above the tour control */
+.mu-hint { bottom: calc(var(--gutter) + 86px); }
+body:not([data-started]) .mu-tour { visibility: hidden; }
+body[data-open] .mu-tour { opacity: 0; visibility: hidden; }
+@media (max-width: 1100px) {
+  .mu-tour { left: auto; right: var(--gutter); transform: none; }
+  .mu-tour__stop { min-width: 140px; max-width: 200px; }
+}
+@media (max-width: 760px) {
+  .mu-tour { left: var(--s-3); right: var(--s-3); bottom: var(--s-3); max-width: none; justify-content: space-between; padding: 4px; }
+  .mu-tour__btn { min-width: 0; min-height: 48px; padding: 0 var(--s-3); font-size: var(--t-sm); }
+  .mu-tour__stop { min-width: 0; flex: 1; padding: 0 var(--s-1); }
+  .mu-list { bottom: calc(var(--s-3) + 66px); max-height: 30dvh; }
+}
 
 /* ---------- Title card ---------- */
 .mu-card {
