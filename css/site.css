@@ -648,10 +648,10 @@ a:hover { text-decoration-thickness: 2px; }
 @media (max-width: 720px), (pointer: coarse) {
   .btn--small { min-height: 2.75rem; }
   summary { min-height: 2.75rem; padding-block: var(--s-2); }
-  /* iOS zooms into any field under 16px; keep every text field at 16px or more */
-  textarea, select,
-  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]) { font-size: max(1rem, 16px); }
-  /* Native range inputs get a tall hit area and a big thumb */
+  /* iOS zooms into any field under 16px. Fields inherit the 17px body size; the few that set a smaller
+     size (.input, save codes, builder and textgen fields) are raised to 16px in their own sheets. */
+  .input, .field :is(input, select, textarea) { font-size: max(1rem, 16px); }
+  /* Native range inputs get a tall hit area */
   input[type="range"] { min-height: 2.75rem; }
   html { -webkit-tap-highlight-color: rgba(195, 160, 80, 0.25); }
 }
