@@ -1,5 +1,5 @@
 // Ornate bank vault door for each wing's escape room: polished steel, brass, and the wing's jewel color.
-import { THREE, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, textTexture } from './kit.js';
+import { THREE, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, textTexture, mergeStatic } from './kit.js';
 import { PM, JEWEL } from './pedestal.js';
 import { NUMERAL } from '../scene.js';
 
@@ -90,8 +90,9 @@ export function vaultDoor(n) {
   }
   wheel.add(rot(cyl(0.1, 0.12, 0.12, steel, 28), PI / 2, 0, 0), at(sph(0.07, brass, 18, 12), 0, 0, 0.07));
   wheel.add(at(rot(cyl(0.03, 0.03, 0.14, steel, 12), PI / 2, 0, 0), 0, 0, -0.08));
-  g.add(wheel);
-  g.userData.wheel = wheel;
-  return g;
+  const door = mergeStatic(g);
+  door.add(mergeStatic(wheel));
+  door.userData.wheel = door.children.at(-1);
+  return door;
 }
 const V3 = (x, y) => ({ x, y });

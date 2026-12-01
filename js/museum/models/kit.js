@@ -2,6 +2,7 @@
 // Every model is built in meters, sitting on y = 0 (the plinth top), front facing +z.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { C, mat, canvasTexture, FONT } from '../scene.js';
 
 export { THREE, C, FONT };
@@ -140,4 +141,37 @@ export function wrap(g, text, maxW) {
 export function roundRect(g, x, y, w, h, r) {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+/* ---------- Merge static parts by material so each exhibit costs a few draw calls ---------- */
+const KEEP_ATTRS = ['position', 'normal', 'uv'];
+export function mergeStatic(group) {
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const byMat = new Map();
+  const keep = [];
+  const rel = (o) => new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+  group.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.isInstancedMesh || Array.isArray(o.material) || o.material.transparent || o.renderOrder) { keep.push(o); return; }
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for (const k of Object.keys(g.attributes)) if (!KEEP_ATTRS.includes(k)) g.deleteAttribute(k);
+    if (!g.attributes.uv || !g.attributes.normal) { keep.push(o); return; }
+    g.clearGroups();
+    g.applyMatrix4(rel(o));
+    if (!byMat.has(o.material)) byMat.set(o.material, []);
+    byMat.get(o.material).push(g);
+  });
+  const out = new THREE.Group();
+  out.position.copy(group.position); out.quaternion.copy(group.quaternion); out.scale.copy(group.scale);
+  out.userData = group.userData;
+  for (const [m, geos] of byMat) {
+    const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+    if (merged) out.add(new THREE.Mesh(merged, m));
+  }
+  for (const o of keep) {
+    rel(o).decompose(o.position, o.quaternion, o.scale);
+    out.add(o);
+  }
+  return out;
 }

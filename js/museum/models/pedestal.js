@@ -1,5 +1,5 @@
 // Palace display furniture: marble or walnut pedestals with brass trim, glass vitrines and engraved brass plaques.
-import { THREE, C, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, textTexture, wrap, roundRect } from './kit.js';
+import { THREE, C, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, textTexture, wrap, roundRect, mergeStatic } from './kit.js';
 import { mat, canvasTexture } from '../scene.js';
 
 export const JEWEL = { 1: '#0E6B45', 2: '#1C3A9E', 3: '#8E1D2C' }; // emerald, sapphire, garnet
@@ -62,7 +62,7 @@ export function pedestal(kind, h = 1.0, n = 1) {
   g.add(at(rbox(1.02, 0.05, 1.02, 0.01, body), 0, top + 0.049, 0));
   g.add(at(rbox(1.1, 0.03, 1.1, 0.008, dark), 0, top + 0.089, 0));
   g.add(at(rbox(1.06, 0.026, 1.06, 0.008, body), 0, h - 0.013, 0));
-  return g;
+  return mergeStatic(g);
 }
 
 /** A brass-framed glass case, w square, ht tall, sitting on y = 0. */
@@ -85,7 +85,7 @@ export function vitrine(w, ht) {
   // Crown: a thin brass cap with corner finials
   g.add(at(rbox(w + 0.06, 0.03, w + 0.06, 0.008, fr), 0, ht + 0.015, 0));
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(at(sph(0.022, fr, 12, 8), (x * (w + 0.03)) / 2, ht + 0.045, (z * (w + 0.03)) / 2));
-  return g;
+  return mergeStatic(g);
 }
 
 /** Engraved brass plaque texture: wing enamel badge, title and hook. */
@@ -117,5 +117,5 @@ export function plaque(room, n) {
   g.add(rbox(0.6, 0.19, 0.016, 0.006, PM.gold()));
   g.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.18), face), 0, 0, 0.0085));
   for (const [x, y] of [[-0.28, 0.08], [0.28, 0.08], [-0.28, -0.08], [0.28, -0.08]]) g.add(at(sph(0.006, PM.bronze(), 8, 6), x, y, 0.009));
-  return g;
+  return mergeStatic(g);
 }
