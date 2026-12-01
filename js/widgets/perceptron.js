@@ -86,7 +86,7 @@ export default function mount(el, config, ctx) {
 
   const stepBtn = h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { stop(); train(1); report(); } }, 'Take one step');
   const playBtn = h('button', { class: 'btn btn--wing', type: 'button', onclick: () => (timer ? (stop(), report()) : play()) }, 'Train');
-  const resetBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { stop(); resetModel(); draw(); say('The neuron forgot everything. Its weights are back to the start.'); } }, 'Reset the neuron');
+  const resetBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { stop(); resetModel(); draw(); say('Weights reset.'); } }, 'Reset the neuron');
   const layers = h('div', { class: 'perceptron-layers', hidden: true }, h('h4', { class: 'perceptron-h' }, 'Why networks have layers'), (config.layersText || []).map((t) => h('p', {}, t)));
 
   const root = h('div', { class: 'perceptron' },
