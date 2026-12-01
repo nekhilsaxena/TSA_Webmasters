@@ -66,7 +66,7 @@ function slotsFor(n) {
     const along = (t, deg) => v3(Math.cos(t), 0, -Math.sin(t)).multiplyScalar(deg > 0 ? -1 : 1); // round the ring, toward the door
     const ring = [-40, -95, -150, 150, 95, 40].map((deg) => {
       const t = (deg * PI) / 180, r = 6.4;
-      return roomSlot(n, Math.sin(t) * r, H.c + Math.cos(t) * r, t + PI, along(t, deg), { lean: 1.0 });
+      return roomSlot(n, Math.sin(t) * r, H.c + Math.cos(t) * r, t + PI, along(t, deg), { lean: 1.0, db: 3.6 }); // back far enough that the flag sign stays in frame
     });
     // II.T, the Tool Gallery: a wall cabinet against the shelves, just right of the door
     const t = (22 * PI) / 180, r = H.R - 0.15, gal = TOOL_GALLERY;
@@ -76,7 +76,7 @@ function slotsFor(n) {
   if (n === 4) {
     const L = H.lab;
     return [[-4.4, -21.5], [4.4, -21.5], [-4.4, -28], [4.4, -28]].map(([x, z]) => roomSlot(n, x, z, x < 0 ? PI / 2 : -PI / 2, v3(0, 0, 1)))
-      .concat([roomSlot(n, 0, L.z1 + 2.6, 0, v3(1, 0, 0), { lean: 0.8 })]);
+      .concat([roomSlot(n, 0, L.z1 + 2.6, 0, v3(1, 0, 0), { lean: 1.3, db: 4.3 })]); // the tall feed machine needs a longer view
   }
   const zs = n === 1 ? [-12.5, -20.5, -28.5] : [-10, -20, -30];
   const px = n === 1 ? 2.3 : H.nave;
@@ -114,7 +114,7 @@ const WING_LOOK = { 1: v3(0, 3.2, -36), 2: v3(0, 3.4, HALL[2].c - 9), 3: v3(0, 2
 const S4 = HALL[4];
 export const STOPS = {
   entrance: () => ({ pos: v3(0, 1.7, 7.6), target: v3(0, 2.2, -ROT.r) }),
-  rotunda: () => ({ pos: v3(0.7, 1.8, 3.7), target: v3(0.35, 1.7, 0) }),
+  rotunda: () => ({ pos: v3(0.7, 2.05, 4.4), target: v3(0.35, 1.45, 0) }),   // matches HERO in blackbox.js
   desk: () => ({ pos: v3(1.5, EYE, 3.0), target: v3(DESK.x, 1.1, DESK.z) }),
   wing: (n) => ({ pos: hallToWorld(n, 0, EYE, -1.4), target: hallToWorld(n, WING_LOOK[n].x, WING_LOOK[n].y, WING_LOOK[n].z) }),
   door: (n) => ({ pos: hallToWorld(n, 0, EYE, 3.4), target: hallToWorld(n, 0, 2.6, -8) }),
