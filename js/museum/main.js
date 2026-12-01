@@ -10,6 +10,7 @@ import { createBlur } from './blur.js'; // [nav] glide motion blur
 import { createHUD } from './hud.js';
 import { buildDecor, showZone } from './decor.js';
 import { createProgressHud } from './progress-hud.js'; // [achievements] level bar, XP pop-ups, rank ceremony
+import { createLighting } from './lighting.js'; // [lighting]
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -43,6 +44,7 @@ async function boot() {
   const exhibits = buildExhibits(scene, museum, halls);
   const byId = new Map(exhibits.map((e) => [e.id, e]));
   buildDecor(scene, museum, halls); // rotunda, vestibules and the four themed halls (decor.js, halls.js)
+  const lighting = createLighting(renderer, scene, camera, { exhibits, isCalm }); // [lighting] key, shadows, spots, haze, dust
   progress('Placing the exhibits', 0.8);
 
   // [nav] Guided stops replace click-to-walk: no floor cursor or markers.
@@ -229,6 +231,7 @@ async function boot() {
       if (z && z !== lastZone) { lastZone = z; hud.setZone(z); showZone(exhibits, z); } // draw only what this area can see
       hud.setYou(nav.pos.x, nav.pos.z, nav.yaw);
     }
+    lighting.update(dt, nav.pos); // [lighting]
     blur.render(); // [nav] sharp when still, motion blur while gliding
   });
 
@@ -237,6 +240,7 @@ async function boot() {
   const startId = () => nav.resolveId(view) || 'rotunda'; // [nav] start at a tour stop
   const startSpot = () => nav.stop(startId());
   window.__museum = { nav, exhibits, box, P, renderer }; // handy in the console
+  Object.assign(window.__museum, { scene, lighting }); // [lighting]
   progress('Ready', 1);
   document.documentElement.dataset.museum = 'ready';
 

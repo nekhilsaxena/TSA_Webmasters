@@ -142,20 +142,20 @@ function buildRotunda(scene, museum) {
 
   // Coffered dome with an oculus
   const OC = ROT.oculus, RD = R + 0.12, t0 = Math.asin(OC / RD);
-  const domeT = cofferTex(24, 6, 1024, 512, { top: 0.06, bottom: 0.03, inner: '#BBA47E' });
+  const domeT = cofferTex(24, 6, 1024, 512, { top: 0.06, bottom: 0.03, inner: '#6E5A3E', frame: '#B9A27C' });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(RD, 48, 18, 0, PI * 2, t0, PI / 2 - t0), mat('dome', { map: domeT, roughness: 0.8, side: THREE.BackSide }));
   dome.position.y = H; dome.raycast = noop; g.add(dome);
   const topY = H + RD * Math.cos(t0);
   B.add(new THREE.TorusGeometry(OC, 0.08, 8, 48).rotateX(PI / 2), MAT.gold(), 0, topY, 0);
-  const sky = new THREE.Mesh(new THREE.CircleGeometry(OC + 0.2, 32).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: '#FFFDF4' }));
+  const sky = new THREE.Mesh(new THREE.CircleGeometry(OC + 0.2, 32).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#FFF3DC').multiplyScalar(4), toneMapped: false, fog: false }));
   sky.position.y = topY + 0.06; sky.raycast = noop; g.add(sky);
 
   // The beam: an additive cone faded at its edges, landing on the Black Box; clicking it high up is a secret
-  const strength = { value: 0.2 };
+  const strength = { value: 0.3 };
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(OC * 0.95, 1.6, topY, 40, 1, true), new THREE.ShaderMaterial({
-    uniforms: { color: { value: new THREE.Color('#FFE2A8') }, strength },
+    uniforms: { color: { value: new THREE.Color('#FFD898') }, strength },
     vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vY = uv.y; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 color; uniform float strength; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), 2.2); float a = f * strength * (0.25 + 0.75 * vY); gl_FragColor = vec4(color * a, 1.0); }',
+    fragmentShader: 'uniform vec3 color; uniform float strength; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), 1.8); float a = f * strength * (0.3 + 0.7 * vY) * smoothstep(0.0, 0.12, vY); gl_FragColor = vec4(color * a, 1.0); }',
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   }));
   beam.position.y = topY / 2; beam.renderOrder = 3;
@@ -163,15 +163,15 @@ function buildRotunda(scene, museum) {
   secret(beam, 'oculus');
   g.add(beam);
   const LM = lightMats();
-  const glowM = LM.pool.clone(); glowM.opacity = 0.42;
+  const glowM = LM.pool.clone(); glowM.opacity = 0.5;
   const glow = new THREE.Mesh(pl(4.8, 4.8).rotateX(-PI / 2), glowM); glow.position.y = 0.007; glow.raycast = noop; glow.renderOrder = 2; g.add(glow);
   // When all three latches open, the beam brightens
   window.addEventListener('glassbox:blackbox-open', () => {
     const calm = document.documentElement.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const from = strength.value, to = 0.42, t0s = performance.now();
+    const from = strength.value, to = 0.55, t0s = performance.now();
     const step = (now) => {
       const k = calm ? 1 : Math.min(1, (now - t0s) / 1600), e = k * k * (3 - 2 * k);
-      strength.value = from + (to - from) * e; glowM.opacity = 0.42 + 0.4 * e;
+      strength.value = from + (to - from) * e; glowM.opacity = 0.5 + 0.4 * e;
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -265,6 +265,9 @@ function buildVestibule(n, hall, wing) {
   B.flush(hall);
 }
 
+const zoneFns = new Set();
+/** Called with the new area whenever showZone runs (lighting.js re-aims its key light and shadows). */
+export function onZone(fn) { zoneFns.add(fn); }
 /** Only draw the exhibits the camera could see: all of them from the rotunda, just this wing's from inside a wing.
  *  (Architecture always stays, so nothing pops; far exhibits behind two portals are what we skip.) */
 export function showZone(exhibits, zone) {
@@ -272,6 +275,7 @@ export function showZone(exhibits, zone) {
     const on = zone == null || zone === 'lobby' || zone === e.wing;
     for (const m of e.meshes || [e.root]) m.visible = on;
   }
+  for (const fn of zoneFns) fn(zone);
 }
 
 /** Dress the building: the rotunda, the vestibules and the four themed halls. */
