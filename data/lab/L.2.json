@@ -4,7 +4,7 @@
   "title": "Break it on purpose",
   "hook": "What happens when you train a model on lopsided examples?",
   "predict": {
-    "q": "Every fish you draw is on blue paper. Birds get every other color. Then you draw a bird on blue paper. What will the model say?",
+    "q": "Every fish you draw is on blue paper. Birds go on gold or red. Then you draw a bird on blue paper. What will the model say?",
     "options": [
       "Bird. It learned the shapes",
       "Fish. It learned that blue paper means fish",
@@ -29,11 +29,14 @@
       "scenario": {
         "skewed": 0,
         "fixExamples": 2,
+        "k": 1,
+        "ink": "--paper-lift",
+        "inkWidth": 5,
+        "inkAlpha": 0.75,
         "papers": [
-          { "label": "blue paper", "token": "--wing-2", "tint": 0.9 },
-          { "label": "ivory paper", "token": "--paper-lift" },
-          { "label": "gold paper", "token": "--gold-bright", "tint": 0.8 },
-          { "label": "green paper", "token": "--wing-1", "tint": 0.4 }
+          { "label": "blue paper", "token": "--wing-2" },
+          { "label": "gold paper", "token": "--gold" },
+          { "label": "red paper", "token": "--wing-3" }
         ]
       }
     }
