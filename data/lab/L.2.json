@@ -1,0 +1,61 @@
+{
+  "id": "L.2",
+  "wing": 4,
+  "title": "Break it on purpose",
+  "hook": "What happens when you train a model on lopsided examples?",
+  "predict": {
+    "q": "Every fish you draw is on blue paper. Birds get every other color. Then you draw a bird on blue paper. What will the model say?",
+    "options": [
+      "Bird. It learned the shapes",
+      "Fish. It learned that blue paper means fish",
+      "It will refuse to answer",
+      "Half fish, half bird, every time"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "A model learns whatever splits the examples best. If every fish is on blue paper, blue is the easiest clue.",
+    "This is dataset bias. In 2018, the Gender Shades study found face software was far less accurate for darker-skinned women, who were underrepresented in the data.",
+    "The fix starts with the data: balanced examples, then testing on cases the model never saw."
+  ],
+  "widget": {
+    "type": "trainer",
+    "config": {
+      "station": "L.2",
+      "mode": "bias",
+      "task": "Train a model on lopsided drawings, watch it fail a stress test, then fix the data.",
+      "classes": [{ "name": "Fish" }, { "name": "Bird" }],
+      "minExamples": 3,
+      "scenario": {
+        "skewed": 0,
+        "fixExamples": 2,
+        "papers": [
+          { "label": "blue paper", "token": "--wing-2", "tint": 0.55 },
+          { "label": "ivory paper", "token": "--paper-lift" },
+          { "label": "gold paper", "token": "--gold-bright", "tint": 0.8 },
+          { "label": "green paper", "token": "--wing-1", "tint": 0.4 }
+        ]
+      }
+    }
+  },
+  "check": {
+    "q": "A face unlock app works well for most of the team, but fails for one person. What should the team check first?",
+    "options": [
+      "Whether that person is holding the phone wrong",
+      "Whether people who look like them were in the training data",
+      "Whether the phone needs a new case",
+      "Nothing. Some errors are random"
+    ],
+    "answer": 1,
+    "why": "When a model fails for one group, missing or lopsided training data is the first suspect. Test every group, not just the average."
+  },
+  "card": {
+    "title": "Dataset bias",
+    "back": "A model copies the gaps in its data. If one group is missing or always looks the same, the model takes a shortcut."
+  },
+  "sources": [
+    { "title": "Gender Shades", "publisher": "MIT Media Lab", "url": "https://www.media.mit.edu/projects/gender-shades/overview/", "year": 2018 },
+    { "title": "Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification", "publisher": "Buolamwini and Gebru, PMLR", "url": "https://proceedings.mlr.press/v81/buolamwini18a.html", "year": 2018 },
+    { "title": "Teachable Machine", "publisher": "Google", "url": "https://teachablemachine.withgoogle.com/" }
+  ]
+}
