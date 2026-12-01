@@ -239,7 +239,7 @@ export default function mount(el, config, ctx) {
 
   function countTest() {
     tests++;
-    testCount.textContent = tests >= testTarget ? `${tests} tests. Keep going, or press "I'm done exploring".` : `Tests so far: ${tests} of ${testTarget}`;
+    testCount.textContent = tests >= testTarget ? `${tests} tests` : `Tests so far: ${tests} of ${testTarget}`;
     if (tests >= testTarget) finish();
   }
 

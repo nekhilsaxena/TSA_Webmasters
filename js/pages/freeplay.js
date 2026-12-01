@@ -8,10 +8,10 @@ import { get as setting } from '../settings.js';
 const main = document.getElementById('main');
 const BOSS_SECONDS = 20;
 const MODES = {
-  endless: { name: 'Endless', line: 'Fresh questions until you miss. Chase your best streak.', tone: 'green' },
-  review: { name: 'Review', line: 'Your weakest rooms first. Misses come back sooner.', tone: 'blue' },
+  endless: { name: 'Endless', line: 'Questions until you miss.', tone: 'green' },
+  review: { name: 'Review', line: 'Your weakest rooms first.', tone: 'blue' },
   daily: { name: 'Daily', line: 'Five questions, the same for everyone today.', tone: 'lamp' },
-  boss: { name: 'Boss round', line: 'Ten fast questions from every wing, 20 seconds each.', tone: 'ink' },
+  boss: { name: 'Boss round', line: 'Ten fast questions from every wing.', tone: 'ink' },
 };
 
 let museum, bank = [];
@@ -66,9 +66,9 @@ function hall() {
     h('div', { class: 'fp-top' },
       h('div', {},
         h('h1', { class: 'fp-title' }, 'Freeplay'),
-        h('p', { class: 'fp-sub' }, 'New questions every visit, built fresh from all 18 rooms.')),
+        h('p', { class: 'fp-sub' }, 'Questions from all 18 rooms.')),
       h('dl', { class: 'fp-stats' },
-        stat('XP', M.xp()), stat('Best streak', M.best()), stat('Mastery', pctText(M.average(M.ROOMS))))),
+        stat('XP', M.xp()), stat('Mastery', pctText(M.average(M.ROOMS))))),
     h('div', { class: 'fp-cabs' }, cabinets),
     h('label', { class: 'fp-calm', for: 'fp-notimer' }, calm, ' Boss round without the timer'),
     h('h2', { class: 'fp-h2' }, 'Your mastery'),
@@ -191,7 +191,6 @@ function answer(i) {
 
   const last = game.total && game.i + 1 >= game.total;
   const nextBtn = h('button', { class: 'btn btn--wing', type: 'button', onclick: advance }, last ? 'See your score' : 'Next question');
-  const r = roomOf(q.room);
   game.after.replaceChildren(
     h('p', { class: `fp-verdict fp-verdict--${right ? 'right' : 'wrong'}`, role: 'status' },
       i < 0 ? 'Time is up.' : right ? 'Right.' : 'Not quite.',
@@ -199,7 +198,7 @@ function answer(i) {
       newBest ? h('span', {}, ' New best streak.') : null),
     h('p', { class: 'fp-why' }, q.why),
     h('div', { class: 'btn-row' }, nextBtn,
-      h('a', { class: 'btn btn--ghost', href: `room.html?id=${q.room}` }, `Visit room ${q.room}: ${r.title}`)));
+      h('a', { class: 'btn btn--ghost', href: `room.html?id=${q.room}` }, `Visit room ${q.room}`)));
   game.after.hidden = false;
   nextBtn.focus({ preventScroll: true });
 }
@@ -225,7 +224,7 @@ function finish() {
     h('p', { class: 'fp-sub' }, MODES[g.mode].name),
     h('h1', { class: 'fp-score' }, `${g.score} of ${g.total}`),
     h('ol', { class: 'fp-dots', 'aria-label': 'Your answers in order' }, g.results.map((ok, i) => h('li', { class: ok ? 'is-right' : 'is-wrong' }, h('span', { class: 'visually-hidden' }, `Question ${i + 1}: ${ok ? 'right' : 'wrong'}`)))),
-    h('p', { class: 'fp-sub' }, `+${g.xp + bonus} XP${bonus ? ', including 25 for today\'s first run' : ''}. ${g.mode === 'daily' ? 'A new set arrives tomorrow.' : 'Every round is new.'}`),
+    h('p', { class: 'fp-sub' }, `+${g.xp + bonus} XP${bonus ? ', with 25 for today\'s first run' : ''}.${g.mode === 'daily' ? ' New set tomorrow.' : ''}`),
     h('div', { class: 'btn-row' }, again,
       h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => start('review') }, 'Review weak rooms'),
       h('button', { class: 'btn btn--ghost', type: 'button', onclick: hall }, 'Back to the hall'))));

@@ -7,14 +7,14 @@ const n = Number(new URLSearchParams(location.search).get('w'));
 
 init().catch((err) => {
   console.error(err);
-  notFound("The wing directory didn't load. Reload the page, or head back to the lobby.");
+  notFound("The wing didn't load. Reload the page.");
 });
 
 async function init() {
   const museum = await getJSON('data/museum.json');
   const wing = museum.wings.find((w) => w.n === n);
   if (!wing) {
-    notFound('Glassbox has three wings: I, II and III. Pick one from the lobby map.');
+    notFound('Glassbox has wings I, II and III.');
     return;
   }
   document.title = `Wing ${wing.numeral}: ${wing.name} · Glassbox`;
@@ -64,7 +64,7 @@ function hero(wing) {
           h('div', { class: 'ticket__stub' },
             h('div', {},
               h('p', { class: 'wing-ticket__latch' }, latch ? 'Latch open' : 'Latch shut'),
-              h('p', { class: 'small' }, latch ? 'Black Box latch open' : `Escape room ${wing.escape.id} opens it`)))),
+              latch ? null : h('p', { class: 'small' }, `Escape room ${wing.escape.id} opens it`)))),
       ),
       object));
 }
@@ -82,7 +82,7 @@ function plan(museum, wing) {
           h('span', { class: 'sign__num' }, r.id),
           h('span', { class: 'sign__text' }, r.title)),
         h('span', { class: 'wing-room__hook' }, r.hook),
-        h('span', { class: 'wing-room__state' }, isDone ? 'Visited' : 'Not visited yet')));
+        h('span', { class: 'wing-room__state' }, isDone ? 'Visited' : '')));
   });
 
   const escape = h('li', { class: 'wing-room wing-room--escape', style: '--row: 4; --mrow: 7' },
@@ -91,15 +91,12 @@ function plan(museum, wing) {
         h('span', { class: 'sign__num' }, wing.escape.id),
         h('span', { class: 'sign__text' }, wing.escape.title, h('small', {}, 'Escape room'))),
       h('span', { class: 'wing-room__hook' }, wing.escape.hook),
-      h('span', { class: 'wing-room__state' }, latch
-        ? `Solved. The Wing ${wing.numeral} latch on the Black Box is open.`
-        : `Solve three puzzles to open the Wing ${wing.numeral} latch on the Black Box.`)));
+      h('span', { class: 'wing-room__state' }, latch ? 'Solved' : '')));
 
   const others = museum.wings.filter((w) => w.n !== wing.n);
   return h('section', { class: 'wrap section wing-floor', 'aria-labelledby': 'floor-title' },
     h('div', { class: 'wing-floor__head reveal' },
-      h('h2', { class: 'subhead', id: 'floor-title' }, `Floor plan of Wing ${wing.numeral}`),
-      h('p', { class: 'wing-floor__note' }, 'Walk the corridor in order, or step into any room. The escape room at the far end opens one latch on the Black Box.')),
+      h('h2', { class: 'subhead', id: 'floor-title' }, `Floor plan of Wing ${wing.numeral}`)),
     h('div', { class: 'wing-plan reveal' },
       h('div', { class: 'wing-plan__corridor', 'aria-hidden': 'true' },
         h('span', { class: 'wing-plan__here' }, h('span', { class: 'wing-plan__dot' }), 'You are here')),

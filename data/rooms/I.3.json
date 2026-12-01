@@ -16,14 +16,14 @@
     "answer": 1
   },
   "wallText": [
-    "An artificial neuron is a tiny piece of math, loosely inspired by brain cells. It takes in a few numbers and gives back one answer: fire, or don't.",
-    "Each input has a <strong>weight</strong>, which says how much it matters. A positive weight pushes toward yes. A negative weight pushes toward no. The neuron adds everything up, plus a nudge called the <strong>bias</strong>. If the total is above zero, it fires.",
-    "Nobody sets the weights by hand in a real model. Training nudges them, a little at a time, until the answers come out right. Big AI models are billions of these weights working together."
+    "An artificial neuron is a tiny piece of math, loosely based on a brain cell, that decides whether to fire.",
+    "Each input has a <strong>weight</strong>: positive pushes toward yes, negative toward no. The neuron adds them up with a <strong>bias</strong> and fires if the total is above zero.",
+    "Training nudges the weights until the answers come out right. Big models have billions of them."
   ],
   "widget": {
     "type": "sliders",
     "config": {
-      "task": "This animal has fur and whiskers, and it barks. It's a dog, but the neuron says \"Cat.\" Turn the \"It barks\" weight down until the neuron stops calling it a cat.",
+      "task": "Turn the \"It barks\" weight down until the neuron stops calling this furry, whiskered, barking dog a cat.",
       "model": "neuron",
       "inputs": [
         {
@@ -102,11 +102,11 @@
       "The number of animals in the world"
     ],
     "answer": 1,
-    "why": "Learning means adjusting weights and bias. A strong negative weight on \"barks\" teaches the neuron that barking is evidence against a cat."
+    "why": "Learning means adjusting weights and bias. A strong negative weight on \"barks\" counts barking as evidence against a cat."
   },
   "card": {
     "title": "Weights",
-    "back": "A neuron multiplies each input by a weight, adds them up, and fires if the total is high enough. Training means nudging the weights until the answers come out right."
+    "back": "A neuron weighs each input, adds them up and fires if the total is high enough."
   },
   "sources": [
     {

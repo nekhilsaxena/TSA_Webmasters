@@ -15,14 +15,14 @@
     "answer": 1
   },
   "wallText": [
-    "AI can now make photos, voices and videos of things that never happened. People call the convincing ones <em>deepfakes</em>.",
-    "Old tricks like weird hands or melted text are getting rarer as the tools improve. So don't just stare harder at the picture. <strong>Check around it</strong>: who posted it first, do trusted news sources show it, and does it push you to act fast?",
-    "Some companies now attach <em>content credentials</em>, a kind of label that records how a photo was made. When a file has one, it can show whether AI was involved."
+    "AI can make photos, voices and videos of things that never happened. The convincing ones are called <em>deepfakes</em>.",
+    "Weird hands and melted text are getting rarer, so <strong>check around the picture</strong>: who posted it first, whether trusted news shows it, and whether it pushes you to act fast.",
+    "Some files carry <em>content credentials</em>, a label that records how they were made, including whether AI was involved."
   ],
   "widget": {
     "type": "casefile",
     "config": {
-      "task": "Open each item in the gallery and flag the ones that are likely fake. (The posts and accounts are made up for this exhibit.)",
+      "task": "Open each item and flag the likely fakes (the posts and accounts are made up).",
       "flagLabel": "Likely fake",
       "items": [
         { "id": "a", "kind": "image", "title": "The Pope's puffer coat", "body": "A photo of the Pope walking outside in a huge, shiny white puffer jacket. Shared millions of times.", "flag": true, "why": "This image went viral in 2023, and it was made with an AI image tool. No news photographer took it, and no trusted outlet ran it as real." },
@@ -45,11 +45,11 @@
       "Comment asking if it's real, then share it anyway"
     ],
     "answer": 1,
-    "why": "The quickest check is the real source. Looks can fool you, but the school's own channels will say whether it's true."
+    "why": "The quickest check is the real source: the school's own website or messages."
   },
   "card": {
     "title": "Check around it",
-    "back": "Don't just stare at a suspicious photo or video. Check who posted it first, whether trusted sources agree, and whether it's rushing you."
+    "back": "Check who posted it first, whether trusted sources agree, and whether it's rushing you."
   },
   "sources": [
     { "title": "Detect DeepFakes: How to counteract misinformation created by AI", "publisher": "MIT Media Lab", "url": "https://www.media.mit.edu/projects/detect-fakes/overview/" },
