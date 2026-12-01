@@ -162,7 +162,7 @@ export default function mount(el, config, ctx) {
     config.task ? h('p', { class: 'textgen-task' }, config.task) : null,
     h('section', { class: 'textgen-feed' },
       h('div', { class: 'textgen-chips', role: 'group', 'aria-label': 'Training text' }, sampleBtns, ownBtn),
-      h('label', { class: 'textgen-label', for: area.id }, 'Training text (edit it, or paste your own)'),
+      h('label', { class: 'textgen-label', for: area.id }, 'Training text'),
       area,
       h('div', { class: 'textgen-row' }, wordCount,
         h('div', { class: 'textgen-chips', role: 'group', 'aria-label': 'Context size' }, ctxBtns)),

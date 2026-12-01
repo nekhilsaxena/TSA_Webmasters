@@ -6,6 +6,8 @@
 import { h, getJSON, isCalm, toast } from './shell.js';
 import * as P from './progress.js';
 
+const LEARN_V = '20261201-2'; // cache key for js/learn/ (see the Learn step below)
+
 let panel = null;       // the panel element (one per page)
 let mode = 'overlay';
 let current = null;     // { id, cleanups: [] }
@@ -257,15 +259,16 @@ function roomSteps(room, wing, next, lesson) {
   const learn = lesson && (lesson.article || lesson.video || lesson.comic) ? {
     label: 'Learn', cta: 'Learn the idea',
     el: h('section', { class: 'gbp-learn' },
-      h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, 'Learn the idea'),
-      h('p', { class: 'gbp-prompt' }, 'Read it, watch it or see the comic.')),
+      h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, 'Learn the idea')),
     mount(api) { this.api = api; },
     onShow() {
       this.api.done(learn);
       if (this.started) return;
       this.started = true;
       const owner = current;
-      import('./learn/lesson.js').then(({ renderLesson }) => {
+      // The ?v= query keeps a returning visitor from mixing cached lesson modules with new ones.
+      // Bump LEARN_V here, in lesson.js and in comic.js whenever js/learn/ or css/learn.css changes.
+      import(`./learn/lesson.js?v=${LEARN_V}`).then(({ renderLesson }) => {
         if (owner !== current) return;
         this.view = renderLesson(this.el, lesson, { wing: wing.n, calm: isCalm() });
         owner.cleanups.push(() => this.view?.destroy());
@@ -329,7 +332,7 @@ function roomSteps(room, wing, next, lesson) {
       rewardView(this.el, room, wing, next, {
         xp: res.xp,
         head: res.firstTime ? `Room ${room.id} punched` : `You've finished ${room.id} before`,
-        sub: res.firstTime ? `You earned the ${room.card?.title || room.title} card.` : 'Your card is already in your passport.',
+        sub: res.firstTime ? 'A new card for your passport.' : 'This card is already in your passport.',
       });
     },
   };
@@ -420,7 +423,8 @@ function escapeSteps(room, wing, next) {
 function keyIdea(room) {
   const paras = room.wallText || [];
   if (!paras.length) return null;
-  const firstSentence = (p) => p.split(/(?<=[.!?])\s+(?=[A-Z<"])/)[0];
+  // No regex lookbehind: Safari before 16.4 (older school iPads) can't parse it, which would break the whole panel
+  const firstSentence = (p) => (p.match(/^[\s\S]*?[.!?](?=\s+[A-Z<"])/) || [p])[0];
   const lines = [room.keyIdea || firstSentence(paras[0])];
   const more = h('div', { class: 'gbp-more', id: `gbp-more-${room.id.replace('.', '-')}`, hidden: true, 'data-read': '' }, paras.map((p) => h('p', { html: p })));
   const toggle = h('button', { class: 'gbp-more__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': more.id }, 'Read more');
@@ -431,7 +435,7 @@ function keyIdea(room) {
     toggle.textContent = open ? 'Show less' : 'Read more';
   });
   return h('div', { class: 'gbp-idea' },
-    h('p', { class: 'gbp-idea__label' }, 'Key idea'),
+    h('p', { class: 'gbp-idea__label' }, room.type === 'escape' ? 'The setup' : 'Key idea'),
     lines.map((l) => h('p', { class: 'gbp-idea__line', html: l })),
     toggle, more);
 }
@@ -496,13 +500,12 @@ async function mountWidget(el, widget, wingN, onDone) {
 }
 
 function rewardView(el, room, wing, next, { xp, head, sub }) {
-  const rank = P.rank();
   const xpEl = h('p', { class: 'gbp-xp', 'aria-label': xp ? `Plus ${xp} XP` : 'No new XP' }, xp ? `+${xp}` : '+0', h('span', {}, 'XP'));
   const card = h('div', { class: 'gbp-card' },
     h('div', { class: 'gbp-card__inner' },
       h('div', { class: 'gbp-card__face gbp-card__face--back', 'aria-hidden': 'true' }, h('span', {}, room.id)),
       h('div', { class: 'gbp-card__face gbp-card__face--front' },
-        h('div', { class: 'gbp-card__art', style: { backgroundImage: `url(img/cards/${room.id}.webp)` } }),
+        h('div', { class: 'gbp-card__art', 'data-wing': wing.n, 'aria-hidden': 'true' }), // the wing's pattern (img/cards has no renders)
         h('p', { class: 'gbp-card__id' }, room.id),
         h('p', { class: 'gbp-card__title' }, room.card?.title || room.title),
         h('p', { class: 'gbp-card__text' }, room.card?.back || ''))));
@@ -528,8 +531,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
       xpEl,
       h('div', {},
         h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, head),
-        h('p', { class: 'gbp-prompt' }, sub),
-        h('p', { class: 'gbp-rank' }, `${rank.name}, ${rank.xp} XP`))),
+        h('p', { class: 'gbp-prompt' }, sub))),
     h('div', { class: 'gbp-reward__row' }, card, ticket,
       h('div', { class: 'gbp-reward__actions' }, nextBtn,
         h('a', { class: 'gbp-btn gbp-btn--ghost', href: 'passport.html' }, 'Open my passport'))),

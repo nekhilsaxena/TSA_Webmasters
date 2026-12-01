@@ -82,6 +82,7 @@ async function boot() {
     if (openId === id) nav.setShift(true);
   }
   async function openExhibit(id) {
+    hud.showTip(null); // the hover name tag would sit on top of the room panel
     await frameExhibit(id);
     if (openId !== id) return;
     if (window.__gbNoPanel) { location.href = `room.html?id=${encodeURIComponent(id)}`; return; }
@@ -309,7 +310,7 @@ async function boot() {
         for (const ex of exhibits) ex.hovered = ex === previewed || (a?.type === 'exhibit' && a.id === ex.id);
         canvas.style.cursor = a && a.type !== 'floor' ? 'pointer' : '';
       }
-      hud.showTip(a && a.type !== 'floor' ? infoFor(a) : null, pointer?.x || 0, pointer?.y || 0);
+      hud.showTip(a && a.type !== 'floor' && !openId ? infoFor(a) : null, pointer?.x || 0, pointer?.y || 0); // no name tag over an open room
     }
     animateExhibits(exhibits, t, dt, calm || perf); // [perf] no idle turntables in low performance mode
     box.update(dt, calm);

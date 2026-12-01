@@ -383,7 +383,6 @@
 @keyframes gbp-xp-pop {
   from { transform: scale(calc(1 - 0.6 * var(--motion))) rotate(calc(-8deg * var(--motion))); opacity: calc(1 - var(--motion)); }
 }
-.gbp-rank { margin-top: var(--s-1); font-size: var(--t-sm); font-weight: 700; color: var(--ink-faint); }
 .gbp-reward__row {
   display: grid;
   grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
@@ -428,6 +427,11 @@
   color: #241811;
 }
 .gbp-card__art { flex: 1; min-height: 0; margin-bottom: var(--s-2); border-radius: 6px; background: var(--wing) center / cover no-repeat; }
+/* The same wing patterns as the passport's cards: node grid, notebook ruling, hatching, lab graph paper */
+.gbp-card__art[data-wing="1"] { background-image: radial-gradient(circle, rgba(221, 191, 116, 0.42) 1.5px, transparent 2px); background-size: 13px 13px; background-repeat: repeat; }
+.gbp-card__art[data-wing="2"] { background-image: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(221, 191, 116, 0.32) 12px 13px); }
+.gbp-card__art[data-wing="3"] { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(221, 191, 116, 0.28) 8px 9px); }
+.gbp-card__art[data-wing="4"] { background-image: linear-gradient(rgba(221, 191, 116, 0.26) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 191, 116, 0.26) 1px, transparent 1px); background-size: 12px 12px; background-repeat: repeat; }
 .gbp-card__id { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--gold-ink); }
 .gbp-card__title { font-family: var(--font-carve); font-size: var(--t-base); font-weight: 700; letter-spacing: 0.03em; line-height: 1.15; }
 .gbp-card__text { font-size: var(--t-xs); line-height: 1.45; color: #4A3A2D; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
