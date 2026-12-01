@@ -27,7 +27,7 @@ function hasWebGL() {
 function plaqueButton(st) {
   const tierText = st.hidden ? 'Secret plaque' : st.earned ? `${A.TIERS[st.shown]}${st.upgradeReady ? ', upgrade ready' : ''}` : (st.next?.progress || 'Not yet earned');
   const b = h('button', {
-    class: 'ph-plaque', type: 'button', id: st.id, 'data-tier': st.hidden ? 'secret' : String(st.earned ? st.shown : 0),
+    class: 'ph-plaque', type: 'button', id: `plaque-${st.id}`, 'data-tier': st.hidden ? 'secret' : String(st.earned ? st.shown : 0),
     'aria-label': st.hidden ? `Secret plaque. Hint: ${st.def.hint}` : `${st.def.title}. ${st.earned ? `${A.TIERS[st.shown]} plaque` : 'Not yet earned'}. Open in 3D.`,
   },
   A.miniPlaque(st, { size: 'lg' }),
@@ -180,4 +180,4 @@ A.onChange(() => { if (!openId) render(); });
 render();
 document.fonts?.ready.then(() => { if (openId && viewer) viewer.setName(A.name()); });
 const hash = decodeURIComponent(location.hash.slice(1));
-if (hash && A.DEFS.some((d) => d.id === hash)) open(hash, document.getElementById(hash));
+if (hash && A.DEFS.some((d) => d.id === hash)) open(hash, document.getElementById(`plaque-${hash}`));
