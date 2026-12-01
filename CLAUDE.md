@@ -4,11 +4,12 @@ A static museum website about how AI works, for the TSA Webmaster event. The ful
 
 ## Rules
 
-- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. The only outside code is `@supabase/supabase-js` (loaded from a CDN in `js/supabase.js` only).
+- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. Outside code, loaded from CDNs with exact versions: `@supabase/supabase-js` (only in `js/supabase.js`) and `three` (only in `js/museum/`). Both are listed on the Visitor Desk, as the TSA rules require.
+- The home page (`index.html`) is a walkable 3D museum (click to walk). Clicking an exhibit opens that room as a glass panel over the 3D view. `classic.html` is the same museum without 3D.
 - Rooms are data. A room is one JSON file in `data/rooms/`. Widgets read their content from the room file.
 - Everything except field trips works with no backend.
 - Each widget file stays under about 300 lines.
-- Colors come only from `css/tokens.css` variables. Fonts: Libre Caslon Text (wall text, headlines), Schibsted Grotesk (signs, UI).
+- Colors come only from `css/tokens.css` variables. Identity: a bright modern museum (gallery white and stone, black type, bold wing color blocks). One typeface: Libre Franklin, used heavy for signage and regular for reading. Keep text short and visual.
 - Sentence case everywhere. No all-caps labels, no `→` on buttons, no middle-dot meta strings, no emoji.
 - Motion: only the five moments in the plan. All motion is off when `html[data-calm]` is set or the visitor prefers reduced motion (`css/site.css` handles both via `--motion`).
 - Every page works at 360px wide with no horizontal scroll, has visible keyboard focus, and has no console errors.
