@@ -1,0 +1,58 @@
+{
+  "id": "III.2",
+  "wing": 3,
+  "title": "Whose data",
+  "render": "img/rooms/III.2.webp",
+  "hook": "Whose work taught the model?",
+  "predict": {
+    "q": "A large chatbot model learns from text. Roughly how long would it take one person to read all of it?",
+    "options": [
+      "About a week",
+      "About a year",
+      "About one lifetime",
+      "Tens of thousands of years"
+    ],
+    "answer": 3
+  },
+  "wallText": [
+    "Big language models learn from huge piles of text: websites, books, news, forums, code and encyclopedias. Meta trained one version of its Llama 3 model on about <strong>15 trillion tokens</strong>. A token is about three-quarters of a word.",
+    "Every bit of that text was written by someone. Bloggers, reporters, students, scientists and authors all taught the model, mostly without knowing it.",
+    "That raises hard questions. Should people be asked first? Should they be paid? Many writers and artists say they were never asked, and some have taken AI companies to court."
+  ],
+  "widget": {
+    "type": "sliders",
+    "config": {
+      "task": "Slide up the amount of training text. Stop when reading it all would take one person more than 1,000 lifetimes.",
+      "model": "sum",
+      "knobs": [
+        { "id": "tokens", "label": "Training text, in trillions of tokens", "min": 0.5, "max": 20, "step": 0.5, "value": 1, "unit": "T" }
+      ],
+      "outputs": [
+        { "id": "years", "label": "Years for one person to read it, nonstop, day and night (estimate)", "unit": "years", "terms": [{ "knob": "tokens", "times": 6000 }], "compare": [{ "per": 80, "label": "80-year lifetimes" }] },
+        { "id": "words", "label": "Words in the training text (estimate)", "unit": "billion words", "terms": [{ "knob": "tokens", "times": 750 }] }
+      ],
+      "goal": { "knob": "years", "min": 80000 },
+      "goalText": "Llama 3 was trained on about 15 trillion tokens: roughly 90,000 years of nonstop reading. The math: a token is about 0.75 words, and adults read about 238 words a minute."
+    }
+  },
+  "check": {
+    "q": "Why do some authors and news companies object to how AI models are trained?",
+    "options": [
+      "Their work was used to train the models, often without asking or paying them",
+      "The models refuse to read their work",
+      "Training deletes their books from the internet",
+      "They don't want anyone to read their work"
+    ],
+    "answer": 0,
+    "why": "Models learn from text that people wrote. The fight is over whether using that text without permission or payment is fair."
+  },
+  "card": {
+    "title": "Borrowed words",
+    "back": "A chatbot learned from trillions of words written by millions of people. Whether they should be asked or paid is still being argued, in public and in court."
+  },
+  "sources": [
+    { "title": "The Llama 3 Herd of Models", "publisher": "Meta AI, arXiv", "url": "https://arxiv.org/abs/2407.21783", "year": 2024 },
+    { "title": "How many words do we read per minute? A review and meta-analysis of reading rate", "publisher": "Marc Brysbaert, Journal of Memory and Language", "url": "https://doi.org/10.1016/j.jml.2019.104047", "year": 2019 },
+    { "title": "What are tokens and how to count them?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them" }
+  ]
+}
