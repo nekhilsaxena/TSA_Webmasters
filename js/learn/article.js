@@ -40,7 +40,14 @@ export function renderArticle(el, art, { calm, uid }) {
       h('div', { class: 'lx-deeper__body' }, art.deeper.map((s) => section(s, termCtx, calm, 'h5'))))
     : null;
 
-  el.append(h('article', { class: 'lx-art' }, head, h('div', { class: 'lx-art__body', 'data-read': '' }, sections), deeper));
+  // Every key term, listed once at the end, so terms that only appear inside Go deeper are still easy to find.
+  const glossary = terms.length
+    ? h('aside', { class: 'lx-gloss', 'aria-labelledby': `${uid}-gloss` },
+      h('p', { class: 'lx-gloss__head', id: `${uid}-gloss` }, 'Key terms'),
+      h('dl', { class: 'lx-gloss__list' }, terms.map((t) => h('div', { class: 'lx-gloss__item' }, h('dt', {}, t.term), h('dd', {}, t.def)))))
+    : null;
+
+  el.append(h('article', { class: 'lx-art' }, head, h('div', { class: 'lx-art__body', 'data-read': '' }, sections), deeper, glossary));
   watchBars(el, calm);
   const pause = () => {
     if (read.getAttribute('aria-pressed') !== 'true') return;
@@ -71,7 +78,8 @@ function section(s, termCtx, calm, tag) {
     s.figure ? figure(s.figure, calm) : null);
 }
 
-/* ---------- Key terms: the first match of each becomes a button with a small definition ---------- */
+/* ---------- Key terms: the first match of each, in the core or in Go deeper (whichever comes first),
+   becomes a button with a small definition. Core sections are wrapped before deeper ones. ---------- */
 
 function wrapTerms(p, { terms, used, next }) {
   for (const t of terms) {
