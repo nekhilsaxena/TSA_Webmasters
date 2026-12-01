@@ -19,7 +19,7 @@
 
     <section class="wrap set-top">
       <h1 class="display">Settings</h1>
-      <p class="lede">Make the museum easier to read, see and move through. Changes apply at once and stay in this browser.</p>
+      <p class="lede">Changes save in this browser.</p>
       <p class="set-status visually-hidden" id="set-status" aria-live="polite" role="status"></p>
     </section>
 
@@ -55,7 +55,7 @@
             <li data-wing="3"><span class="set-swatch" aria-hidden="true"></span>III</li>
           </ul>
         </article>
-        <p class="small set-preview__note" id="set-preview-note">A Wing I wall label in your current settings.</p>
+        <p class="visually-hidden" id="set-preview-note">A Wing I wall label in your current settings.</p>
         <button class="btn btn--ghost btn--small" type="button" data-action="reset-settings">Reset settings</button>
         </section>
       </aside>
@@ -100,8 +100,8 @@
           <h2 class="set-group__title" id="g-seeing">Seeing</h2>
           <div class="set-checks">
             <label class="set-check"><input type="checkbox" name="contrast"><span><strong>High contrast</strong><small>Darker text and borders, solid panels, no see-through glass</small></span></label>
-            <label class="set-check"><input type="checkbox" name="cbWings"><span><strong>Color-blind friendly wings</strong><small>Patterns, labels and a palette safe for red-green color blindness</small></span></label>
-            <label class="set-check"><input type="checkbox" name="ruler"><span><strong>Reading ruler</strong><small>A band that follows your pointer or focus to keep your place</small></span></label>
+            <label class="set-check"><input type="checkbox" name="cbWings"><span><strong>Color-blind friendly wings</strong><small>A palette and patterns safe for red-green color blindness</small></span></label>
+            <label class="set-check"><input type="checkbox" name="ruler"><span><strong>Reading ruler</strong><small>A band that follows your pointer to keep your place</small></span></label>
             <label class="set-check"><input type="checkbox" name="underlineLinks"><span><strong>Underline all links</strong><small>So links don't rely on color alone</small></span></label>
           </div>
         </section>
@@ -109,8 +109,8 @@
         <section class="set-group" aria-labelledby="g-motion">
           <h2 class="set-group__title" id="g-motion">Motion and sound</h2>
           <div class="set-checks">
-            <label class="set-check"><input type="checkbox" name="calm"><span><strong>Calm mode</strong><small>Turns off all motion. The camera jumps instead of gliding.</small></span></label>
-            <label class="set-check"><input type="checkbox" name="animations"><span><strong>Animations</strong><small>The punch thud, card flip and small pop-ins</small></span></label>
+            <label class="set-check"><input type="checkbox" name="calm"><span><strong>Calm mode</strong><small>Turns off all motion</small></span></label>
+            <label class="set-check"><input type="checkbox" name="animations"><span><strong>Animations</strong><small>Punches, card flips and pop-ins</small></span></label>
             <label class="set-check"><input type="checkbox" name="motionBlur"><span><strong>Motion blur in the museum</strong><small>Blur while you walk in 3D</small></span></label>
             <label class="set-check"><input type="checkbox" name="sound"><span><strong>Sound effects</strong><small>The clunk when a Black Box latch opens</small></span></label>
           </div>
@@ -145,7 +145,7 @@
             <p class="set-hint">Low suits older laptops and phones.</p>
           </fieldset>
           <div class="set-checks">
-            <label class="set-check"><input type="checkbox" name="no3d"><span><strong>Always open the museum without 3D</strong><small>The home page sends you to the same rooms as a plain page</small></span></label>
+            <label class="set-check"><input type="checkbox" name="no3d"><span><strong>Always open the museum without 3D</strong><small>Same rooms, as plain pages</small></span></label>
           </div>
         </section>
 
@@ -162,7 +162,7 @@
             <span>Name engraved on your plaques</span>
             <input class="input" id="set-visitor-name" name="visitor-name" maxlength="28" autocomplete="nickname" placeholder="Your first name or a nickname">
           </label>
-          <p class="small" id="set-plaque-count">Plaques you earn are engraved with this name. It stays in this browser.</p>
+          <p class="small" id="set-plaque-count">Stays in this browser.</p>
           <p><a class="btn btn--ghost btn--small" href="plaques.html">Open the Plaque Hall</a></p>
         </section>
 
@@ -180,7 +180,7 @@
 
           <div class="set-field">
             <h3 class="set-sub">Save code</h3>
-            <p class="set-hint">Make a code to carry your progress to another browser, or paste one here to load it.</p>
+            <p class="set-hint">Move your progress to another browser.</p>
             <label class="visually-hidden" for="set-code">Save code</label>
             <textarea class="set-code" id="set-code" rows="3" spellcheck="false" autocomplete="off"></textarea>
             <div class="btn-row">
