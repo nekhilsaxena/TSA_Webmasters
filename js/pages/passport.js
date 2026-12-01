@@ -33,14 +33,15 @@ function render() {
     h('section', { class: 'wrap pp-top' }, intro(), rankPanel()),
     h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-tickets' },
       h('h2', { class: 'subhead', id: 'pp-tickets' }, 'Your tickets'),
-      h('p', { class: 'pp-sub' }, 'Each room you finish punches its wing ticket. The gold punch on the stub is that wing’s escape room latch.'),
+      h('p', { class: 'pp-sub' }, 'Each finished room punches its wing ticket. The gold stub punch is the escape room latch.'),
       h('div', { class: 'pp-tickets' }, museum.wings.map(ticket))),
     h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-cards' },
       h('h2', { class: 'subhead', id: 'pp-cards' }, 'Card collection'),
       h('p', { class: 'pp-sub' }, `${P.cards().length} of 21 cards. Finish a room to turn its card over.`),
       h('div', { class: 'pp-wall' }, museum.wings.map(cardRow))),
     plaquesCase(),
-    h('section', { class: 'wrap pp-section pp-split' }, notebook(), desk()));
+    h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-notes' }, notebook()),
+    h('section', { class: 'wrap pp-section', 'aria-label': 'Certificate, save code and start over' }, desk()));
   if (keep) document.getElementById(keep)?.focus();
   observeReveals(main);
 }
@@ -80,7 +81,7 @@ function ticket(wing) {
   return h('article', { class: 'ticket pp-ticket', 'data-wing': wing.n, 'aria-label': `Wing ${wing.numeral} ticket` },
     h('div', { class: 'ticket__main' },
       h('p', { class: 'pp-ticket__wing' }, h('a', { href: `wing.html?w=${wing.n}` }, `Wing ${wing.numeral}: ${wing.name}`)),
-      h('p', { class: 'pp-ticket__count' }, `${done.length} of 6 rooms punched`),
+      h('p', { class: 'pp-ticket__count' }, `${done.length} of 6 rooms`),
       h('ol', { class: 'punches' }, wing.rooms.map((r) => {
         const isDone = P.isDone(r.id);
         return h('li', { class: 'punch', 'data-done': isDone, title: `${r.id} ${r.title}${isDone ? ' (done)' : ''}` },
@@ -125,14 +126,16 @@ function card(r) {
 function plaquesCase() {
   const c = A.counts();
   const earned = A.list().filter((s) => s.earned).sort((a, b) => b.shown - a.shown).slice(0, 12);
-  return h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-plaques' },
-    h('h2', { class: 'subhead', id: 'pp-plaques' }, 'Plaques'),
-    h('p', { class: 'pp-sub' }, `${c.earned} of ${c.total} plaques earned, ${c.secrets} of ${c.secretTotal} secrets found. Turn them in 3D, engrave your name and fit upgrades in the Plaque Hall.`),
+  return h('section', { class: 'wrap pp-section pp-plaques', 'aria-labelledby': 'pp-plaques' },
+    h('div', { class: 'pp-head' },
+      h('div', {},
+        h('h2', { class: 'subhead', id: 'pp-plaques' }, 'Plaques'),
+        h('p', { class: 'pp-sub' }, `${c.earned} of ${c.total} earned, ${c.secrets} of ${c.secretTotal} secrets found.`)),
+      h('a', { class: 'btn btn--ghost btn--small', href: 'plaques.html' }, 'Open the Plaque Hall')),
     earned.length
       ? h('ul', { class: 'ach-case', role: 'list' }, earned.map((s) => h('li', {},
         h('a', { href: `plaques.html#${s.id}`, 'aria-label': `${s.def.title}, ${A.TIERS[s.shown]}` }, A.miniPlaque(s, { size: 'md' }), h('span', {}, s.def.title)))))
-      : h('div', { class: 'ach-case' }, h('p', { class: 'ach-case__empty' }, 'The case is empty. Make your first prediction in any room to cast a bronze plaque.')),
-    h('div', { class: 'btn-row', style: { marginTop: 'var(--s-4)' } }, h('a', { class: 'btn btn--ghost btn--small', href: 'plaques.html' }, 'Open the Plaque Hall')));
+      : h('div', { class: 'ach-case' }, h('p', { class: 'ach-case__empty' }, 'Empty. Make a prediction in any room to cast your first plaque.')));
 }
 
 /* ---------- Notebook ---------- */
@@ -145,7 +148,7 @@ function notebook() {
       ? h('ol', { class: 'pp-notes' }, [...notes].reverse().map((n) => h('li', {},
         h('p', { class: 'pp-notes__text' }, n.text),
         h('p', { class: 'small' }, dateFmt.format(new Date(n.at))))))
-      : h('p', { class: 'pp-notes__empty' }, 'Empty for now. At the end of every room you can save one line you want to remember, and it lands here.'));
+      : h('p', { class: 'pp-notes__empty' }, 'Empty for now. Save one line at the end of any room and it lands here.'));
 }
 
 /* ---------- Desk: certificate, freeplay, save code, start over ---------- */
@@ -187,20 +190,22 @@ function desk() {
     h('div', { class: 'pp-desk__block' },
       h('h2', { class: 'subhead' }, 'Certificate'),
       ready
-        ? h('p', {}, 'All eighteen rooms are finished. Your certificate is ready to print.')
-        : h('p', {}, `Finish all 18 rooms to print a certificate. ${left} ${left === 1 ? 'room' : 'rooms'} to go.`),
+        ? h('p', {}, 'All 18 rooms finished. Ready to print.')
+        : h('p', {}, `Finish all 18 rooms to print it. ${left} to go.`),
       h('div', { class: 'btn-row' },
-        ready ? h('a', { class: 'btn', href: 'certificate.html' }, 'Open my certificate')
-          : h('a', { class: 'btn btn--ghost', href: 'certificate.html' }, 'See what is left'),
-        h('a', { class: 'btn btn--ghost', href: 'freeplay.html' }, 'Play Freeplay'))),
+        ready ? h('a', { class: 'btn btn--small', href: 'certificate.html' }, 'Open my certificate')
+          : h('a', { class: 'btn btn--ghost btn--small', href: 'certificate.html' }, 'See what is left'),
+        h('a', { class: 'btn btn--ghost btn--small', href: 'freeplay.html' }, 'Play Freeplay'))),
     h('div', { class: 'pp-desk__block' },
       h('h2', { class: 'subhead' }, 'Save code'),
-      h('p', {}, 'Your progress lives in this browser. A save code carries it to another device.'),
+      h('p', {}, 'Carry your progress to another device.'),
       h('div', { class: 'btn-row' }, makeBtn, copyBtn), codeOut,
-      h('label', { class: 'field pp-code-field' }, h('span', {}, 'Have a code from another device?'), codeIn),
-      h('div', { class: 'btn-row' }, loadBtn), msg),
+      h('details', { class: 'pp-load' },
+        h('summary', {}, 'Load a code from another device'),
+        h('label', { class: 'field pp-code-field' }, h('span', {}, 'Save code'), codeIn),
+        h('div', { class: 'btn-row' }, loadBtn), msg)),
     h('div', { class: 'pp-desk__block' },
       h('h2', { class: 'subhead' }, 'Start over'),
-      h('p', {}, 'Clear this browser’s passport and walk the museum fresh.'),
+      h('p', {}, 'Clear this browser’s passport and begin again.'),
       resetBtn));
 }
