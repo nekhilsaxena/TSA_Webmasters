@@ -5,7 +5,8 @@ import * as P from '../progress.js';
 import { createRenderer, createScene, buildBuilding, buildDesk, hallToWorld, NUMERAL, LOBBY, HALL_LEN } from './scene.js';
 import { buildBlackBox } from './blackbox.js';
 import { buildExhibits, animateExhibits } from './exhibits.js';
-import { createNav, SPOTS, clampWalk, zoneOf } from './nav.js';
+import { createNav, SPOTS, zoneOf } from './nav.js'; // [nav] guided stops
+import { createBlur } from './blur.js'; // [nav] glide motion blur
 import { createHUD } from './hud.js';
 
 const params = new URLSearchParams(location.search);
@@ -39,25 +40,12 @@ async function boot() {
   buildDesk(scene);
   const exhibits = buildExhibits(scene, museum, halls);
   const byId = new Map(exhibits.map((e) => [e.id, e]));
-  const obstacles = [{ x: 0, z: 0, r: 1.9 }, { x: 5.6, z: 4.2, r: 1.8 }, ...exhibits.filter((e) => e.kind === 'room').map((e) => { const p = e.anchor; return { x: p.x, z: p.z, r: 0.95 }; })];
   progress('Placing the exhibits', 0.8);
 
-  // Floor cursor (Matterport-style ring) and fixed floor markers
-  const ringGeo = new THREE.RingGeometry(0.2, 0.27, 40);
-  const cursor = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: '#121212', transparent: true, opacity: 0.5, depthWrite: false }));
-  cursor.rotation.x = -Math.PI / 2; cursor.visible = false; cursor.renderOrder = 2;
-  scene.add(cursor);
-  const markerM = new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.85, depthWrite: false });
-  const markerGeo = new THREE.RingGeometry(0.16, 0.24, 32);
-  const addMarker = (p) => {
-    const m = new THREE.Mesh(markerGeo, markerM); m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.015, p.z); m.renderOrder = 2;
-    m.userData.action = { type: 'floor' };
-    scene.add(m);
-  };
-  [[0, 5.6], [-5.4, 0], [5.4, 0], [0, -5.4]].forEach(([x, z]) => addMarker({ x, z }));
-  for (const n of [1, 2, 3]) for (const z of [-3, -9, -15, -21]) addMarker(hallToWorld(n, 0, 0, z));
-
-  const nav = createNav(camera, canvas, { isCalm });
+  // [nav] Guided stops replace click-to-walk: no floor cursor or markers.
+  const nav = createNav(camera, canvas, { isCalm, exhibits, hero: box.hero });
+  const blur = createBlur(renderer, scene, camera, { isCalm, nav, force: params.has('glide') });
+  window.museumNav = nav.api; // [nav] public API: goTo(stopIdOrRoomId), current(), onArrive(fn)
 
   /* ---------- Progress on the Black Box and plinths ---------- */
   const syncProgress = () => {
@@ -77,6 +65,7 @@ async function boot() {
     hud.setZone(ex.wing, { force: true });
     openId = id;
     document.body.dataset.open = id;
+    nav.setHere(id); // [nav]
     await nav.glide(ex.view.pos, ex.view.target);
     if (openId === id) nav.setShift(true);
   }
@@ -102,17 +91,16 @@ async function boot() {
   });
 
   /* ---------- Going places ---------- */
-  const go = (spot) => nav.glide(spot.pos, spot.target);
+  // [nav] every move goes to a tour stop
   function jump(key) {
     if (openId) return;
-    if (key === 'lobby') go(SPOTS.lobby());
-    else go(SPOTS.wing(Number(key)));
+    nav.goTo(key);
   }
   function activate(key) {
-    if (key === 'blackbox') return box.click();
-    if (key === 'desk') { location.href = 'desk.html'; return; }
-    if (key === 'lobby') return go(SPOTS.lobby());
-    if (key.startsWith('door-')) { const n = Number(key.slice(5)); hud.setZone(n, { force: true }); return go(SPOTS.wing(n)); }
+    if (key === 'desk') { if (nav.current() === 'desk') location.href = 'desk.html'; else nav.goTo('desk'); return; }
+    if (key === 'blackbox') { nav.setHere('rotunda'); return box.click(); } // [nav] box.click glides to the hero spot
+    if (key === 'lobby') return nav.goTo('rotunda');
+    if (key.startsWith('door-')) { const n = Number(key.slice(5)); hud.setZone(n, { force: true }); return nav.goTo(`wing-${n}`); }
     return openExhibit(key);
   }
   let previewed = null;
@@ -121,18 +109,24 @@ async function boot() {
     previewed = key ? byId.get(key) : null;
     if (previewed) previewed.hovered = true;
     if (hoverOnly || !key || openId) return;
-    if (previewed) go(previewed.back);
-    else if (key === 'blackbox') go(box.hero);
-    else if (key === 'desk') go({ pos: new THREE.Vector3(2.6, nav.EYE, 6.4), target: new THREE.Vector3(5.6, 1.2, 4.2) });
-    else if (key.startsWith('door-')) go(SPOTS.door(Number(key.slice(5))));
-    else if (key === 'lobby') go(SPOTS.lobby());
+    nav.goTo(previewed ? previewed.id : key); // [nav]
   }
 
   const hud = createHUD({
     exhibits, isDone: P.isDone, latchCount: () => P.latches().length,
     onPreview: preview, onActivate: activate, onJump: (k) => { hud.setZone(k, { force: true }); jump(k); },
+    onTour: (dir) => { if (!openId) (dir > 0 ? nav.next() : nav.prev()); }, // [nav]
   });
-  box.wire({ nav, hud, goTo: (id) => { const ex = byId.get(id); if (ex) { hud.setZone(ex.wing, { force: true }); go(ex.back); } } });
+  box.wire({ nav, hud, goTo: (id) => { const ex = byId.get(id); if (ex) hud.setZone(ex.wing, { force: true }); nav.goTo(id); } }); // [nav] goTo routes via tour stops
+  // [nav] keep the Prev/Next control and list in step with the tour
+  const syncTour = () => {
+    const id = nav.current();
+    hud.setTour(nav.nameOf(id), nav.nameOf(nav.neighbour(-1)), nav.nameOf(nav.neighbour(1)));
+    const z = nav.stop(id)?.zone;
+    if (z != null) hud.setZone(z);
+  };
+  let tourAt = null;
+  nav.onMove(() => { if (nav.current() !== tourAt) { tourAt = nav.current(); syncTour(); } });
 
   /* ---------- Pointer: hover and click ---------- */
   const ray = new THREE.Raycaster();
@@ -148,7 +142,6 @@ async function boot() {
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(pickRoots, true);
     for (const hit of hits) {
-      if (hit.object === cursor) continue;
       let o = hit.object;
       while (o && !o.userData.action) o = o.parent;
       return { action: o?.userData.action || null, point: hit.point };
@@ -168,29 +161,22 @@ async function boot() {
   canvas.addEventListener('click', (e) => {
     if (nav.consumeDrag()) return;
     hud.dismissHint();
-    const { action, point } = pickAt(e.clientX, e.clientY);
+    const { action } = pickAt(e.clientX, e.clientY);
     if (!action) return;
-    if (action.type === 'exhibit') return openExhibit(action.id);
+    // [nav] click glides to that stop; clicking an exhibit at its stop opens it
+    if (action.type === 'exhibit') return (openId || (nav.current() === action.id && !nav.busy)) ? openExhibit(action.id) : nav.goTo(action.id);
     if (openId) return; // walking is paused while a room is open
-    if (action.type === 'door') { hud.setZone(action.wing, { force: true }); return go(SPOTS.wing(action.wing)); }
-    if (action.type === 'blackbox') return box.click();
-    if (action.type === 'desk') { location.href = 'desk.html'; return; }
-    if (action.type === 'floor') {
-      const to = clampWalk(point, obstacles);
-      if (to) nav.glide(to, null);
-    }
+    if (action.type === 'door') { hud.setZone(action.wing, { force: true }); return nav.goTo(`wing-${action.wing}`); }
+    if (action.type === 'blackbox') return activate('blackbox');
+    if (action.type === 'desk') return activate('desk');
   });
 
   /* ---------- Keyboard ---------- */
   window.addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, textarea, select, [contenteditable], .gbp, [role="dialog"]')) return;
     if (openId || card && !card.hidden) return;
-    const k = e.key;
-    if (k === 'ArrowLeft') { nav.turn(1); e.preventDefault(); }
-    else if (k === 'ArrowRight') { nav.turn(-1); e.preventDefault(); }
-    else if (k === 'ArrowUp') { nav.step(1, obstacles); e.preventDefault(); }
-    else if (k === 'ArrowDown') { nav.step(-1, obstacles); e.preventDefault(); }
-    else return;
+    if (e.altKey || e.ctrlKey || e.metaKey || !nav.handleKey(e)) return; // [nav] arrows, W/S
+    e.preventDefault();
     hud.dismissHint();
   });
 
@@ -201,6 +187,7 @@ async function boot() {
     camera.aspect = w / h;
     camera.fov = w < 700 ? 70 : 62;
     camera.updateProjectionMatrix();
+    blur.setSize(w, h); // [nav]
   }
   window.addEventListener('resize', resize);
   resize();
@@ -216,13 +203,10 @@ async function boot() {
     if (needPick || (pointer && nav.busy)) {
       needPick = false;
       let a = null;
-      if (pointer && pointer.type !== 'touch' && !canvas.classList.contains('is-dragging')) {
-        const res = pickAt(pointer.x, pointer.y);
-        a = res.action;
-        const floorOk = a?.type === 'floor' && !openId && clampWalk(res.point, obstacles);
-        cursor.visible = !!floorOk;
-        if (floorOk) cursor.position.set(res.point.x, 0.02, res.point.z);
-      } else cursor.visible = false;
+      if (pointer && pointer.type !== 'touch') {
+        a = pickAt(pointer.x, pointer.y).action;
+        if (a?.type === 'floor') a = null; // [nav] no floor walking
+      }
       const key = a ? JSON.stringify(a) : null;
       if (key !== hoverAction) {
         hoverAction = key;
@@ -238,19 +222,13 @@ async function boot() {
       if (z && z !== lastZone) { lastZone = z; hud.setZone(z); }
       hud.setYou(nav.pos.x, nav.pos.z, nav.yaw);
     }
-    renderer.render(scene, camera);
+    blur.render(); // [nav] sharp when still, motion blur while gliding
   });
 
   /* ---------- Start ---------- */
   const view = params.get('view');
-  const startSpot = () => {
-    if (!view || view === 'lobby') return SPOTS.lobby();
-    if (view === 'blackbox') return box.hero;
-    const m = /^wing-([123])$/.exec(view);
-    if (m) return SPOTS.wing(Number(m[1]));
-    const ex = byId.get(view);
-    return ex ? ex.view : SPOTS.lobby();
-  };
+  const startId = () => nav.resolveId(view) || 'rotunda'; // [nav] start at a tour stop
+  const startSpot = () => nav.stop(startId());
   window.__museum = { nav, exhibits, box, P }; // handy in the console
   progress('Ready', 1);
   document.documentElement.dataset.museum = 'ready';
@@ -262,13 +240,15 @@ async function boot() {
     const z = zoneOf(spot.pos);
     if (z) hud.setZone(z, { force: true });
     if (params.get('open')) { openExhibit(params.get('open')); return; }
-    nav.glide(spot.pos, spot.target, { duration: 2200 });
+    // [nav] debug: ?glide=<stop> starts a glide from ?view (or the entrance) and freezes it half way
+    if (params.get('glide')) { if (!view) nav.jumpTo('entrance'); nav.freeze(Number(params.get('t')) || 0.5); nav.goTo(params.get('glide')); return; }
+    nav.goTo(startId(), { duration: 2200 });
   };
   if (params.has('autostart') || params.has('view') || params.has('open')) {
-    nav.set(startSpot());
+    nav.jumpTo(startId()); // [nav]
     begin();
   } else {
-    nav.set(SPOTS.entrance());
+    nav.jumpTo('entrance'); // [nav]
     enterBtn.disabled = false;
     enterBtn.focus({ preventScroll: true });
     enterBtn.addEventListener('click', begin, { once: true });

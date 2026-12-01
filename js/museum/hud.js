@@ -7,7 +7,7 @@ const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With I
 const svgNS = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
 
-export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump }) {
+export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump, onTour }) {
   const root = document.documentElement;
 
   /* ---------- Calm mode ---------- */
@@ -116,7 +116,29 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
 
   /* ---------- Hint ---------- */
   const hint = document.querySelector('[data-hud="hint"]');
+  if (hint) hint.textContent = 'Use the arrows or \u2190 \u2192 keys to walk. Move your mouse to look. Click an exhibit to step inside.';
   const dismissHint = () => hint?.classList.add('is-gone');
+
+  /* ---------- Tour control: Prev / current stop / Next (styles: .mu-tour in museum.css) ---------- */
+  const tourBtn = (dir, label) => h('button', { class: `mu-tour__btn mu-tour__btn--${dir}`, type: 'button', 'data-tour': dir },
+    h('span', { class: 'mu-tour__arrow', 'aria-hidden': 'true' }),
+    h('span', { class: 'mu-tour__label' }, label));
+  const prevBtn = tourBtn('prev', 'Back');
+  const nextBtn = tourBtn('next', 'Next');
+  const stopName = h('strong', { class: 'mu-tour__name' }, 'Entrance');
+  const tour = h('nav', { class: 'mu-tour', 'aria-label': 'Guided tour' },
+    prevBtn,
+    h('p', { class: 'mu-tour__stop', 'aria-live': 'polite' }, h('span', { class: 'mu-tour__kicker' }, 'You are at'), stopName),
+    nextBtn);
+  prevBtn.addEventListener('click', () => { dismissHint(); onTour?.(-1); });
+  nextBtn.addEventListener('click', () => { dismissHint(); onTour?.(1); });
+  (hint || document.body.lastElementChild).insertAdjacentElement(hint ? 'beforebegin' : 'afterend', tour);
+  function setTour(name, prevName, nextName) {
+    stopName.textContent = name;
+    prevBtn.disabled = !prevName;
+    prevBtn.setAttribute('aria-label', prevName ? `Back to ${prevName}` : 'Back');
+    nextBtn.setAttribute('aria-label', nextName ? `Next: ${nextName}` : 'Next');
+  }
 
   /* ---------- Black Box card (blackbox.js fills it) ---------- */
   let boxCard = null;
@@ -154,6 +176,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     },
     showTip,
     dismissHint,
+    setTour,
     calm: isCalm,
     showBoxCard,
     hideBoxCard,
