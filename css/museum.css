@@ -333,7 +333,7 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
 /* ---------- Black Box card (js/museum/blackbox.js) ---------- */
 .mu-boxcard {
   position: fixed; z-index: 45;
-  right: var(--gutter); bottom: var(--gutter);
+  right: var(--gutter); bottom: calc(var(--gutter) + 84px);
   width: min(360px, calc(100vw - 2 * var(--gutter)));
   padding: var(--s-5);
   background: var(--veins), var(--paper-lift); color: var(--ink);
@@ -377,5 +377,5 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
 .mu-boxcard__close::after { transform: rotate(-45deg); }
 body[data-open] .mu-boxcard { display: none; }
 @media (max-width: 760px) {
-  .mu-boxcard { left: var(--s-3); right: var(--s-3); bottom: var(--s-3); width: auto; padding: var(--s-4); }
+  .mu-boxcard { left: var(--s-3); right: var(--s-3); bottom: calc(var(--s-3) + 66px); width: auto; padding: var(--s-4); }
 }
