@@ -41,21 +41,25 @@ export default function mount(el, config, ctx) {
   const minEx = config.minExamples || 5;
   const testTarget = config.testTarget || 5;
   const maxClasses = Math.min(3, config.maxClasses || 3);
-  const classes = (config.classes?.length ? config.classes : [{ name: 'Thumbs up' }, { name: 'Thumbs down' }])
-    .slice(0, maxClasses).map((c, i) => ({ name: c.name || `Class ${i + 1}`, ex: [] }));
+  // Default names fit the input: hand signs for the camera, simple shapes for the drawing pad
+  const camNames = (config.classes?.length ? config.classes : [{ name: 'Thumbs up' }, { name: 'Thumbs down' }]).map((c) => c.name);
+  const drawNames = (config.drawClasses?.length ? config.drawClasses : [{ name: 'Circle' }, { name: 'Triangle' }, { name: 'Square' }]).map((c) => c.name);
+  const defaultName = (i, mode) => (mode === 'draw' ? drawNames : camNames)[i] || `Class ${i + 1}`;
+  const classes = camNames.slice(0, Math.max(2, Math.min(maxClasses, camNames.length))).map((_, i) => ({ name: defaultName(i, 'cam'), ex: [], renamed: false }));
 
   let ml = null; let cam = null; let source = null; let classifier = null;
-  let trainedOn = 0; let tests = 0; let finished = false; let alive = true; let loop = 0; let lastSaid = '';
+  let trainedOn = 0; let tests = 0; let finished = false; let alive = true; let loop = 0; let lastSaid = ''; let lastTested = -1;
 
   const status = h('p', { class: 'gbp-sr', role: 'status' });
   const say = (t) => { status.textContent = t; };
-  const pad = L.drawPad({ label: 'Drawing pad. Draw with a mouse, finger or the arrow keys.', onStroke: () => { if (classifier && source === 'draw') predict(pad.takeInk()); } });
+  const pad = L.drawPad({ label: 'Drawing pad. Draw with a mouse, finger or the arrow keys.' });
   const viewer = h('div', { class: 'trainer-viewer' });
   const camNote = h('p', { class: 'trainer-note', role: 'status' });
   const sourceBtns = h('div', { class: 'btn-row trainer-sources' },
     h('button', { class: 'btn btn--wing btn--small', type: 'button', onclick: useCamera }, 'Use my camera'),
     h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => useDraw() }, 'Draw instead'));
   const clearBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true, onclick: () => pad.clear() }, 'Clear the pad');
+  const testDrawBtn = h('button', { class: 'btn btn--wing btn--small', type: 'button', hidden: true, onclick: testDrawing }, 'Test this drawing');
 
   const list = h('ol', { class: 'trainer-classes', role: 'list' });
   const addClassBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: addClass }, 'Add a third class');
@@ -64,8 +68,9 @@ export default function mount(el, config, ctx) {
   const meter = L.bars(classes.map((c) => c.name));
   const said = h('p', { class: 'trainer-said', 'aria-hidden': 'true' });
   const testCount = h('p', { class: 'trainer-note' });
+  const testHow = h('p', { class: 'trainer-note' });
   const testBox = h('section', { class: 'trainer-test', hidden: true, 'aria-label': 'Test your model' },
-    h('h4', { class: 'trainer-h' }, 'Test it'), h('p', { class: 'trainer-note' }, 'Show the camera something new, or draw a fresh picture. The bars move as the model decides.'),
+    h('h4', { class: 'trainer-h' }, 'Test it'), testHow,
     said, meter.el, testCount);
   const explain = h('section', { class: 'trainer-explain', hidden: true });
   const doneBtn = h('button', { class: 'btn btn--ghost', type: 'button', disabled: true, onclick: () => finish() }, "I'm done exploring");
@@ -75,7 +80,7 @@ export default function mount(el, config, ctx) {
     h('p', { class: 'trainer-privacy' }, PRIVACY),
     loader((kit) => { ml = kit; sync(); }),
     h('div', { class: 'trainer-bench' },
-      h('div', { class: 'trainer-eye' }, viewer, sourceBtns, clearBtn, camNote),
+      h('div', { class: 'trainer-eye' }, viewer, h('div', { class: 'btn-row' }, testDrawBtn, clearBtn), sourceBtns, camNote),
       h('div', { class: 'trainer-side' }, h('h4', { class: 'trainer-h' }, 'Your classes'), list, addClassBtn)),
     h('div', { class: 'trainer-trainrow' }, trainBtn, trainNote),
     testBox, explain, h('div', { class: 'btn-row' }, doneBtn), status);
@@ -94,7 +99,7 @@ export default function mount(el, config, ctx) {
       viewer.replaceChildren(c.video); clearBtn.hidden = true;
       camNote.textContent = 'Camera on. Hold a class button to record examples.';
       sourceBtns.replaceChildren(h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => useDraw() }, 'Draw instead'));
-      classes.forEach(renderClass); runLoop();
+      relabel(); runLoop();
     } catch (err) {
       useDraw(`${err.message} You can draw instead.`);
     }
@@ -105,13 +110,21 @@ export default function mount(el, config, ctx) {
     viewer.replaceChildren(pad.el); clearBtn.hidden = false;
     camNote.textContent = note || 'Draw an example, then add it to a class.';
     sourceBtns.replaceChildren(h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: useCamera }, 'Use my camera'));
-    classes.forEach(renderClass);
+    relabel();
     if (note) say(note);
+  }
+
+  /** Swap untouched, empty classes to names that suit the input, then redraw the rows and bars */
+  function relabel() {
+    classes.forEach((c, i) => { if (!c.renamed && !c.ex.length) c.name = defaultName(i, source); });
+    classes.forEach(renderClass);
+    [...meter.el.children].forEach((row, i) => row.querySelector('.trainer-bar__name')?.replaceChildren(classes[i]?.name || ''));
+    sync();
   }
 
   function renderClass(c, i) {
     const name = h('input', { class: 'trainer-name', type: 'text', value: c.name, maxlength: 24, 'aria-label': `Name of class ${i + 1}` });
-    name.addEventListener('input', () => { c.name = name.value.trim() || `Class ${i + 1}`; c.paint(); meter.el.children[i]?.querySelector('.trainer-bar__name')?.replaceChildren(c.name); });
+    name.addEventListener('input', () => { c.renamed = true; c.name = name.value.trim() || `Class ${i + 1}`; c.paint(); meter.el.children[i]?.querySelector('.trainer-bar__name')?.replaceChildren(c.name); });
     const count = h('span', { class: 'trainer-count' });
     const thumbs = h('div', { class: 'trainer-thumbs', 'aria-hidden': 'true' });
     const add = h('button', { class: 'btn btn--ghost btn--small trainer-add', type: 'button', disabled: !source || !ml });
@@ -161,7 +174,7 @@ export default function mount(el, config, ctx) {
 
   function addClass() {
     if (classes.length >= maxClasses) return;
-    const c = { name: `Class ${classes.length + 1}`, ex: [] };
+    const c = { name: defaultName(classes.length, source), ex: [], renamed: false };
     classes.push(c); renderClass(c, classes.length - 1);
     const m = L.bars(classes.map((x) => x.name)); meter.el.replaceWith(m.el); Object.assign(meter, m);
     classifier = null; testBox.hidden = true; sync();
@@ -176,6 +189,8 @@ export default function mount(el, config, ctx) {
     if (classifier && total > trainedOn) trainNote.textContent = `${total - trainedOn} new examples. Train again to use them.`;
     else if (!classifier) trainNote.textContent = ready ? `Ready: ${total} examples.` : `Give every class at least ${minEx} examples.`;
     doneBtn.disabled = !classifier || finished;
+    testDrawBtn.hidden = !(classifier && source === 'draw');
+    testHow.textContent = source === 'cam' ? 'Show the camera something new. The bars move as the model decides.' : 'Draw a fresh picture, then press "Test this drawing".';
   }
 
   function train() {
@@ -192,7 +207,17 @@ export default function mount(el, config, ctx) {
     explain.hidden = false;
     explain.replaceChildren(...explainer(trainedOn, classes, kFor()));
     sync();
-    if (source === 'draw' && !pad.empty) predict(pad.takeInk());
+  }
+
+  async function testDrawing() {
+    if (pad.empty || pad.stamp === lastTested) {
+      const t = pad.empty ? 'Draw something first, then test it.' : 'Draw something new, then test it.';
+      camNote.textContent = t; say(t); return;
+    }
+    lastTested = pad.stamp;
+    camNote.textContent = 'Clear the pad and draw another to test again.';
+    await predict(pad.takeInk());
+    countTest();
   }
 
   const kFor = () => Math.min(5, trainedOn);
@@ -210,7 +235,6 @@ export default function mount(el, config, ctx) {
       said.textContent = `Model says: ${classes[win]?.name}`;
       if (classes[win]?.name !== lastSaid) { lastSaid = classes[win]?.name; say(`Model says ${lastSaid}, ${Math.round(conf[win] * 100)} percent.`); }
     } finally { x.dispose(); }
-    if (!isVideo) countTest();
   }
 
   function countTest() {
