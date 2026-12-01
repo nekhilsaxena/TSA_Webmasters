@@ -114,7 +114,7 @@ function card(r) {
     h('div', { class: 'gcard__inner' },
       h('div', { class: 'gcard__face gcard__face--back', 'aria-hidden': 'true' }),
       h('div', { class: 'gcard__face gcard__face--front' },
-        h('div', { class: 'gcard__art', 'data-wing': r.id.split('.')[0].length, 'aria-hidden': 'true' },
+        h('div', { class: 'gcard__art', 'data-wing': r.id.startsWith('L.') ? 4 : r.id.split('.')[0].length, 'aria-hidden': 'true' }, // Lab cards are wing 4
           h('span', { class: 'gcard__glyph' }, r.id)),
         h('p', { class: 'gcard__id' }, r.id),
         h('p', { class: 'gcard__title pp-card__title' }, title))));
