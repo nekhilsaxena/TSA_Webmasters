@@ -102,10 +102,7 @@ function certificate() {
   nameIn.addEventListener('input', () => { saveName(nameIn.value.trim()); showName(nameIn.value); });
   showName(nameIn.value);
 
-  const seal = h('div', { class: 'cert__seal' });
-  const sealImg = h('img', { src: 'img/objects/seal.webp', alt: 'Glassbox seal', decoding: 'async' });
-  sealImg.addEventListener('error', () => { seal.innerHTML = SEAL_SVG; });
-  seal.append(sealImg);
+  const seal = h('div', { class: 'cert__seal', html: SEAL_SVG }); // drawn in code; there is no seal render
 
   main.replaceChildren(h('section', { class: 'wrap cert-page' },
     h('div', { class: 'cert-tools' },

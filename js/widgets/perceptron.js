@@ -71,7 +71,7 @@ export default function mount(el, config, ctx) {
     h('span', { class: `perceptron-swatch perceptron-swatch--${c}`, 'aria-hidden': 'true' }), c ? 'Add purple dots' : 'Add gold squares'));
   colorBtns.forEach((b) => b.addEventListener('click', () => { color = Number(b.dataset.c); colorBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
   const presetBtns = Object.keys(PRESETS).map((k) => h('button', { class: 'perceptron-chip', type: 'button', 'aria-pressed': 'false', 'data-k': k, onclick: () => load(k) },
-    { easy: 'Easy: two groups', messy: 'Messy: some overlap', xor: 'Hard: opposite corners' }[k]));
+    { easy: 'Easy', messy: 'Messy', xor: 'Opposite corners' }[k]));
   const clearBtn = h('button', { class: 'perceptron-chip', type: 'button', onclick: () => { stop(); pts = []; preset = null; markPreset(); resetModel(); draw(); say('Board cleared. Click to add points.'); } }, 'Clear');
 
   const rate = h('input', { class: 'perceptron-range', type: 'range', id: `${id}-rate`, min: 0, max: RATES.length - 1, step: 1, value: rateIdx });
@@ -86,7 +86,7 @@ export default function mount(el, config, ctx) {
 
   const stepBtn = h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { stop(); train(1); report(); } }, 'Take one step');
   const playBtn = h('button', { class: 'btn btn--wing', type: 'button', onclick: () => (timer ? (stop(), report()) : play()) }, 'Train');
-  const resetBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { stop(); resetModel(); draw(); say('Weights reset.'); } }, 'Reset the neuron');
+  const resetBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { stop(); resetModel(); draw(); say('Weights reset.'); } }, 'Reset');
   const layers = h('div', { class: 'perceptron-layers', hidden: true }, h('h4', { class: 'perceptron-h' }, 'Why networks have layers'), (config.layersText || []).map((t) => h('p', {}, t)));
 
   const root = h('div', { class: 'perceptron' },
@@ -96,9 +96,9 @@ export default function mount(el, config, ctx) {
       h('div', { class: 'perceptron-chips', role: 'group', 'aria-label': 'Load points' }, presetBtns, clearBtn)),
     h('div', { class: 'perceptron-lab' },
       h('figure', { class: 'perceptron-fig' }, board,
-        h('figcaption', { class: 'small', id: `${id}-keys` }, 'Click to add a point. With a keyboard: arrow keys move the cross, Enter adds a point, C switches color.')),
+        h('figcaption', { class: 'small', id: `${id}-keys` }, 'Click to add a point.', h('span', { class: 'visually-hidden' }, ' With a keyboard, arrow keys move the cross, Enter adds a point and C switches color.'))),
       h('div', { class: 'perceptron-side' },
-        h('div', { class: 'perceptron-knob' }, h('label', { class: 'perceptron-label', for: rate.id }, 'Learning rate (step size)'), rateOut),
+        h('div', { class: 'perceptron-knob' }, h('label', { class: 'perceptron-label', for: rate.id }, 'Step size'), rateOut),
         rate,
         h('div', { class: 'btn-row' }, playBtn, stepBtn, resetBtn),
         rule, readout,
