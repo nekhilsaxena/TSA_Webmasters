@@ -4,6 +4,11 @@ import {
   C, M, mat, box, cyl, sph, at, canvasTexture, signTexture, signMesh, blobShadow,
   hallToWorld, HALL_W, HALL_LEN, FONT,
 } from './scene.js';
+import { W1 } from './models/wing1.js';
+import { placardTexture } from './models/placard.js';
+
+const MODELS = { ...W1 };
+const LEGACY_SCALE = 2.2; // older primitive models, scaled up until they are rebuilt
 
 const G = () => new THREE.Group();
 const PI = Math.PI;
@@ -343,9 +348,13 @@ function badgeTexture() {
 }
 
 /** Build all exhibits. Returns a list of records the navigation and HUD share. */
+const PLINTH_W = 0.96, PLINTH_H = 1.0;
 export function buildExhibits(scene, museum, halls) {
   const list = [];
   const badgeM = new THREE.MeshBasicMaterial({ map: badgeTexture(), toneMapped: false });
+  const discGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.022, 48);
+  const rimGeo = new THREE.TorusGeometry(0.44, 0.008, 6, 48);
+  const placardBody = new THREE.BoxGeometry(0.66, 0.2, 0.025);
   for (const wing of museum.wings) {
     const n = wing.n;
     const hall = halls[n];
@@ -355,29 +364,46 @@ export function buildExhibits(scene, museum, halls) {
       const px = side * (HALL_W - 1.45);
       const face = side < 0 ? PI / 2 : -PI / 2;    // turn +z front toward the hall center
       const root = G(); root.position.set(px, 0, z); root.rotation.y = face;
-      const plinth = at(box(0.78, 1.0, 0.78, M.white()), 0, 0.5, 0);
-      const base = at(box(0.8, 0.05, 0.8, M.ink()), 0, 0.025, 0);
-      root.add(plinth, base, blobShadow(1.7, 1.7));
-      const obj = G(); obj.position.y = 1.0; obj.scale.setScalar(1.3);
-      const inner = (BUILD[room.id] || BUILD['I.1'])();
+      const plinth = at(box(PLINTH_W, PLINTH_H, PLINTH_W, M.white()), 0, PLINTH_H / 2, 0);
+      const base = at(box(PLINTH_W + 0.03, 0.05, PLINTH_W + 0.03, M.ink()), 0, 0.025, 0);
+      const cap = at(box(PLINTH_W + 0.02, 0.018, PLINTH_W + 0.02, M.ink()), 0, PLINTH_H - 0.009, 0);
+      root.add(plinth, base, cap, blobShadow(2, 2));
+      // Turntable: a slow ink disc with a brass rim; the model rides on it
+      const obj = G(); obj.position.y = PLINTH_H;
+      const disc = at(new THREE.Mesh(discGeo, M.ink()), 0, 0.011, 0);
+      const rim = at(new THREE.Mesh(rimGeo, M.brass()), 0, 0.016, 0); rim.rotation.x = PI / 2;
+      obj.add(disc, rim);
+      const model = MODELS[room.id];
+      let inner;
+      if (model) inner = model(n);
+      else { inner = (BUILD[room.id] || BUILD['I.1'])(); inner.scale.setScalar(LEGACY_SCALE); }
+      inner.position.y = 0.022;
       obj.add(inner);
       root.add(obj);
+      // Angled placard on the front of the plinth: room id, title and hook
+      const placard = G(); placard.position.set(0, PLINTH_H - 0.2, PLINTH_W / 2 + 0.05); placard.rotation.x = -0.62;
+      placard.add(new THREE.Mesh(placardBody, M.ink()));
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.18), new THREE.MeshBasicMaterial({ map: placardTexture(room, n), toneMapped: false }));
+      label.position.z = 0.0131; placard.add(label);
+      const bracket = at(box(0.3, 0.08, 0.06, M.ink()), 0, -0.04, -0.035); placard.add(bracket);
+      root.add(placard);
       const badge = new THREE.Mesh(new THREE.CircleGeometry(0.075, 24), badgeM);
-      badge.position.set(0, 0.84, 0.395); badge.visible = false;
+      badge.position.set(PLINTH_W / 2 - 0.13, PLINTH_H - 0.42, PLINTH_W / 2 + 0.002); badge.visible = false;
       root.add(badge);
       hall.add(root);
-      // Wall sign behind the plinth
+      // Wall sign behind the plinth, raised to clear the larger objects
       const sign = signMesh(signTexture(room.id, room.title, n), 1.5, 0.586);
-      sign.position.set(side * (HALL_W - 0.015), 2.15, z); sign.rotation.y = face;
+      sign.position.set(side * (HALL_W - 0.015), 2.6, z); sign.rotation.y = face;
       hall.add(sign);
       const action = { type: 'exhibit', id: room.id };
       root.traverse((o) => { if (o.isMesh) o.userData.action = action; });
       sign.userData.action = action;
       list.push({
         id: room.id, title: room.title, wing: n, kind: 'room', root, obj, badge, hover: 0, phase: i * 1.3,
+        motion: inner.userData.motion || 'sway',
         anchor: hallToWorld(n, px, 1.75, z),
-        view: { pos: hallToWorld(n, px - side * 2.05, 1.52, z + 0.3), target: hallToWorld(n, px, 1.2, z) },
-        back: { pos: hallToWorld(n, -side * 0.7, 1.62, z + 3.4), target: hallToWorld(n, px, 1.2, z) },
+        view: { pos: hallToWorld(n, px - side * 2.4, 1.62, z + 0.35), target: hallToWorld(n, px, 1.36, z) },
+        back: { pos: hallToWorld(n, -side * 0.7, 1.68, z + 3.6), target: hallToWorld(n, px, 1.35, z) },
         meshes: [root, sign],
       });
     });
@@ -405,8 +431,9 @@ export function buildExhibits(scene, museum, halls) {
   return list;
 }
 
-/** Idle sway and hover float. */
+/** Slow turntable (round objects) or gentle sway (front-facing ones), plus the hover lift. */
 export function animateExhibits(list, t, dt, calm) {
+  if (DBG++ < 400) console.log('DBGFRAME', DBG, t.toFixed(2), performance.now().toFixed(0));
   for (const ex of list) {
     const k = Math.min(1, dt * 8);
     ex.hover += ((ex.hovered ? 1 : 0) - ex.hover) * (calm ? 1 : k);
@@ -414,7 +441,8 @@ export function animateExhibits(list, t, dt, calm) {
       if (!calm) ex.obj.rotation.z += dt * (0.05 + ex.hover * 1.2);
       continue;
     }
-    ex.obj.position.y = 1.0 + (calm ? 0 : ex.hover * 0.06);
-    ex.obj.rotation.y = calm ? 0 : Math.sin(t * 0.35 + ex.phase) * 0.35;
+    ex.obj.position.y = PLINTH_H + (calm ? 0 : ex.hover * 0.06);
+    if (calm) { ex.obj.rotation.y = 0; continue; }
+    ex.obj.rotation.y = ex.motion === 'turn' ? t * 0.3 + ex.phase : Math.sin(t * 0.3 + ex.phase) * 0.42;
   }
 }
