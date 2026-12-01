@@ -3,6 +3,7 @@
   "wing": 1,
   "title": "Is it AI?",
   "render": "img/rooms/I.1.webp",
+  "wallColor": "#D9CAAA",
   "hook": "Which everyday things actually use AI?",
   "predict": {
     "q": "What do most AI tools have in common?",
@@ -24,18 +25,64 @@
     "config": {
       "task": "Sort each everyday tool. Did it learn from examples, or does it just follow fixed rules?",
       "bins": [
-        { "id": "ai", "label": "Uses AI" },
-        { "id": "no", "label": "Just follows rules" }
+        {
+          "id": "ai",
+          "label": "Uses AI"
+        },
+        {
+          "id": "no",
+          "label": "Just follows rules"
+        }
       ],
       "cards": [
-        { "id": "c1", "text": "The spam filter in your school email", "bin": "ai", "why": "It learned what junk looks like from millions of emails people marked as spam." },
-        { "id": "c2", "text": "A calculator app", "bin": "no", "why": "It follows exact math rules. 7 times 8 is always 56. Nothing to learn." },
-        { "id": "c3", "text": "The \"up next\" video your app picks for you", "bin": "ai", "why": "It learned from what you and millions of others watched, then guesses what you'll click." },
-        { "id": "c4", "text": "A microwave timer", "bin": "no", "why": "You set a time and it counts down. It does the same thing every time." },
-        { "id": "c5", "text": "Unlocking your phone with your face", "bin": "ai", "why": "It learned to match faces from huge sets of example photos, then learned yours." },
-        { "id": "c6", "text": "A traffic light that changes every 60 seconds", "bin": "no", "why": "A fixed timer. It never looks at the traffic or learns anything." },
-        { "id": "c7", "text": "A photo app that finds every picture of your dog", "bin": "ai", "why": "It learned what dogs look like from millions of labeled images." },
-        { "id": "c8", "text": "A website's \"sort by price\" button", "bin": "no", "why": "It just puts numbers in order, low to high. A plain rule does that." }
+        {
+          "id": "c1",
+          "text": "The spam filter in your school email",
+          "bin": "ai",
+          "why": "It learned what junk looks like from millions of emails people marked as spam."
+        },
+        {
+          "id": "c2",
+          "text": "A calculator app",
+          "bin": "no",
+          "why": "It follows exact math rules. 7 times 8 is always 56. Nothing to learn."
+        },
+        {
+          "id": "c3",
+          "text": "The \"up next\" video your app picks for you",
+          "bin": "ai",
+          "why": "It learned from what you and millions of others watched, then guesses what you'll click."
+        },
+        {
+          "id": "c4",
+          "text": "A microwave timer",
+          "bin": "no",
+          "why": "You set a time and it counts down. It does the same thing every time."
+        },
+        {
+          "id": "c5",
+          "text": "Unlocking your phone with your face",
+          "bin": "ai",
+          "why": "It learned to match faces from huge sets of example photos, then learned yours."
+        },
+        {
+          "id": "c6",
+          "text": "A traffic light that changes every 60 seconds",
+          "bin": "no",
+          "why": "A fixed timer. It never looks at the traffic or learns anything."
+        },
+        {
+          "id": "c7",
+          "text": "A photo app that finds every picture of your dog",
+          "bin": "ai",
+          "why": "It learned what dogs look like from millions of labeled images."
+        },
+        {
+          "id": "c8",
+          "text": "A website's \"sort by price\" button",
+          "bin": "no",
+          "why": "It just puts numbers in order, low to high. A plain rule does that."
+        }
       ]
     }
   },
@@ -55,7 +102,15 @@
     "back": "A tool uses AI when it learned its job from examples instead of a list of rules. Most of it is invisible: spam filters, recommendations, face unlock."
   },
   "sources": [
-    { "title": "Five Big Ideas in AI", "publisher": "AI4K12 Initiative", "url": "https://ai4k12.org/" },
-    { "title": "Elements of AI", "publisher": "University of Helsinki and MinnaLearn", "url": "https://www.elementsofai.com/" }
+    {
+      "title": "Five Big Ideas in AI",
+      "publisher": "AI4K12 Initiative",
+      "url": "https://ai4k12.org/"
+    },
+    {
+      "title": "Elements of AI",
+      "publisher": "University of Helsinki and MinnaLearn",
+      "url": "https://www.elementsofai.com/"
+    }
   ]
 }
