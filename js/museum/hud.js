@@ -62,7 +62,9 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
         h('button', { class: 'btn btn--small btn--ghost', type: 'button', onclick: () => close(true) }, 'No thanks')));
     perfHint.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
     document.body.append(perfHint);
-    setTimeout(() => { text.textContent = 'Running slowly? Turn on low performance mode'; }, 60); // a live region announces text set after it exists
+    setTimeout(() => { text.textContent = 'Running slowly? Try low performance mode.'; }, 60); // a live region announces text set after it exists
+    // It leaves on its own after about 12 seconds, unless the visitor is using it
+    const auto = setInterval(() => { if (!perfHint) clearInterval(auto); else if (!perfHint.matches(':hover, :focus-within')) { clearInterval(auto); close(false); } }, 12000);
   }
 
   /* ---------- Minimap: the plan from layout.js, in world metres (x right, z down the page) ---------- */

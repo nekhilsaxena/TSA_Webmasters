@@ -38,5 +38,25 @@ function start() {
   phone.addEventListener('change', sync);
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-else start();
+/* Phones: the top bar's links fold behind a Menu button (like shell.js's compact header) */
+function startMenu() {
+  const bar = document.querySelector('.mu-bar');
+  const menu = bar?.querySelector('.mu-menu');
+  const links = bar?.querySelector('.mu-links');
+  if (!menu || !links) return;
+  const setOpen = (open, focus = false) => {
+    bar.toggleAttribute('data-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    if (open && focus) links.querySelector('a')?.focus();
+    if (!open && focus) menu.focus();
+  };
+  menu.addEventListener('click', () => setOpen(!bar.hasAttribute('data-open'), true));
+  bar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.hasAttribute('data-open')) { e.preventDefault(); setOpen(false, true); } });
+  bar.addEventListener('focusout', (e) => { if (bar.hasAttribute('data-open') && e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false); });
+  document.addEventListener('pointerdown', (e) => { if (bar.hasAttribute('data-open') && !bar.contains(e.target)) setOpen(false); });
+  narrow.addEventListener('change', () => setOpen(false));
+}
+
+function boot() { start(); startMenu(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();

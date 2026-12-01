@@ -122,7 +122,7 @@ export const STOPS = {
   lab: () => ({ pos: hallToWorld(4, 0, S4.rise + EYE, -15.4), target: hallToWorld(4, 0, S4.rise + 1.6, -33) }),
 };
 /** Where the window at the head of the Lab stairs is (a secret clickable). */
-export const LAB_WINDOW = { x: 0, y: S4.rise + S4.arch.spring + S4.arch.w + 2.0, z: S4.landing + 0.05, r: 1.15 };
+export const LAB_WINDOW = { x: 0, y: S4.rise + S4.arch.spring + S4.arch.w + 2.3, z: S4.landing + 0.05, r: 1.15 };
 
 /* ---------- Zones and routes ---------- */
 /** Which area a point is in: 'lobby' (the rotunda), 1, 2, 3, 4 (stairs and Lab) or null. */

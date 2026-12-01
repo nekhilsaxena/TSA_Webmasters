@@ -253,6 +253,9 @@ function reading(hall, secret) {
   duck.position.set(Math.sin(td) * (R - 0.16), 7.78, c + Math.cos(td) * (R - 0.16)); duck.rotation.y = td + PI / 2;
   B.add(bx(0.34, 0.03, 0.22), MAT.gold(), duck.position.x, 7.7, duck.position.z, 0, td, 0);
   duck.traverse((o) => { if (o.isMesh) secret(o, 'hidden-duck'); });
+  // An invisible, larger hit target around the duck: easier to click, no easier to see
+  const duckHit = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshBasicMaterial({ visible: false }));
+  duckHit.position.set(0.03, 0.05, 0); secret(duckHit, 'hidden-duck'); duck.add(duckHit);
   hall.add(duck);
   pools(hall, 2, { skip: [6] });
   B.flush(hall, { pick: [MAT.stone()] });
@@ -371,8 +374,9 @@ function lab(hall, secret, museum) {
   const arch = archWall(H.hw + 0.24, H.ceil - F, 0.3, H.arch.w, H.arch.spring); arch.position.set(0, F, H.landing - 0.3); arch.raycast = noop; hall.add(arch);
   B.add(new THREE.TorusGeometry(H.arch.w + 0.14, 0.14, 8, 40, PI), MAT.plaster(), 0, F + H.arch.spring, H.landing + 0.03);
   B.add(new THREE.TorusGeometry(H.arch.w + 0.02, 0.03, 6, 40, PI), MAT.gold(), 0, F + H.arch.spring, H.landing + 0.12);
-  const lt = panel(4.8, 0.36, (() => { const t = tex(1024, 80, (g, w, h) => { g.font = `700 52px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = goldFill(g, 10, 70); g.fillText(museum?.lab?.name || 'The Lab', w / 2, h / 2 + 2); }, { text: true }); return t; })(), 'labTitle', { transparent: true, metal: 0.4 });
-  lt.position.set(0, F + H.arch.spring + H.arch.w + 0.55, H.landing + 0.02); hall.add(lt);
+  // Big enough to read from the foot of the stair
+  const lt = panel(6.0, 0.56, (() => { const t = tex(1024, 96, (g, w, h) => { g.font = `700 76px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = goldFill(g, 10, 70); g.fillText(museum?.lab?.name || 'The Lab', w / 2, h / 2 + 2); }, { text: true }); return t; })(), 'labTitle', { transparent: true, metal: 0.4 });
+  lt.position.set(0, F + H.arch.spring + H.arch.w + 0.6, H.landing + 0.02); hall.add(lt);
   const rose = tex(512, 512, (g, w) => {
     const c = w / 2;
     g.fillStyle = '#FFF4DA'; g.beginPath(); g.arc(c, c, c - 4, 0, PI * 2); g.fill();
@@ -428,7 +432,7 @@ function lab(hall, secret, museum) {
   lceil.position.set(0, top, lz); lceil.raycast = noop; hall.add(lceil);
   const skyT = tex(256, 256, (g, w) => { g.fillStyle = '#FBF8F0'; g.fillRect(0, 0, w, w); g.fillStyle = '#3A2A4A'; for (let i = 0; i <= 4; i++) { g.fillRect(i * (w / 4) - 3, 0, 6, w); g.fillRect(0, i * (w / 4) - 3, w, 6); } }, { repeat: true });
   skyT.repeat.set(3, 6);
-  const sky = new THREE.Mesh(pl(5, 12).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: skyT, color: new THREE.Color(2.2, 2.15, 2.0), fog: false }));
+  const sky = new THREE.Mesh(pl(5, 12).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: skyT, color: new THREE.Color(1.3, 1.27, 1.2), fog: false }) /* bright, not blown out through the arch */);
   sky.position.set(0, top - 0.02, lz); sky.raycast = noop; hall.add(sky);
   B.add(bx(5.3, 0.25, 0.2), MAT.gold(), 0, top - 0.12, lz + 6.1); B.add(bx(5.3, 0.25, 0.2), MAT.gold(), 0, top - 0.12, lz - 6.1);
   // Orrery under the skylight

@@ -88,7 +88,7 @@
 .fp-card { max-width: none; background: var(--paper-lift); border-radius: var(--r-paper); box-shadow: var(--shadow-plinth); padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem); }
 .fp-card .quiz__q { font-weight: 700; }
 
-.fp-after { display: grid; gap: var(--s-3); margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1.5px solid var(--rule); }
+.fp-after { display: grid; gap: var(--s-4); justify-items: start; margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1.5px solid var(--rule); }
 .fp-after[hidden] { display: none; }
 .fp-verdict { font-weight: 900; font-size: var(--t-lg); }
 .fp-verdict--right { color: var(--right); }

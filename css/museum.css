@@ -52,6 +52,7 @@ body.museum {
 .mu-tool svg { width: 15px; height: 15px; }
 .mu-tool[aria-pressed="true"] { background: var(--gold); color: var(--walnut-deep); border-color: var(--gold); }
 .mu-tool--plain { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.mu-menu { display: none; }
 
 /* ---------- Minimap ---------- */
 .mu-map {
@@ -377,15 +378,15 @@ body[data-open] .mu-boxcard { display: none; }
 /* ---------- [perf] "Running slowly?" offer (hud.js), under the top bar ---------- */
 .mu-perfhint {
   position: fixed; z-index: 46;
-  top: calc(64px + var(--s-3)); left: 50%; transform: translateX(-50%);
-  width: min(23rem, calc(100vw - 2 * var(--gutter)));
-  display: grid; gap: var(--s-3);
-  padding: var(--s-4);
+  right: var(--gutter); bottom: calc(var(--gutter) + 84px);
+  width: min(17rem, calc(100vw - 2 * var(--gutter)));
+  display: grid; gap: var(--s-2);
+  padding: var(--s-3);
   background: var(--glass); color: var(--wing-ink);
   border: 1px solid var(--gold); border-radius: var(--r-sign);
   box-shadow: inset 0 0 0 3px var(--walnut-deep), inset 0 0 0 4px var(--gold-line), var(--shadow-lift);
 }
-.mu-perfhint__text { margin: 0; font: 600 var(--t-base)/1.35 var(--font-sign); color: var(--gold-bright); }
+.mu-perfhint__text { margin: 0; font: 600 var(--t-sm)/1.35 var(--font-sign); color: var(--gold-bright); }
 .mu-perfhint__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .mu-perfhint .btn { background: var(--gold); border-color: var(--gold); color: var(--walnut-deep); }
 .mu-perfhint .btn:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
@@ -458,18 +459,25 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   }
   .mu-mark { flex: none; min-width: 44px; min-height: 44px; padding-inline: var(--s-1); }
   .mu-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mu-menu { display: inline-flex; flex: none; min-width: 44px; justify-content: center; order: 3; }
+  .mu-bar .mu-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .mu-links {
-    flex: 1; min-width: 0; margin-right: 0;
-    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-    -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent);
+    display: none; position: absolute; top: 100%; left: 0; right: 0; margin: 0;
+    flex-direction: column; gap: 0; padding: var(--s-2) max(var(--s-3), env(safe-area-inset-left)) var(--s-3);
+    background: var(--walnut-deep); border-bottom: 1px solid var(--gold);
+    box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.8);
   }
-  .mu-links::-webkit-scrollbar { display: none; }
+  .mu-bar[data-open] .mu-links { display: flex; }
+  .mu-bar[data-open] .mu-menu { background: var(--gold); color: var(--walnut-deep); border-color: var(--gold); }
+  .mu-links a { min-height: 48px; font-size: var(--t-base); border-bottom: 1px solid var(--gold-line); border-radius: 0; }
+  .mu-links a:last-child { border-bottom: 0; }
+  .mu-tools { margin-left: auto; }
   .mu-links a, .mu-tool { min-height: 44px; padding: 0 var(--s-2); font-size: var(--t-sm); }
   .mu-tools { flex: none; gap: var(--s-1); }
   .mu-tool:not(.mu-tool--plain) { min-width: 44px; justify-content: center; }
   .mu-tool:not(.mu-tool--plain) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .mu-tool--plain { font-size: var(--t-xs); padding-inline: var(--s-1); }
-  .mu-perfhint { top: calc(var(--mu-top) + var(--mu-row) + var(--s-2)); left: var(--mu-l); right: var(--mu-r); width: auto; transform: none; }
+  .mu-perfhint { top: auto; bottom: calc(var(--mu-dock) + var(--mu-row) + var(--s-2)); left: auto; right: var(--mu-r); width: min(16rem, calc(100vw - var(--mu-l) - var(--mu-r))); }
 
   /* Top row, right: the minimap folded to hud.js's Map toggle, which stays under the thumb when the plan opens */
   .mu-map { top: var(--mu-top); right: var(--mu-r); text-align: right; }

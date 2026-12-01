@@ -27,6 +27,7 @@
         "Can invent quotes and sources when it isn't searching",
         "Makes math and logic slips that look correct"
       ],
+      "brief": { "cost": "Free, or $20 a month", "age": "13 and up, with a parent's OK under 18" },
       "cost": "Free plan. Paid plans include Plus at $20 a month.",
       "age": "13 or older. Under 18 needs a parent or legal guardian's permission.",
       "privacy": "On personal accounts, your chats can be used to train its models by default. Turn off \"Improve the model for everyone\" in Settings, under Data controls. Temporary Chats aren't used for training.",
@@ -55,6 +56,7 @@
         "Linked sources that are only related and don't back up the claim",
         "Out-of-date answers about recent events"
       ],
+      "brief": { "cost": "Free, or $19.99 a month", "age": "13 and up" },
       "cost": "Free with a Google Account. Paid Google AI plans, such as Google AI Pro at $19.99 a month, are for ages 18 and up.",
       "age": "13 or older with a personal or school Google Account. A school account works only if the school's administrator turns Gemini on.",
       "privacy": "When Gemini history is on (the default for users 18 and over), Google uses your chats to train its AI models, and people review some chats. You can turn it off. Temporary chats aren't used for training.",
@@ -83,6 +85,7 @@
         "Made-up or misattributed quotes",
         "Easy to lean on instead of thinking it through yourself"
       ],
+      "brief": { "cost": "Free, or $20 a month", "age": "18 and up" },
       "cost": "Free plan. Pro is $20 a month billed monthly. Max costs more.",
       "age": "18 or older. There's no parent-permission option for younger students.",
       "privacy": "Anthropic may train on your chats unless you turn off the model-training setting under Settings, then Privacy. Incognito chats aren't used for training.",
@@ -111,6 +114,7 @@
         "Can misstate what a linked page actually says",
         "Answers may not be current"
       ],
+      "brief": { "cost": "Free, or $9.99 a month", "age": "13 and up" },
       "cost": "Free, within usage limits. More features come with paid Microsoft 365 plans, such as Personal at $9.99 a month.",
       "age": "13 or older. Microsoft may limit some features for users under 18, and a parent can manage it through Microsoft Family Safety.",
       "privacy": "Microsoft's privacy FAQ says chats from signed-in users under 18 aren't used for training. Adults can turn off \"Training on conversation activity\" in privacy settings. The FAQ was written for the earlier app, so check the current settings.",
@@ -139,6 +143,7 @@
         "Slow when you just want to check one answer",
         "Can lead you in circles when it misreads your mistake"
       ],
+      "brief": { "cost": "$4 a month, free for teachers", "age": "Under 18 joins through a parent or school" },
       "cost": "$4 a month or $44 a year for learners and parents. Free for teachers. Students may also get it through a school district that partners with Khan Academy.",
       "age": "Accounts are for 18 and up. Students under 18 are added by a parent or guardian, or get access through their school district.",
       "privacy": "Khan Academy says content from teachers and students isn't used to train the underlying AI models. It also uses moderation to flag unsafe chats.",
@@ -167,6 +172,7 @@
         "Can pull from low-quality or spammy pages",
         "Short summaries drop nuance"
       ],
+      "brief": { "cost": "Free, or $10 a month for students", "age": "13 and up, with a parent's OK" },
       "cost": "Free plan. Paid plans include Education Pro at $10 a month for verified students.",
       "age": "Today: 13 or older, and a parent or guardian must accept the terms for a minor. New terms starting January 1, 2027 require users to be 18 or older.",
       "privacy": "The \"AI data retention\" setting is on by default. Turn it off in Settings, under Preferences. It only covers data from after you switch it off.",
@@ -195,6 +201,7 @@
         "Flags correct but unusual wording, like dialogue or dialect",
         "Its AI writing features may break your class's AI rules"
       ],
+      "brief": { "cost": "Free for 100 AI prompts a month", "age": "13 and up" },
       "cost": "Free plan with 100 generative AI prompts a month. A paid Pro plan raises the limit to 2,000.",
       "age": "You must be old enough to agree to its data use on your own: at least 13 under most US law. A school handles consent for younger students.",
       "privacy": "On personal accounts, \"Product Improvement and Training\" is on by default and can be turned off in account settings. It's off by default for Grammarly for Education accounts.",
@@ -223,6 +230,7 @@
         "Can still misread a passage, so click the citation",
         "Some features are off for users under 18"
       ],
+      "brief": { "cost": "Free, with limits", "age": "Any age, if the school turns it on" },
       "cost": "Free with a Google Account, with limits such as 50 sources per notebook. Paid Google AI plans and school licenses raise the limits.",
       "age": "Open to all ages on Google Workspace for Education when the school turns it on, with some features off for students under 18. Personal accounts follow Google's age rules.",
       "privacy": "Google says your sources and chats aren't used to train it unless you send feedback. On school accounts, nothing is used for training or read by human reviewers.",
@@ -251,6 +259,7 @@
         "Calls to functions or libraries that don't exist",
         "Skips the practice the assignment was meant to give you"
       ],
+      "brief": { "cost": "Free for verified students", "age": "13 and up" },
       "cost": "Copilot Free has monthly limits. Verified students get the Copilot Student plan free through GitHub Education. Copilot Pro is $10 a month.",
       "age": "GitHub accounts are for 13 and up. GitHub Education student benefits need you to be 13 or older and enrolled in a school, including high school or homeschool.",
       "privacy": "Since April 24, 2026, GitHub may use your Copilot interaction data to train AI models unless you set \"Allow GitHub to use my data for AI model training\" to Disabled in your Copilot settings.",
