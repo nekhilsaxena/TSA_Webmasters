@@ -46,7 +46,7 @@ export function clampWalk(p, obstacles) {
 
 export const SPOTS = {
   entrance: () => ({ pos: new THREE.Vector3(0, 1.7, LOBBY - 0.6), target: new THREE.Vector3(0, 1.9, -LOBBY) }),
-  lobby: () => ({ pos: new THREE.Vector3(0, EYE, 5.6), target: new THREE.Vector3(0, 1.45, -2) }),
+  lobby: () => ({ pos: new THREE.Vector3(2.4, EYE, 7.6), target: new THREE.Vector3(-1.4, 1.5, -2.5) }),
   blackbox: () => ({ pos: new THREE.Vector3(0.4, EYE, 2.9), target: new THREE.Vector3(0, 1.45, 0) }),
   wing: (n) => ({ pos: hallToWorld(n, 0, EYE, -1.2), target: hallToWorld(n, 0, 1.5, -HALL_LEN) }),
   door: (n) => ({ pos: WINGS[n].pos.clone().multiplyScalar(0.55).setY(EYE), target: hallToWorld(n, 0, 2.1, -HALL_LEN * 0.5) }),
@@ -101,7 +101,7 @@ export function createNav(camera, dom, { isCalm }) {
     const w = dom.clientWidth, h = dom.clientHeight;
     if (shift > 0.0005) {
       const narrow = w < 760;
-      camera.setViewOffset(w, h, narrow ? 0 : w * 0.18 * shift, narrow ? h * 0.24 * shift : 0, w, h);
+      camera.setViewOffset(w, h, narrow ? 0 : w * 0.22 * shift, narrow ? h * 0.26 * shift : 0, w, h);
     } else if (camera.view?.enabled) camera.clearViewOffset();
     apply();
     listeners.forEach((fn) => fn(pos, yaw));
