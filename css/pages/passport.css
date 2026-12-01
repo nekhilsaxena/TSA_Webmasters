@@ -167,3 +167,12 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
 .pp-card[data-earned="no"] .gcard__face--back { box-shadow: inset 0 0 0 4px var(--walnut-deep), inset 0 0 0 5px var(--gold-line), var(--shadow-lift); opacity: 0.85; }
 a.pp-card:hover .gcard__face--front { box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--gold), 0 0 0 2px var(--gold), var(--shadow-lift); }
 .pp-notes__text { font-weight: 400; font-style: italic; }
+
+/* ---------- Phones: thumb-sized punches and fields ---------- */
+@media (max-width: 720px), (pointer: coarse) {
+  /* Each punch is a link to its room: 44px circles, wrapping to a second row beside the stub */
+  .pp-ticket .punches { flex-wrap: wrap; gap: var(--s-2); }
+  .pp-ticket .punch { width: 2.75rem; height: 2.75rem; font-size: var(--t-xs); }
+  .pp-ticket__stub a { display: grid; place-items: center; min-height: 2.75rem; }
+  .pp-code { font-size: max(1rem, 16px); }
+}
