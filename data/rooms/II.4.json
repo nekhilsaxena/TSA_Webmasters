@@ -2,7 +2,6 @@
   "id": "II.4",
   "wing": 2,
   "title": "Notes to quiz",
-  "render": "img/rooms/II.4.webp",
   "hook": "Can AI turn your notes into practice?",
   "predict": {
     "q": "You have a test next week. Which way of studying helps you remember more?",
@@ -23,15 +22,77 @@
     "config": {
       "task": "Paste in class notes (or use \"Photosynthesis: plants use sunlight, water and carbon dioxide to make sugar and oxygen. It happens in the chloroplasts.\") and write a prompt that turns them into a quiz.",
       "fields": [
-        { "id": "notes", "label": "Your notes", "type": "textarea", "placeholder": "Photosynthesis: plants use sunlight, water and carbon dioxide to make sugar and oxygen..." },
-        { "id": "prompt", "label": "Your prompt", "type": "textarea", "placeholder": "Make a quiz from my notes..." }
+        {
+          "id": "notes",
+          "label": "Your notes",
+          "type": "textarea",
+          "placeholder": "Photosynthesis: plants use sunlight, water and carbon dioxide to make sugar and oxygen..."
+        },
+        {
+          "id": "prompt",
+          "label": "Your prompt",
+          "type": "textarea",
+          "placeholder": "Make a quiz from my notes..."
+        }
       ],
       "rules": [
-        { "field": "notes", "test": "minWords", "value": 10, "pass": "You gave it your notes.", "hint": "Paste in at least a couple of sentences of notes." },
-        { "field": "prompt", "test": "includesAny", "value": ["quiz", "question", "test me", "practice"], "pass": "You asked for practice questions.", "hint": "Ask for a quiz or practice questions." },
-        { "field": "prompt", "test": "regex", "value": "\\b([0-9]+|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en)\\b", "pass": "You set how many questions you want.", "hint": "Say how many questions, like 5." },
-        { "field": "prompt", "test": "includesAny", "value": ["only", "my notes", "these notes", "from the notes", "based on"], "pass": "You told it to stick to your notes.", "hint": "Tell it to use only your notes." },
-        { "field": "prompt", "test": "includesAny", "value": ["one at a time", "wait", "before", "after I answer", "after I try", "don't show", "don’t show", "do not show", "hide the answers", "check my"], "pass": "You'll try each question before you see the answer.", "hint": "Ask it to wait for your answer before showing the right one." }
+        {
+          "field": "notes",
+          "test": "minWords",
+          "value": 10,
+          "pass": "You gave it your notes.",
+          "hint": "Paste in at least a couple of sentences of notes."
+        },
+        {
+          "field": "prompt",
+          "test": "includesAny",
+          "value": [
+            "quiz",
+            "question",
+            "test me",
+            "practice"
+          ],
+          "pass": "You asked for practice questions.",
+          "hint": "Ask for a quiz or practice questions."
+        },
+        {
+          "field": "prompt",
+          "test": "regex",
+          "value": "\\b([0-9]+|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en)\\b",
+          "pass": "You set how many questions you want.",
+          "hint": "Say how many questions, like 5."
+        },
+        {
+          "field": "prompt",
+          "test": "includesAny",
+          "value": [
+            "only",
+            "my notes",
+            "these notes",
+            "from the notes",
+            "based on"
+          ],
+          "pass": "You told it to stick to your notes.",
+          "hint": "Tell it to use only your notes."
+        },
+        {
+          "field": "prompt",
+          "test": "includesAny",
+          "value": [
+            "one at a time",
+            "wait",
+            "before",
+            "after I answer",
+            "after I try",
+            "don't show",
+            "don’t show",
+            "do not show",
+            "hide the answers",
+            "check my"
+          ],
+          "pass": "You'll try each question before you see the answer.",
+          "hint": "Ask it to wait for your answer before showing the right one."
+        }
       ],
       "passAt": 4,
       "example": "Here are my notes on photosynthesis. Make 5 quiz questions using only these notes. Ask them one at a time and wait for my answer before telling me if I'm right. At the end, explain any I missed."
@@ -53,7 +114,16 @@
     "back": "Quizzing yourself beats rereading, and AI can write the questions if you check its answers against your notes."
   },
   "sources": [
-    { "title": "Test-enhanced learning: Taking memory tests improves long-term retention", "publisher": "Roediger and Karpicke, Psychological Science", "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x", "year": 2006 },
-    { "title": "Guidance for generative AI in education and research", "publisher": "UNESCO", "year": 2023 }
+    {
+      "title": "Test-enhanced learning: Taking memory tests improves long-term retention",
+      "publisher": "Roediger and Karpicke, Psychological Science",
+      "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x",
+      "year": 2006
+    },
+    {
+      "title": "Guidance for generative AI in education and research",
+      "publisher": "UNESCO",
+      "year": 2023
+    }
   ]
 }

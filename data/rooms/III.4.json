@@ -2,7 +2,6 @@
   "id": "III.4",
   "wing": 3,
   "title": "The forgery wing",
-  "render": "img/rooms/III.4.webp",
   "hook": "Can you spot what's been faked?",
   "predict": {
     "q": "What's the most reliable way to tell if a viral photo is real?",
@@ -25,14 +24,70 @@
       "task": "Open each item and flag the likely fakes (the posts and accounts are made up).",
       "flagLabel": "Likely fake",
       "items": [
-        { "id": "a", "kind": "image", "title": "The Pope's puffer coat", "body": "A photo of the Pope walking outside in a huge, shiny white puffer jacket. Shared millions of times.", "flag": true, "why": "This image went viral in 2023, and it was made with an AI image tool. No news photographer took it, and no trusted outlet ran it as real." },
-        { "id": "b", "kind": "post", "title": "Snow day alert", "body": "\"BREAKING: All schools closed all week because of a meteor shower! Share now!\" Posted by an account created yesterday. No link.", "flag": true, "why": "Brand-new account, no source, and a push to share fast. Check the school's own website before you believe it." },
-        { "id": "c", "kind": "text", "title": "Voice message", "body": "A voice message that sounds exactly like your cousin: \"I'm in trouble. Please send gift card codes right now and don't tell anyone.\"", "flag": true, "why": "Scammers can copy a voice from a short clip. Hang up and call the person back on a number you already know." },
-        { "id": "d", "kind": "image", "title": "Flooded street", "body": "A photo of a flooded street in town, on the city's official website, credited to a staff photographer and dated. Two local TV stations show the same scene.", "flag": false, "why": "A named photographer, a date, an official source and matching reports from others are strong signs it's real." },
-        { "id": "e", "kind": "post", "title": "Celebrity giveaway", "body": "A video of a famous tech CEO saying: \"Send me one coin and I'll send you two back. Today only!\"", "flag": true, "why": "Faked celebrity videos are a common scam. Real people don't double your money, and \"today only\" is a pressure trick." },
-        { "id": "f", "kind": "quote", "title": "The mayor's quote", "body": "A news article quoting the mayor about a new bus route, with a link to the full video of her speech.", "flag": false, "why": "The quote links to the original video, so you can check it yourself. That's what good reporting looks like." },
-        { "id": "g", "kind": "image", "title": "Shark on the highway", "body": "A photo of a shark swimming down a flooded highway, shared again after a big hurricane.", "flag": true, "why": "This kind of picture gets reshared after many hurricanes. Fakes are older than AI. A reverse image search shows it was edited and keeps coming back." },
-        { "id": "h", "kind": "image", "title": "Earth from space", "body": "A picture of Earth taken by astronauts, posted on nasa.gov with the mission name and date.", "flag": false, "why": "It comes straight from the source that took it, with details you can check." }
+        {
+          "id": "a",
+          "kind": "image",
+          "title": "The Pope's puffer coat",
+          "body": "A photo of the Pope walking outside in a huge, shiny white puffer jacket. Shared millions of times.",
+          "flag": true,
+          "why": "This image went viral in 2023, and it was made with an AI image tool. No news photographer took it, and no trusted outlet ran it as real."
+        },
+        {
+          "id": "b",
+          "kind": "post",
+          "title": "Snow day alert",
+          "body": "\"BREAKING: All schools closed all week because of a meteor shower! Share now!\" Posted by an account created yesterday. No link.",
+          "flag": true,
+          "why": "Brand-new account, no source, and a push to share fast. Check the school's own website before you believe it."
+        },
+        {
+          "id": "c",
+          "kind": "text",
+          "title": "Voice message",
+          "body": "A voice message that sounds exactly like your cousin: \"I'm in trouble. Please send gift card codes right now and don't tell anyone.\"",
+          "flag": true,
+          "why": "Scammers can copy a voice from a short clip. Hang up and call the person back on a number you already know."
+        },
+        {
+          "id": "d",
+          "kind": "image",
+          "title": "Flooded street",
+          "body": "A photo of a flooded street in town, on the city's official website, credited to a staff photographer and dated. Two local TV stations show the same scene.",
+          "flag": false,
+          "why": "A named photographer, a date, an official source and matching reports from others are strong signs it's real."
+        },
+        {
+          "id": "e",
+          "kind": "post",
+          "title": "Celebrity giveaway",
+          "body": "A video of a famous tech CEO saying: \"Send me one coin and I'll send you two back. Today only!\"",
+          "flag": true,
+          "why": "Faked celebrity videos are a common scam. Real people don't double your money, and \"today only\" is a pressure trick."
+        },
+        {
+          "id": "f",
+          "kind": "quote",
+          "title": "The mayor's quote",
+          "body": "A news article quoting the mayor about a new bus route, with a link to the full video of her speech.",
+          "flag": false,
+          "why": "The quote links to the original video, so you can check it yourself. That's what good reporting looks like."
+        },
+        {
+          "id": "g",
+          "kind": "image",
+          "title": "Shark on the highway",
+          "body": "A photo of a shark swimming down a flooded highway, shared again after a big hurricane.",
+          "flag": true,
+          "why": "This kind of picture gets reshared after many hurricanes. Fakes are older than AI. A reverse image search shows it was edited and keeps coming back."
+        },
+        {
+          "id": "h",
+          "kind": "image",
+          "title": "Earth from space",
+          "body": "A picture of Earth taken by astronauts, posted on nasa.gov with the mission name and date.",
+          "flag": false,
+          "why": "It comes straight from the source that took it, with details you can check."
+        }
       ]
     }
   },
@@ -52,8 +107,21 @@
     "back": "Check who posted it first, whether trusted sources agree, and whether it's rushing you."
   },
   "sources": [
-    { "title": "Detect DeepFakes: How to counteract misinformation created by AI", "publisher": "MIT Media Lab", "url": "https://www.media.mit.edu/projects/detect-fakes/overview/" },
-    { "title": "That panicky call from a relative? It could be a thief using a voice clone, FTC warns", "publisher": "NPR", "url": "https://www.npr.org/2023/03/22/1165448073/that-panicky-call-from-a-relative-it-could-be-a-thief-using-a-voice-clone-ftc-warns", "year": 2023 },
-    { "title": "C2PA: Verifying media content sources", "publisher": "Coalition for Content Provenance and Authenticity", "url": "https://c2pa.org/" }
+    {
+      "title": "Detect DeepFakes: How to counteract misinformation created by AI",
+      "publisher": "MIT Media Lab",
+      "url": "https://www.media.mit.edu/projects/detect-fakes/overview/"
+    },
+    {
+      "title": "That panicky call from a relative? It could be a thief using a voice clone, FTC warns",
+      "publisher": "NPR",
+      "url": "https://www.npr.org/2023/03/22/1165448073/that-panicky-call-from-a-relative-it-could-be-a-thief-using-a-voice-clone-ftc-warns",
+      "year": 2023
+    },
+    {
+      "title": "C2PA: Verifying media content sources",
+      "publisher": "Coalition for Content Provenance and Authenticity",
+      "url": "https://c2pa.org/"
+    }
   ]
 }

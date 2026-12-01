@@ -2,7 +2,6 @@
   "id": "III.5",
   "wing": 3,
   "title": "The cost of a prompt",
-  "render": "img/rooms/III.5.webp",
   "hook": "What does one question to a chatbot cost?",
   "predict": {
     "q": "Which usually uses more energy: one chatbot text answer, or one AI-generated image?",
@@ -25,15 +24,88 @@
       "task": "Find a day's mix of prompts and images that uses one full phone charge of energy.",
       "model": "sum",
       "knobs": [
-        { "id": "prompts", "label": "Text prompts per day", "min": 0, "max": 100, "step": 1, "value": 10, "unit": "" },
-        { "id": "images", "label": "AI images per day", "min": 0, "max": 20, "step": 1, "value": 0, "unit": "" }
+        {
+          "id": "prompts",
+          "label": "Text prompts per day",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 10,
+          "unit": ""
+        },
+        {
+          "id": "images",
+          "label": "AI images per day",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "value": 0,
+          "unit": ""
+        }
       ],
       "outputs": [
-        { "id": "energy", "label": "Energy for one day (estimate)", "unit": "Wh", "terms": [{ "knob": "prompts", "times": 0.24 }, { "knob": "images", "times": 2.9 }], "compare": [{ "per": 22, "label": "full phone charges" }, { "per": 0.1667, "label": "minutes of a 10-watt LED bulb" }] },
-        { "id": "water", "label": "Water for one day of text prompts (estimate)", "unit": "mL", "terms": [{ "knob": "prompts", "times": 0.26 }], "compare": [{ "per": 5, "label": "teaspoons" }] },
-        { "id": "year", "label": "Energy for a 180-day school year (estimate)", "unit": "kWh", "terms": [{ "knob": "prompts", "times": 0.0432 }, { "knob": "images", "times": 0.522 }] }
+        {
+          "id": "energy",
+          "label": "Energy for one day (estimate)",
+          "unit": "Wh",
+          "terms": [
+            {
+              "knob": "prompts",
+              "times": 0.24
+            },
+            {
+              "knob": "images",
+              "times": 2.9
+            }
+          ],
+          "compare": [
+            {
+              "per": 22,
+              "label": "full phone charges"
+            },
+            {
+              "per": 0.1667,
+              "label": "minutes of a 10-watt LED bulb"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "label": "Water for one day of text prompts (estimate)",
+          "unit": "mL",
+          "terms": [
+            {
+              "knob": "prompts",
+              "times": 0.26
+            }
+          ],
+          "compare": [
+            {
+              "per": 5,
+              "label": "teaspoons"
+            }
+          ]
+        },
+        {
+          "id": "year",
+          "label": "Energy for a 180-day school year (estimate)",
+          "unit": "kWh",
+          "terms": [
+            {
+              "knob": "prompts",
+              "times": 0.0432
+            },
+            {
+              "knob": "images",
+              "times": 0.522
+            }
+          ]
+        }
       ],
-      "goal": { "knob": "energy", "min": 22 },
+      "goal": {
+        "knob": "energy",
+        "min": 22
+      },
       "goalText": "Charging a smartphone takes about 22 watt-hours, an EPA figure. That's about 90 text prompts, or about 8 images. Estimates: 0.24 Wh per text prompt (Google, 2025) and 2.9 Wh per image (Luccioni et al., 2023)."
     }
   },
@@ -53,8 +125,23 @@
     "back": "One text prompt uses about as much energy as a few seconds of TV, but images cost far more and billions a day add up."
   },
   "sources": [
-    { "title": "Measuring the environmental impact of AI inference", "publisher": "Google Cloud Blog", "url": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference", "year": 2025 },
-    { "title": "Power Hungry Processing: Watts Driving the Cost of AI Deployment?", "publisher": "Luccioni, Jernite and Strubell, arXiv", "url": "https://arxiv.org/abs/2311.16863", "year": 2023 },
-    { "title": "Energy and AI", "publisher": "International Energy Agency", "url": "https://www.iea.org/reports/energy-and-ai", "year": 2025 }
+    {
+      "title": "Measuring the environmental impact of AI inference",
+      "publisher": "Google Cloud Blog",
+      "url": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+      "year": 2025
+    },
+    {
+      "title": "Power Hungry Processing: Watts Driving the Cost of AI Deployment?",
+      "publisher": "Luccioni, Jernite and Strubell, arXiv",
+      "url": "https://arxiv.org/abs/2311.16863",
+      "year": 2023
+    },
+    {
+      "title": "Energy and AI",
+      "publisher": "International Energy Agency",
+      "url": "https://www.iea.org/reports/energy-and-ai",
+      "year": 2025
+    }
   ]
 }
