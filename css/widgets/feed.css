@@ -62,3 +62,9 @@
 @container (max-width: 38rem) {
   .feed-out { grid-template-columns: 1fr; }
 }
+
+/* ---------- Phones and touch: 44px rating buttons with room between them ---------- */
+@media (max-width: 720px), (pointer: coarse) {
+  .feed-rate { min-height: 2.75rem; min-width: 2.75rem; }
+  .feed-item__rate { gap: var(--s-2); }
+}
