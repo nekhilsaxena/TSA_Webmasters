@@ -1,4 +1,5 @@
-// Visitor Desk: gathers every room's sources (plus the Hall of Failures) and prints the copyright checklist.
+// Visitor Desk: gathers every room's sources (with its lesson's sources and video, and the Hall of Failures)
+// and prints the copyright checklist.
 import { h, getJSON } from '../shell.js';
 
 const list = document.getElementById('sources-list');
@@ -29,8 +30,11 @@ async function loadSources() {
   ];
   const rooms = groups.flatMap((w) => w.list.map((r) => ({ ...r, wing: w })));
   const pathFor = (id) => (id.startsWith('L.') ? `data/lab/${id}.json` : `data/rooms/${id}.json`);
-  const [files, failures] = await Promise.all([
+  // Each exhibit's Learn step (data/learn/<id>.json) adds its own sources and its video; escape rooms have none.
+  const lessonFor = (id) => (/\.E$/.test(id) ? null : getJSON(`data/learn/${id}.json`).catch(() => null));
+  const [files, lessons, failures] = await Promise.all([
     Promise.allSettled(rooms.map((r) => getJSON(pathFor(r.id)))),
+    Promise.all(rooms.map((r) => lessonFor(r.id))),
     getJSON('data/failures.json').catch(() => []),
   ]);
 
@@ -41,7 +45,7 @@ async function loadSources() {
     if (res.status !== 'fulfilled') return;
     const id = rooms[i].id;
     const own = [];
-    for (const s of res.value.sources || []) {
+    for (const s of [...(res.value.sources || []), ...lessonSources(lessons[i])]) {
       const k = keyOf(s);
       if (!k) continue;
       if (seen.has(k)) { if (!seen.get(k).includes(id)) seen.get(k).push(id); continue; }
@@ -78,6 +82,16 @@ async function loadSources() {
       h('span', { class: 'desk-count__num' }, String(total)),
       h('span', { class: 'desk-count__text' }, `sources across ${byRoom.size} rooms${fails.length ? ' and the Hall of Failures' : ''}`)),
     ...wings, hall);
+}
+
+/** A lesson's sources, then its video, credited to the channel. */
+function lessonSources(lesson) {
+  if (!lesson) return [];
+  const v = lesson.video;
+  const video = v?.youtube
+    ? [{ title: v.title, publisher: `${v.channel}, YouTube (video in the Learn step)`, url: `https://www.youtube.com/watch?v=${encodeURIComponent(v.youtube)}` }]
+    : [];
+  return [...(lesson.sources || []), ...video];
 }
 
 function jumpLink(id, name, note, count, wing) {
