@@ -1,0 +1,106 @@
+{
+  "id": "I.1",
+  "article": {
+    "title": "How to tell if a tool uses AI",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Rules or examples",
+        "body": [
+          "Every app runs on instructions. The real question is where those instructions came from.",
+          "A calculator follows rules a person wrote. Type 2 + 2 and you get 4, every time, and nothing changes no matter how much you use it. It does exactly what it was told, nothing more.",
+          "An AI tool got its skill another way. People showed it thousands or millions of examples, and it found the patterns on its own. This is called machine learning.",
+          "So here's the difference in one line. People write rules. Machines find patterns, which is why a learned tool can handle cases nobody thought to list."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "Follows rules", "points": ["A person wrote every step", "Same input, same output", "Calculator, alarm clock, timer"] },
+          "right": { "title": "Learned from examples", "points": ["Found patterns in data", "Handles cases nobody listed", "Spam filter, face unlock, video feed"] }
+        }
+      },
+      {
+        "heading": "Why spam needs learning",
+        "body": [
+          "Try writing one rule for junk email. Block anything that says \"free\"? Your friend's message about free pizza vanishes, and spammers just switch to \"fr3e.\"",
+          "A spam filter learns instead. Each time someone clicks \"Report spam,\" that email becomes training data, and the filter keeps catching tricks no rule list would.",
+          "Nobody at the email company reads your messages to decide. The filter compares each new email with patterns from millions of reported ones and makes its call in a split second. That's also why it gets better the more people use it."
+        ],
+        "figure": { "type": "flow", "nodes": ["Emails people reported", "Filter finds patterns", "A new email arrives", "Inbox or spam"] }
+      },
+      {
+        "heading": "The AI you never see",
+        "body": [
+          "Movies show AI as robots. Real AI is mostly quiet. It picks the next video, unlocks your phone when it sees your face and guesses your next word as you type. Map apps predict traffic from millions of past trips.",
+          "Not everything with a screen is AI, though. An alarm clock, a microwave timer or a traffic light on a fixed schedule only follows rules. When you're not sure, run a quick test."
+        ],
+        "figure": { "type": "callout", "text": "Could a person write a rule for every case? If not, and the tool still handles new cases, it probably learned from examples." }
+      }
+    ],
+    "terms": [
+      { "term": "machine learning", "def": "Getting a computer to do a job by learning from examples instead of following steps a person wrote." },
+      { "term": "training data", "def": "The examples a model learns from, like emails people reported as spam." },
+      { "term": "pattern", "def": "Something that shows up again and again in the examples, like certain words in junk email." }
+    ],
+    "deeper": [
+      {
+        "heading": "Where the word came from",
+        "body": [
+          "The term \"artificial intelligence\" was coined for a 1956 summer workshop at Dartmouth College, organized by John McCarthy. For decades after that, most AI meant rules. Experts wrote long lists of if-this-then-that steps.",
+          "Rules work when the world is tidy. They break on messy things like faces, voices and handwriting, where nobody can list every case. In the 2010s, learning from huge piles of examples took over, helped by faster chips and the flood of photos and text online.",
+          "Plenty of tools mix both. Your phone's alarm is pure rules, but the same phone's camera uses learned models to find faces and sharpen the picture.",
+          "Today, \"AI\" can mean either kind, which is why the word gets confusing. Some people save it for a machine that could think like a person in every way, which is a much bigger idea. In this museum, we mean the learning kind, because it powers the tools you use most."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "OeU5m6vRyCk",
+    "title": "AI: What is Machine Learning?",
+    "channel": "CodeAI",
+    "start": 0,
+    "end": 0,
+    "minutes": 3,
+    "watchFor": [
+      "How machine learning differs from programming a computer step by step",
+      "What \"experience\" means for a computer",
+      "Everyday places you already meet machine learning"
+    ],
+    "summary": "Two people who build AI tools explain machine learning, the kind of AI you use every day without noticing. Instead of programming a computer step by step, people give it lots of data, like images, audio or text. The computer finds patterns in that data and uses them to make predictions, such as telling a car from a bicycle. The video ends by saying that knowing how AI works is what lets you use it well."
+  },
+  "comic": {
+    "title": "No robot required",
+    "panels": [
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "thinking", "side": "right" }],
+        "say": [{ "who": "teacher", "text": "Quick poll. Who used AI today?" }, { "who": "leo", "text": "Not me. I haven't seen a single robot." }]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "surprised", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Your phone unlocked when it saw your face this morning." }, { "who": "leo", "text": "Wait, that counts?" }]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "leo", "mood": "confused", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Nobody can write rules for every face. It learned faces from tons of examples." }, { "who": "leo", "text": "Then my calculator is AI too. It's really smart." }]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "thinking", "side": "right" }],
+        "say": [{ "who": "teacher", "text": "A calculator follows rules someone wrote. Two plus two is four, forever." }, { "who": "leo", "text": "So AI is when it learned instead of being told?" }]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "leo", "mood": "proud", "side": "left" }, { "who": "maya", "mood": "happy", "side": "right" }],
+        "say": [{ "who": "leo", "text": "Face unlock, spam filter, my video feed. I used AI before breakfast!" }, { "who": "maya", "text": "And zero robots." }],
+        "caption": "Most AI is quiet. It learned from examples and works in the background."
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Artificial Intelligence (AI) Coined at Dartmouth", "publisher": "Dartmouth College", "url": "https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth" },
+    { "title": "Five Big Ideas in AI", "publisher": "AI4K12 Initiative", "url": "https://ai4k12.org/" },
+    { "title": "Elements of AI", "publisher": "University of Helsinki and MinnaLearn", "url": "https://www.elementsofai.com/" }
+  ]
+}
