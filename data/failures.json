@@ -1,0 +1,58 @@
+[
+  {
+    "year": 2018,
+    "title": "The hiring tool that learned bias",
+    "what": "Amazon built an AI to rate job applicants. It learned from ten years of past resumes, mostly from men, and started marking down resumes that included the word \"women's,\" as in \"women's chess club.\" Amazon dropped the tool.",
+    "lesson": "A model copies the patterns in its examples, including unfair ones.",
+    "source": { "title": "Amazon scraps secret AI recruiting tool that showed bias against women", "publisher": "Reuters", "url": "https://www.reuters.com/article/us-amazon-com-jobs-automation-insight-idUSKCN1MK08G", "year": 2018 }
+  },
+  {
+    "year": 2018,
+    "title": "Face analysis that missed some faces",
+    "what": "Researcher Joy Buolamwini tested face analysis tools from big tech companies. They guessed gender almost perfectly for lighter-skinned men, but got it wrong for up to about a third of darker-skinned women.",
+    "lesson": "Test a model on everyone it will be used on, not just the average.",
+    "source": { "title": "Gender Shades", "publisher": "MIT Media Lab", "url": "https://www.media.mit.edu/projects/gender-shades/overview/", "year": 2018 }
+  },
+  {
+    "year": 2020,
+    "title": "Arrested by a face match",
+    "what": "Police in Detroit arrested Robert Williams after face recognition software matched his old license photo to a blurry store video. He wasn't the man in the video. He spent about 30 hours in jail before the case was dropped.",
+    "lesson": "An AI match is a lead to check, never proof.",
+    "source": { "title": "Wrongfully Accused by an Algorithm", "publisher": "The New York Times", "url": "https://www.nytimes.com/2020/06/24/technology/facial-recognition-arrest.html", "year": 2020 }
+  },
+  {
+    "year": 2023,
+    "title": "A wrong answer in the first demo",
+    "what": "In Google's first public demo of its Bard chatbot, Bard said the James Webb Space Telescope took the very first pictures of a planet outside our solar system. Astronomers pointed out that this had happened years earlier with a different telescope.",
+    "lesson": "Even a company's own showcase answer can be confidently wrong.",
+    "source": { "title": "Google's AI chatbot Bard makes factual error in first demo", "publisher": "The Verge", "url": "https://www.theverge.com/2023/2/8/23590864/google-ai-chatbot-bard-mistake-error-exoplanet-demo", "year": 2023 }
+  },
+  {
+    "year": 2023,
+    "title": "Court cases that never happened",
+    "what": "Two New York lawyers filed court papers citing earlier cases they had found with ChatGPT. The cases didn't exist. The chatbot had invented them, quotes and all. A judge fined the lawyers $5,000.",
+    "lesson": "Check every source a chatbot gives you before you rely on it.",
+    "source": { "title": "Here's What Happens When Your Lawyer Uses ChatGPT", "publisher": "The New York Times", "url": "https://www.nytimes.com/2023/05/27/nyregion/avianca-airline-lawsuit-chatgpt.html", "year": 2023 }
+  },
+  {
+    "year": 2024,
+    "title": "The chatbot the airline had to pay for",
+    "what": "Air Canada's website chatbot told a grieving customer he could get a discount after buying his ticket. That wasn't the airline's real policy. A tribunal ruled the airline was responsible for what its chatbot said and ordered it to pay him back.",
+    "lesson": "Whoever puts a chatbot to work is responsible for its answers.",
+    "source": { "title": "Air Canada found liable for chatbot's bad advice on plane tickets", "publisher": "CBC News", "url": "https://www.cbc.ca/news/canada/british-columbia/air-canada-chatbot-lawsuit-1.7116416", "year": 2024 }
+  },
+  {
+    "year": 2024,
+    "title": "City advice that broke city rules",
+    "what": "New York City launched a chatbot to help business owners. Reporters found it gave answers that were against the law, like saying bosses could take a share of workers' tips.",
+    "lesson": "An official-looking chatbot is still a chatbot. Check rules at the source.",
+    "source": { "title": "NYC's AI Chatbot Tells Businesses to Break the Law", "publisher": "The Markup", "url": "https://themarkup.org/news/2024/03/29/nycs-ai-chatbot-tells-businesses-to-break-the-law", "year": 2024 }
+  },
+  {
+    "year": 2024,
+    "title": "Glue on pizza",
+    "what": "Soon after Google added AI summaries to the top of search results, one told people to add glue to pizza sauce to keep the cheese from sliding off. The idea came from an old joke post on a forum.",
+    "lesson": "AI can't always tell a joke from a fact. Neither can a summary of one.",
+    "source": { "title": "Google promised a better search experience, now it's telling us to put glue on our pizza", "publisher": "The Verge", "url": "https://www.theverge.com/2024/5/23/24162896/google-ai-overview-hallucinations-glue-in-pizza", "year": 2024 }
+  }
+]

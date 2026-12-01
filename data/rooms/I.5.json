@@ -1,0 +1,60 @@
+{
+  "id": "I.5",
+  "wing": 1,
+  "title": "Restoration",
+  "render": "img/rooms/I.5.webp",
+  "hook": "When AI fills in a missing piece, what is it doing?",
+  "predict": {
+    "q": "An AI restores a photo with a big piece missing. Where do the new details come from?",
+    "options": [
+      "A hidden copy of the original photo",
+      "Patterns it learned from millions of other pictures",
+      "The camera's memory chip",
+      "The people who were in the photo"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "Photo apps can now erase a stranger from your picture or fill a torn corner. This is called <em>inpainting</em>. The AI looks at what's around the gap and paints in what usually goes there.",
+    "For a small scratch on a blue sky, the guess is almost always right. For a missing face or a missing sign, the AI has to <strong>invent</strong>. It can't know what was really there.",
+    "The hard part: guesses look just as sharp as the real parts. In 2020, a face \"upscaling\" tool turned a blurry photo of Barack Obama into a sharp face of a white man. It filled the gap with the kind of face it had seen most."
+  ],
+  "widget": {
+    "type": "sliders",
+    "config": {
+      "task": "Slide to damage more of Grandma's 1962 class photo, and read what the AI \"restores.\" Find where repairing turns into inventing.",
+      "model": "stages",
+      "knobs": [
+        { "id": "damage", "label": "How much is missing", "min": 0, "max": 100, "step": 10, "value": 0, "unit": "%" }
+      ],
+      "stages": [
+        { "at": 0, "title": "The original", "text": "A black-and-white class photo from 1962. Grandma sits in the front row, holding a card that says \"Room 12.\" A clock on the wall reads 2:15." },
+        { "at": 20, "title": "A thin scratch", "text": "A scratch runs across the blank wall. The AI fills it with smooth gray wall. This repair is almost surely right. There was very little to guess." },
+        { "at": 40, "title": "A torn corner", "text": "The top corner is gone, clock and all. The AI paints in a sunny window. It looks great. There was never a window there." },
+        { "at": 60, "title": "A faded face", "text": "Grandma's face has faded away. The AI draws a clear, smiling face. It looks real, but it's built from thousands of other faces. It isn't quite her." },
+        { "at": 80, "title": "Half the photo", "text": "Half the photo is gone. The AI adds extra students, a bookshelf and a card that now reads \"Rcom 1Z.\" Every detail is believable. None of it is evidence." },
+        { "at": 100, "title": "Almost nothing left", "text": "Only a few gray smudges remain. The AI still makes a sharp, confident class photo. It isn't restoring anymore. It's making a brand-new picture." }
+      ]
+    }
+  },
+  "check": {
+    "q": "A museum uses AI to \"restore\" a badly damaged painting. What should the label next to it say?",
+    "options": [
+      "Nothing. The restored version is the original",
+      "Which parts were filled in by AI, because those parts are guesses",
+      "That AI found the original colors hidden in the paint",
+      "That the painting is now worth more"
+    ],
+    "answer": 1,
+    "why": "Filled-in parts are predictions, not records. Honest labels let visitors know what's real and what was imagined."
+  },
+  "card": {
+    "title": "Fill in, not find",
+    "back": "When AI fills a missing piece, it predicts what's likely, not what was there. The bigger the gap, the more it invents."
+  },
+  "sources": [
+    { "title": "Resolution-robust Large Mask Inpainting with Fourier Convolutions", "publisher": "Suvorov et al., WACV", "url": "https://arxiv.org/abs/2109.07161", "year": 2021 },
+    { "title": "PULSE: Self-Supervised Photo Upsampling via Latent Space Exploration of Generative Models", "publisher": "Menon et al., CVPR", "url": "https://arxiv.org/abs/2003.03808", "year": 2020 },
+    { "title": "What a machine learning tool that turns Obama white can (and can't) tell us about AI bias", "publisher": "The Verge", "url": "https://www.theverge.com/21298762/face-depixelizer-ai-machine-learning-tool-pulse-stylegan-obama-bias", "year": 2020 }
+  ]
+}
