@@ -1,0 +1,276 @@
+{
+  "id": "L.2",
+  "article": {
+    "title": "How a model learns the wrong lesson",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Models take shortcuts",
+        "body": [
+          "A model doesn't know what you meant to teach it. It learns whatever clue splits the examples most easily.",
+          "If every fish you draw is on blue paper and every bird is on gold or red, the paper color is the easiest clue. The model can get every training example right without ever looking at fins or wings. Then a bird on blue paper gets called a fish.",
+          "Researchers call this a shortcut, and it's a kind of dataset bias: a pattern in the data that doesn't hold in the real world."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "What you meant to teach",
+            "points": [
+              "Fish have fins and tails",
+              "Birds have wings and beaks"
+            ]
+          },
+          "right": {
+            "title": "What the model learned",
+            "points": [
+              "Blue paper means fish",
+              "Gold or red paper means bird"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "When the gap is people",
+        "body": [
+          "The same thing happens with real data about real people. In 2018, researchers Joy Buolamwini and Timnit Gebru tested face analysis systems from three big tech companies.",
+          "The systems were almost perfect for lighter-skinned men. For darker-skinned women, the worst system was wrong about a third of the time. The faces those systems learned from were mostly lighter-skinned, so darker-skinned women were underrepresented."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "Worst error rate found in the Gender Shades study, 2018",
+          "bars": [
+            {
+              "label": "Darker-skinned women",
+              "value": 0.347
+            },
+            {
+              "label": "Lighter-skinned men",
+              "value": 0.008
+            }
+          ]
+        }
+      },
+      {
+        "heading": "Fixing it starts with the data",
+        "body": [
+          "You can't fix a shortcut by asking the model to try harder. You fix the examples.",
+          "Put fish on every color of paper, and birds too, so color stops being a clue. Then test the model on a separate test set it has never seen, including the hard cases. Check each group on its own, because the overall score can look fine while one group fails."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Look at what and who is in the data",
+            "Fill the gaps with balanced examples",
+            "Test on new cases the model never saw",
+            "Check every group on its own"
+          ]
+        }
+      },
+      {
+        "heading": "What you'll see at this station",
+        "body": [
+          "Here you'll train on lopsided drawings on purpose. The stress test then shows the model your drawings again, flipped and on swapped paper colors, and the score drops.",
+          "Next you add a couple of balanced examples and train again. When the score climbs back, you've seen the whole lesson in a minute: the data, not the code, decided what the model learned."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "term": "dataset bias",
+        "def": "A pattern in the training examples that doesn't match the real world, which the model then copies."
+      },
+      {
+        "term": "shortcut",
+        "def": "An easy clue a model relies on instead of the real thing it should learn, like background color instead of shape."
+      },
+      {
+        "term": "underrepresented",
+        "def": "Appearing in the data much less often than in real life."
+      },
+      {
+        "term": "test set",
+        "def": "Examples kept separate from training, used to check how a model does on cases it hasn't seen."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "The husky and the wolf",
+        "body": [
+          "In 2016, researchers trained an image model to tell huskies from wolves, on purpose using a lopsided set where every wolf photo had snow in it. The model looked accurate. Then they used a tool that highlights which pixels the model relied on. It was looking at the snow, not the animal.",
+          "Most real shortcuts aren't planted on purpose. They sneak in through how the photos were collected, which is why researchers check what a model is actually looking at."
+        ]
+      },
+      {
+        "heading": "Averages can hide failures",
+        "body": [
+          "Imagine a face recognition app tested on 1,000 people. 900 are from group A, and it works 99% of the time for them. 100 are from group B, and it works only 60% of the time. The overall score is about 95%, which sounds great.",
+          "That's why Gender Shades split its results by group. After the study came out, the companies released updated systems, and a follow-up audit found their gaps had shrunk."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "x2mRoFNm22g",
+    "title": "AI: Training Data & Bias",
+    "channel": "CodeAI",
+    "start": 0,
+    "end": 0,
+    "minutes": 3,
+    "watchFor": [
+      "The two questions to ask about any set of training data",
+      "How a gap in the data turns into a biased prediction"
+    ],
+    "summary": "This short video from Code.org explains that a machine learning model learns only from its training data, so the data shapes every prediction it makes. Better data makes a better model. It asks two questions about any training set: is there enough of it, and does it represent all the situations and people the model will meet? Data that leaves people or cases out can lead to biased decisions."
+  },
+  "comic": {
+    "title": "The puppy on the couch",
+    "panels": [
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "My model sorts the shelter's photos into dogs and cats. It's 98 percent right."
+          },
+          {
+            "who": "leo",
+            "text": "Try the new puppy photo."
+          }
+        ],
+        "caption": "Maya is building a sorter for the animal shelter's website."
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "It says cat. That's clearly a puppy on a couch."
+          },
+          {
+            "who": "maya",
+            "text": "But it was so accurate."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Wait. Every dog photo we had was outside on grass. Every cat was inside."
+          },
+          {
+            "who": "leo",
+            "text": "So it learned grass means dog, and couch means cat."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "worried",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "That's a shortcut. Models learn whatever splits the examples most easily."
+          },
+          {
+            "who": "maya",
+            "text": "And my test photos had the same pattern, so I never caught it."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "I added dogs inside and cats outside, then tested on another shelter's photos."
+          },
+          {
+            "who": "leo",
+            "text": "Now it looks at the animal instead of the furniture."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification",
+      "publisher": "Buolamwini and Gebru, PMLR",
+      "url": "https://proceedings.mlr.press/v81/buolamwini18a.html",
+      "year": 2018
+    },
+    {
+      "title": "Gender Shades",
+      "publisher": "MIT Media Lab",
+      "url": "https://www.media.mit.edu/projects/gender-shades/overview/",
+      "year": 2018
+    },
+    {
+      "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier",
+      "publisher": "Ribeiro, Singh and Guestrin, arXiv",
+      "url": "https://arxiv.org/abs/1602.04938",
+      "year": 2016
+    }
+  ]
+}

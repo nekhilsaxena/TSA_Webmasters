@@ -1,0 +1,284 @@
+{
+  "id": "L.1",
+  "article": {
+    "title": "Teaching a camera in one second",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Start with a model that already sees",
+        "body": [
+          "Teaching a computer to see from scratch takes millions of photos and days of computing. This station skips most of that work.",
+          "It borrows MobileNet, a small model that Google researchers already trained on more than a million labeled photos. MobileNet turns any picture into a list of 256 numbers that describe it: edges, colors, textures and shapes. Those numbers are called features.",
+          "Reusing a model that already learned one job to help with a new one is called transfer learning."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Camera picture",
+            "MobileNet turns it into 256 numbers",
+            "Compare with your examples",
+            "Label with the most votes"
+          ]
+        }
+      },
+      {
+        "heading": "Learning by nearest neighbors",
+        "body": [
+          "When you hold the record button, each frame becomes a training example: a list of numbers with your label attached. Your labels, like thumbs up and thumbs down, are called classes.",
+          "The last step uses k-nearest neighbors. For a new picture, the model finds the saved examples whose numbers are closest to it. Here it checks the five closest, and they vote. The bars you see are those votes.",
+          "That's why training takes about a second. The model barely does any math to learn. It just saves your examples and compares against them later."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "Votes from the 5 closest examples",
+          "bars": [
+            {
+              "label": "Thumbs up",
+              "value": 0.8
+            },
+            {
+              "label": "Thumbs down",
+              "value": 0.2
+            }
+          ]
+        }
+      },
+      {
+        "heading": "It only knows what you showed it",
+        "body": [
+          "If every example came from your bedroom, under one lamp, the model may have learned your bedroom as much as your hand.",
+          "Move to a bright classroom, or ask a friend to try, and the features change. The fix is more varied examples: new places, new light, new people."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Few, similar examples",
+            "points": [
+              "Same room, same light",
+              "Only your hand",
+              "Breaks somewhere new"
+            ]
+          },
+          "right": {
+            "title": "Varied examples",
+            "points": [
+              "Different rooms and lighting",
+              "Several people's hands",
+              "Works in more places"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Your pictures stay here",
+        "body": [
+          "Everything at this station runs in your browser. Your camera frames are turned into numbers on your own device, and nothing is uploaded.",
+          "Google's Teachable Machine works the same way, and it's free to try at home with sounds and poses too."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "term": "transfer learning",
+        "def": "Reusing a model trained for one job as the starting point for a new job."
+      },
+      {
+        "term": "features",
+        "def": "Numbers a model uses to describe something, like how much of each edge, color or texture a picture has."
+      },
+      {
+        "term": "k-nearest neighbors",
+        "def": "A simple way to label something new: find the k most similar saved examples and let them vote."
+      },
+      {
+        "term": "training example",
+        "def": "One item the model learns from, paired with the right label."
+      },
+      {
+        "term": "classes",
+        "def": "The labels a model chooses between, such as thumbs up and thumbs down."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "What MobileNet learned first",
+        "body": [
+          "MobileNet was trained on ImageNet, a collection of more than a million photos sorted into 1,000 categories, from goldfish to garbage trucks.",
+          "Its early layers learned to spot simple things like edges and patches of color. Deeper layers combine those into textures, then parts like eyes or wheels. This station takes the numbers from near the end, just before MobileNet makes its own guess, because they describe a picture without forcing it into one of the 1,000 categories.",
+          "It's called Mobile because it was designed to be small and fast enough to run on a phone."
+        ]
+      },
+      {
+        "heading": "The trade-off of a fast learner",
+        "body": [
+          "k-nearest neighbors learns instantly, but it has limits. It can't invent new features. If MobileNet's numbers don't capture the difference between your classes, no number of examples will help much.",
+          "It also slows down as it saves more examples, since every new picture is compared with all of them. Bigger systems train the whole network instead, which is slower but can learn new features."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "3BhkeY974Rg",
+    "title": "A.I. Experiments: Teachable Machine",
+    "channel": "Google for Developers",
+    "start": 0,
+    "end": 0,
+    "minutes": 3,
+    "watchFor": [
+      "How people record examples for each class by holding a button",
+      "How quickly the model starts reacting after a few examples",
+      "Where the training happens, and what that means for your pictures"
+    ],
+    "summary": "Google introduces Teachable Machine, a 2017 experiment that lets anyone teach a computer using a webcam, live in the browser, with no coding. You record examples for each class, and the model starts telling them apart almost right away, triggering things like sounds or images. The neural network trains locally on your device without sending images to a server, using a library called deeplearn.js, which later became part of TensorFlow.js."
+  },
+  "comic": {
+    "title": "The science fair sorter",
+    "panels": [
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "surprised",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "My model sorts cans from paper cups. I trained it at home in one second."
+          },
+          {
+            "who": "maya",
+            "text": "One second? How?"
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "It reuses a model that already learned to see. Leo only taught the last step."
+          },
+          {
+            "who": "leo",
+            "text": "Right. Twenty pictures of each, all on my desk."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "worried",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "It's calling every can a cup."
+          },
+          {
+            "who": "maya",
+            "text": "Your examples were all on your dark desk. This table is white."
+          }
+        ],
+        "caption": "Science fair day, under bright lights."
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "So it learned my desk as much as the cans."
+          },
+          {
+            "who": "teacher",
+            "text": "Add examples here, in this light, on different tables."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Twenty new examples later, it works."
+          },
+          {
+            "who": "maya",
+            "text": "A model only knows what you show it."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Now anyone can explore machine learning, no coding required",
+      "publisher": "Google",
+      "url": "https://www.blog.google/technology/ai/now-anyone-can-explore-machine-learning-no-coding-required/",
+      "year": 2017
+    },
+    {
+      "title": "Transfer learning image classifier",
+      "publisher": "TensorFlow.js",
+      "url": "https://www.tensorflow.org/js/tutorials/transfer/image_classification"
+    },
+    {
+      "title": "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications",
+      "publisher": "Howard et al., arXiv",
+      "url": "https://arxiv.org/abs/1704.04861",
+      "year": 2017
+    }
+  ]
+}
