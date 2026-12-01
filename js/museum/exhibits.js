@@ -9,6 +9,7 @@ import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
 import { pedestal, vitrine, plaque, PM } from './models/pedestal.js';
 import { vaultDoor } from './models/vault.js';
+import { mergeStatic } from './models/kit.js';
 
 const MODELS = { ...W1, ...W2, ...W3 };
 
@@ -47,7 +48,7 @@ export function buildExhibits(scene, museum, halls) {
       const disc = at(new THREE.Mesh(discGeo, PM.disc()), 0, 0.011, 0);
       const rim = at(new THREE.Mesh(rimGeo, PM.gold()), 0, 0.016, 0); rim.rotation.x = PI / 2;
       obj.add(disc, rim);
-      const inner = (MODELS[room.id] || MODELS['I.1'])(n);
+      const inner = mergeStatic((MODELS[room.id] || MODELS['I.1'])(n));
       inner.position.y = 0.022;
       obj.add(inner);
       root.add(obj);
