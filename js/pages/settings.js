@@ -16,8 +16,9 @@ const NAMES = {
   contrast: 'High contrast', cbWings: 'Color-blind friendly wings', ruler: 'Reading ruler',
   underlineLinks: 'Underlined links', calm: 'Calm mode', animations: 'Animations',
   motionBlur: 'Motion blur in the museum', sound: 'Sound effects', no3d: 'Museum without 3D',
-  bossTimer: 'Boss round timer',
+  bossTimer: 'Boss round timer', performance: 'Low performance mode',
 };
+const PERF_KEYS = Object.keys(S.PERF_FORCES); // [perf] quality, motionBlur, animations
 
 function announce(msg) {
   status.textContent = '';
@@ -31,6 +32,7 @@ function describe(key, v) {
   if (key === 'quality') return `3D quality: ${v[0].toUpperCase()}${v.slice(1)}.`;
   if (key === 'rate') return `Reading speed ${v}×.`;
   if (key === 'voice') return `Voice: ${voiceSel.selectedOptions[0]?.textContent || 'browser default'}.`;
+  if (key === 'performance') return v ? 'Low performance mode on. Quality is low, and motion blur and animations are off.' : `Low performance mode off. ${S.museumTier().label}.`;
   if (key in NAMES) return `${NAMES[key]} ${v ? 'on' : 'off'}.`;
   return 'Saved.';
 }
@@ -46,6 +48,12 @@ function sync() {
     else if (el !== document.activeElement || el.type !== 'range') el.value = String(v);
   }
   rateOut.textContent = `${+Number(s.rate).toFixed(2)}×`;
+  // [perf] While low performance mode is on, the three settings it forces are shown greyed out
+  for (const el of form.elements) if (PERF_KEYS.includes(el.name)) el.disabled = s.performance;
+  document.querySelectorAll('[data-perf-note]').forEach((el) => { el.hidden = !s.performance; });
+  const t = S.museumTier();
+  document.querySelectorAll('[data-perf="tier"]').forEach((el) => { el.textContent = t.label; });
+  document.querySelectorAll('[data-perf-state]').forEach((el) => { el.dataset.perfState = s.performance ? 'on' : 'off'; });
 }
 
 form.addEventListener('change', (e) => {

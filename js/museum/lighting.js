@@ -5,32 +5,26 @@
 //   low:  no shadows, no AO, no bloom, 1x pixels, two spotlights
 //   auto: 1024 shadows, bloom, AO only while the GPU holds 50fps+ (blur.js decides); phones drop to low
 //   high: 2048 shadows, bloom and AO
+//   [perf] low performance mode: the low tier and less: one hemisphere plus the key (no shadows), no fill,
+//   spots, lamps or other point lights, no haze, dust or light cones. Emissive and painted light stays.
 import * as THREE from 'three';
-import { get as getSetting } from '../settings.js';
+import { get as getSetting, weakDevice } from '../settings.js';
 import { ROT, HALL, VEST, DESK, FLOOR, hallToWorld } from './layout.js';
 import { onZone, onBuilt } from './decor.js';
 
 /* ---------- Quality ---------- */
 const PARAM = new URLSearchParams(location.search).get('quality');
-/** Phones, small touch screens and low-memory devices get the low tier when quality is 'auto'. */
-export function weakDevice() {
-  try {
-    const mem = navigator.deviceMemory;
-    if (mem && mem <= 4) return true;
-    const ua = navigator.userAgent || '';
-    const mobileUA = navigator.userAgentData?.mobile || /Android|iPhone|iPod|Mobile|Silk|Kindle/i.test(ua);
-    const touch = (navigator.maxTouchPoints || 0) > 1 || matchMedia('(pointer: coarse)').matches;
-    const small = Math.min(screen.width || 9999, screen.height || 9999) < 600;
-    return (touch && mobileUA) || (touch && small);
-  } catch { return false; }
-}
-/** The tier in force: 'low' | 'auto' | 'high'. */
+export { weakDevice };
+/** [perf] Low performance mode (Settings, the top-bar switch, or ?preview=performance:1 for testing). */
+export const perfMode = () => getSetting('performance') === true;
+/** The tier in force: 'low' | 'auto' | 'high'. Low performance mode is always 'low'. */
 export function tier() {
+  if (perfMode()) return 'low'; // [perf]
   const q = ['low', 'auto', 'high'].includes(PARAM) ? PARAM : getSetting('quality');
   return q === 'auto' && weakDevice() ? 'low' : (q || 'auto');
 }
 /** Shared with blur.js (the post chain): what this frame should draw. */
-export const post = { tier: 'auto', bloom: true, ao: false, calm: false };
+export const post = { tier: 'auto', bloom: true, ao: false, calm: false, perf: false };
 
 /* ---------- Areas: where each key comes from and the box its shadows must cover ---------- */
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -271,7 +265,8 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
 
   // Haze
   const fogColor = new THREE.Color('#2E241B');
-  scene.fog = new THREE.Fog(fogColor, 30, 120);
+  const fog = new THREE.Fog(fogColor, 30, 120);
+  scene.fog = fog;
   scene.background = fogColor.clone();
 
   // Dust and cones
@@ -318,7 +313,7 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
     blend = isCalm() || first ? 1 : 0; blendAt = performance.now(); first = false;   // arriving by a jump: no blend
     if (blend === 1) applyBlend(1);
     for (const [k, p] of Object.entries(dust)) p.visible = k === id && post.tier !== 'low';
-    for (const [k, m] of Object.entries(cones)) m.visible = k === id;
+    for (const [k, m] of Object.entries(cones)) m.visible = k === id && !post.perf; // [perf]
     pickTick = 0;
   }
   function applyBlend(k) {
@@ -374,9 +369,28 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
     if (key.shadow.mapSize.x !== size) { key.shadow.mapSize.set(size, size); key.shadow.map?.dispose(); key.shadow.map = null; }
     post.bloom = post.tier !== 'low';
     for (const [k, p] of Object.entries(dust)) p.visible = k === zone && post.tier !== 'low';
+    applyPerf();
+  }
+  // [perf] Low performance mode: one hemisphere plus the key, nothing else. Hiding a light (rather than
+  // dimming it to 0) takes it out of every shader, so this one switch recompiles the scene's programs once.
+  const ours = new Set([key, fill, ...spots.map((s) => s.l), ...lamps.map((s) => s.l)]);
+  let perfSet = null;
+  function applyPerf() {
+    const on = perfMode();
+    if (on === perfSet) return;
+    perfSet = post.perf = on;
+    fill.visible = !on;
+    for (const s of [...spots, ...lamps]) s.l.visible = !on;
+    scene.traverse((o) => { if ((o.isPointLight || o.isSpotLight || o.isRectAreaLight) && !ours.has(o)) o.visible = !on; }); // the Black Box lamp
+    scene.fog = on ? null : fog;                                                   // no haze
+    if (hemi) hemi.intensity = on ? 0.95 : 0.28;                                   // the hemisphere carries what the spots and lamps did
+    scene.environmentIntensity = on ? 0.55 : 0.3;
+    for (const [k, m] of Object.entries(cones)) m.visible = k === zone && !on;      // no light cones
+    pickTick = 0;                                                                  // off again: place spots and lamps now
+    fit();
   }
   applyTier();
-  window.addEventListener('glassbox:settings', (e) => { const k = e.detail?.key; if (k === 'quality' || k == null) applyTier(); });
+  window.addEventListener('glassbox:settings', (e) => { const k = e.detail?.key; if (k === 'quality' || k === 'performance' || k == null) applyTier(); });
 
   let t = 0, last = performance.now();
   function update(frameDt, camPos) {
@@ -384,10 +398,11 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
     const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now;
     post.calm = isCalm();
     if (blend < 1) { blend = Math.min(1, (now - blendAt) / 600); applyBlend(blend); }
-    if (camPos && --pickTick <= 0) { pickTick = 12; pick(camPos); }
+    if (camPos && !post.perf && --pickTick <= 0) { pickTick = 12; pick(camPos); }   // [perf] no spots or lamps to place
     const fade = post.calm ? 1 : Math.min(1, dt * 2.5);
     for (const s of spots) { s.k += ((s.c ? 1 : 0) - s.k) * fade; s.l.intensity = s.c ? s.c.power * s.k : 0; }
     for (const s of lamps) { s.k += ((s.c ? 1 : 0) - s.k) * fade; s.l.intensity = s.c ? s.c.power * s.k : 0; }
+    if (post.perf) return;                                        // [perf] no spots, lamps or dust to fade or drift
     if (!post.calm) t += Math.min(frameDt, 0.1);                 // Calm mode: the dust holds still
     dm.uniforms.uTime.value = t;
     dm.uniforms.uScale.value = renderer.domElement.height * 0.9;

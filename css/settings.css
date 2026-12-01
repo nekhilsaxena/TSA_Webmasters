@@ -108,6 +108,12 @@ html[data-underline-links] a:not(.skip-link) {
   text-underline-offset: 0.2em !important;
 }
 
+/* ---------- [perf] Low performance mode: no glass blur over a live 3D canvas (re-blurred every frame) ---------- */
+html[data-performance="on"] *, html[data-performance="on"] *::before, html[data-performance="on"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* ---------- Animations off: punch thud, card flip, pop-ins (Calm mode turns off all motion) ---------- */
 html[data-animations="off"], html[data-animations="off"] * { --motion: 0 !important; }
 html[data-animations="off"] *, html[data-animations="off"] *::before, html[data-animations="off"] *::after {

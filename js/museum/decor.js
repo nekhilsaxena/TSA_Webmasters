@@ -10,6 +10,7 @@ import {
   urn, lightMats, introTexture, roundelTexture, engraveTexture, bannerTexture, panel, insideOf, polar, damask,
 } from './craft.js';
 import { buildHall } from './halls.js';
+import { get as getSetting } from '../settings.js';
 
 const AXIS = { 1: -PI / 2, 2: PI, 3: PI / 2, 4: 0 };   // where each portal sits on the drum (theta 0 = +z, south)
 
@@ -18,6 +19,10 @@ export function secret(mesh, id, onClick) {
   mesh.userData.action = { type: 'secret', id, click: () => { if (onClick ? onClick() : true) window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id } })); } };
   return mesh;
 }
+
+/* ---------- [perf] Low performance mode: fewer things drawn ---------- */
+let perf = getSetting('performance') === true;
+const perfHide = new Set();   // light cones and beams, hidden while it is on
 
 /* ---------- Rotunda ---------- */
 function buildRotunda(scene, museum) {
@@ -162,6 +167,7 @@ function buildRotunda(scene, museum) {
   beam.raycast = function (ray, hits) { const tmp = []; THREE.Mesh.prototype.raycast.call(this, ray, tmp); for (const h of tmp) if (h.point.y > 3.4) hits.push(h); };
   secret(beam, 'oculus');
   g.add(beam);
+  perfHide.add(beam); // [perf] no light cones in low performance mode
   const LM = lightMats();
   const glowM = LM.pool.clone(); glowM.opacity = 0.5;
   const glow = new THREE.Mesh(pl(4.8, 4.8).rotateX(-PI / 2), glowM); glow.position.y = 0.007; glow.raycast = noop; glow.renderOrder = 2; g.add(glow);
@@ -277,9 +283,12 @@ export function onBuilt(fn) { builtFns.add(fn); }
    stair hall. Their vestibules, the stair hall and the rotunda always stay, so nothing visible pops. */
 const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set() };
 const HIDE = { 1: [2, 4], 3: [2, 4], 2: [1, 3], 4: [1, 3] };
-let zoneNow = 'lobby', exhibitParts = null;
+// [perf] Low performance mode draws only the area you stand in: every other hall interior hides
+// (the rotunda, the vestibules and the stair hall stay, so the way back is always there).
+const PERF_HIDE = { lobby: [1, 2, 3, 4], 1: [2, 3, 4], 2: [1, 3, 4], 3: [1, 2, 4], 4: [1, 2, 3] };
+let zoneNow = 'lobby', exhibitParts = null, exhibitList = null;
 function hallVisibility() {
-  const hide = HIDE[zoneNow] || [];
+  const hide = (perf ? PERF_HIDE : HIDE)[zoneNow] || [];
   for (const n of [1, 2, 3, 4]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
 }
 function collectDeep(root) {
@@ -290,15 +299,27 @@ function collectDeep(root) {
  *  and hide the hall interiors that can't be seen from here. */
 export function showZone(exhibits, zone) {
   exhibitParts ??= new Set(exhibits.flatMap((e) => e.meshes || [e.root]));
+  exhibitList = exhibits;
   for (const e of exhibits) {
-    const on = zone == null || zone === 'lobby' || zone === e.wing;
+    const on = perf ? zone === e.wing : zone == null || zone === 'lobby' || zone === e.wing; // [perf] only this area's exhibits
     for (const m of e.meshes || [e.root]) m.visible = on;
   }
   zoneNow = zone ?? 'lobby';
   if (typeof zoneNow === 'number') ensureHall(zoneNow);   // arrived before idle time built it
   hallVisibility();
+  for (const b of perfHide) b.visible = !perf;
   for (const fn of zoneFns) fn(zone);
 }
+// [perf] Switching live: redraw the visibility for the area you are in
+window.addEventListener('glassbox:settings', (e) => {
+  const k = e.detail?.key;
+  if (k !== 'performance' && k != null) return;
+  const on = getSetting('performance') === true;
+  if (on === perf) return;
+  perf = on;
+  if (exhibitList) showZone(exhibitList, zoneNow);
+  else { hallVisibility(); for (const b of perfHide) b.visible = !perf; }
+});
 
 /* ---------- Build the start hall now, the rest in idle time after first paint ---------- */
 let pending = [], buildHallNow = null;

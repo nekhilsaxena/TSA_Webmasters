@@ -2,6 +2,7 @@
 // the vestibules, and marble floors. Hall architecture and ornament are in halls.js and decor.js.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { get as getSetting } from '../settings.js';
 
 export const C = {
   wall: '#F3F2EE', stone: '#E4E2DC', white: '#FFFFFF', ink: '#121212',
@@ -99,7 +100,8 @@ export function signMesh(tex, w, h) {
 /* ---------- Renderer and lighting ---------- */
 export function createRenderer(canvas) {
   performance.mark?.('glassbox:build');            // build-to-first-frame timing starts here
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // [perf] Antialiasing is fixed when the context is made, so low performance mode drops it from the next load
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: getSetting('performance') !== true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
