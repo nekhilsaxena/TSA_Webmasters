@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Plaque Hall · Glassbox</title>
-  <meta name="description" content="Your Glassbox plaques: engraved achievements you can turn in 3D, sign with your name and upgrade from bronze to marble and gold.">
+  <title>Hall of Honors · Glassbox</title>
+  <meta name="description" content="The Glassbox Hall of Honors: a marble rotunda where every plaque you earn stands on its own pedestal, engraved with your name.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:ital,wght@0,300..900;1,400..700&display=swap">
@@ -17,36 +17,65 @@
   </script>
   <script type="module" src="js/shell.js"></script>
 </head>
-<body data-page="plaques">
-  <header data-shell></header>
-  <main id="main">
-    <section class="wrap ph-top">
-      <div class="ph-intro" data-read>
-        <h1 class="headline">The Plaque Hall</h1>
-        <p class="lede">Every plaque here is cast when you learn something new. Do more of the same thing to upgrade it from bronze to silver, gold, and finally marble with a gold inlay.</p>
-      </div>
-      <form class="ph-name" id="ph-name-form">
-        <label class="field">
-          <span>Name engraved on your plaques</span>
-          <input class="input" id="ph-name" name="visitor-name" maxlength="28" autocomplete="nickname" placeholder="Your first name or a nickname">
-        </label>
-        <p class="small">Stays in this browser. Use a nickname if you share this computer.</p>
-      </form>
-    </section>
-    <div class="ph-wall" id="ph-wall" aria-live="polite">
-      <p class="wrap small">Hanging the plaques…</p>
+<body data-page="plaques" class="hall">
+  <a class="skip-link" href="#hall-list">Skip to the list of plaques</a>
+  <canvas class="hall-canvas" id="hall-canvas" tabindex="0" aria-label="The Hall of Honors in 3D. Use Back and Next, or the left and right arrow keys, to walk from pedestal to pedestal." hidden></canvas>
+
+  <header class="hall-bar">
+    <a class="hall-back" href="index.html">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Museum</span>
+    </a>
+    <div class="hall-head">
+      <h1 class="hall-title">Hall of Honors</h1>
+      <p class="hall-count" id="hall-count"></p>
     </div>
-  </main>
+    <div class="hall-tools">
+      <button class="hall-tool" type="button" id="hall-name-btn" aria-expanded="false" aria-controls="hall-name">Your name</button>
+      <button class="hall-tool" type="button" id="hall-list-btn" aria-pressed="false" aria-controls="hall-list">List view</button>
+      <button class="hall-tool" type="button" data-hud="calm" aria-pressed="false">Calm mode</button>
+    </div>
+    <form class="hall-name" id="hall-name" hidden>
+      <label class="field">
+        <span>Name engraved on your plaques</span>
+        <input class="input" id="ph-name" maxlength="28" autocomplete="nickname" placeholder="Your first name or a nickname">
+      </label>
+      <p class="small">Stays in this browser. Use a nickname if you share this computer.</p>
+    </form>
+  </header>
+
+  <section class="hall-list" id="hall-list" aria-labelledby="hall-list-h" tabindex="-1">
+    <div class="hall-list__head">
+      <h2 class="hall-list__h" id="hall-list-h">Every plaque</h2>
+      <button class="hall-tool hall-list__close" type="button" id="hall-list-close">Close list</button>
+    </div>
+    <div id="ph-wall"><p class="small">Hanging the plaques…</p></div>
+  </section>
+
+  <aside class="hall-card" id="hall-card" aria-labelledby="hall-card-title" tabindex="-1" hidden>
+    <p class="hall-card__kicker" id="hall-card-kicker"></p>
+    <h2 class="hall-card__title" id="hall-card-title"></h2>
+    <p class="hall-card__what" id="hall-card-what"></p>
+    <p class="hall-card__progress" id="hall-card-progress"></p>
+    <div class="hall-card__bar" id="hall-card-bar" aria-hidden="true"><span></span></div>
+    <button class="btn btn--small hall-card__inspect" type="button" id="hall-inspect" hidden>Inspect</button>
+  </aside>
+
+  <nav class="hall-tour" id="hall-tour" aria-label="Plaque tour" hidden>
+    <button class="hall-tour__btn" type="button" id="hall-prev"><span class="hall-tour__arrow" aria-hidden="true"></span><span>Back</span></button>
+    <p class="hall-tour__stop" aria-live="polite"><span class="hall-tour__kicker" id="hall-stop-n">Overview</span><strong class="hall-tour__name" id="hall-stop">The whole hall</strong></p>
+    <button class="hall-tour__btn hall-tour__btn--next" type="button" id="hall-next"><span>Next</span><span class="hall-tour__arrow" aria-hidden="true"></span></button>
+  </nav>
 
   <dialog class="ph-dialog" id="ph-dialog" aria-labelledby="ph-d-title">
     <div class="ph-dialog__stage">
       <canvas class="ph-dialog__canvas" id="ph-canvas" tabindex="0" aria-label="The plaque in 3D. Drag to turn it, scroll or pinch to zoom, arrow keys to pan."></canvas>
       <div class="ph-dialog__flat" id="ph-flat" hidden></div>
       <div class="ph-dialog__controls" role="group" aria-label="View controls">
-        <button type="button" class="ph-ctl" data-view="left" aria-label="Turn left">Turn left</button>
-        <button type="button" class="ph-ctl" data-view="right" aria-label="Turn right">Turn right</button>
-        <button type="button" class="ph-ctl" data-view="in" aria-label="Zoom in">Zoom in</button>
-        <button type="button" class="ph-ctl" data-view="out" aria-label="Zoom out">Zoom out</button>
+        <button type="button" class="ph-ctl" data-view="left">Turn left</button>
+        <button type="button" class="ph-ctl" data-view="right">Turn right</button>
+        <button type="button" class="ph-ctl" data-view="in">Zoom in</button>
+        <button type="button" class="ph-ctl" data-view="out">Zoom out</button>
         <button type="button" class="ph-ctl" data-view="reset">Reset view</button>
       </div>
       <p class="ph-dialog__ribbon" id="ph-ribbon" hidden>Preview</p>
@@ -69,7 +98,6 @@
     </div>
   </dialog>
 
-  <footer data-shell></footer>
   <script type="module" src="js/pages/plaques.js"></script>
 </body>
 </html>

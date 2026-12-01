@@ -10,7 +10,8 @@ import * as M from './learn/mastery.js';
 
 const KEY = 'glassbox.achievements';
 export const TIERS = ['Unearned', 'Bronze', 'Silver', 'Gold', 'Marble and gold'];
-const TIER_XP = [0, 25, 25, 50, 75];
+const TIER_XP = [0, 15, 20, 30, 50];
+const SECRET_XP = 40;
 const RANK_AT = Object.fromEntries(P.RANK_LIST.map((r, i) => [r.name, i]));
 
 /* ---------- Icons: one stroked path each, 24x24 (also drawn on the 3D plaque via Path2D) ---------- */
@@ -48,50 +49,56 @@ export const ICONS = {
 };
 
 /* ---------- Definitions ----------
-   need: four steps, bronze to marble. A number is a count of `metric`; 'rank:Name' means reach that rank. */
+   need: four steps, bronze to marble. A number is a count of `metric`; 'rank:Name' means reach that rank;
+   { text, ok(c, value), have(c), of, unit } is any other test. Bronze takes real effort; silver, gold and
+   marble are roughly 3x, 6x and 10x bronze, capped by what the museum holds, or gated by the top ranks. */
 const R = (n) => `rank:${n}`;
-const RANKS3 = [R('Docent'), R('Curator'), R('Director')];
 const wingsWhere = (fn) => [1, 2, 3].filter(fn).length;
+const roomsDone = (c) => P.ALL_ROOMS.filter((id) => c.s.rooms[id]?.done).length;
 const longestRun = (dates) => {
   const days = [...new Set(dates)].map((d) => Math.round(Date.parse(d) / 864e5)).filter(Number.isFinite).sort((a, b) => a - b);
   let best = 0, run = 0;
   days.forEach((d, i) => { run = i && d === days[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
   return best;
 };
+// The marble tier of one-off plaques: the top rank with the whole museum behind you.
+const MASTER = { text: 'Reach Director with all 18 rooms and 3 latches done', ok: (c) => c.rank >= 4 && roomsDone(c) === 18 && c.s.latches.length === 3 };
+const TOP = [R('Curator'), R('Director'), MASTER];
 
 export const DEFS = [
-  { id: 'first-guess', title: 'First prediction', icon: 'eye', what: 'Call a prediction right before a room explains itself.', unit: 'right predictions', need: [1, 6, 12, 18], metric: (c) => Object.values(c.s.rooms).filter((r) => r.predict).length },
-  { id: 'opening-day', title: 'Opening day', icon: 'door', what: 'Finish rooms in the museum.', unit: 'rooms finished', need: [1, 6, 12, 18], metric: (c) => P.ALL_ROOMS.filter((id) => c.s.rooms[id]?.done).length },
+  { id: 'first-guess', title: 'Forecaster', icon: 'eye', what: 'Call predictions right before a room explains itself.', unit: 'right predictions', need: [5, 10, 15, 18], metric: (c) => Object.values(c.s.rooms).filter((r) => r.predict).length },
+  { id: 'opening-day', title: 'Room by room', icon: 'door', what: 'Finish rooms across the three wings.', unit: 'rooms finished', need: [6, 12, 18, R('Director')], metric: roomsDone },
   { id: 'perfect-wing', title: 'Perfect wing', icon: 'star', what: 'Get all six check questions right in one wing.', unit: 'perfect wings', need: [1, 2, 3, R('Director')], metric: (c) => wingsWhere((w) => P.ROOM_IDS[w].every((id) => c.s.rooms[id]?.check)) },
-  { id: 'fact-checker', title: 'Fact checker', icon: 'lens', what: 'Flag every fake in a casefile without a miss.', unit: 'clean casefiles', need: [1, 2, 4, 7], metric: (c) => c.a.n.cleanCases },
-  { id: 'temperature-tamer', title: 'Temperature tamer', icon: 'thermo', what: 'Find the temperature goal in I.4, How chatbots write.', unit: '', need: [1, ...RANKS3], metric: (c) => (c.s.rooms['I.4']?.done ? 1 : 0) },
-  { id: 'on-a-roll', title: 'On a roll', icon: 'flame', what: 'Answer 10 Freeplay questions in a row.', unit: 'best streak', need: [10, ...RANKS3], metric: () => M.best() },
-  { id: 'unbroken', title: 'Unbroken', icon: 'loop', what: 'Stretch a Freeplay streak to 25.', unit: 'best streak', need: [25, 30, 40, 50], metric: () => M.best() },
-  { id: 'daily-regular', title: 'Daily regular', icon: 'calendar', what: 'Play the daily challenge three days running.', unit: 'days in a row', need: [3, 5, 7, 14], metric: (c) => longestRun(Object.keys(c.daily)) },
+  { id: 'fact-checker', title: 'Fact checker', icon: 'lens', what: 'Flag every fake in a casefile without a single miss.', unit: 'perfect casefiles', need: [2, 6, 12, 20], metric: (c) => c.a.n.cleanCases },
+  { id: 'temperature-tamer', title: 'Temperature tamer', icon: 'thermo', what: 'Hit the temperature goal in I.4 and get its check question right.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['I.4']?.done && c.s.rooms['I.4']?.check ? 1 : 0) },
+  { id: 'on-a-roll', title: 'On a roll', icon: 'flame', what: 'Answer 10 Freeplay questions in a row.', unit: 'in a row', need: [10, 15, 20, R('Director')], metric: () => M.best() },
+  { id: 'unbroken', title: 'Unbroken', icon: 'loop', what: 'Stretch a Freeplay streak to 25.', unit: 'in a row', need: [25, 35, 50, 75], metric: () => M.best() },
+  { id: 'daily-regular', title: 'Daily regular', icon: 'calendar', what: 'Play the daily challenge three days running.', unit: 'days in a row', need: [3, 9, 18, 30], metric: (c) => longestRun(Object.keys(c.daily)) },
   { id: 'escape-artist', title: 'Escape artist', icon: 'key', what: 'Break out of an escape room.', unit: 'escape rooms', need: [1, 2, 3, R('Director')], metric: (c) => c.s.latches.length },
-  { id: 'the-opener', title: 'The opener', icon: 'latch', what: 'Open all three latches on the Black Box.', unit: 'latches', need: [3, ...RANKS3], metric: (c) => c.s.latches.length },
-  { id: 'lab-rat', title: 'Lab rat', icon: 'flask', what: 'Train a model at any Lab station.', unit: 'models trained', need: [1, 5, 15, 40], metric: (c) => c.a.n.trains },
-  { id: 'data-scientist', title: 'Data scientist', icon: 'chart', what: 'Train a model at all five Lab stations.', unit: 'stations', need: [5, ...RANKS3], metric: (c) => c.a.n.stations.length },
+  { id: 'the-opener', title: 'The opener', icon: 'latch', what: 'Open all three latches on the Black Box.', unit: 'latches', need: [3, ...TOP], metric: (c) => c.s.latches.length },
+  { id: 'lab-rat', title: 'Lab rat', icon: 'flask', what: 'Train models at two different Lab stations.', unit: 'models trained', metric: (c) => c.a.n.trains,
+    need: [{ text: 'Train at 2 different stations', ok: (c) => c.a.n.stations.length >= 2, have: (c) => c.a.n.stations.length, of: 2, unit: 'stations' }, 6, 12, 20] },
+  { id: 'data-scientist', title: 'Data scientist', icon: 'chart', what: 'Train a model at all five Lab stations.', unit: 'stations', need: [5, ...TOP], metric: (c) => c.a.n.stations.length },
   { id: 'deep-roots', title: 'Deep roots', icon: 'target', what: 'Reach 80% mastery across a wing in Freeplay.', unit: 'wings at 80%', need: [1, 2, 3, R('Director')], metric: () => wingsWhere((w) => M.average(P.ROOM_IDS[w]) >= 0.8) },
-  { id: 'grand-tour', title: 'Grand tour', icon: 'compass', what: 'Visit every exhibit, upstairs Lab included.', unit: 'exhibits visited', need: [6, 12, 21, 27], metric: (c) => c.a.n.visited.length },
-  { id: 'collector', title: 'Card collector', icon: 'cards', what: 'Turn over the cards you earn in each room.', unit: 'cards', need: [3, 9, 15, 21], metric: (c) => c.s.cards.length },
-  { id: 'note-taker', title: 'Note taker', icon: 'quill', what: 'Save a line to your notebook at the end of a room.', unit: 'notes', need: [1, 5, 10, 20], metric: (c) => c.s.notes.length },
-  { id: 'sharp-eye', title: 'Sharp eye', icon: 'cross', what: 'Answer questions correctly in rooms and Freeplay.', unit: 'right answers', need: [10, 50, 150, 400], metric: (c) => c.a.n.right },
-  { id: 'comeback', title: 'Comeback', icon: 'again', what: 'Miss a question, then get that room right later.', unit: 'comebacks', need: [1, 5, 15, 30], metric: (c) => c.a.n.comebacks },
-  { id: 'full-passport', title: 'Full passport', icon: 'book', what: 'Finish all eighteen rooms and earn the certificate.', unit: 'rooms', need: [18, ...RANKS3], metric: (c) => P.ALL_ROOMS.filter((id) => c.s.rooms[id]?.done).length },
-  { id: 'tool-tester', title: 'Tool tester', icon: 'wrench', what: 'Walk through the Tool Gallery in Wing II.', unit: '', need: [1, ...RANKS3], metric: (c) => (c.a.n.visited.includes('II.T') ? 1 : 0) },
-  { id: 'rising', title: 'Rising rank', icon: 'crown', what: 'Climb the museum ranks with XP.', unit: '', need: [R('Regular'), ...RANKS3], metric: () => 0 },
-  // Secret plaques: hidden as ??? until found. Bronze on discovery, then ranks upgrade them.
+  { id: 'grand-tour', title: 'Grand tour', icon: 'compass', what: 'Visit every exhibit, upstairs Lab included.', unit: 'exhibits visited', need: [12, 18, 24, 27], metric: (c) => c.a.n.visited.length },
+  { id: 'collector', title: 'Card collector', icon: 'cards', what: 'Turn over the cards you earn in each room.', unit: 'cards', need: [6, 12, 18, 21], metric: (c) => c.s.cards.length },
+  { id: 'note-taker', title: 'Note taker', icon: 'quill', what: 'Save lines to your notebook at the end of rooms.', unit: 'notes', need: [5, 15, 30, 50], metric: (c) => c.s.notes.length },
+  { id: 'sharp-eye', title: 'Sharp eye', icon: 'cross', what: 'Answer questions correctly in rooms and Freeplay.', unit: 'right answers', need: [25, 75, 150, 250], metric: (c) => c.a.n.right },
+  { id: 'comeback', title: 'Comeback', icon: 'again', what: 'Miss a question, then get that room right later.', unit: 'comebacks', need: [3, 9, 18, 30], metric: (c) => c.a.n.comebacks },
+  { id: 'full-passport', title: 'Full passport', icon: 'book', what: 'Finish all eighteen rooms and earn the certificate.', unit: 'rooms', need: [18, ...TOP], metric: roomsDone },
+  { id: 'tool-tester', title: 'Tool tester', icon: 'wrench', what: 'Finish the Tool Gallery in Wing II.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['II.T']?.done ? 1 : 0) },
+  { id: 'rising', title: 'Rising rank', icon: 'crown', what: 'Climb the museum ranks with XP.', unit: '', need: [R('Docent'), ...TOP], metric: () => 0 },
+  // Secret plaques: hidden as ??? until found, each behind a deliberate action. Bronze on discovery, then the top ranks.
   { id: 'oculus', secret: true, title: 'Light reader', icon: 'beam', hint: 'Look up where the light comes in.', what: 'Clicked the beam of light under the rotunda oculus.' },
   { id: 'hidden-duck', secret: true, title: 'Rubber duck debugger', icon: 'duck', hint: 'Someone left a friend among the books.', what: 'Found the rubber duck hiding in the Reading Room.' },
   { id: 'big-gear', secret: true, title: 'Gear turner', icon: 'gear', hint: 'Some machines need three tries.', what: 'Turned the great gear in the Hall of Machines three times.' },
   { id: 'gavel', secret: true, title: 'Order in the court', icon: 'gavel', hint: 'Justice waits for a knock.', what: 'Struck the judge’s gavel in the Hall of Justice.' },
   { id: 'lab-window', secret: true, title: 'Skylight', icon: 'arch', hint: 'At the top of the stairs, look out.', what: 'Looked out the window at the top of the Lab stairs.' },
-  { id: 'night-owl', secret: true, title: 'Night owl', icon: 'moon', hint: 'The museum is different after dark.', what: 'Visited the museum between 10 pm and 5 am.' },
+  { id: 'night-owl', secret: true, title: 'Night owl', icon: 'moon', hint: 'Some lessons are learned after dark.', what: 'Finished a room between 10 pm and 5 am.' },
   { id: 'konami', secret: true, title: 'Old school', icon: 'pad', hint: 'Up, up, and a famous code.', what: 'Entered the Konami code: up up down down left right left right B A.' },
-  { id: 'reading-font', secret: true, title: 'Accessibility explorer', icon: 'letter', hint: 'Settings hold more than one way to read.', what: 'Tried a different reading font in Settings.' },
+  { id: 'reading-font', secret: true, title: 'Accessibility explorer', icon: 'letter', hint: 'Settings hold more than one way to read.', what: 'Switched to a different reading font in Settings.' },
 ];
-for (const d of DEFS) if (d.secret) { d.need = [1, ...RANKS3]; d.unit = ''; d.metric = (c) => (c.a.n.secrets.includes(d.id) ? 1 : 0); }
+for (const d of DEFS) if (d.secret) { d.need = [1, ...TOP]; d.unit = ''; d.metric = (c) => (c.a.n.secrets.includes(d.id) ? 1 : 0); }
 const byId = new Map(DEFS.map((d) => [d.id, d]));
 
 /* ---------- Storage ---------- */
@@ -120,7 +127,7 @@ export function preview() {
 
 /* ---------- Tiers ---------- */
 function context() { return { s: P.state(), a: load(), daily: (() => { try { return JSON.parse(localStorage.getItem('glassbox.mastery') || '{}').daily || {}; } catch { return {}; } })(), rank: RANK_AT[P.rank().name] ?? 0 }; }
-const met = (step, value, c) => (typeof step === 'string' ? c.rank >= (RANK_AT[step.slice(5)] ?? 99) : value >= step);
+const met = (step, value, c) => (typeof step === 'string' ? c.rank >= (RANK_AT[step.slice(5)] ?? 99) : typeof step === 'object' ? step.ok(c, value) : value >= step);
 function reached(def, c) {
   const value = def.metric(c);
   let tier = 0;
@@ -140,10 +147,18 @@ export function status(id, c = context()) {
     def, id, tier, shown, value, at: saved.at || null, earned: tier > 0,
     hidden: def.secret && tier === 0, upgradeReady: tier > shown,
     steps: def.need.map((step, i) => ({ tier: i + 1, name: TIERS[i + 1], done: tier > i, text: needText(def, step) })),
-    next: tier < 4 ? { name: TIERS[tier + 1], text: needText(def, def.need[tier]), progress: typeof def.need[tier] === 'number' ? `${Math.min(value, def.need[tier])} of ${def.need[tier]}` : null } : null,
+    next: tier < 4 ? { name: TIERS[tier + 1], text: needText(def, def.need[tier]), progress: progressText(def, def.need[tier], value, c) } : null,
   };
 }
+/** True progress toward one step, such as "2 of 5 right predictions", or null for one-off steps. */
+function progressText(def, step, value, c) {
+  if (typeof step === 'object' && step.have) return `${Math.min(step.have(c), step.of)} of ${step.of} ${step.unit}`;
+  if (typeof step === 'string') return `${P.rank().name} now`;
+  if (typeof step !== 'number' || (step === 1 && !def.unit)) return null;
+  return `${Math.min(value, step)} of ${step}${def.unit ? ` ${def.unit}` : ''}`;
+}
 function needText(def, step) {
+  if (typeof step === 'object') return step.text;
   if (typeof step === 'string') return `Reach the ${step.slice(5)} rank`;
   if (def.secret) return 'Find it';
   if (!def.unit) return def.what;
@@ -191,7 +206,7 @@ function evaluate() {
         const had = s.got[def.id]?.tier || 0;
         if (tier <= had) continue;
         s.got[def.id] = { ...(s.got[def.id] || {}), tier, at: s.got[def.id]?.at || Date.now(), shown: s.got[def.id]?.shown ?? 1 };
-        for (let t = had + 1; t <= tier; t++) xp += def.secret && t === 1 ? 50 : TIER_XP[t];
+        for (let t = had + 1; t <= tier; t++) xp += def.secret && t === 1 ? SECRET_XP : TIER_XP[t];
         fresh.push({ def, tier, first: had === 0 });
       }
       if (!fresh.length) break;
@@ -287,7 +302,16 @@ function chime(secret) {
 }
 
 /* ---------- Listeners ---------- */
-P.onChange(() => evaluate());
+// Night owl: a room finished between 10 pm and 5 am (the finished-room count goes up at night).
+const doneCount = (st) => Object.values(st?.rooms || {}).filter((r) => r.done).length;
+let doneBefore = doneCount(P.state());
+P.onChange((st) => {
+  const done = doneCount(st);
+  const hr = new Date().getHours();
+  if (done > doneBefore && (hr >= 22 || hr < 5) && !P.isCurator()) trigger('night-owl');
+  doneBefore = done;
+  evaluate();
+});
 window.addEventListener('glassbox:open', (e) => visit(e.detail?.id));
 window.addEventListener('glassbox:answer', (e) => {
   const { room, correct } = e.detail || {};
@@ -311,7 +335,7 @@ window.addEventListener('glassbox:widget', (e) => {
   if (d.type === 'casefile' && d.total && d.score === d.total) bump((n) => { n.cleanCases += 1; });
 });
 window.addEventListener('glassbox:settings', (e) => {
-  if ((e.detail?.key === 'font' && e.detail.value !== 'default') || (e.detail?.key == null && S.get('font') !== 'default')) trigger('reading-font');
+  if (e.detail?.key === 'font' && e.detail.value !== 'default') trigger('reading-font'); // only a deliberate change
 });
 window.addEventListener('storage', (e) => { if (e.key === KEY) { memory = null; listeners.forEach((fn) => { try { fn(); } catch {} }); } });
 
@@ -334,9 +358,6 @@ const navTimer = setInterval(() => {
 
 function start() {
   ensureCss();
-  const h = new Date().getHours();
-  if (h >= 22 || h < 5) trigger('night-owl');
-  if (S.get('font') !== 'default' && !new URLSearchParams(location.search).get('preview')) trigger('reading-font');
   evaluate();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

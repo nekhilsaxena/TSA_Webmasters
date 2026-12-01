@@ -1,183 +1,199 @@
-// The Plaque Hall: a wall of earned, locked and secret plaques, and a 3D viewer to turn, sign and upgrade them.
-import { h, isCalm, toast } from '../shell.js';
+// The Hall of Honors: a 3D rotunda with every plaque on a pedestal, guided stops, a description card,
+// an "Inspect" viewer for earned plaques, and an accessible list (the main view when WebGL is missing).
+import { h, isCalm } from '../shell.js';
 import * as A from '../achievements.js';
-import { drawFace } from '../plaque-face.js';
+import * as S from '../settings.js';
+import { openInspect, refreshName, isOpen } from './plaque-inspect.js';
 
-const wall = document.getElementById('ph-wall');
-const nameInput = document.getElementById('ph-name');
-const dlg = document.getElementById('ph-dialog');
-const canvas = document.getElementById('ph-canvas');
-const flat = document.getElementById('ph-flat');
-const dName = document.getElementById('ph-d-name');
-const fitBtn = document.getElementById('ph-fit');
-const ribbon = document.getElementById('ph-ribbon');
 const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const canvas = $('hall-canvas');
+const wall = $('ph-wall');
+const listEl = $('hall-list');
+const listBtn = $('hall-list-btn');
+const card = $('hall-card');
+const nameBtn = $('hall-name-btn');
+const nameForm = $('hall-name');
+const nameInput = $('ph-name');
 
-let viewer = null;       // 3D viewer, created on first open
-let viewerFailed = false;
-let openId = null;
-let viewTier = 1;        // tier currently drawn (may be a preview)
-let opener = null;
+let room = null;      // the 3D hall, when WebGL works
+let here = 'overview';
 
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
 
-/* ---------- Wall ---------- */
+/* ---------- Header counts ---------- */
+function renderCounts() {
+  const c = A.counts();
+  $('hall-count').textContent = `${c.earned} of ${c.total} plaques, ${c.secrets} of ${c.secretTotal} secrets${A.preview() ? '. Preview: nothing is saved' : ''}`;
+  nameBtn.textContent = A.name() ? `Name: ${A.name()}` : 'Your name';
+}
+
+/* ---------- The list (always present for screen readers) ---------- */
 function plaqueButton(st) {
   const tierText = st.hidden ? 'Secret plaque' : st.earned ? `${A.TIERS[st.shown]}${st.upgradeReady ? ', upgrade ready' : ''}` : (st.next?.progress || 'Not yet earned');
   const b = h('button', {
     class: 'ph-plaque', type: 'button', id: `plaque-${st.id}`, 'data-tier': st.hidden ? 'secret' : String(st.earned ? st.shown : 0),
-    'aria-label': st.hidden ? `Secret plaque. Hint: ${st.def.hint}` : `${st.def.title}. ${st.earned ? `${A.TIERS[st.shown]} plaque` : 'Not yet earned'}. Open in 3D.`,
+    'aria-label': st.hidden ? `Secret plaque. Hint: ${st.def.hint}` : `${st.def.title}. ${st.earned ? `${A.TIERS[st.shown]} plaque` : `Not yet earned, ${tierText}`}.`,
   },
   A.miniPlaque(st, { size: 'lg' }),
   h('span', { class: 'ph-plaque__title' }, st.hidden ? '? ? ?' : st.def.title),
   h('span', { class: 'ph-plaque__line' }, st.hidden ? st.def.hint : st.def.what),
   h('span', { class: 'ph-plaque__tier' }, tierText),
   st.upgradeReady ? h('span', { class: 'ph-plaque__ready', 'aria-hidden': 'true' }, 'Upgrade') : null);
-  b.addEventListener('click', () => open(st.id, b));
+  b.addEventListener('click', () => choose(st.id, b));
   return b;
 }
-
-function render() {
+function renderList() {
   const all = A.list();
-  const c = A.counts();
-  const learn = all.filter((s) => !s.def.secret);
-  const secret = all.filter((s) => s.def.secret);
   wall.replaceChildren(
-    h('div', { class: 'wrap' },
-      A.preview() ? h('p', { class: 'notice notice--lamp ph-preview' }, 'Preview: every plaque is shown at its top tier. Nothing is saved.') : null,
-      h('p', { class: 'ph-count' }, `${c.earned} of ${c.total} plaques earned. ${c.secrets} of ${c.secretTotal} secrets found.`),
-      h('h2', { class: 'ph-wall__h' }, 'Learning plaques'),
-      h('ul', { class: 'ph-grid', role: 'list' }, learn.map((s) => h('li', {}, plaqueButton(s)))),
-      h('h2', { class: 'ph-wall__h' }, 'Secret plaques'),
-      h('p', { class: 'ph-wall__sub' }, 'Hidden around the museum and the site. The hints are all you get.'),
-      h('ul', { class: 'ph-grid ph-grid--secret', role: 'list' }, secret.map((s) => h('li', {}, plaqueButton(s))))));
+    h('h3', { class: 'ph-wall__h' }, 'Learning plaques'),
+    h('ul', { class: 'ph-grid', role: 'list' }, all.filter((s) => !s.def.secret).map((s) => h('li', {}, plaqueButton(s)))),
+    h('h3', { class: 'ph-wall__h' }, 'Secret plaques'),
+    h('p', { class: 'ph-wall__sub' }, 'They stand on the dark dais under the skylight. The hints are all you get.'),
+    h('ul', { class: 'ph-grid ph-grid--secret', role: 'list' }, all.filter((s) => s.def.secret).map((s) => h('li', {}, plaqueButton(s)))));
+}
+function setList(open) {
+  listEl.classList.toggle('is-open', open);
+  listBtn.setAttribute('aria-pressed', String(open));
+  if (open) listEl.focus({ preventScroll: true });
 }
 
-/* ---------- Viewer ---------- */
-async function ensureViewer() {
-  if (viewer || viewerFailed) return viewer;
-  if (!hasWebGL()) { viewerFailed = true; return null; }
-  try {
-    const { createPlaqueViewer } = await import('../museum/plaque-viewer.js');
-    viewer = createPlaqueViewer(canvas, { isCalm });
-  } catch (err) {
-    console.warn('3D viewer unavailable, showing the flat plaque', err);
-    viewerFailed = true;
-  }
-  return viewer;
-}
-
-function drawFlat(st) {
-  const c = flat.querySelector('canvas') || flat.appendChild(h('canvas', { role: 'img' }));
-  drawFace(c, st, A.name(), viewTier, 'color');
-  c.setAttribute('aria-label', `${st.hidden ? 'Secret' : st.def.title} plaque, ${A.TIERS[viewTier]}`);
-  flat.dataset.tier = String(viewTier);
-}
-
-function showTier(t, { ceremony = false } = {}) {
-  const st = A.status(openId);
-  viewTier = t;
-  const preview = !A.preview() && t > st.tier;
-  ribbon.hidden = !preview;
-  ribbon.textContent = preview ? `Preview of ${A.TIERS[t].toLowerCase()}` : '';
-  if (viewer) viewer.setTier(t, { ceremony }); else drawFlat(st);
-  $('ph-d-tier').textContent = st.hidden ? 'Secret plaque' : st.earned ? `${A.TIERS[t]} plaque` : 'Not yet earned';
-  $('ph-path').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.tier) === t)));
-}
-
-function fillSide(st) {
-  $('ph-d-title').textContent = st.hidden ? '? ? ?' : st.def.title;
-  $('ph-d-what').textContent = st.hidden ? `Hint: ${st.def.hint}` : st.def.what;
-  dName.value = A.name();
-  $('ph-path').replaceChildren(...st.steps.map((step) => h('li', { 'data-done': step.done ? '' : false },
-    h('button', { type: 'button', class: 'ph-step', 'data-tier': step.tier, 'aria-pressed': 'false', disabled: st.hidden },
-      h('span', { class: 'ph-step__swatch', 'data-tier': step.tier, 'aria-hidden': 'true' }),
-      h('span', { class: 'ph-step__text' }, h('strong', {}, step.name), h('span', {}, step.done ? 'Earned' : st.hidden ? 'Find the plaque first' : step.text))))));
-  $('ph-path').querySelectorAll('.ph-step').forEach((b) => b.addEventListener('click', () => {
-    const t = Number(b.dataset.tier);
-    if (t <= st.tier && st.earned) { A.fit(st.id, t); refreshFit(); }
-    showTier(t);
-  }));
-  $('ph-next').textContent = st.next ? `Next: ${st.next.name}. ${st.next.text}${st.next.progress ? ` (${st.next.progress} so far)` : ''}.` : 'Fully upgraded. This plaque is marble with a gold inlay.';
-  refreshFit();
-}
-
-function refreshFit() {
-  const st = A.status(openId);
-  fitBtn.hidden = !st.upgradeReady;
-  if (st.upgradeReady) fitBtn.textContent = `Fit the ${A.TIERS[st.tier].toLowerCase()} upgrade`;
-}
-
-async function open(id, from) {
-  openId = id;
-  opener = from;
+/* ---------- The description card ---------- */
+function renderCard(id) {
+  if (!id || id === 'overview') { card.hidden = true; return; }
   const st = A.status(id);
-  viewTier = st.earned ? st.shown : 1;
-  fillSide(st);
-  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
-  history.replaceState(null, '', `#${id}`);
-  const v = await ensureViewer();
-  canvas.hidden = !v;
-  flat.hidden = !!v;
-  dlg.querySelector('.ph-dialog__controls').hidden = !v;
-  if (v) v.show(st, A.name(), viewTier);
-  showTier(viewTier);
+  const pct = (() => { const m = /^(\d+) of (\d+)/.exec(st.next?.progress || ''); return m ? Number(m[1]) / Number(m[2]) : null; })();
+  card.dataset.tier = st.hidden ? 'secret' : String(st.earned ? st.shown : 0);
+  $('hall-card-kicker').textContent = st.hidden ? 'Secret plaque' : st.earned ? `${A.TIERS[st.shown]} plaque${st.upgradeReady ? ', upgrade ready' : ''}` : 'Not yet earned';
+  $('hall-card-title').textContent = st.hidden ? '? ? ?' : st.def.title;
+  $('hall-card-what').textContent = st.hidden ? `Hint: ${st.def.hint}` : st.def.what;
+  const need = st.next && st.next.text !== st.def.what ? `${st.next.name} needs ${st.next.text.charAt(0).toLowerCase()}${st.next.text.slice(1)}.` : '';
+  const prog = st.hidden ? 'Find it somewhere in Glassbox to see what it is.'
+    : st.next ? (st.next.progress && /^\d/.test(st.next.progress) ? `${st.next.name}: ${st.next.progress} so far.` : `${need}${st.next.progress ? ` ${st.next.progress}.` : ''}`) : 'Fully upgraded: marble with a gold inlay.';
+  $('hall-card-progress').textContent = prog;
+  const bar = $('hall-card-bar');
+  bar.hidden = st.hidden || pct == null;
+  bar.firstElementChild.style.width = `${Math.round((pct || 0) * 100)}%`;
+  $('hall-inspect').hidden = !st.earned;
+  card.hidden = false;
 }
 
-function close() {
-  viewer?.stop();
-  if (dlg.open) dlg.close();
-  history.replaceState(null, '', location.pathname + location.search);
-  openId = null;
-  render();
-  (opener && document.getElementById(opener.id))?.focus();
+/* ---------- Plaques in the room ---------- */
+function lookOf(st) { return st.earned ? { earned: true, tier: st.shown, st, name: A.name() } : { earned: false }; }
+function syncRoom() { if (room) for (const st of A.list()) room.setPlaque(st.id, lookOf(st)); }
+
+function arrive(id) {
+  here = id;
+  const n = room ? room.stops().indexOf(id) : 0;
+  $('hall-stop-n').textContent = id === 'overview' ? 'Overview' : `${n} of ${room.stops().length - 1}`;
+  $('hall-stop').textContent = id === 'overview' ? 'The whole hall' : (A.status(id).hidden ? 'A secret plaque' : A.status(id).def.title);
+  renderCard(id);
+  if (id !== 'overview') {
+    const st = A.status(id);
+    if (!st.earned) room?.reveal(id, st.hidden ? 'ask' : st.def.icon);
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
+  } else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
 
-dlg.addEventListener('close', () => { if (openId) close(); });
-$('ph-close').addEventListener('click', close);
-dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
-dlg.querySelector('.ph-dialog__controls').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-view]');
-  if (!b || !viewer) return;
-  const v = b.dataset.view;
-  if (v === 'left') viewer.rotate(-1);
-  if (v === 'right') viewer.rotate(1);
-  if (v === 'in') viewer.zoom(1);
-  if (v === 'out') viewer.zoom(-1);
-  if (v === 'reset') viewer.reset();
-});
-fitBtn.addEventListener('click', () => {
-  const st = A.status(openId);
-  const t = A.fit(openId, st.tier);
-  showTier(t, { ceremony: true });
-  refreshFit();
-  fillSide(A.status(openId));
-  showTier(t);
-  toast(`${A.TIERS[t]} upgrade fitted to ${st.def.title}.`);
-});
+/** Pick a plaque from the room or the list: glide there (or, with no 3D, inspect earned ones directly). */
+function choose(id, from) {
+  if (!room) {
+    if (A.status(id).earned) openInspect(id, { from, onClose: refreshAll });
+    else { renderCard(id); card.focus({ preventScroll: true }); }
+    return;
+  }
+  if (listEl.classList.contains('is-open') && window.innerWidth < 900) setList(false);
+  if (here === id) { arrive(id); return; }
+  room.goTo(id);
+  $('hall-stop').textContent = A.status(id).hidden ? 'A secret plaque' : A.status(id).def.title;
+  card.hidden = true;
+}
 
-/* ---------- Engraving ---------- */
+function inspect() {
+  if (!here || here === 'overview') return;
+  room?.pause();
+  openInspect(here, { from: $('hall-inspect'), onClose: () => { room?.resume(); refreshAll(); } });
+}
+
+function refreshAll() {
+  renderCounts();
+  renderList();
+  syncRoom();
+  if (!isOpen()) renderCard(here);
+}
+
+/* ---------- Wiring ---------- */
+listBtn.addEventListener('click', () => setList(!listEl.classList.contains('is-open')));
+$('hall-list-close').addEventListener('click', () => { setList(false); listBtn.focus(); });
+listEl.addEventListener('keydown', (e) => { if (e.key === 'Escape' && room) { setList(false); listBtn.focus(); } });
+nameBtn.addEventListener('click', () => {
+  nameForm.hidden = !nameForm.hidden;
+  nameBtn.setAttribute('aria-expanded', String(!nameForm.hidden));
+  if (!nameForm.hidden) nameInput.focus();
+});
+nameForm.addEventListener('submit', (e) => { e.preventDefault(); nameForm.hidden = true; nameBtn.setAttribute('aria-expanded', 'false'); nameBtn.focus(); });
+nameForm.addEventListener('keydown', (e) => { if (e.key === 'Escape') { nameForm.hidden = true; nameBtn.setAttribute('aria-expanded', 'false'); nameBtn.focus(); } });
 let nameTimer;
-function engrave(v, source) {
-  A.setName(v);
-  if (source !== nameInput) nameInput.value = A.name();
-  if (source !== dName) dName.value = A.name();
+nameInput.value = A.preview() ? '' : A.name();
+nameInput.addEventListener('input', () => {
+  A.setName(nameInput.value);
   clearTimeout(nameTimer);
-  nameTimer = setTimeout(() => {
-    if (!openId) return;
-    if (viewer) viewer.setName(A.name()); else drawFlat(A.status(openId));
-  }, 60);
-}
-nameInput.value = A.name();
-nameInput.addEventListener('input', () => engrave(nameInput.value, nameInput));
-dName.addEventListener('input', () => engrave(dName.value, dName));
-document.getElementById('ph-name-form').addEventListener('submit', (e) => e.preventDefault());
+  nameTimer = setTimeout(() => { renderCounts(); syncRoom(); refreshName(); }, 200);
+});
+$('hall-inspect').addEventListener('click', inspect);
+$('hall-prev').addEventListener('click', () => room?.prev());
+$('hall-next').addEventListener('click', () => room?.next());
+window.addEventListener('keydown', (e) => {
+  if (!room || isOpen() || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest?.('input, textarea, select, dialog, .hall-list')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); room.next(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); room.prev(); }
+  else if (e.key === 'Enter' && e.target === canvas && A.status(here)?.earned) inspect();
+});
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (A.DEFS.some((d) => d.id === id) && id !== here) choose(id); });
+// Calm mode toggle (settings.js keeps every [data-hud="calm"] button's aria-pressed in step)
+const calmBtn = document.querySelector('[data-hud="calm"]');
+calmBtn.setAttribute('aria-pressed', String(root.hasAttribute('data-calm')));
+calmBtn.addEventListener('click', () => {
+  const on = !root.hasAttribute('data-calm');
+  root.toggleAttribute('data-calm', on);
+  calmBtn.setAttribute('aria-pressed', String(on));
+  try { localStorage.setItem('glassbox.calm', on ? '1' : '0'); } catch {}
+});
+A.onChange(() => { if (!isOpen()) refreshAll(); });
 
 /* ---------- Start ---------- */
-A.onChange(() => { if (!openId) render(); });
-render();
-document.fonts?.ready.then(() => { if (openId && viewer) viewer.setName(A.name()); });
-const hash = decodeURIComponent(location.hash.slice(1));
-if (hash && A.DEFS.some((d) => d.id === hash)) open(hash, document.getElementById(`plaque-${hash}`));
+async function start() {
+  renderCounts();
+  renderList();
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const deep = A.DEFS.some((d) => d.id === hash) ? hash : null;
+  if (hasWebGL()) {
+    try {
+      const { createPlaqueRoom } = await import('../museum/plaque-room.js');
+      await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
+      canvas.hidden = false;
+      room = createPlaqueRoom(canvas, {
+        plaques: A.DEFS.map((d) => ({ id: d.id, secret: !!d.secret, title: d.title })),
+        isCalm, quality: S.get('quality'), onArrive: arrive, onPick: (id) => (id === here && A.status(id).earned ? inspect() : choose(id)),
+      });
+      syncRoom();
+      document.body.dataset.mode = 'room';
+      $('hall-tour').hidden = false;
+      if (deep) { room.goTo(deep); if (new URLSearchParams(location.search).has('inspect')) setTimeout(inspect, isCalm() ? 50 : 2600); }
+      else arrive('overview');
+      root.dataset.hall = 'ready';
+      return;
+    } catch (err) {
+      console.warn('The 3D hall could not start; showing the list instead.', err);
+      room = null;
+      canvas.hidden = true;
+    }
+  }
+  document.body.dataset.mode = 'list';
+  root.dataset.hall = 'ready';
+  if (deep) choose(deep, $(`plaque-${deep}`));
+}
+start();
