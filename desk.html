@@ -27,11 +27,11 @@
       </div>
       <nav class="desk-directory" aria-label="Visitor Desk">
         <ul>
-          <li><a href="#sources"><span class="desk-directory__name">Sources</span><span class="desk-directory__note" id="desk-source-count">Every reference, room by room</span></a></li>
-          <li><a href="#permissions"><span class="desk-directory__name">Permissions and libraries</span><span class="desk-directory__note">Fonts, code, services, renders</span></a></li>
+          <li><a href="#sources"><span class="desk-directory__name">Sources</span></a></li>
+          <li><a href="#permissions"><span class="desk-directory__name">Permissions and libraries</span></a></li>
           <li><a href="#forms"><span class="desk-directory__name">Required forms</span><span class="desk-directory__note">Two PDFs for TSA</span></a></li>
-          <li><a href="#copyright"><span class="desk-directory__name">Copyright checklist</span><span class="desk-directory__note">What we checked</span></a></li>
-          <li><a href="#ai"><span class="desk-directory__name">AI reflection</span><span class="desk-directory__note">How AI was used</span></a></li>
+          <li><a href="#copyright"><span class="desk-directory__name">Copyright checklist</span></a></li>
+          <li><a href="#ai"><span class="desk-directory__name">AI reflection</span></a></li>
         </ul>
       </nav>
     </section>
@@ -40,7 +40,7 @@
     <section class="wrap desk-section" id="forms" aria-labelledby="forms-h">
       <header class="desk-section__head">
         <h2 class="subhead" id="forms-h">Required forms</h2>
-        <p class="desk-section__note">The official TSA forms, completed and signed by the team.</p>
+        <p class="desk-section__note">Signed by the team.</p>
       </header>
       <div class="desk-section__body">
         <ul class="desk-forms" role="list">
@@ -57,7 +57,7 @@
               <span class="desk-form__kind">PDF</span>
               <span class="desk-form__name">Resources and AI Reflection</span>
               <span class="desk-form__pages">Up to 4 pages</span>
-              <span class="desk-pending">Team adds the signed PDF</span>
+              <span class="desk-pending">Coming soon</span>
             </a>
           </li>
         </ul>
@@ -79,12 +79,12 @@
     <section class="wrap desk-section" id="permissions" aria-labelledby="permissions-h">
       <header class="desk-section__head">
         <h2 class="subhead" id="permissions-h">Permissions and libraries</h2>
-        <p class="desk-section__note">Everything Glassbox uses that we didn't make, and the license that lets us use it.</p>
+        <p class="desk-section__note">What we didn't make, and the license that lets us use it.</p>
       </header>
       <div class="desk-section__body">
         <div class="desk-built">
           <p class="desk-built__big">No framework</p>
-          <p class="desk-prose">Glassbox is hand-written HTML, CSS and JavaScript modules, with no framework or build step. The open-source libraries it loads are listed below with exact versions.</p>
+          <p class="desk-prose">Hand-written HTML, CSS and JavaScript. Every library it loads is below, with its exact version.</p>
         </div>
         <table class="desk-table">
           <caption class="visually-hidden">Fonts, code libraries, services and tools used in Glassbox, and their licenses</caption>
@@ -94,85 +94,85 @@
           <tbody>
             <tr data-kind="font">
               <th scope="row">Cinzel</th>
-              <td>Carved inscriptions: the wordmark, wing names and room titles</td>
+              <td>Carved titles</td>
               <td>SIL Open Font License 1.1</td>
               <td><a href="https://fonts.google.com/specimen/Cinzel" target="_blank" rel="noopener">Google Fonts</a></td>
             </tr>
             <tr data-kind="font">
               <th scope="row">Libre Caslon Text</th>
-              <td>Reading text: wall text, questions and answers</td>
+              <td>Reading text</td>
               <td>SIL Open Font License 1.1</td>
               <td><a href="https://fonts.google.com/specimen/Libre+Caslon+Text" target="_blank" rel="noopener">Google Fonts</a></td>
             </tr>
             <tr data-kind="font">
               <th scope="row">Libre Franklin</th>
-              <td>Small controls: buttons, menus and labels</td>
+              <td>Buttons and labels</td>
               <td>SIL Open Font License 1.1</td>
               <td><a href="https://fonts.google.com/specimen/Libre+Franklin" target="_blank" rel="noopener">Google Fonts</a></td>
             </tr>
             <tr data-kind="font">
               <th scope="row">Lexend, Atkinson Hyperlegible and OpenDyslexic</th>
-              <td>Optional reading fonts on the Settings page, loaded only when a visitor picks one</td>
+              <td>Optional reading fonts in Settings</td>
               <td>SIL Open Font License 1.1 (all three)</td>
               <td><a href="https://fonts.google.com/specimen/Lexend" target="_blank" rel="noopener">Lexend</a> and <a href="https://fonts.google.com/specimen/Atkinson+Hyperlegible" target="_blank" rel="noopener">Atkinson Hyperlegible</a> from Google Fonts; <a href="https://github.com/antijingoist/opendyslexic" target="_blank" rel="noopener">OpenDyslexic</a> by Abbie Gonzalez, self-hosted</td>
             </tr>
             <tr data-kind="code">
               <th scope="row">Three.js <span class="desk-version">r170</span></th>
-              <td>Code library that draws the walkable 3D museum</td>
+              <td>The 3D museum</td>
               <td>MIT License</td>
-              <td><a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">GitHub</a>, loaded from a CDN</td>
+              <td><a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">GitHub</a>, via jsDelivr</td>
             </tr>
             <tr data-kind="code">
               <th scope="row">TensorFlow.js <span class="desk-version">4.22.0</span></th>
-              <td>Trains the image models in the Lab (L.1, L.2), entirely in your browser</td>
+              <td>Lab image models (L.1, L.2), in your browser</td>
               <td>Apache License 2.0</td>
-              <td><a href="https://github.com/tensorflow/tfjs" target="_blank" rel="noopener">GitHub</a>, loaded from jsDelivr only when a Lab station opens</td>
+              <td><a href="https://github.com/tensorflow/tfjs" target="_blank" rel="noopener">GitHub</a>, via jsDelivr</td>
             </tr>
             <tr data-kind="code">
               <th scope="row">MobileNet <span class="desk-version">2.1.1</span> and KNN classifier <span class="desk-version">1.2.6</span></th>
-              <td>Pretrained image features (Google's MobileNet v1, 0.25) and the k-nearest-neighbors classifier students train in the Lab</td>
+              <td>Image features and the classifier students train in the Lab</td>
               <td>Apache License 2.0</td>
-              <td><a href="https://github.com/tensorflow/tfjs-models" target="_blank" rel="noopener">GitHub</a>, model weights from Google (TensorFlow Hub)</td>
+              <td><a href="https://github.com/tensorflow/tfjs-models" target="_blank" rel="noopener">GitHub</a>, weights from Google</td>
             </tr>
             <tr data-kind="code">
               <th scope="row">@supabase/supabase-js <span class="desk-version">2.49.1</span></th>
-              <td>Code library for field trips only</td>
+              <td>Field trips</td>
               <td>MIT License</td>
-              <td><a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener">GitHub</a>, loaded from jsDelivr</td>
+              <td><a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener">GitHub</a>, via jsDelivr</td>
             </tr>
             <tr data-kind="service">
               <th scope="row">Supabase</th>
-              <td>Database and sign-in for field trips</td>
+              <td>Field trip database</td>
               <td>Service, used under its terms of service</td>
               <td><a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a></td>
             </tr>
             <tr data-kind="service">
               <th scope="row">Vercel</th>
-              <td>Hosting the website</td>
+              <td>Hosting</td>
               <td>Service, used under its terms of service</td>
               <td><a href="https://vercel.com" target="_blank" rel="noopener">vercel.com</a></td>
             </tr>
             <tr data-kind="service">
               <th scope="row">YouTube videos</th>
-              <td>One video per exhibit in the Learn step, in YouTube's privacy-enhanced player. Nothing loads until you press play.</td>
-              <td>Embedded, not copied, under YouTube's terms of service</td>
+              <td>One Learn video per exhibit, loaded only when you press play</td>
+              <td>Embedded under YouTube's terms</td>
               <td><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube terms</a></td>
             </tr>
             <tr data-kind="tool">
               <th scope="row">Blender</th>
-              <td>Making the 3D models and renders</td>
-              <td>GNU GPL. The license covers the program, not what we make with it.</td>
+              <td>Making the 3D models</td>
+              <td>GNU GPL (covers the program, not our models)</td>
               <td><a href="https://www.blender.org" target="_blank" rel="noopener">blender.org</a></td>
             </tr>
             <tr data-kind="ours">
               <th scope="row">3D models and renders</th>
-              <td>The museum, rooms, objects, cards and map</td>
+              <td>Museum, rooms, objects, cards, map</td>
               <td>Original work by the team, made in Blender</td>
               <td>Made by the team</td>
             </tr>
             <tr data-kind="ours">
               <th scope="row">Lesson comics and figures</th>
-              <td>The comics, characters and diagrams in the Learn step</td>
+              <td>Learn step comics and diagrams</td>
               <td>Original work by the team, drawn in code</td>
               <td>Made by the team</td>
             </tr>
@@ -190,7 +190,7 @@
     <section class="wrap desk-section" id="copyright" aria-labelledby="copyright-h">
       <header class="desk-section__head">
         <h2 class="subhead" id="copyright-h">Copyright checklist</h2>
-        <p class="desk-section__note">The signed TSA form is under Required forms.</p>
+        <p class="desk-section__note">The signed form is under Required forms.</p>
         <button class="btn btn--small desk-print" type="button" data-print="copyright">Print this checklist</button>
       </header>
       <div class="desk-section__body">
@@ -200,42 +200,42 @@
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Fonts are licensed for this use.</p>
-                <p class="desk-check__how">Cinzel, Libre Caslon Text and Libre Franklin are all under the SIL Open Font License and served by Google Fonts.</p></div>
+                <p class="desk-check__how">All three are SIL Open Font License, from Google Fonts.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Every fact has a source.</p>
-                <p class="desk-check__how">Each room lists its sources, and all of them are gathered under Sources on this page.</p></div>
+                <p class="desk-check__how">Each room lists its sources; all are under Sources above.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Code libraries are open source.</p>
-                <p class="desk-check__how">Three.js and supabase-js are both under the MIT License, which allows this use.</p></div>
+                <p class="desk-check__how">Three.js and supabase-js use the MIT License.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>The 3D models and renders are original.</p>
-                <p class="desk-check__how">The 3D museum and every room, object, card and map image were made by the team in Blender.</p></div>
+                <p class="desk-check__how">Made by the team in Blender.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>No copyrighted images.</p>
-                <p class="desk-check__how">The site uses no stock photos and no images taken from other websites.</p></div>
+                <p class="desk-check__how">No stock photos or images from other sites.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Videos are embedded and credited.</p>
-                <p class="desk-check__how">Lesson videos play in YouTube's own player and name their channel. None are downloaded.</p></div>
+                <p class="desk-check__how">They play in YouTube's player, credited, never downloaded.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Made-up examples are labeled.</p>
-                <p class="desk-check__how">The fictional chats, posts, citations and people inside the exhibits are marked as made up.</p></div>
+                <p class="desk-check__how">Fictional chats, posts and citations are marked as made up.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>The text was written for Glassbox.</p>
-                <p class="desk-check__how">The wall text, questions and exhibits were written for this museum, with AI help recorded in the AI reflection below, and reviewed and edited by the team.</p></div>
+                <p class="desk-check__how">Written by the team; AI help is recorded in the AI reflection.</p></div>
             </li>
           </ul>
           <div class="desk-signoff">

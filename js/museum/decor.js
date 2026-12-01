@@ -165,8 +165,14 @@ function buildRotunda(scene, museum) {
   }));
   beam.position.y = topY / 2; beam.renderOrder = 3;
   beam.raycast = function (ray, hits) { const tmp = []; THREE.Mesh.prototype.raycast.call(this, ray, tmp); for (const h of tmp) if (h.point.y > 3.4) hits.push(h); };
-  secret(beam, 'oculus');
-  g.add(beam);
+  // The secret lives on an invisible cylinder in the same place, so it can still be found when
+  // low performance mode hides the beam
+  beam.raycast = () => {};
+  const beamHit = new THREE.Mesh(beam.geometry, new THREE.MeshBasicMaterial({ visible: false }));
+  beamHit.position.y = topY / 2;
+  beamHit.raycast = function (ray, hits) { const tmp = []; THREE.Mesh.prototype.raycast.call(this, ray, tmp); for (const h of tmp) if (h.point.y > 3.4) hits.push(h); };
+  secret(beamHit, 'oculus');
+  g.add(beam, beamHit);
   perfHide.add(beam); // [perf] no light cones in low performance mode
   const LM = lightMats();
   const glowM = LM.pool.clone(); glowM.opacity = 0.5;

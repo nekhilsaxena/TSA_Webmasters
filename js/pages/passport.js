@@ -54,7 +54,7 @@ function intro() {
     h('p', { class: 'lede' }, done === 0
       ? 'No rooms finished yet.'
       : `${done} of 18 rooms finished and ${P.latches().length} of 3 latches open.`),
-    P.isCurator() ? h('p', { class: 'notice notice--lamp pp-curator' }, 'Curator Key is on, so everything is unlocked. ', h('a', { href: 'passport.html?key=off' }, 'Turn it off')) : null);
+    P.isCurator() ? h('p', { class: 'notice notice--lamp pp-curator' }, 'Curator Key is on. ', h('a', { href: 'passport.html?key=off' }, 'Turn it off')) : null);
 }
 
 function rankPanel() {
@@ -63,13 +63,9 @@ function rankPanel() {
   return h('div', { class: 'pp-rank' },
     h('p', { class: 'label' }, 'Your rank'),
     h('p', { class: 'pp-rank__name' }, r.name),
-    h('p', { class: 'pp-rank__xp' }, `${r.xp} XP`),
     h('div', { class: 'pp-rank__bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-label': r.next ? `Progress to ${r.next.name}` : 'Top rank reached' },
       h('span', { style: { width: `${pct}%` } })),
-    h('p', { class: 'small' }, r.next ? `${r.next.xp - r.xp} XP to ${r.next.name}` : 'Top rank'),
-    h('ol', { class: 'pp-rank__ladder', 'aria-label': 'All ranks' }, P.RANK_LIST.map((x) => h('li', {
-      'data-reached': r.xp >= x.xp ? '' : false, 'aria-current': x.name === r.name ? 'step' : false,
-    }, x.name))));
+    h('p', { class: 'pp-rank__xp' }, r.next ? `${r.xp} XP, ${r.next.xp - r.xp} to ${r.next.name}` : `${r.xp} XP, the top rank`));
 }
 
 /* ---------- Tickets ---------- */
@@ -79,7 +75,7 @@ function ticket(wing) {
   const latch = P.latches().includes(wing.n);
   return h('article', { class: 'ticket pp-ticket', 'data-wing': wing.n, 'aria-label': `Wing ${wing.numeral} ticket` },
     h('div', { class: 'ticket__main' },
-      h('p', { class: 'pp-ticket__wing' }, h('a', { href: `wing.html?w=${wing.n}` }, `Wing ${wing.numeral}: ${wing.name}`)),
+      h('p', { class: 'pp-ticket__wing' }, h('a', { href: `wing.html?w=${wing.n}`, title: wing.name, 'aria-label': `Wing ${wing.numeral}: ${wing.name}` }, `Wing ${wing.numeral}`)),
       h('p', { class: 'pp-ticket__count' }, `${done.length} of 6 rooms`),
       h('ol', { class: 'punches' }, wing.rooms.map((r) => {
         const isDone = P.isDone(r.id);
@@ -88,8 +84,7 @@ function ticket(wing) {
       }))),
     h('div', { class: 'ticket__stub pp-ticket__stub' },
       h('span', { class: 'punch', 'data-done': latch, 'data-gold': latch, 'aria-hidden': 'true' }, wing.numeral),
-      h('p', { class: 'pp-ticket__latch' }, latch ? 'Latch open' : 'Latch shut'),
-      h('a', { class: 'small', href: `room.html?id=${wing.escape.id}` }, wing.escape.title)));
+      h('a', { class: 'pp-ticket__latch', href: `room.html?id=${wing.escape.id}`, title: wing.escape.title, 'aria-label': `${wing.escape.title}: latch ${latch ? 'open' : 'shut'}` }, latch ? 'Open' : 'Shut')));
 }
 
 /* ---------- Cards ---------- */
@@ -116,7 +111,6 @@ function card(r) {
       h('div', { class: 'gcard__face gcard__face--front' },
         h('div', { class: 'gcard__art', 'data-wing': r.id.startsWith('L.') ? 4 : r.id.split('.')[0].length, 'aria-hidden': 'true' }, // Lab cards are wing 4
           h('span', { class: 'gcard__glyph' }, r.id)),
-        h('p', { class: 'gcard__id' }, r.id),
         h('p', { class: 'gcard__title pp-card__title' }, title))));
 }
 
@@ -130,10 +124,10 @@ function plaquesCase() {
       h('div', {},
         h('h2', { class: 'subhead', id: 'pp-plaques' }, 'Plaques'),
         h('p', { class: 'pp-sub' }, `${c.earned} of ${c.total} earned, ${c.secrets} of ${c.secretTotal} secrets`)),
-      h('a', { class: 'btn btn--ghost btn--small', href: 'plaques.html' }, 'Open the Plaque Hall')),
+      h('a', { class: 'btn btn--ghost btn--small', href: 'plaques.html' }, 'Open the hall')),
     earned.length
       ? h('ul', { class: 'ach-case', role: 'list' }, earned.map((s) => h('li', {},
-        h('a', { href: `plaques.html#${s.id}`, 'aria-label': `${s.def.title}, ${A.TIERS[s.shown]}` }, A.miniPlaque(s, { size: 'md' }), h('span', {}, s.def.title)))))
+        h('a', { href: `plaques.html#${s.id}`, title: s.def.title, 'aria-label': `${s.def.title}, ${A.TIERS[s.shown]}` }, A.miniPlaque(s, { size: 'md' })))))
       : h('div', { class: 'ach-case' }, h('p', { class: 'ach-case__empty' }, 'None yet. Make a prediction in any room to earn one.')));
 }
 
@@ -193,17 +187,17 @@ function desk() {
         : h('p', {}, `${left} rooms left before you can print it.`),
       h('div', { class: 'btn-row' },
         ready ? h('a', { class: 'btn btn--small', href: 'certificate.html' }, 'Open my certificate')
-          : h('a', { class: 'btn btn--ghost btn--small', href: 'certificate.html' }, 'See what’s left'),
-        h('a', { class: 'btn btn--ghost btn--small', href: 'freeplay.html' }, 'Play Freeplay'))),
+          : h('a', { class: 'btn btn--ghost btn--small', href: 'certificate.html' }, 'See what’s left'))),
     h('div', { class: 'pp-desk__block' },
       h('h2', { class: 'subhead' }, 'Save code'),
-      h('p', {}, 'Carry your progress to another device.'),
+      h('p', {}, 'Move your progress to another device.'),
       h('div', { class: 'btn-row' }, makeBtn, copyBtn), codeOut,
       h('details', { class: 'pp-load' },
-        h('summary', {}, 'Load a code from another device'),
+        h('summary', {}, 'Load a code'),
         h('label', { class: 'field pp-code-field' }, h('span', {}, 'Save code'), codeIn),
         h('div', { class: 'btn-row' }, loadBtn), msg)),
     h('div', { class: 'pp-desk__block' },
       h('h2', { class: 'subhead' }, 'Start over'),
-      resetBtn));
+      h('p', {}, 'Clear this browser’s progress.'),
+      h('div', { class: 'btn-row' }, resetBtn)));
 }
