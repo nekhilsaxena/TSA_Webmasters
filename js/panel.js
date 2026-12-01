@@ -382,12 +382,12 @@ function keyIdea(room) {
     if (stripTags(lines[0] + second).length < 130) lines.push(second);
   }
   const more = h('div', { class: 'gbp-more', id: `gbp-more-${room.id.replace('.', '-')}`, hidden: true, 'data-read': '' }, paras.map((p) => h('p', { html: p })));
-  const toggle = h('button', { class: 'gbp-more__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': more.id }, 'Read more');
+  const toggle = h('button', { class: 'gbp-more__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': more.id }, 'Show full text');
   toggle.addEventListener('click', () => {
     const open = more.hidden;
     more.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Show less' : 'Read more';
+    toggle.textContent = open ? 'Show less' : 'Show full text';
   });
   return h('div', { class: 'gbp-idea' },
     h('p', { class: 'gbp-idea__label' }, 'Key idea'),

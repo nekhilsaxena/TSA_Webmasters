@@ -175,7 +175,7 @@
   cursor: pointer;
   transition: border-color calc(120ms * var(--motion)), transform calc(120ms * var(--motion)) var(--ease-out), background calc(120ms * var(--motion));
 }
-.gbp-option:hover:not([disabled]) { border-color: var(--wing); transform: translateY(calc(-1px * var(--motion))); }
+.gbp-option:hover:not([disabled]) { border-color: var(--wing); }
 .gbp-option[disabled] { cursor: default; }
 .gbp-option__key {
   display: grid; place-items: center;
