@@ -2,6 +2,7 @@
 // ?demo=1 opens the seeded demo trip with no login, for judges.
 import { h, getJSON, toast } from '../shell.js';
 import * as S from '../supabase.js';
+import { classBoard } from './classboard.js';
 
 const main = document.getElementById('main');
 const isDemo = new URLSearchParams(location.search).has('demo');
@@ -87,12 +88,28 @@ async function dashboard(trip, { demo = false } = {}) {
   const grid = h('div', { class: 'trip-grid-wrap' });
   const lost = h('div', { class: 'trip-lost' });
   const exhibitsBox = h('div', {});
+  const boardBox = h('section', { class: 'cb cb--teacher' });
+  let refreshBoard = () => {};
 
   async function refresh() {
     const people = await S.roster(trip.id);
     grid.replaceChildren(rosterGrid(trip, people));
     lost.replaceChildren(lostAndFound(trip, people));
+    refreshBoard();
   }
+
+  // The teacher sets how many rooms the whole class should finish together.
+  const goalForm = demo ? null : (() => {
+    const input = h('input', { type: 'number', min: 1, max: 10000, value: trip.class_goal ?? 50, class: 'input cb-goal-input', 'aria-label': 'Class goal in rooms' });
+    const save = h('button', { class: 'btn btn--small', type: 'button' }, 'Set class goal');
+    save.addEventListener('click', async () => {
+      const n = Math.round(Number(input.value));
+      if (!(n >= 1 && n <= 10000)) { toast('Pick a class goal between 1 and 10,000 rooms.'); return; }
+      try { await S.updateTrip(trip.id, { class_goal: n }); trip.class_goal = n; toast(`Class goal set to ${n} rooms.`); refreshBoard(); }
+      catch (err) { toast(err.message); }
+    });
+    return h('div', { class: 'cb-goal-form' }, input, save);
+  })();
 
   main.replaceChildren(h('section', { class: 'wrap section' },
     demo ? h('p', { class: 'notice notice--lamp trip-demo-note' }, 'This is a demo trip with made-up students, so judges can see the teacher view without signing in.') : null,
@@ -102,6 +119,8 @@ async function dashboard(trip, { demo = false } = {}) {
     h('h2', { class: 'subhead trip-h2' }, 'Class progress'),
     h('p', { class: 'small' }, 'Filled stops are finished rooms. A ringed stop means the student missed that room\'s last question.'),
     grid,
+    boardBox,
+    goalForm,
     h('div', { class: 'trip-cols' },
       h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Lost & Found'), h('p', { class: 'small' }, 'Rooms where students got stuck, most first.'), lost),
       h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'House rules'),
@@ -110,6 +129,7 @@ async function dashboard(trip, { demo = false } = {}) {
     demo ? null : h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Student exhibits'), exhibitsBox),
     h('p', { style: { marginTop: '3rem' } }, demo ? h('a', { class: 'btn btn--ghost', href: 'trip.html' }, 'Run your own trip') : h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => start() }, 'All my trips'))));
 
+  refreshBoard = classBoard(boardBox, trip.id, { title: 'Class goal and leaderboard' });
   await refresh();
   if (!demo) {
     stopWatch = await S.watchRoster(trip.id, () => refresh().catch(() => {}));
