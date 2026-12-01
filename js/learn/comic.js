@@ -1,8 +1,8 @@
 // Comic tab: a short strip drawn in SVG from data. Scenes, cast and speech bubbles are all drawn here.
 // Colors come from the --cm-* tokens in css/tokens.css (read once), plus the wing color.
 import { h } from '../shell.js';
-import { drawScene } from './comic-scenes.js';
-import { drawPerson } from './comic-cast.js';
+import { drawScene } from './comic-scenes.js?v=20261201'; // ?v= matches LEARN_V in panel.js
+import { drawPerson } from './comic-cast.js?v=20261201';
 
 const W = 300;
 const H = 300;
