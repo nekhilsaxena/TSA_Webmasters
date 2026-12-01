@@ -50,7 +50,7 @@ function hero(wing) {
   return h('section', { class: 'band wing-hero', 'aria-labelledby': 'wing-title' },
     h('div', { class: 'wrap wing-hero__grid' },
       h('div', { class: 'wing-hero__text' },
-        h('a', { class: 'wing-hero__crumb', href: `index.html#wing-${wing.n}` }, 'Lobby'),
+        h('a', { class: 'wing-hero__crumb', href: 'index.html' }, 'Back to the museum'),
         h('p', { class: 'wing-hero__numeral', 'aria-hidden': 'true' }, wing.numeral),
         h('h1', { class: 'display', id: 'wing-title', 'data-read': '' },
           h('span', { class: 'visually-hidden' }, `Wing ${wing.numeral}: `), wing.name),
