@@ -1,0 +1,274 @@
+{
+  "id": "III.4",
+  "article": {
+    "title": "How to check a photo you can't trust",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Looking real isn't proof",
+        "body": [
+          "AI can now make photos, voices and videos of things that never happened. The convincing ones are called deepfakes.",
+          "A few years ago you could spot many fakes by their mistakes: extra fingers, melted text on signs, eyes that never blinked. Those tells are fading fast as the tools improve.",
+          "Research keeps finding the same thing. Most people do little better than a coin flip at telling a good AI photo from a real one, and many feel more sure of themselves than they should."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Old tells, now fading",
+            "points": [
+              "Extra or melted fingers",
+              "Garbled text on signs",
+              "Strange blinking"
+            ]
+          },
+          "right": {
+            "title": "Checks that still work",
+            "points": [
+              "Who posted it first",
+              "Whether trusted outlets show it",
+              "Whether it's rushing you to share"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Check around it",
+        "body": [
+          "So don't just stare harder at the picture. Step away from it and look around it.",
+          "Fact-checkers call this lateral reading: you open new tabs to see what other sources say about the post and the account that shared it, instead of judging it by how it looks.",
+          "A simple routine called SIFT turns that into four moves you can do in a few minutes."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Stop: notice how it makes you feel before you share",
+            "Investigate the source: who posted it, and are they real",
+            "Find better coverage: do trusted outlets report it",
+            "Trace it to the original: where did it first appear"
+          ]
+        }
+      },
+      {
+        "heading": "Labels that travel with the file",
+        "body": [
+          "Some companies now attach content credentials to images. They work like a nutrition label, recording which camera or app made a file and how it was edited.",
+          "Others hide an invisible watermark in AI-made images that software can read later.",
+          "Both help, but both have gaps. Adding them is often optional, and a screenshot or an upload to some sites can strip them away. A missing label doesn't prove a photo is fake."
+        ]
+      },
+      {
+        "heading": "Voices can be faked too",
+        "body": [
+          "A few seconds of someone's voice from a video can be enough to make a voice clone. Scammers have used clones to call families, pretending a relative is in trouble and needs money now.",
+          "The fix is old-fashioned. Hang up and call the person back on a number you already know, or agree on a family code word."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "When a post pushes you to act fast, slow down. Urgency is a scammer's favorite tool."
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "deepfake",
+        "def": "A realistic photo, video or voice recording made or changed by AI to show something that never happened."
+      },
+      {
+        "term": "lateral reading",
+        "def": "Checking a claim by opening other sources about it, instead of judging the post by how it looks."
+      },
+      {
+        "term": "content credentials",
+        "def": "A label attached to a file that records how it was made and edited, including whether AI was used."
+      },
+      {
+        "term": "watermark",
+        "def": "A hidden mark added to an image or video so software can later tell where it came from."
+      },
+      {
+        "term": "voice clone",
+        "def": "An AI copy of a real person's voice, made from recordings of them speaking."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Why detector apps aren't enough",
+        "body": [
+          "Some companies sell deepfake detectors. One from Intel looks for tiny color changes in a face caused by blood flow, which fake faces may lack. Its maker reports high accuracy, but outside experts haven't fully tested it.",
+          "Every new detector teaches fakers what to fix, so the two sides keep leapfrogging. Experts say the best results come from combining many methods, along with human judgment about the source.",
+          "And like an AI writing detector in the room called The line, a deepfake detector gives a score. A score is a guess, not proof."
+        ]
+      },
+      {
+        "heading": "The liar's dividend",
+        "body": [
+          "Deepfakes cause a second problem. Once everyone knows fakes exist, people caught on real video can claim it was faked. Law professors Robert Chesney and Danielle Citron named this the liar's dividend in a 2019 article.",
+          "That's why checking matters in both directions. The same steps that catch a fake can also show that a real photo is real, so a true story isn't brushed aside."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "-wmZsL_rY_I",
+    "title": "Can Technology Detect Deepfakes Better Than Humans Can? | NOVA | PBS",
+    "channel": "NOVA PBS Official",
+    "start": 0,
+    "end": 0,
+    "minutes": 7,
+    "watchFor": [
+      "The kinds of tools that fight deepfakes, and the weak spot of each",
+      "Why old giveaways, like an extra finger, no longer work",
+      "The four SIFT steps for checking a post yourself"
+    ],
+    "summary": "NOVA looks at how technology fights deepfakes: invisible watermarks added when content is made, records that work like a nutrition label for media, and detectors such as one from Intel that looks for signs of blood flow in a face. Each has limits: watermarks can be skipped or removed, records get stripped, and detectors haven't been independently tested. Old tells like an extra finger have mostly disappeared, and people often can't spot fakes even when they think they can. The video suggests pausing before you share and using the SIFT steps: stop, investigate the source, find better coverage and trace claims to their origin."
+  },
+  "comic": {
+    "title": "The moose in the hallway",
+    "panels": [
+      {
+        "scene": "phone",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "A moose in our school hallway. This is wild. I'm sending it to everyone."
+          },
+          {
+            "who": "maya",
+            "text": "Hold on. Who posted it first?"
+          }
+        ]
+      },
+      {
+        "scene": "phone",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "The account was made yesterday. It has twelve followers."
+          },
+          {
+            "who": "leo",
+            "text": "But it looks so real. Even the floor tiles match."
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Looking real isn't proof anymore. Is anyone trusted reporting it?"
+          },
+          {
+            "who": "leo",
+            "text": "Local news has nothing. The school's page says it's a normal day."
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Try a reverse image search. Find where the photo first appeared."
+          },
+          {
+            "who": "leo",
+            "text": "Same hallway, last spring, no moose. Someone added it with AI."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Stop, check the source, find better coverage, trace the original."
+          },
+          {
+            "who": "maya",
+            "text": "Five minutes, and nobody got fooled."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "SIFT (The Four Moves)",
+      "publisher": "Mike Caulfield, Hapgood",
+      "url": "https://hapgood.us/2019/06/19/sift-the-four-moves/",
+      "year": 2019
+    },
+    {
+      "title": "Content Credentials",
+      "publisher": "Coalition for Content Provenance and Authenticity",
+      "url": "https://contentcredentials.org/"
+    },
+    {
+      "title": "That panicky call from a relative? It could be a thief using a voice clone, FTC warns",
+      "publisher": "NPR",
+      "url": "https://www.npr.org/2023/03/22/1165448073/that-panicky-call-from-a-relative-it-could-be-a-thief-using-a-voice-clone-ftc-warns",
+      "year": 2023
+    }
+  ]
+}

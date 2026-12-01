@@ -1,0 +1,273 @@
+{
+  "id": "III.2",
+  "article": {
+    "title": "Whose words taught the machine",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "A library no one could read",
+        "body": [
+          "A chatbot learns from its training data: huge piles of websites, books, news, forums and code.",
+          "Meta trained one version of its Llama 3 model on about 15 trillion tokens. That's roughly 11 trillion words. Reading at a normal pace, day and night with no sleep, one person would need about 90,000 years to get through it."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Reading one model's training text nonstop would take one person about 90,000 years."
+        }
+      },
+      {
+        "heading": "Every word had a writer",
+        "body": [
+          "Most of that text was collected by a web crawler, a program that visits pages and saves what it finds.",
+          "Each page was written by someone: a blogger, a reporter, a student, a scientist, a novelist. Most of them never knew their words would teach a model."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "People write posts, books and news",
+            "Crawlers copy the pages",
+            "Text is cleaned and split into tokens",
+            "The model trains on it"
+          ]
+        }
+      },
+      {
+        "heading": "Two sides of the fight",
+        "body": [
+          "Under copyright law, creators control who may copy their work. The big question is whether training a model counts as copying that needs permission.",
+          "AI companies say training is fair use, because the model learns patterns instead of storing the works. Many writers and artists say their work was taken without asking or paying, to build tools that now compete with them."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Many AI companies say",
+            "points": [
+              "The model learns patterns, not copies",
+              "Learning from public text is like how people learn",
+              "New tools help everyone"
+            ]
+          },
+          "right": {
+            "title": "Many creators say",
+            "points": [
+              "Nobody asked us or paid us",
+              "The tools compete with our work",
+              "Some text came from pirated copies"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "In court and at the table",
+        "body": [
+          "In 2023, The New York Times sued OpenAI and Microsoft over news articles used in training. Artists sued the makers of AI image apps that same year.",
+          "In 2025, a federal judge ruled that Anthropic's training on books it had bought was fair use, but that downloading pirated books was not. The company agreed to pay authors $1.5 billion, about $3,000 per book.",
+          "Other cases are still in court, and judges haven't all agreed. Meanwhile, some companies now sign a license, paying publishers for permission to use their archives."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "term": "training data",
+        "def": "The examples a model learns from. For a chatbot, that's mostly text written by people."
+      },
+      {
+        "term": "web crawler",
+        "def": "A program that visits web pages automatically and saves what it finds."
+      },
+      {
+        "term": "copyright",
+        "def": "The legal right of creators to decide who may copy and share their work."
+      },
+      {
+        "term": "fair use",
+        "def": "A U.S. rule that allows some uses of copyrighted work without permission, like teaching or commentary. Courts decide case by case."
+      },
+      {
+        "term": "license",
+        "def": "Permission to use someone's work, usually in exchange for payment."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "How judges weigh fair use",
+        "body": [
+          "U.S. courts weigh four things: the purpose of the new use and whether it adds something new, the kind of work, how much of it was taken, and whether the new use hurts the market for the original. No single factor wins on its own.",
+          "AI cases mostly turn on the first and last questions. A model that learns general patterns looks new. A model that can spit out a reporter's article, or flood a market with look-alike art, looks like competition."
+        ]
+      },
+      {
+        "heading": "Can creators opt out",
+        "body": [
+          "Website owners can add a few lines to a file called robots.txt asking crawlers to stay away, and many news sites now block AI crawlers this way.",
+          "It has limits. It only works if the company honors it, and it can't pull back text that was already collected. That's why many creators want a system where they're asked first, instead of having to say no after the fact.",
+          "Others would rather be paid than block anyone, which is why licensing deals keep growing."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "2HYemjTSxp8",
+    "title": "Use of Artificial intelligence generates questions about the future of art",
+    "channel": "PBS NewsHour",
+    "start": 0,
+    "end": 0,
+    "minutes": 9,
+    "watchFor": [
+      "How artist Refik Anadol builds his own data sets instead of taking images from the web",
+      "Why artist Molly Crabapple says the public image apps were built on stolen work",
+      "The question the museum curator says to ask about any AI: who trained it, and on what"
+    ],
+    "summary": "Jeffrey Brown reports on AI art for PBS NewsHour's CANVAS series in 2023. Artist Refik Anadol trains his own models on data his team collects, such as millions of coral and flower images, and calls AI a collaborator. Artist and writer Molly Crabapple says popular image apps were trained on artists' work taken from the internet without credit or pay, and that illustrators are already losing jobs to them. A curator at the Los Angeles County Museum of Art urges viewers to ask who trains an AI and on what data, since that data can carry bias."
+  },
+  "comic": {
+    "title": "In the style of me",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Look. This app makes art 'in the style of mayadraws.' That's my account."
+          },
+          {
+            "who": "leo",
+            "text": "Those look a lot like your fox drawings."
+          }
+        ],
+        "caption": "Maya has posted a drawing online every week for three years."
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "worried",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "It probably trained on images copied from the web. Including yours."
+          },
+          {
+            "who": "maya",
+            "text": "Nobody asked me. I didn't even know."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "That's the big fight right now. Companies call it fair use. Many artists call it taking."
+          },
+          {
+            "who": "maya",
+            "text": "So who decides?"
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Courts, case by case. And some companies now pay creators for a license."
+          },
+          {
+            "who": "leo",
+            "text": "So the rules are still being written."
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "I'm blocking AI crawlers on my site. And I'm signing every drawing."
+          },
+          {
+            "who": "leo",
+            "text": "Your style took three years of practice. An app can't take that."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "The Llama 3 Herd of Models",
+      "publisher": "Meta AI, arXiv",
+      "url": "https://arxiv.org/abs/2407.21783",
+      "year": 2024
+    },
+    {
+      "title": "Anthropic settles with authors in first-of-its-kind AI copyright infringement lawsuit",
+      "publisher": "NPR",
+      "url": "https://www.npr.org/2025/09/05/nx-s1-5529404/anthropic-settlement-authors-copyright-ai",
+      "year": 2025
+    },
+    {
+      "title": "U.S. Copyright Office Fair Use Index",
+      "publisher": "U.S. Copyright Office",
+      "url": "https://www.copyright.gov/fair-use/"
+    }
+  ]
+}

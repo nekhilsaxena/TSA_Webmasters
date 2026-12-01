@@ -1,0 +1,267 @@
+{
+  "id": "III.6",
+  "article": {
+    "title": "Writing AI rules people can follow",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Why the rules differ",
+        "body": [
+          "Schools don't all agree about AI, and that's normal. A chemistry class might let AI check your graph labels. A creative writing class might ban it for drafts, because the drafting is the skill being taught.",
+          "Colleges are split too. At the University of Arkansas at Little Rock, each professor sets the AI rule for their own class and writes it in the syllabus. Ohio State went the other way and now asks every undergraduate to learn to use AI tools well.",
+          "Neither choice is wrong. Each fits what that class is trying to teach."
+        ]
+      },
+      {
+        "heading": "Four parts of a clear rule",
+        "body": [
+          "A good class rule answers four questions before anyone has to ask them.",
+          "It says when AI can help, when it's off-limits, how to say you used it and what should never be pasted into a chatbot. If any one of those is missing, students end up guessing, and guesses lead to trouble."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "When it helps. When it's off-limits. How to say you used it. What never to share."
+        }
+      },
+      {
+        "heading": "Vague rules fail on Tuesday night",
+        "body": [
+          "\"Use AI responsibly\" sounds wise, but nobody knows what it means at eleven on a school night with an essay due.",
+          "Clear rules name real actions. Some schools go further and label each assignment with a level, from no AI at all, to AI for planning only, to AI as a full partner. Then the rule can change from one task to the next without confusing anyone."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Vague rule",
+            "points": [
+              "Use AI responsibly",
+              "Don't rely on AI too much",
+              "AI is cheating"
+            ]
+          },
+          "right": {
+            "title": "Clear rule",
+            "points": [
+              "AI may quiz you and check grammar",
+              "Drafts must be your own writing",
+              "Add one line saying how you used AI"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Saying how you used it",
+        "body": [
+          "A disclosure is one or two plain sentences at the end of your work that say which tool you used and what it did. It turns a gray area into an open one.",
+          "It also protects you. If anyone ever asks, you already told them.",
+          "Some teachers also ask you to save the chat itself, so they can see exactly what help you got."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "How do I say I used AI on my lab report?",
+          "response": "Add a line at the end, like: I used ChatGPT to quiz me on the vocabulary and to check my graph labels. All writing and analysis are my own.",
+          "note": "Short, specific and honest. Your teacher can see exactly what the AI did."
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "syllabus",
+        "def": "A course's plan and rules, usually handed out on the first day. Many now include an AI rule."
+      },
+      {
+        "term": "disclosure",
+        "def": "A short, honest note saying which AI tool you used and what it did for your work."
+      },
+      {
+        "term": "off-limits",
+        "def": "Not allowed for this task, even if it's allowed somewhere else."
+      },
+      {
+        "term": "UNESCO",
+        "def": "The United Nations agency for education, science and culture. It wrote global guidance for AI in schools."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "What UNESCO asks schools to do",
+        "body": [
+          "In 2023, UNESCO published the first global guidance on generative AI in education. It asked governments to consider an age limit of 13 for using AI tools in classrooms and to protect students' data privacy.",
+          "It also asked schools to check AI tools before students use them, and to keep people, not machines, at the center of learning.",
+          "When UNESCO surveyed more than 450 schools and universities that year, fewer than 10% had any formal guidance on generative AI."
+        ]
+      },
+      {
+        "heading": "Rules work better with student voices",
+        "body": [
+          "Students know how they actually use these tools, including the gray areas adults might not think of. A rule that students helped write is easier to understand and harder to shrug off.",
+          "Rules also need check-ups. Tools change every few months, so a class that reviews its rules each term won't be stuck with last year's answers. Toolkits from groups like TeachAI give schools sample rules to start from.",
+          "Start small. A few clear rules beat a long list nobody reads."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "rbCQKODKv1o",
+    "title": "How artificial intelligence is reshaping college for students and professors",
+    "channel": "PBS NewsHour",
+    "start": 0,
+    "end": 0,
+    "minutes": 10,
+    "watchFor": [
+      "How two universities set very different AI rules",
+      "How a student uses AI to quiz herself instead of to write for her",
+      "What students say about being flagged by AI detectors"
+    ],
+    "summary": "PBS NewsHour visits colleges where professors set their own AI rules. At the University of Arkansas at Little Rock, each professor states the rule in the syllabus, and one philosophy professor bans AI entirely, while Ohio State requires every undergraduate to learn to use AI tools. Students describe using AI to quiz themselves and to analyze music recordings, and some describe being falsely flagged by detectors. The report cites a survey finding that 86 percent of college students use AI for schoolwork."
+  },
+  "comic": {
+    "title": "Our class, our rules",
+    "panels": [
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "This year, you're writing our class AI rules. What should they cover?"
+          },
+          {
+            "who": "maya",
+            "text": "When AI is allowed. Right now nobody really knows."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Can't we just say 'use AI responsibly'?"
+          },
+          {
+            "who": "maya",
+            "text": "What does that mean at eleven on a Tuesday night?"
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Good point. Make every rule something a new student could follow without asking."
+          },
+          {
+            "who": "leo",
+            "text": "Okay. AI can quiz you and check grammar. Drafts are yours."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Add one line at the end saying how you used it."
+          },
+          {
+            "who": "leo",
+            "text": "And never paste anyone's private info into a chatbot."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Four clear rules. We'll check them again at midterm."
+          },
+          {
+            "who": "maya",
+            "text": "The tools keep changing, so our rules can too."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "UNESCO calls for regulations on AI use in schools",
+      "publisher": "UN News",
+      "url": "https://news.un.org/en/story/2023/09/1140477",
+      "year": 2023
+    },
+    {
+      "title": "How artificial intelligence is reshaping college for students and professors",
+      "publisher": "PBS NewsHour",
+      "url": "https://www.pbs.org/newshour/show/how-artificial-intelligence-is-reshaping-college-for-students-and-professors",
+      "year": 2025
+    },
+    {
+      "title": "AI Guidance for Schools Toolkit",
+      "publisher": "TeachAI",
+      "url": "https://www.teachai.org/toolkit"
+    }
+  ]
+}
