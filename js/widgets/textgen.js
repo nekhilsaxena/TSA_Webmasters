@@ -180,7 +180,7 @@ export default function mount(el, config, ctx) {
     showTable();
     strip.replaceChildren();
     meters.replaceChildren();
-    status.textContent = `Trained. The model looks back ${nCtx === 1 ? 'one word' : 'two words'}. Now press "Write 30 words".`;
+    status.textContent = `Trained. It looks back ${nCtx === 1 ? 'one word' : 'two words'}.`;
     window.dispatchEvent(new CustomEvent('glassbox:train', { detail: { station: config.station, examples: pairs } }));
   }
 
@@ -228,8 +228,8 @@ export default function mount(el, config, ctx) {
       status.textContent = `${pct(copied)} of the 4-word runs were copied from your text. Now switch to "${model.n === 1 ? 'Look back 2 words' : 'Look back 1 word'}" and write again to compare.`;
     } else {
       status.textContent = model.n === 2
-        ? `Looking back 2 words: ${pct(copied)} copied. More context means fewer choices, so it sticks closer to the original. More training text would give it more choices again.`
-        : `Looking back 1 word: ${pct(copied)} copied. Less context means more choices, so it wanders and makes less sense.`;
+        ? `Looking back 2 words: ${pct(copied)} copied. More context means fewer choices, so it sticks to the original.`
+        : `Looking back 1 word: ${pct(copied)} copied. Less context means more choices, so it wanders.`;
       if (!finished) { finished = true; ctx.complete({ success: true }); }
     }
   }
