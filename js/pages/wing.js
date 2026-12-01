@@ -64,7 +64,7 @@ function hero(wing) {
           h('div', { class: 'ticket__stub' },
             h('div', {},
               h('p', { class: 'wing-ticket__latch' }, latch ? 'Latch open' : 'Latch shut'),
-              h('p', { class: 'small' }, latch ? 'One step closer to the Black Box' : `Solve ${wing.escape.title}`)))),
+              h('p', { class: 'small' }, latch ? 'Black Box latch open' : `Escape room ${wing.escape.id} opens it`)))),
       ),
       object));
 }
