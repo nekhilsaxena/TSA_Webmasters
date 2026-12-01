@@ -124,11 +124,11 @@
     {
       "id": "khanmigo",
       "name": "Khanmigo",
-      "maker": "Khan Academy, a nonprofit",
+      "maker": "Khan Academy",
       "kind": "AI tutor",
       "emblem": "compass",
       "jobs": ["math", "writing", "study"],
-      "what": "An AI tutor built into Khan Academy that coaches you toward an answer instead of handing it over.",
+      "what": "An AI tutor from the nonprofit Khan Academy that coaches you toward an answer instead of handing it over.",
       "goodFor": [
         "Step-by-step math hints without the answer",
         "Writing coach feedback on an essay",
@@ -180,11 +180,11 @@
     {
       "id": "grammarly",
       "name": "Grammarly",
-      "maker": "Superhuman Platform (formerly Grammarly, Inc.)",
+      "maker": "Superhuman Platform",
       "kind": "Writing assistant",
       "emblem": "quill",
       "jobs": ["writing"],
-      "what": "A writing checker for grammar, clarity and tone, with generative AI features that work from your prompts.",
+      "what": "A writing checker for grammar, clarity and tone, with generative AI features that work from your prompts. The company behind it, formerly named Grammarly, is now Superhuman Platform.",
       "goodFor": [
         "Catching grammar and clarity slips in a draft you wrote",
         "Checking the tone of an email to a teacher",
@@ -208,11 +208,11 @@
     {
       "id": "notebook",
       "name": "Gemini Notebook",
-      "maker": "Google (called NotebookLM until July 2026)",
-      "kind": "Notebook for your own sources",
+      "maker": "Google",
+      "kind": "Notebook for your sources",
       "emblem": "book",
       "jobs": ["study", "research"],
-      "what": "A research notebook that answers questions only from the files and links you add, with citations to the exact passage.",
+      "what": "A research notebook that answers questions from the files and links you add, with citations to the exact passage. It was called NotebookLM until Google renamed it in July 2026.",
       "goodFor": [
         "Studying from your own class notes and readings",
         "Making a study guide or audio summary from assigned texts",
