@@ -1,0 +1,101 @@
+{
+  "id": "L.5",
+  "wing": 4,
+  "title": "The feed",
+  "hook": "How does an app figure out what you'll watch next?",
+  "predict": {
+    "q": "A video app has never asked what you like. How does it guess what to show you next?",
+    "options": [
+      "It reads your mind through the camera",
+      "It finds people who rated videos like you did, and shows what they liked",
+      "It shows the same videos to everyone",
+      "A person at the company picks for you"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "This feed learns from your ratings and from other students' ratings. If people who liked one video also liked another, the two count as similar.",
+    "It recommends videos similar to the ones you liked, and tells you why. It also gives a small boost to videos that share a topic.",
+    "If the feed always plays its top pick, it keeps showing more of the same. That is a <strong>filter bubble</strong>. Adding some variety on purpose breaks it open."
+  ],
+  "widget": {
+    "type": "feed",
+    "config": {
+      "station": "L.5",
+      "task": "Rate at least 8 videos. Watch the recommendations change, then autoplay the feed and see what happens.",
+      "madeUp": "Every video, rating and student here is made up for this exhibit.",
+      "seed": 7,
+      "students": 40,
+      "contentWeight": 0.3,
+      "minRatings": 8,
+      "rateFirst": ["v01", "v06", "v10", "v15", "v20", "v25", "v03", "v24", "v18", "v13"],
+      "items": [
+        { "id": "v01", "title": "Elephant toothpaste in slow motion", "tags": ["science"] },
+        { "id": "v02", "title": "Why the sky turns orange at sunset", "tags": ["science"] },
+        { "id": "v03", "title": "The chemistry of perfect cookies", "tags": ["science", "cooking"] },
+        { "id": "v04", "title": "The physics of a perfect free throw", "tags": ["science", "sports"] },
+        { "id": "v05", "title": "Coding a tiny game in one hour", "tags": ["gaming", "science"] },
+        { "id": "v06", "title": "Speedrun tricks, explained", "tags": ["gaming"] },
+        { "id": "v07", "title": "Building a castle in a block game", "tags": ["gaming", "art"] },
+        { "id": "v08", "title": "Retro game music on a real piano", "tags": ["gaming", "music"] },
+        { "id": "v09", "title": "Best two-player board games", "tags": ["gaming"] },
+        { "id": "v10", "title": "Five-minute ramen upgrade", "tags": ["cooking"] },
+        { "id": "v11", "title": "Ten-minute pancakes for a crowd", "tags": ["cooking"] },
+        { "id": "v12", "title": "Snacks for the team bus", "tags": ["cooking", "sports"] },
+        { "id": "v13", "title": "Decorating cupcakes like planets", "tags": ["cooking", "art"] },
+        { "id": "v14", "title": "Street tacos from scratch", "tags": ["cooking"] },
+        { "id": "v15", "title": "Learn a guitar riff in ten minutes", "tags": ["music"] },
+        { "id": "v16", "title": "Drumline warm-ups", "tags": ["music"] },
+        { "id": "v17", "title": "How a choir stays in tune", "tags": ["music", "science"] },
+        { "id": "v18", "title": "Writing a song in one day", "tags": ["music", "art"] },
+        { "id": "v19", "title": "Making beats with classroom objects", "tags": ["music"] },
+        { "id": "v20", "title": "Soccer footwork drills for beginners", "tags": ["sports"] },
+        { "id": "v21", "title": "The relay baton handoff", "tags": ["sports"] },
+        { "id": "v22", "title": "Skateboard ollie, step by step", "tags": ["sports"] },
+        { "id": "v23", "title": "Volleyball serves that float", "tags": ["sports"] },
+        { "id": "v24", "title": "A day at esports practice", "tags": ["sports", "gaming"] },
+        { "id": "v25", "title": "Drawing faces with simple shapes", "tags": ["art"] },
+        { "id": "v26", "title": "Watercolor sunsets for beginners", "tags": ["art"] },
+        { "id": "v27", "title": "Telling a story in six comic panels", "tags": ["art"] },
+        { "id": "v28", "title": "Clay animation with a phone", "tags": ["art"] },
+        { "id": "v29", "title": "Chalk mural time-lapse", "tags": ["art"] },
+        { "id": "v30", "title": "Growing a classroom herb garden", "tags": ["science", "cooking"] }
+      ]
+    }
+  },
+  "check": {
+    "q": "Your feed keeps showing the same kind of video. Which change would break the filter bubble?",
+    "options": [
+      "Always play the single best match",
+      "Mix in some videos from topics you haven't tried",
+      "Only count your likes, never your skips",
+      "Show fewer videos"
+    ],
+    "answer": 1,
+    "why": "Always picking the top match feeds the model more of what it already showed you. Adding some variety on purpose, often called exploration, lets the feed learn about new interests."
+  },
+  "card": {
+    "title": "Collaborative filtering",
+    "back": "People who rated things like you did predict what you'll like next. Always taking the top pick narrows your feed into a bubble."
+  },
+  "sources": [
+    {
+      "title": "Collaborative filtering",
+      "publisher": "Google Recommendation Systems course",
+      "url": "https://developers.google.com/machine-learning/recommendation/collaborative/basics",
+      "year": 2024
+    },
+    {
+      "title": "Content-based filtering",
+      "publisher": "Google Recommendation Systems course",
+      "url": "https://developers.google.com/machine-learning/recommendation/content-based/basics",
+      "year": 2024
+    },
+    {
+      "title": "Item-based collaborative filtering recommendation algorithms",
+      "publisher": "Sarwar, Karypis, Konstan and Riedl, WWW Conference",
+      "url": "https://doi.org/10.1145/371920.372071",
+      "year": 2001
+    }
+  ]
+}

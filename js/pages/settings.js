@@ -2,6 +2,7 @@
 import { h, speak, toast } from '../shell.js';
 import * as S from '../settings.js';
 import * as P from '../progress.js';
+import * as A from '../achievements.js';
 import { resetMastery } from '../learn/mastery.js';
 import { currentTrip, leaveTrip } from '../supabase.js';
 
@@ -60,6 +61,16 @@ form.addEventListener('input', (e) => {
 form.addEventListener('submit', (e) => e.preventDefault());
 window.addEventListener('glassbox:settings', sync);
 sync();
+
+/* ---------- Plaques: visitor name ---------- */
+const visitorName = document.getElementById('set-visitor-name');
+if (visitorName) {
+  visitorName.value = A.name();
+  visitorName.addEventListener('input', () => A.setName(visitorName.value));
+  visitorName.addEventListener('change', () => announce(A.name() ? `Plaques will read ${A.name()}.` : 'Name removed from your plaques.'));
+  const c = A.counts();
+  document.getElementById('set-plaque-count').textContent = `${c.earned} of ${c.total} plaques earned. Each one is engraved with this name. It stays in this browser.`;
+}
 
 /* ---------- Voices ---------- */
 const hasSpeech = 'speechSynthesis' in window;

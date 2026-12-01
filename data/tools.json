@@ -1,0 +1,265 @@
+{
+  "asOf": "2026-11-30",
+  "note": "Checked against each company's own pages on November 30, 2026. Prices, ages and settings change often, so check the official page before you sign up. Listed in no order of preference.",
+  "jobs": [
+    { "id": "research", "label": "Research" },
+    { "id": "writing", "label": "Writing feedback" },
+    { "id": "study", "label": "Studying and quizzes" },
+    { "id": "coding", "label": "Coding" },
+    { "id": "math", "label": "Math tutoring" }
+  ],
+  "tools": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "maker": "OpenAI",
+      "kind": "General chatbot",
+      "emblem": "chat",
+      "jobs": ["research", "writing", "study", "coding", "math"],
+      "what": "A general chat assistant that writes, explains, searches the web and works with files you upload.",
+      "goodFor": [
+        "Explaining a hard idea several ways until one clicks",
+        "Turning your own notes into practice questions",
+        "Feedback on how clear and organized your draft is"
+      ],
+      "goesWrong": [
+        "States wrong facts with full confidence",
+        "Can invent quotes and sources when it isn't searching",
+        "Makes math and logic slips that look correct"
+      ],
+      "cost": "Free plan. Paid plans include Plus at $20 a month.",
+      "age": "13 or older. Under 18 needs a parent or legal guardian's permission.",
+      "privacy": "On personal accounts, your chats can be used to train its models by default. Turn off \"Improve the model for everyone\" in Settings, under Data controls. Temporary Chats aren't used for training.",
+      "cites": "Yes, when it searches the web: answers link their sources. Without a search, it gives no sources.",
+      "sources": [
+        { "title": "Terms of Use", "url": "https://openai.com/policies/terms-of-use/" },
+        { "title": "Data Controls FAQ", "url": "https://help.openai.com/en/articles/7730893-data-controls-faq" },
+        { "title": "What is ChatGPT Plus?", "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus" }
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "maker": "Google",
+      "kind": "General chatbot",
+      "emblem": "chat",
+      "jobs": ["research", "writing", "study", "coding"],
+      "what": "Google's chat assistant for writing, research and questions, tied to a Google Account.",
+      "goodFor": [
+        "Summarizing a long reading, then checking the summary against it",
+        "Brainstorming project ideas",
+        "Help inside Google Docs and Drive when your school turns it on"
+      ],
+      "goesWrong": [
+        "Confident answers that are simply wrong",
+        "Linked sources that are only related and don't back up the claim",
+        "Out-of-date answers about recent events"
+      ],
+      "cost": "Free with a Google Account. Paid Google AI plans, such as Google AI Pro at $19.99 a month, are for ages 18 and up.",
+      "age": "13 or older with a personal or school Google Account. A school account works only if the school's administrator turns Gemini on.",
+      "privacy": "When Gemini history is on (the default for users 18 and over), Google uses your chats to train its AI models, and people review some chats. You can turn it off. Temporary chats aren't used for training.",
+      "cites": "Sometimes. A Sources button appears under answers that used web pages. No button means no sources were given.",
+      "sources": [
+        { "title": "Gemini Apps sign-in requirements", "url": "https://support.google.com/gemini/answer/13278668?hl=en" },
+        { "title": "Gemini Apps Privacy Hub", "url": "https://support.google.com/gemini/answer/13594961" },
+        { "title": "Google AI plans", "url": "https://gemini.google/subscriptions/" }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "maker": "Anthropic",
+      "kind": "General chatbot",
+      "emblem": "chat",
+      "jobs": ["research", "writing", "study", "coding"],
+      "what": "A general chat assistant for writing, analysis, coding and questions.",
+      "goodFor": [
+        "Feedback on an essay's structure and argument",
+        "Explaining a dense reading at a simpler level",
+        "Acting as a practice debate partner"
+      ],
+      "goesWrong": [
+        "Confident errors, especially when it isn't searching",
+        "Made-up or misattributed quotes",
+        "Easy to lean on instead of thinking it through yourself"
+      ],
+      "cost": "Free plan. Pro is $20 a month billed monthly. Max costs more.",
+      "age": "18 or older. The consumer app has no parent-permission route, so it isn't for students under 18.",
+      "privacy": "Anthropic may train on your chats unless you turn off the model-training setting under Settings, then Privacy. Incognito chats aren't used for training.",
+      "cites": "Yes, when it uses web search: answers include citations. Without a search, it gives no sources.",
+      "sources": [
+        { "title": "Consumer Terms of Service", "url": "https://www.anthropic.com/legal/consumer-terms" },
+        { "title": "Updates to our consumer terms", "url": "https://www.anthropic.com/news/updates-to-our-consumer-terms" },
+        { "title": "Plans and pricing", "url": "https://claude.com/pricing" }
+      ]
+    },
+    {
+      "id": "copilot",
+      "name": "Microsoft Copilot",
+      "maker": "Microsoft",
+      "kind": "General chatbot",
+      "emblem": "chat",
+      "jobs": ["research", "writing", "study"],
+      "what": "Microsoft's chat assistant on the web, Windows and phones, with answers grounded in web search.",
+      "goodFor": [
+        "A first look at a topic, with links to open",
+        "Rewording a confusing paragraph in simpler words",
+        "Making a study outline"
+      ],
+      "goesWrong": [
+        "Microsoft warns it may make up content that sounds reasonable",
+        "Can misstate what a linked page actually says",
+        "Answers may not be current"
+      ],
+      "cost": "Free, within usage limits. More features come with paid Microsoft 365 plans, such as Personal at $9.99 a month.",
+      "age": "13 or older. Microsoft may limit some features for users under 18, and a parent can manage it through Microsoft Family Safety.",
+      "privacy": "Microsoft's privacy FAQ says chats from signed-in users under 18 aren't used for training. Adults can turn off \"Training on conversation activity\" in privacy settings. The FAQ was written for the earlier app, so check the current settings.",
+      "cites": "Yes, when it answers from web search: linked citations appear under the text.",
+      "sources": [
+        { "title": "Copilot Terms of Use", "url": "https://www.microsoft.com/en-us/microsoft-copilot/for-individuals/termsofuse" },
+        { "title": "Privacy FAQ for Microsoft Copilot", "url": "https://support.microsoft.com/en-us/microsoft-copilot/privacy-faq-for-microsoft-copilot" },
+        { "title": "Transparency Note for Microsoft Copilot", "url": "https://support.microsoft.com/en-us/privacy/microsoft-copilot/transparency-note" }
+      ]
+    },
+    {
+      "id": "khanmigo",
+      "name": "Khanmigo",
+      "maker": "Khan Academy",
+      "kind": "AI tutor",
+      "emblem": "compass",
+      "jobs": ["math", "writing", "study"],
+      "what": "An AI tutor from the nonprofit Khan Academy that coaches you toward an answer instead of handing it over.",
+      "goodFor": [
+        "Step-by-step math hints without the answer",
+        "Writing coach feedback on an essay",
+        "Reviewing a lesson by talking it through"
+      ],
+      "goesWrong": [
+        "Can still make math or fact mistakes",
+        "Slow when you just want to check one answer",
+        "Can lead you in circles when it misreads your mistake"
+      ],
+      "cost": "$4 a month or $44 a year for learners and parents. Free for teachers. Students may also get it through a school district that partners with Khan Academy.",
+      "age": "Accounts are for 18 and up. Students under 18 are added by a parent or guardian, or get access through their school district.",
+      "privacy": "Khan Academy says content from teachers and students isn't used to train the underlying AI models. It also uses moderation to flag unsafe chats.",
+      "cites": "No. It teaches inside Khan Academy's own lessons and isn't built to look things up.",
+      "sources": [
+        { "title": "Khanmigo for learners", "url": "https://www.khanmigo.ai/learners" },
+        { "title": "Khanmigo pricing", "url": "https://www.khanmigo.ai/pricing" },
+        { "title": "Khan Academy blog: Khanmigo in Arizona schools", "url": "https://blog.khanacademy.org/?p=17525" }
+      ]
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "maker": "Perplexity AI",
+      "kind": "Answer engine",
+      "emblem": "lens",
+      "jobs": ["research"],
+      "what": "A search tool that writes a short answer from live web results and numbers its sources.",
+      "goodFor": [
+        "Finding real pages to start a research project",
+        "A quick fact check with links to verify",
+        "Seeing how several sources describe the same event"
+      ],
+      "goesWrong": [
+        "A numbered source may not say what the sentence claims",
+        "Can pull from low-quality or spammy pages",
+        "Short summaries drop nuance"
+      ],
+      "cost": "Free plan. Paid plans include Education Pro at $10 a month for verified students.",
+      "age": "Today: 13 or older, and a parent or guardian must accept the terms for a minor. New terms starting January 1, 2027 require users to be 18 or older.",
+      "privacy": "The \"AI data retention\" setting is on by default. Turn it off in Settings, under Preferences. It only covers data from after you switch it off.",
+      "cites": "Yes, by design. Every answer has numbered citations linking to the original pages.",
+      "sources": [
+        { "title": "Terms of Service (effective January 1, 2027)", "url": "https://www.perplexity.ai/hub/legal/terms-of-service" },
+        { "title": "Terms of Service (current version)", "url": "https://www.perplexity.ai/hub/legal/terms-of-service-prior-2026-01-23" },
+        { "title": "Data collection at Perplexity", "url": "https://perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity" }
+      ]
+    },
+    {
+      "id": "grammarly",
+      "name": "Grammarly",
+      "maker": "Superhuman Platform",
+      "kind": "Writing assistant",
+      "emblem": "quill",
+      "jobs": ["writing"],
+      "what": "A writing checker for grammar, clarity and tone, with generative AI features that work from your prompts. The company behind it, formerly named Grammarly, is now Superhuman Platform.",
+      "goodFor": [
+        "Catching grammar and clarity slips in a draft you wrote",
+        "Checking the tone of an email to a teacher",
+        "Spotting the mistakes you make again and again"
+      ],
+      "goesWrong": [
+        "Suggestions can flatten your voice or change your meaning",
+        "Flags correct but unusual wording, like dialogue or dialect",
+        "Its AI writing features may break your class's AI rules"
+      ],
+      "cost": "Free plan with 100 generative AI prompts a month. A paid Pro plan raises the limit to 2,000.",
+      "age": "You must be old enough to agree to its data use on your own: at least 13 under most US law. A school handles consent for younger students.",
+      "privacy": "On personal accounts, \"Product Improvement and Training\" is on by default and can be turned off in account settings. It's off by default for Grammarly for Education accounts.",
+      "cites": "No. It checks how you write, not whether your facts are true.",
+      "sources": [
+        { "title": "Plans", "url": "https://www.grammarly.com/plans" },
+        { "title": "Terms of Service", "url": "https://www.grammarly.com/terms" },
+        { "title": "Product Improvement and Training setting", "url": "https://support.grammarly.com/hc/en-us/articles/25555503115277" }
+      ]
+    },
+    {
+      "id": "notebook",
+      "name": "Gemini Notebook",
+      "maker": "Google",
+      "kind": "Notebook for your sources",
+      "emblem": "book",
+      "jobs": ["study", "research"],
+      "what": "A research notebook that answers questions from the files and links you add, with citations to the exact passage. It was called NotebookLM until Google renamed it in July 2026.",
+      "goodFor": [
+        "Studying from your own class notes and readings",
+        "Making a study guide or audio summary from assigned texts",
+        "Comparing what several sources say for a project"
+      ],
+      "goesWrong": [
+        "Only as good as the sources you give it",
+        "Can still misread a passage, so click the citation",
+        "Some features are off for users under 18"
+      ],
+      "cost": "Free with a Google Account, with limits such as 50 sources per notebook. Paid Google AI plans and school licenses raise the limits.",
+      "age": "Open to all ages on Google Workspace for Education when the school turns it on, with some features off for students under 18. Personal accounts follow Google's age rules.",
+      "privacy": "Google says your sources and chats aren't used to train it unless you send feedback. On school accounts, nothing is used for training or read by human reviewers.",
+      "cites": "Yes. Every answer has inline citations that jump to the quoted passage in your own sources.",
+      "sources": [
+        { "title": "Learn about Gemini Notebook", "url": "https://support.google.com/notebooklm/answer/16164461?hl=en" },
+        { "title": "Turn NotebookLM on or off for users (Workspace admin)", "url": "https://knowledge.workspace.google.com/admin/users/access/turn-notebooklm-on-or-off-for-users" },
+        { "title": "NotebookLM is now Gemini Notebook", "url": "https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/" }
+      ]
+    },
+    {
+      "id": "ghcopilot",
+      "name": "GitHub Copilot",
+      "maker": "GitHub",
+      "kind": "Coding assistant",
+      "emblem": "brackets",
+      "jobs": ["coding"],
+      "what": "A coding assistant that suggests code, explains errors and chats about code in your editor and on GitHub.",
+      "goodFor": [
+        "Explaining an error message line by line",
+        "Writing test cases once you understand the idea",
+        "A hint on how to start a CS project, when your teacher allows it"
+      ],
+      "goesWrong": [
+        "Code that looks right but has bugs or security holes",
+        "Calls to functions or libraries that don't exist",
+        "Skips the practice the assignment was meant to give you"
+      ],
+      "cost": "Copilot Free has monthly limits. Verified students get the Copilot Student plan free through GitHub Education. Copilot Pro is $10 a month.",
+      "age": "GitHub accounts are for 13 and up. GitHub Education student benefits need you to be 13 or older and enrolled in a school, including high school or homeschool.",
+      "privacy": "Since April 24, 2026, GitHub may use your Copilot interaction data to train AI models unless you set \"Allow GitHub to use my data for AI model training\" to Disabled in your Copilot settings.",
+      "cites": "No. Its code suggestions don't come with sources, so test and read everything it writes.",
+      "sources": [
+        { "title": "Copilot individual plans", "url": "https://docs.github.com/en/copilot/concepts/billing/individual-plans" },
+        { "title": "Apply to GitHub Education as a student", "url": "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student" },
+        { "title": "Updates to Copilot interaction data usage", "url": "https://github.blog/news-insights/company-news/updates-to-github-copilot-interaction-data-usage-policy/" }
+      ]
+    }
+  ]
+}
