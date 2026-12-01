@@ -18,7 +18,8 @@
   "wallText": [
     "To train a model, you show it lots of examples with the right answer attached. This photo is a wolf. This one is a husky. The model hunts for any pattern that splits the two groups.",
     "The model doesn't know which patterns <em>should</em> matter. It only knows which ones <em>work</em> on the examples it saw.",
-    "In a famous 2016 experiment, researchers trained a model on wolf photos that all had snow behind them. The model scored well, but it had learned \"snow means wolf.\" It was looking at the background, not the animal."
+    "In a famous 2016 experiment, researchers trained a model on wolf photos that all had snow behind them. The model scored well, but it had learned \"snow means wolf.\" It was looking at the background, not the animal.",
+    "Try it for real: <a href=\"room.html?id=L.1\" onclick=\"if(document.querySelector('.gbp--overlay')){event.preventDefault();dispatchEvent(new CustomEvent('glassbox:open',{detail:{id:'L.1'}}))}\">train your own model in the Lab</a>. It learns from your camera or your drawings, right in this browser."
   ],
   "widget": {
     "type": "sorter",
