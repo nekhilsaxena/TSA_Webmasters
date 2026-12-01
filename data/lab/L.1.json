@@ -16,13 +16,13 @@
   "wallText": [
     "A model called MobileNet already learned to see from over a million photos. It turns any picture into a list of 256 numbers.",
     "You only teach the last step: which lists mean which label. Your examples never leave this device.",
-    "Google's Teachable Machine works the same way. It's called transfer learning."
+    "This is called transfer learning. Google's Teachable Machine works the same way."
   ],
   "widget": {
     "type": "trainer",
     "config": {
       "station": "L.1",
-      "task": "Name two things, show the model a few examples of each, then train it and test it on something new.",
+      "task": "Name two things, show a few examples of each, then train the model and test it on something new.",
       "classes": [{ "name": "Thumbs up" }, { "name": "Thumbs down" }],
       "drawClasses": [{ "name": "Sun" }, { "name": "Moon" }, { "name": "Star" }],
       "maxClasses": 3,
@@ -43,7 +43,7 @@
   },
   "card": {
     "title": "Transfer learning",
-    "back": "Reuse a model that already learned to see, and teach only the last step. That's why training can take a second."
+    "back": "Reuse a model that already learned to see and teach only the last step, so training takes about a second."
   },
   "sources": [
     { "title": "Teachable Machine", "publisher": "Google", "url": "https://teachablemachine.withgoogle.com/" },

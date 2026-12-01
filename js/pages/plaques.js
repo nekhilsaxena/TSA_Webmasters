@@ -51,7 +51,6 @@ function renderList() {
     h('h3', { class: 'ph-wall__h' }, 'Learning plaques'),
     h('ul', { class: 'ph-grid', role: 'list' }, all.filter((s) => !s.def.secret).map((s) => h('li', {}, plaqueButton(s)))),
     h('h3', { class: 'ph-wall__h' }, 'Secret plaques'),
-    h('p', { class: 'ph-wall__sub' }, 'They stand on the dark dais under the skylight. The hints are all you get.'),
     h('ul', { class: 'ph-grid ph-grid--secret', role: 'list' }, all.filter((s) => s.def.secret).map((s) => h('li', {}, plaqueButton(s)))));
 }
 function setList(open) {
@@ -70,8 +69,8 @@ function renderCard(id) {
   $('hall-card-title').textContent = st.hidden ? '? ? ?' : st.def.title;
   $('hall-card-what').textContent = st.hidden ? `Hint: ${st.def.hint}` : st.def.what;
   const need = st.next && st.next.text !== st.def.what ? `${st.next.name} needs ${st.next.text.charAt(0).toLowerCase()}${st.next.text.slice(1)}.` : '';
-  const prog = st.hidden ? 'Find it somewhere in Glassbox to see what it is.'
-    : st.next ? (st.next.progress && /^\d/.test(st.next.progress) ? `${st.next.name}: ${st.next.progress} so far.` : `${need}${st.next.progress ? ` ${st.next.progress}.` : ''}`) : 'Fully upgraded: marble with a gold inlay.';
+  const prog = st.hidden ? ''
+    : st.next ? (st.next.progress && /^\d/.test(st.next.progress) ? `${st.next.name}: ${st.next.progress} so far.` : `${need}${st.next.progress ? ` ${st.next.progress}.` : ''}`) : 'Fully upgraded';
   $('hall-card-progress').textContent = prog;
   const bar = $('hall-card-bar');
   bar.hidden = st.hidden || pct == null;

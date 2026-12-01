@@ -69,7 +69,7 @@ if (visitorName) {
   visitorName.addEventListener('input', () => A.setName(visitorName.value));
   visitorName.addEventListener('change', () => announce(A.name() ? `Plaques will read ${A.name()}.` : 'Name removed from your plaques.'));
   const c = A.counts();
-  document.getElementById('set-plaque-count').textContent = `${c.earned} of ${c.total} plaques earned. Each one is engraved with this name. It stays in this browser.`;
+  document.getElementById('set-plaque-count').textContent = `${c.earned} of ${c.total} plaques earned. Stays in this browser.`;
 }
 
 /* ---------- Voices ---------- */
