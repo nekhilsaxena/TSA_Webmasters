@@ -211,3 +211,21 @@
   .wing-ticket .punches { gap: 4px; }
   .wing-ticket__count { font-size: var(--t-base); }
 }
+
+/* ---------- Palace finish ---------- */
+.wing-hero__crumb { font-family: var(--font-sign); background: var(--walnut); color: var(--wing-ink); border: 1px solid var(--gold); border-radius: 2px; }
+.wing-hero__numeral { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; color: var(--gold-bright); text-shadow: 0 -2px 0 rgba(0, 0, 0, 0.35), 0 2px 0 rgba(255, 230, 170, 0.12); }
+.wing-hero .display { color: var(--wing-ink); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35); }
+.wing-hero .display::after { border-color: var(--gold-bright); }
+.wing-hero__intro { font-style: italic; }
+.wing-ticket__count { font-family: var(--font-wall); font-weight: 700; letter-spacing: 0; }
+.wing-ticket__latch { font-family: var(--font-sign); font-weight: 600; }
+.wing-room__door { background: var(--veins), var(--paper-lift); border: var(--wall) solid var(--walnut); box-shadow: inset 0 0 0 4px var(--paper-lift), inset 0 0 0 5px var(--gold-line); }
+.wing-room__door:hover { background: var(--veins), #F6F2EA; }
+.wing-room__hook { font-family: var(--font-wall); font-style: italic; font-weight: 400; letter-spacing: 0; line-height: 1.35; }
+.wing-room__state { font-family: var(--font-sign); }
+.wing-room--escape .wing-room__door { background: var(--stone-veins), var(--grain); color: var(--wing-ink); box-shadow: inset 0 0 0 4px var(--walnut-deep), inset 0 0 0 5px var(--gold-line); }
+.wing-room--escape .wing-room__door:hover { background: var(--stone-veins), var(--grain); }
+.wing-room--escape .wing-room__sign { background: var(--veins), var(--paper-lift); color: var(--ink); }
+.wing-room--escape .wing-room__state { color: #CDBFA5; }
+.wing-plan__here { font-family: var(--font-sign); color: var(--walnut-deep); }
