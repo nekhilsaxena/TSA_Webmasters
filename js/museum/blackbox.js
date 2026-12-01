@@ -390,11 +390,10 @@ export function buildBlackBox(scene) {
           if (q >= 1) l.puffT = -1;
         }
       }
-      // Lid: lift, slide back, settle with a slight tilt
-      const lift = Math.sin(Math.PI * clamp01(lidAmt * 1.15)) * 0.32;
-      const slide = easeInOut(clamp01((lidAmt - 0.2) / 0.8));
-      mdl.lid.position.set(0, TOP + lift + 0.06 * slide, -1.22 * slide);
-      mdl.lid.rotation.x = -0.16 * slide;
+      // Lid: lift, slide back, then tip down to lean on the back of the box
+      const lift = 0.4 * easeOut(clamp01(lidAmt / 0.3)) - 1.02 * easeInOut(clamp01((lidAmt - 0.6) / 0.4));
+      mdl.lid.position.set(0, TOP + lift, -1.05 * easeInOut(clamp01((lidAmt - 0.2) / 0.5)));
+      mdl.lid.rotation.x = -1.2 * easeInOut(clamp01((lidAmt - 0.55) / 0.45));
       // Light: idle seam pulse, brighter for each open latch; full spill when open
       const k = shown.size;
       const pulse = calm ? 1 : 0.72 + 0.28 * Math.sin(t * 1.7);
