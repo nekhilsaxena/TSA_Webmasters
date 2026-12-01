@@ -128,14 +128,30 @@ function buildHeader(el) {
         <button class="gb-tool" type="button" data-tool="read" aria-pressed="false">${speakSVG}<span class="gb-tool__text">Read aloud</span></button>
         <button class="gb-tool" type="button" data-tool="calm" aria-pressed="${readCalm()}">${calmSVG}<span class="gb-tool__text">Calm mode</span></button>
       </div>
-      <button class="gb-tool gb-menu" type="button" aria-expanded="false" aria-controls="gb-nav">${menuSVG}<span>Menu</span></button>
+      <button class="gb-tool gb-menu" type="button" aria-expanded="false" aria-controls="gb-nav">${menuSVG}<span class="gb-menu__text">Menu</span></button>
     </div>`;
 
+  // Phones: the nav is a disclosure under the bar. Opening it moves focus to the first link;
+  // Escape, a tap outside, or tabbing out of the header closes it.
   const menu = el.querySelector('.gb-menu');
-  menu.addEventListener('click', () => {
-    const open = el.toggleAttribute('data-open');
+  const nav = el.querySelector('.gb-nav');
+  const setOpen = (open, { focus = false } = {}) => {
+    el.toggleAttribute('data-open', open);
     menu.setAttribute('aria-expanded', String(open));
+    if (open && focus) nav.querySelector('a')?.focus();
+    if (!open && focus) menu.focus();
+  };
+  menu.addEventListener('click', () => setOpen(!el.hasAttribute('data-open'), { focus: true }));
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && el.hasAttribute('data-open')) { e.preventDefault(); setOpen(false, { focus: true }); }
   });
+  el.addEventListener('focusout', (e) => {
+    if (el.hasAttribute('data-open') && e.relatedTarget && !el.contains(e.relatedTarget)) setOpen(false);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (el.hasAttribute('data-open') && !el.contains(e.target)) setOpen(false);
+  });
+  matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 
   const calmBtn = el.querySelector('[data-tool="calm"]');
   calmBtn.addEventListener('click', () => {
@@ -203,6 +219,12 @@ function buildFooter(el) {
       <span>Your progress stays in this browser.</span>
     </div>`;
 }
+
+// Unlock banners (js/achievements.js) go away on a tap; their own timer still removes them.
+document.addEventListener('click', (e) => {
+  const t = e.target.closest?.('.ach-toast');
+  if (t && !e.target.closest('a')) t.classList.add('is-dismissed');
+});
 
 function mountShell() {
   document.querySelectorAll('header[data-shell]').forEach(buildHeader);

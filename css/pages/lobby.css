@@ -477,3 +477,9 @@
 }
 .lobby-route li { padding-left: var(--s-1); }
 .lobby-route li::marker { font-weight: 700; color: var(--ink); }
+
+/* ---------- Phones: thumb-sized map plates and latch links ---------- */
+@media (max-width: 640px), (pointer: coarse) {
+  .map-pin__num { min-width: 2.75rem; min-height: 2.75rem; display: grid; place-items: center; }
+  .latch-list__item > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}
