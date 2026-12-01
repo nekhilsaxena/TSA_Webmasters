@@ -5,8 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { C, NUMERAL, FONT, mat, wrapText, drawMarble, stoneM } from './scene.js';
 
 export const PI = Math.PI;
-export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A' };    // emerald, sapphire, garnet
-export const JEWEL_HI = { 1: '#4DB089', 2: '#6F86E6', 3: '#E06A5A' };
+export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86' };    // emerald, sapphire, garnet, amethyst
+export const JEWEL_HI = { 1: '#4DB089', 2: '#6F86E6', 3: '#E06A5A', 4: '#9B6FC6' };
 export const GOLD = '#C9A23A';
 export const noop = () => {};
 const ANISO = 4;
@@ -103,6 +103,8 @@ export const booksTex = once(() => tex(512, 384, (g, w, h) => {
 /* ---------- Materials (shared through scene.js's cache) ---------- */
 export const MAT = {
   gold: () => mat('gilt', { color: GOLD, metalness: 1, roughness: 0.28 }),
+  goldDS: () => mat('giltDS', { color: GOLD, metalness: 1, roughness: 0.28, side: THREE.DoubleSide }),
+  walnutDS: () => mat('walnutDS', { color: '#FFFFFF', map: walnutTex(), roughness: 0.42, side: THREE.DoubleSide }),
   bronze: () => mat('bronze', { color: '#6E4B2A', metalness: 0.85, roughness: 0.38 }),
   iron: () => mat('castIron', { color: '#2C3431', metalness: 0.6, roughness: 0.45 }),
   walnut: () => mat('walnut', { color: '#FFFFFF', map: walnutTex(), roughness: 0.42 }),

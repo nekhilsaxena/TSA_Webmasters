@@ -55,9 +55,16 @@ function buildStops(exhibits, hero) {
   const names = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
   const numeral = { 1: 'I', 2: 'II', 3: 'III' };
   const order = ['entrance', 'rotunda'];
-  for (const n of [1, 2, 3]) {
-    add(`wing-${n}`, `Wing ${numeral[n]}: ${names[n]}`, SPOTS.wing(n), { zone: n });
-    order.push(`wing-${n}`);
+  for (const n of [1, 2, 3, 4]) {
+    if (n === 4) {
+      // Up the grand stair to the Lab
+      add('stairs', 'The grand stair', STOPS.stairs(), { zone: 4 });
+      add('lab', 'The Lab', STOPS.lab(), { zone: 4 });
+      order.push('stairs', 'lab');
+    } else {
+      add(`wing-${n}`, `Wing ${numeral[n]}: ${names[n]}`, SPOTS.wing(n), { zone: n });
+      order.push(`wing-${n}`);
+    }
     const inWing = exhibits.filter((e) => e.wing === n).sort((a, b) => (a.kind === 'escape') - (b.kind === 'escape'));
     for (const e of inWing) {
       add(e.id, `${e.id} ${e.title}`, { pos: e.back.pos.clone(), target: e.back.target.clone() }, { zone: n, exhibit: e.id });
@@ -193,6 +200,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     id = String(id);
     if (stops.has(id)) return id;
     if (id === 'lobby' || id === 'blackbox') return 'rotunda';
+    if (/^(?:door-|wing-)?4$/.test(id)) return 'lab';
     const m = /^(?:door-|wing-)?([123])$/.exec(id);
     if (m) return `wing-${m[1]}`;
     return null;
@@ -228,14 +236,18 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
   function inward() {
     const st = stops.get(here);
     if (here === 'entrance' || here === 'desk') return goTo('rotunda');
-    if (here === 'rotunda') return goTo(`wing-${lastWing}`);
+    if (here === 'rotunda') return goTo(lastWing === 4 ? 'stairs' : `wing-${lastWing}`);
+    if (here === 'stairs') return goTo('lab');
+    if (here === 'lab') return step(1);
     if (here.startsWith('wing-')) return step(1);
     if (st?.exhibit && !st.exhibit.endsWith('.E')) return step(1);
     return null;
   }
   function outward() {
     const st = stops.get(here);
-    if (st?.exhibit) return goTo(`wing-${st.zone}`);
+    if (st?.exhibit) return goTo(st.zone === 4 ? 'lab' : `wing-${st.zone}`);
+    if (here === 'lab') return goTo('stairs');
+    if (here === 'stairs') return goTo('rotunda');
     if (here.startsWith('wing-')) return goTo('rotunda');
     if (here === 'rotunda' || here === 'desk') return goTo('entrance');
     return null;

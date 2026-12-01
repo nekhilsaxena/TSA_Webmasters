@@ -27,6 +27,7 @@ export const HALL = {
     lab: { hw: 8, z0: -17.3, z1: -35.3, wallH: 7 } },
 };
 export const FLOOR = { 1: 0, 2: 0, 3: 0, 4: HALL[4].rise };   // floor height of each wing's main room
+const TOOL_GALLERY = { fy: 1.25 };                               // the II.T cabinet's focus height
 export const DESK = { x: 3.9, z: 3.9, ry: -PI * 0.75 };     // visitor desk, inside the colonnade, facing the centre
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -42,18 +43,18 @@ export function worldToHall(n, p) {
 /* ---------- Exhibit slots ---------- */
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 /** A station slot: where the pedestal stands, which way its front faces, its sign, and two camera stops. */
-function roomSlot(n, x, z, ry, toward, lean = 3.3) {
+function roomSlot(n, x, z, ry, toward, { lean = 3.3, dv = 2.4, db = 2.9, fd = 0, fy = 1.36, sign = null } = {}) {
   const f = v3(Math.sin(ry), 0, Math.cos(ry));                  // the way the exhibit's front faces
   const y0 = FLOOR[n];
   const E = v3(x, 0, z);
   const at = (d, t, y) => E.clone().addScaledVector(f, d).addScaledVector(toward, t).setY(y0 + y);
-  const back = at(-0.85, 0, 0);
+  const back = at(-0.85, 0, 0), focus = at(fd, 0, fy);
   return {
     x, y: y0, z, ry,
-    sign: { x: back.x, y: y0 + 2.45, z: back.z, ry },
+    sign: sign ? { ...sign, y: y0 + sign.y, ry } : { x: back.x, y: y0 + 2.45, z: back.z, ry },
     anchor: hallToWorld(n, x, y0 + 1.75, z),
-    view: { pos: toWorld(n, at(2.4, 0.35, 1.62)), target: hallToWorld(n, x, y0 + 1.36, z) },
-    back: { pos: toWorld(n, at(2.9, lean, 1.68)), target: hallToWorld(n, x, y0 + 1.35, z) },
+    view: { pos: toWorld(n, at(dv, 0.35, 1.62)), target: toWorld(n, focus) },
+    back: { pos: toWorld(n, at(db, lean, 1.68)), target: toWorld(n, focus.clone().setY(y0 + fy - 0.01)) },
   };
 }
 const toWorld = (n, p) => hallToWorld(n, p.x, p.y, p.z);
@@ -62,18 +63,20 @@ function slotsFor(n) {
   const H = HALL[n];
   if (n === 2) {
     // A ring of reading desks around the centre: left side going round, then the right side back
-    const ring = [-30, -90, -150, 150, 90, 30].map((deg) => {
+    const along = (t, deg) => v3(Math.cos(t), 0, -Math.sin(t)).multiplyScalar(deg > 0 ? -1 : 1); // round the ring, toward the door
+    const ring = [-40, -95, -150, 150, 95, 40].map((deg) => {
       const t = (deg * PI) / 180, r = 6.4;
-      const toward = v3(Math.cos(t), 0, -Math.sin(t)).multiplyScalar(deg > 0 ? -1 : 1); // along the ring, toward the entrance
-      return roomSlot(n, Math.sin(t) * r, H.c + Math.cos(t) * r, t + PI, toward, 1.0);
+      return roomSlot(n, Math.sin(t) * r, H.c + Math.cos(t) * r, t + PI, along(t, deg), { lean: 1.0 });
     });
-    // II.T, the Tool Gallery, stands in the open centre desk, facing the door
-    return [...ring, roomSlot(n, 0, H.c, 0, v3(1, 0, 0), 1.0)];
+    // II.T, the Tool Gallery: a wall cabinet against the shelves, just right of the door
+    const t = (22 * PI) / 180, r = H.R - 0.15, gal = TOOL_GALLERY;
+    const sx = Math.sin(t) * (H.R - 0.95), sz = H.c + Math.cos(t) * (H.R - 0.95);
+    return [...ring, roomSlot(n, Math.sin(t) * r, H.c + Math.cos(t) * r, t + PI, along(t, 22), { lean: 0.9, dv: 3.3, db: 4.2, fd: 0.5, fy: gal.fy, sign: { x: sx, y: 3.5, z: sz } })];
   }
   if (n === 4) {
     const L = H.lab;
     return [[-4.4, -21.5], [4.4, -21.5], [-4.4, -28], [4.4, -28]].map(([x, z]) => roomSlot(n, x, z, x < 0 ? PI / 2 : -PI / 2, v3(0, 0, 1)))
-      .concat([roomSlot(n, 0, L.z1 + 2.6, 0, v3(1, 0, 0), 0.8)]);
+      .concat([roomSlot(n, 0, L.z1 + 2.6, 0, v3(1, 0, 0), { lean: 0.8 })]);
   }
   const zs = n === 1 ? [-12.5, -20.5, -28.5] : [-10, -20, -30];
   const px = n === 1 ? 2.3 : H.nave;
@@ -92,7 +95,7 @@ function escapeFor(n) {
   });
   if (n === 1) {
     const S = HALL[1].stair;   // down the stair beyond the end arch, on the landing
-    return piece(0, -S.depth, S.z1, { x: 0, y: 7.05, z: HALL[1].z1 + 0.16, w: 2.6, h: 1.0 }, 1.75, [0, 1.6, -35.2], [0, 1.75, -30.5]);
+    return piece(0, -S.depth, S.z1, { x: 0, y: 7.05, z: HALL[1].z1 + 0.16, w: 2.6, h: 1.0 }, 1.75, [0, 1.9, -36.0], [0, 2.4, -33.0]);
   }
   if (n === 2) {
     const z = HALL[2].c - 10.85;
@@ -115,7 +118,7 @@ export const STOPS = {
   desk: () => ({ pos: v3(1.5, EYE, 3.0), target: v3(DESK.x, 1.1, DESK.z) }),
   wing: (n) => ({ pos: hallToWorld(n, 0, EYE, -1.4), target: hallToWorld(n, WING_LOOK[n].x, WING_LOOK[n].y, WING_LOOK[n].z) }),
   door: (n) => ({ pos: hallToWorld(n, 0, EYE, 3.4), target: hallToWorld(n, 0, 2.6, -8) }),
-  stairs: () => ({ pos: hallToWorld(4, 0, EYE, -0.5), target: hallToWorld(4, 0, 8.6, -S4.landing) }),
+  stairs: () => ({ pos: hallToWorld(4, 0, EYE, -0.5), target: hallToWorld(4, 0, 8.6, S4.landing) }),
   lab: () => ({ pos: hallToWorld(4, 0, S4.rise + EYE, -15.4), target: hallToWorld(4, 0, S4.rise + 1.6, -33) }),
 };
 /** Where the window at the head of the Lab stairs is (a secret clickable). */
