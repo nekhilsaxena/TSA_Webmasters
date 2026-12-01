@@ -1,13 +1,15 @@
 // 2D overlay: title card, top bar, minimap, the accessible exhibit list, hover label.
 import { h, isCalm, toast } from '../shell.js';
 import { NUMERAL } from './scene.js';
+import { ROT, VEST, HALL, hallToWorld } from './layout.js'; // [walk] the minimap is drawn from the plan
+const PI = Math.PI;
 
 const CALM_KEY = 'glassbox.calm'; // same key shell.js reads
 const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It', 4: 'The Lab' };
 const svgNS = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
 
-export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump, onTour }) {
+export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump, onTour, onWalk }) {
   const root = document.documentElement;
   document.querySelector('.mu-bar .mu-links')?.append(h('a', { href: 'settings.html' }, 'Settings'));
   document.querySelector('.mu-bar .mu-links')?.append(h('a', { href: 'plaques.html' }, 'Plaques')); // [achievements]
@@ -24,35 +26,57 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     toast(on ? 'Calm mode on. The camera jumps instead of gliding.' : 'Calm mode off.');
   });
 
-  /* ---------- Minimap ---------- */
+  /* ---------- Minimap: the plan from layout.js, in world metres (x right, z down the page) ---------- */
   const mapEl = document.querySelector('[data-hud="map"]');
-  const svg = s('svg', { viewBox: '-37 -37 74 49', role: 'group', 'aria-label': 'Floor plan. Choose an area to go there.' });
+  const svg = s('svg', { viewBox: '-55 -38 105 85', role: 'group', 'aria-label': 'Floor plan. Choose an area to go there.' });
+  const W = (n, pts) => pts.map(([x, z]) => { const v = hallToWorld(n, x, 0, z); return `${v.x.toFixed(2)} ${v.z.toFixed(2)}`; });
+  const poly = (n, pts, cls = 'mu-map__shape') => s('path', { d: `M${W(n, pts).join(' L')} Z`, class: cls });
+  const line = (n, a, b, cls = 'mu-map__step') => s('path', { d: `M${W(n, [a, b]).join(' L')}`, class: cls });
+  const ring = (n, cx, cz, r, cls = 'mu-map__shape') => { const v = hallToWorld(n, cx, 0, cz); return s('circle', { cx: v.x.toFixed(2), cy: v.z.toFixed(2), r, class: cls }); };
+  const label = (n, x, z, text, cls = '') => { const v = hallToWorld(n, x, 0, z); const t = s('text', { x: v.x.toFixed(2), y: (v.z + 1.8).toFixed(2), 'text-anchor': 'middle', class: cls }); t.textContent = text; return t; };
+  const apse = []; for (let k = 0; k <= 16; k++) { const a = -PI / 2 - (k / 16) * PI; apse.push([Math.sin(a) * HALL[3].apseR, HALL[3].z1 - 0.15 + Math.cos(a) * HALL[3].apseR]); }
+  const vest = [[-VEST.hw, 0.6], [-VEST.hw, VEST.z1]], vestR = [[VEST.hw, VEST.z1], [VEST.hw, 0.6]];
+  const H1 = HALL[1], H3 = HALL[3], H4 = HALL[4];
+  const shapes = {
+    1: () => [poly(1, [...vest, [-H1.hw, VEST.z1], [-H1.hw, H1.z1], [-H1.stair.hw, H1.z1], [-H1.stair.hw, H1.stair.z1], [H1.stair.hw, H1.stair.z1], [H1.stair.hw, H1.z1], [H1.hw, H1.z1], [H1.hw, VEST.z1], ...vestR]),
+      ...[0, 1, 2, 3, 4].map((k) => line(1, [-H1.stair.hw, H1.z1 - 0.9 - k * 0.9], [H1.stair.hw, H1.z1 - 0.9 - k * 0.9])), label(1, 0, -21, NUMERAL[1])],
+    2: () => [poly(2, [...vest, ...vestR]), ring(2, 0, HALL[2].c, HALL[2].R), ring(2, 0, HALL[2].c, HALL[2].deskR[1], 'mu-map__desk'), label(2, 0, HALL[2].c - 6.5, NUMERAL[2])],
+    3: () => [poly(3, [...vest, [-H3.hw, VEST.z1], [-H3.hw, H3.z1], ...apse, [H3.hw, H3.z1], [H3.hw, VEST.z1], ...vestR]), label(3, 0, -20, NUMERAL[3])],
+    4: () => [poly(4, [[-H4.hw, 0.6], [-H4.hw, H4.landing], [H4.hw, H4.landing], [H4.hw, 0.6]]),
+      ...Array.from({ length: 8 }, (_, k) => line(4, [-H4.stairHW, H4.foot - k * 1.8], [H4.stairHW, H4.foot - k * 1.8])),
+      poly(4, [[-H4.lab.hw, H4.lab.z0], [-H4.lab.hw, H4.lab.z1], [H4.lab.hw, H4.lab.z1], [H4.lab.hw, H4.lab.z0]], 'mu-map__shape mu-map__upper'),
+      label(4, 0, (H4.lab.z0 + H4.lab.z1) / 2, 'Lab'), label(4, -H4.lab.hw - 11, (H4.lab.z0 + H4.lab.z1) / 2, 'Upstairs', 'mu-map__note')],
+    lobby: () => [s('circle', { cx: 0, cy: 0, r: ROT.r, class: 'mu-map__shape' })],
+  };
   const regions = [
-    ['lobby', 'The lobby', { x: -9, y: -9, width: 18, height: 18 }, 'lobby'],
-    [1, `Wing I: ${WING_NAMES[1]}`, { x: -35, y: -4, width: 26, height: 8 }, 'w1'],
-    [2, `Wing II: ${WING_NAMES[2]}`, { x: -4, y: -35, width: 8, height: 26 }, 'w2'],
-    [3, `Wing III: ${WING_NAMES[3]}`, { x: 9, y: -4, width: 26, height: 8 }, 'w3'],
+    [1, `Wing I: ${WING_NAMES[1]}`, 'w1'], [2, `Wing II: ${WING_NAMES[2]}`, 'w2'], [3, `Wing III: ${WING_NAMES[3]}`, 'w3'],
+    [4, 'The Lab, up the grand stair', 'w4'], ['lobby', 'The lobby', 'lobby'],
   ];
   const regionEls = {};
-  for (const [key, label, r, cls] of regions) {
-    const g = s('g', { class: `mu-map__area mu-map__area--${cls}`, tabindex: '0', role: 'button', 'aria-label': `Go to ${label}` });
-    g.append(s('rect', { ...r, rx: 0.6 }));
-    if (key !== 'lobby') {
-      const t = s('text', { x: r.x + r.width / 2, y: r.y + r.height / 2 + 1.6, 'text-anchor': 'middle' });
-      t.textContent = NUMERAL[key];
-      g.append(t);
-    }
+  let lastYou = '', youZone = null;
+  for (const [key, name, cls] of regions) {
+    const g = s('g', { class: `mu-map__area mu-map__area--${cls}`, tabindex: '0', role: 'button', 'aria-label': `Go to ${name}` });
+    g.append(...shapes[key]());
     const go = () => onJump(key);
     g.addEventListener('click', go);
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     svg.append(g);
     regionEls[key] = g;
   }
-  svg.append(s('rect', { x: -1.2, y: -1.2, width: 2.4, height: 2.4, class: 'mu-map__box' }));
+  svg.append(s('rect', { x: -1.4, y: -1.4, width: 2.8, height: 2.8, class: 'mu-map__box' }));
   const you = s('g', { class: 'mu-map__you' });
-  you.append(s('path', { d: 'M0 0 L-3.2 -6.5 A7 7 0 0 1 3.2 -6.5 Z', class: 'mu-map__cone' }), s('circle', { r: 1.7 }));
+  you.append(s('path', { d: 'M0 0 L-4.2 -9 A10 10 0 0 1 4.2 -9 Z', class: 'mu-map__cone' }), s('circle', { r: 2.3 }));
   svg.append(you);
-  mapEl?.append(svg);
+  // Collapsible on phones (CSS shows the toggle only on narrow screens)
+  const plan = h('div', { class: 'mu-map__plan', id: 'mu-map-plan' });
+  plan.append(svg);
+  const mapToggle = h('button', { class: 'mu-map__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'mu-map-plan' }, 'Map');
+  mapToggle.addEventListener('click', () => {
+    const on = !mapEl.classList.contains('is-open');
+    mapEl.classList.toggle('is-open', on);
+    mapToggle.setAttribute('aria-expanded', String(on));
+  });
+  mapEl?.append(mapToggle, plan);
 
   /* ---------- Exhibit list (Tab cycles, Enter opens) ---------- */
   const listEl = document.querySelector('[data-hud="list"]');
@@ -118,8 +142,31 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
 
   /* ---------- Hint ---------- */
   const hint = document.querySelector('[data-hud="hint"]');
-  if (hint) hint.textContent = 'Use the arrows or \u2190 \u2192 keys to walk. Move your mouse to look. Click an exhibit to step inside.';
+  if (hint) hint.textContent = 'Walk with the arrow keys or WASD, or click the floor. Click an exhibit to step inside. [ ] for the guided tour.';
   const dismissHint = () => hint?.classList.add('is-gone');
+
+  /* ---------- Walk pad: forward, back, turn left and right (styles: .mu-walk in museum.css) ---------- */
+  const chevron = (d) => { const g = s('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }); g.append(s('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); return g; };
+  const PAD = [
+    ['l', 'Turn left', 'M10.5 3.5 L5.5 8 L10.5 12.5'],
+    ['f', 'Walk forward', 'M3.5 10.5 L8 5.5 L12.5 10.5'],
+    ['r', 'Turn right', 'M5.5 3.5 L10.5 8 L5.5 12.5'],
+    ['b', 'Walk back', 'M3.5 5.5 L8 10.5 L12.5 5.5'],
+  ];
+  const walkPad = h('div', { class: 'mu-walk', role: 'group', 'aria-label': 'Walk' });
+  for (const [dir, name, d] of PAD) {
+    const b = h('button', { class: `mu-walk__btn mu-walk__btn--${dir}`, type: 'button', 'aria-label': name, title: name });
+    b.append(chevron(d));
+    const on = (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add('is-held'); dismissHint(); onWalk?.(dir, true); };
+    const off = () => { if (!b.classList.contains('is-held')) return; b.classList.remove('is-held'); onWalk?.(dir, false); };
+    b.addEventListener('pointerdown', on);
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, off);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    // Keyboard (Enter or Space on the button): one short step
+    b.addEventListener('click', (e) => { if (e.detail === 0) { onWalk?.(dir, true); setTimeout(() => onWalk?.(dir, false), 380); } });
+    walkPad.append(b);
+  }
+  document.body.append(walkPad);
 
   /* ---------- Tour control: Prev / current stop / Next (styles: .mu-tour in museum.css) ---------- */
   const tourBtn = (dir, label) => h('button', { class: `mu-tour__btn mu-tour__btn--${dir}`, type: 'button', 'data-tour': dir },
@@ -127,16 +174,20 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     h('span', { class: 'mu-tour__label' }, label));
   const prevBtn = tourBtn('prev', 'Back');
   const nextBtn = tourBtn('next', 'Next');
+  prevBtn.setAttribute('aria-keyshortcuts', '['); nextBtn.setAttribute('aria-keyshortcuts', ']'); // [walk] arrows walk now
+  prevBtn.title = 'Back ( [ )'; nextBtn.title = 'Next ( ] )';
   const stopName = h('strong', { class: 'mu-tour__name' }, 'Entrance');
+  const kicker = h('span', { class: 'mu-tour__kicker' }, 'You are at');
   const tour = h('nav', { class: 'mu-tour', 'aria-label': 'Guided tour' },
     prevBtn,
-    h('p', { class: 'mu-tour__stop', 'aria-live': 'polite' }, h('span', { class: 'mu-tour__kicker' }, 'You are at'), stopName),
+    h('p', { class: 'mu-tour__stop', 'aria-live': 'polite' }, kicker, stopName),
     nextBtn);
   prevBtn.addEventListener('click', () => { dismissHint(); onTour?.(-1); });
   nextBtn.addEventListener('click', () => { dismissHint(); onTour?.(1); });
   (hint || document.body.lastElementChild).insertAdjacentElement(hint ? 'beforebegin' : 'afterend', tour);
-  function setTour(name, prevName, nextName) {
+  function setTour(name, prevName, nextName, { near = false } = {}) {
     stopName.textContent = name;
+    kicker.textContent = near ? 'Near' : 'You are at';
     prevBtn.disabled = !prevName;
     prevBtn.setAttribute('aria-label', prevName ? `Back to ${prevName}` : 'Back');
     nextBtn.setAttribute('aria-label', nextName ? `Next: ${nextName}` : 'Next');
@@ -173,8 +224,10 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     },
     refresh: render,
     setYou(x, z, yaw) {
-      you.setAttribute('transform', `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${(-yaw * 180 / Math.PI).toFixed(1)})`);
-      for (const [k, el] of Object.entries(regionEls)) el.classList.toggle('is-here', String(k) === String(zone));
+      // [walk] cheap enough for every few frames: skip unchanged writes, touch the area classes only on a zone change
+      const tr = `translate(${x.toFixed(1)} ${z.toFixed(1)}) rotate(${(-yaw * 180 / Math.PI).toFixed(0)})`;
+      if (tr !== lastYou) { lastYou = tr; you.setAttribute('transform', tr); }
+      if (zone !== youZone) { youZone = zone; for (const [k, el] of Object.entries(regionEls)) el.classList.toggle('is-here', String(k) === String(zone)); }
     },
     showTip,
     dismissHint,
