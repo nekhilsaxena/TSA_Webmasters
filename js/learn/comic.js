@@ -24,7 +24,7 @@ function palette(el) {
 let ctx2d;
 function width(text, fs, italic) {
   ctx2d ??= document.createElement('canvas').getContext('2d');
-  ctx2d.font = italic ? `italic 400 ${fs}px "Libre Caslon Text", Georgia, serif` : `600 ${fs}px "Libre Franklin", Arial, sans-serif`;
+  ctx2d.font = italic ? `400 ${fs}px "Libre Caslon Text", Georgia, serif` : `600 ${fs}px "Libre Franklin", Arial, sans-serif`;
   return ctx2d.measureText(text).width;
 }
 function wrap(text, fs, max, italic) {
@@ -152,7 +152,7 @@ function layout(captionText, say, xs, fs, wide) {
 function captionBox(cp, c) {
   const text = cp.lines.map((l, k) => `<tspan x="${cp.x + 9}" y="${cp.y + 6 + cp.fs + k * cp.lh}">${esc(l)}</tspan>`).join('');
   return `<g><rect x="${cp.x}" y="${cp.y}" width="${cp.w}" height="${cp.h}" fill="${c.caption}" stroke="${c.ink}" stroke-width="1.6"/>
-    <text font-family="'Libre Caslon Text', Georgia, serif" font-style="italic" font-size="${cp.fs}" fill="${c.ink}">${text}</text></g>`;
+    <text font-family="'Libre Caslon Text', Georgia, serif" font-size="${cp.fs}" fill="${c.ink}">${text}</text></g>`;
 }
 
 function bubble(b, xs, cast, headY, c) {
