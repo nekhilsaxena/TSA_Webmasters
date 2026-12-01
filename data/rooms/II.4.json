@@ -15,24 +15,23 @@
     "answer": 1
   },
   "wallText": [
-    "Pulling an answer out of your memory makes it stronger. Psychologists call this <em>retrieval practice</em>. In a well-known 2006 study, students who tested themselves remembered more a week later than students who just reread.",
-    "Writing good practice questions takes time. AI can do it in seconds, so it's handy for studying.",
-    "Two rules keep it honest. Tell it to use <strong>only your notes</strong>, because its questions can have wrong answers. And <strong>try first</strong>: ask it to wait for your answer before it shows the right one."
+    "Pulling an answer out of memory makes it stronger, which psychologists call <em>retrieval practice</em>. In a 2006 study, students who tested themselves remembered more a week later than students who reread.",
+    "AI can write practice questions in seconds. Tell it to use <strong>only your notes</strong>, since its answers can be wrong, and to <strong>wait for your answer</strong> before showing the right one."
   ],
   "widget": {
     "type": "builder",
     "config": {
-      "task": "Paste in some class notes (try your own, or use: \"Photosynthesis: plants use sunlight, water and carbon dioxide to make sugar and oxygen. It happens in the chloroplasts.\"). Then write a prompt that turns them into a quiz that helps you study.",
+      "task": "Paste in class notes (or use \"Photosynthesis: plants use sunlight, water and carbon dioxide to make sugar and oxygen. It happens in the chloroplasts.\") and write a prompt that turns them into a quiz.",
       "fields": [
         { "id": "notes", "label": "Your notes", "type": "textarea", "placeholder": "Photosynthesis: plants use sunlight, water and carbon dioxide to make sugar and oxygen..." },
         { "id": "prompt", "label": "Your prompt", "type": "textarea", "placeholder": "Make a quiz from my notes..." }
       ],
       "rules": [
-        { "field": "notes", "test": "minWords", "value": 10, "pass": "You gave it your own notes, so the quiz matches your class.", "hint": "Paste in your notes, at least a couple of sentences, so the quiz covers what your class covered." },
+        { "field": "notes", "test": "minWords", "value": 10, "pass": "You gave it your notes.", "hint": "Paste in at least a couple of sentences of notes." },
         { "field": "prompt", "test": "includesAny", "value": ["quiz", "question", "test me", "practice"], "pass": "You asked for practice questions.", "hint": "Ask for a quiz or practice questions." },
-        { "field": "prompt", "test": "regex", "value": "\\b([0-9]+|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en)\\b", "pass": "You set how many questions you want.", "hint": "Say how many questions, like 5. A short quiz you finish beats a long one you skip." },
-        { "field": "prompt", "test": "includesAny", "value": ["only", "my notes", "these notes", "from the notes", "based on"], "pass": "You told it to stick to your notes.", "hint": "Tell it to use only your notes, so it doesn't add things your class didn't cover." },
-        { "field": "prompt", "test": "includesAny", "value": ["one at a time", "wait", "before", "after I answer", "after I try", "don't show", "don’t show", "do not show", "hide the answers", "check my"], "pass": "You'll try each question before you see the answer.", "hint": "Ask it to wait for your answer before showing the right one. Trying first is what makes practice work." }
+        { "field": "prompt", "test": "regex", "value": "\\b([0-9]+|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en)\\b", "pass": "You set how many questions you want.", "hint": "Say how many questions, like 5." },
+        { "field": "prompt", "test": "includesAny", "value": ["only", "my notes", "these notes", "from the notes", "based on"], "pass": "You told it to stick to your notes.", "hint": "Tell it to use only your notes." },
+        { "field": "prompt", "test": "includesAny", "value": ["one at a time", "wait", "before", "after I answer", "after I try", "don't show", "don’t show", "do not show", "hide the answers", "check my"], "pass": "You'll try each question before you see the answer.", "hint": "Ask it to wait for your answer before showing the right one." }
       ],
       "passAt": 4,
       "example": "Here are my notes on photosynthesis. Make 5 quiz questions using only these notes. Ask them one at a time and wait for my answer before telling me if I'm right. At the end, explain any I missed."
@@ -47,11 +46,11 @@
       "Ask two more chatbots and go with the majority"
     ],
     "answer": 1,
-    "why": "Your notes and textbook come from your class. The AI's questions are only as good as what you check them against."
+    "why": "Your notes come from your class. Check the AI's questions against them."
   },
   "card": {
     "title": "Test yourself",
-    "back": "Quizzing yourself beats rereading. AI can write the questions fast, but check its answers against your notes."
+    "back": "Quizzing yourself beats rereading, and AI can write the questions if you check its answers against your notes."
   },
   "sources": [
     { "title": "Test-enhanced learning: Taking memory tests improves long-term retention", "publisher": "Roediger and Karpicke, Psychological Science", "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x", "year": 2006 },

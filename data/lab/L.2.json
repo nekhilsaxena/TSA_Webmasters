@@ -50,11 +50,11 @@
       "Nothing. Some errors are random"
     ],
     "answer": 1,
-    "why": "When a model fails for one group, missing or lopsided training data is the first suspect. Test every group, not just the average."
+    "why": "When a model fails for one group, missing or lopsided training data is the first suspect."
   },
   "card": {
     "title": "Dataset bias",
-    "back": "A model copies the gaps in its data. If one group is missing or always looks the same, the model takes a shortcut."
+    "back": "A model copies the gaps in its data, so if one group is missing or always looks the same, it takes a shortcut."
   },
   "sources": [
     { "title": "Gender Shades", "publisher": "MIT Media Lab", "url": "https://www.media.mit.edu/projects/gender-shades/overview/", "year": 2018 },

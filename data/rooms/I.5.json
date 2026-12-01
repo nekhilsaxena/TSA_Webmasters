@@ -16,14 +16,14 @@
     "answer": 1
   },
   "wallText": [
-    "Photo apps can now erase a stranger from your picture or fill a torn corner. This is called <em>inpainting</em>. The AI looks at what's around the gap and paints in what usually goes there.",
-    "For a small scratch on a blue sky, the guess is almost always right. For a missing face or a missing sign, the AI has to <strong>invent</strong>. It can't know what was really there.",
-    "The hard part: guesses look just as sharp as the real parts. In 2020, a face \"upscaling\" tool turned a blurry photo of Barack Obama into a sharp face of a white man. It filled the gap with the kind of face it had seen most."
+    "When AI fills a gap in a photo, it paints what usually goes there. This is called <em>inpainting</em>.",
+    "A scratch on blue sky is easy to guess. A missing face has to be <strong>invented</strong>.",
+    "Guesses look as sharp as the real parts. In 2020, an \"upscaling\" tool turned a blurry photo of Barack Obama into a white man's face, the kind it had seen most."
   ],
   "widget": {
     "type": "sliders",
     "config": {
-      "task": "Slide to damage more of Grandma's 1962 class photo, and read what the AI \"restores.\" Find where repairing turns into inventing.",
+      "task": "Damage more of Grandma's 1962 class photo and find where the AI stops repairing and starts inventing.",
       "model": "stages",
       "knobs": [
         {
@@ -83,7 +83,7 @@
   },
   "card": {
     "title": "Fill in, not find",
-    "back": "When AI fills a missing piece, it predicts what's likely, not what was there. The bigger the gap, the more it invents."
+    "back": "AI fills a gap with what's likely, not what was there, and the bigger the gap, the more it invents."
   },
   "sources": [
     {
