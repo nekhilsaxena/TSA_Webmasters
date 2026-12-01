@@ -135,7 +135,8 @@ const G = {
 
   'I.4'(r) {
     const c = pick(r, P.contexts);
-    const words = [...sample(r, c.words, 3), pick(r, c.silly)];
+    // Keep the likely words in their natural order so the most sensible word scores highest
+    const words = [...sample(r, [0, 1, 2, 3], 3).sort().map((i) => c.words[i]), pick(r, c.silly)];
     const l1 = int(r, 25, 38) / 10;
     const l2 = Math.round((l1 - int(r, 3, 10) / 10) * 10) / 10;
     const l3 = Math.round((l2 - int(r, 3, 10) / 10) * 10) / 10;
