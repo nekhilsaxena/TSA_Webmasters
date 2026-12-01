@@ -7,7 +7,7 @@
   "wallColor": "#D1C5A6",
   "hook": "Three puzzles stand between you and the first latch.",
   "wallText": [
-    "The fans are humming and the door has locked behind you. Three panels glow on the server racks. Each one hides a digit.",
+    "The fans hum. The door just locked behind you. Three panels glow on the server racks, and each one hides a digit.",
     "Use what you learned in this wing: what counts as AI, how a neuron decides, and how to catch a chatbot making things up. Solve all three, then enter the digits in order."
   ],
   "puzzles": [
