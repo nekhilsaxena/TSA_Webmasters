@@ -1,0 +1,147 @@
+{
+  "id": "II.T",
+  "article": {
+    "title": "Reading an AI tool's label",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Start with the job",
+        "body": [
+          "AI tools aren't all the same. General chatbots try to do many jobs. Others are built for one: a tutor that coaches, an answer engine that links its sources, a notebook that answers only from files you add.",
+          "So start with the job, then find the tool built for it. A search tool makes a poor math tutor, and a tutor won't find your citations."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "General chatbot", "points": ["Tries many jobs", "Gives full answers by default", "Shows sources only when it searches"] },
+          "right": { "title": "Built for one job", "points": ["Tutor: hints, not answers", "Answer engine: numbered sources", "Notebook: only your files"] }
+        }
+      },
+      {
+        "heading": "Same model, different help",
+        "body": [
+          "Two tools can run on the same kind of AI model and still act very differently. Instructions built into each tool shape how it helps.",
+          "In a 2024 video, Sal Khan asked ChatGPT how photosynthesis works and got an article. He asked Khanmigo, Khan Academy's tutor, and it asked what he already knew.",
+          "So pick a tool whose design fits your goal. And remember that your own prompt can steer any tool, too."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "How does photosynthesis work?",
+          "response": "Great question! Before we dig in, what do you already know about how plants get their food?",
+          "note": "A tutor tool answers with a question. A general chatbot usually answers with an article."
+        }
+      },
+      {
+        "heading": "Check the rules",
+        "body": [
+          "Every tool's terms set an age. ChatGPT is for 13 and up, with a parent's permission under 18. Claude's consumer app is 18 and up. If you're too young for a tool, it isn't the tool for you yet.",
+          "Your class has rules too. If the syllabus says no AI on an essay, then no tool is the right tool."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "The age rule and your teacher's rule both come before the tool."
+        }
+      },
+      {
+        "heading": "Check the training setting",
+        "body": [
+          "On personal accounts, ChatGPT, Grammarly and GitHub Copilot can use what you type to train their models unless you switch a setting off. Khan Academy says student content isn't used for training.",
+          "Find the setting before your first chat, or use a temporary chat when the tool offers one. Either way, keep private details out of every prompt. Many tools also let you delete old chats, and doing that now and then is a good habit."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": ["Open the tool's settings", "Find data or privacy controls", "Turn off model training", "Use a temporary chat when you can"]
+        }
+      }
+    ],
+    "terms": [
+      { "term": "answer engine", "def": "A search tool that writes a short answer from web pages and links each source." },
+      { "term": "terms", "def": "The rules you agree to when you sign up for a tool, including its age limit." },
+      { "term": "temporary chat", "def": "A chat the tool doesn't keep in your history or use to train its models." }
+    ],
+    "deeper": [
+      {
+        "heading": "Why tools train on your chats",
+        "body": [
+          "Companies improve their models with real conversations, so many keep chats by default. The trade is that your words become part of what the next version learns from. Some also have people read a sample of them. Google says this about Gemini when its history setting is on.",
+          "School accounts often work differently. Google says nothing from school accounts in Gemini Notebook is used for training, and Grammarly keeps training off by default for its education accounts. If your school gives you an account, it may be the safer choice."
+        ]
+      },
+      {
+        "heading": "Labels change",
+        "body": [
+          "The gallery's labels were checked against each company's own pages on November 30, 2026. Prices, ages and settings change often. Perplexity's new terms, for example, raise its minimum age to 18 on January 1, 2027.",
+          "Before you sign up for anything, read the company's own page. A friend's advice or an old article may be out of date. Look for the date the page was last updated, too."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "9aA2YAcFs0A",
+    "title": "Prompting basics | Introducing Khanmigo | Khanmigo for students | Khan Academy",
+    "channel": "Khan Academy",
+    "start": 0,
+    "end": 330,
+    "minutes": 6,
+    "watchFor": [
+      "What ChatGPT does with a plain question about photosynthesis",
+      "How Khanmigo answers the same question",
+      "What Sal adds to make ChatGPT act more like a tutor"
+    ],
+    "summary": "Sal Khan asks the same question, how photosynthesis works, in two tools that ran on the same AI model. ChatGPT replies with a long, article-style answer. Khanmigo, which Khan Academy set up with its own instructions, asks what he already knows, the way a tutor would. Sal then shows that a prompt asking ChatGPT to act as a Socratic tutor, with short replies, gets closer to that behavior. A tool's design, and your prompt, shape the help you get."
+  },
+  "comic": {
+    "title": "Five apps, one report",
+    "panels": [
+      {
+        "scene": "library",
+        "cast": [{ "who": "leo", "mood": "confused", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "I have five AI apps. Which one do I use?" },
+          { "who": "maya", "text": "Depends on the job. What's the job?" }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [{ "who": "leo", "mood": "thinking", "side": "left" }, { "who": "maya", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "A study guide from the four readings our teacher posted." },
+          { "who": "maya", "text": "Try a notebook tool. It answers only from your readings and shows where." }
+        ]
+      },
+      {
+        "scene": "phone",
+        "cast": [{ "who": "leo", "mood": "surprised", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
+        "say": [
+          { "who": "leo", "text": "Wait, this other app says 18 or older." },
+          { "who": "maya", "text": "Then it's not for you yet. Age rule first." }
+        ]
+      },
+      {
+        "scene": "phone",
+        "cast": [{ "who": "maya", "mood": "worried", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "Check the training setting too. Some apps learn from your chats unless you switch it off." },
+          { "who": "leo", "text": "Found it. Switched off." }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "teacher", "text": "Reminder: no AI on Friday's essay." },
+          { "who": "leo", "text": "Then the right tool for Friday is my own brain." }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Terms of Use", "publisher": "OpenAI", "url": "https://openai.com/policies/terms-of-use/", "year": 2026 },
+    { "title": "Data Controls FAQ", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/7730893-data-controls-faq", "year": 2026 },
+    { "title": "Consumer Terms of Service", "publisher": "Anthropic", "url": "https://www.anthropic.com/legal/consumer-terms", "year": 2025 },
+    { "title": "Gemini Apps Privacy Hub", "publisher": "Google", "url": "https://support.google.com/gemini/answer/13594961", "year": 2026 },
+    { "title": "Khanmigo for learners", "publisher": "Khan Academy", "url": "https://www.khanmigo.ai/learners", "year": 2026 },
+    { "title": "Product Improvement and Training setting", "publisher": "Grammarly Support", "url": "https://support.grammarly.com/hc/en-us/articles/25555503115277", "year": 2026 },
+    { "title": "Copilot individual plans", "publisher": "GitHub Docs", "url": "https://docs.github.com/en/copilot/concepts/billing/individual-plans", "year": 2026 },
+    { "title": "Terms of Service (effective January 1, 2027)", "publisher": "Perplexity AI", "url": "https://www.perplexity.ai/hub/legal/terms-of-service", "year": 2026 }
+  ]
+}
