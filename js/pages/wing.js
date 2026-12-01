@@ -29,7 +29,7 @@ function notFound(message) {
     h('h1', { class: 'headline' }, "There's no wing by that number."),
     h('p', { class: 'lede' }, message),
     h('p', { class: 'btn-row' },
-      h('a', { class: 'btn', href: 'index.html#map' }, 'Back to the lobby'),
+      h('a', { class: 'btn', href: 'index.html' }, 'Back to the museum'),
       h('a', { class: 'btn btn--ghost', href: 'wing.html?w=1' }, 'Start in Wing I'))));
 }
 
@@ -105,7 +105,7 @@ function plan(museum, wing) {
         h('span', { class: 'wing-plan__here' }, h('span', { class: 'wing-plan__dot' }), 'You are here')),
       h('ol', { class: 'wing-plan__rooms' }, doors, escape)),
     h('nav', { class: 'wing-next reveal', 'aria-label': 'Other wings' },
-      h('a', { class: 'btn btn--ghost', href: 'index.html#blackbox' }, 'Back to the lobby'),
+      h('a', { class: 'btn btn--ghost', href: 'index.html?view=blackbox' }, 'See the Black Box'),
       others.map((w) => h('a', { class: 'sign wing-next__sign', 'data-wing': w.n, href: `wing.html?w=${w.n}` },
         h('span', { class: 'sign__num' }, w.numeral),
         h('span', { class: 'sign__text' }, `Wing ${w.numeral}: ${w.name}`)))));
