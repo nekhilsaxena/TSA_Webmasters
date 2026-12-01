@@ -10,11 +10,14 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
+  background: var(--veins), radial-gradient(ellipse 120% 80% at 50% 0%, #E6DED1 0%, var(--paper) 60%, #D2C8B7 100%);
+  background-color: var(--paper);
+  background-attachment: fixed;
   color: var(--ink);
-  font-family: var(--font-sign);
+  font-family: var(--font-wall);
   font-size: var(--t-base);
-  line-height: 1.5;
+  line-height: 1.6;
+  font-synthesis-weight: none;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -23,16 +26,16 @@ body {
 main { flex: 1 0 auto; }
 img, svg, video, canvas { display: block; max-width: 100%; }
 img { height: auto; }
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; font-family: var(--font-sign); color: inherit; }
 button { cursor: pointer; }
-h1, h2, h3, h4 { margin: 0; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.02em; line-height: 1.15; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }
-::selection { background: var(--lamp); color: var(--ink); }
+::selection { background: var(--lamp); color: var(--walnut-deep); }
 
 :focus-visible {
-  outline: 3px solid var(--lamp);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: var(--r-sign);
 }
@@ -67,32 +70,47 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---------- Type ---------- */
 /* Signage type: heavy and tight. Reading type: regular and open. */
+/* Inscriptions: Cinzel capitals, tracked open and lightly cut into the stone */
 .display {
-  font-family: var(--font-sign);
+  font-family: var(--font-carve);
   font-size: var(--t-3xl);
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7), 0 -1px 0 rgba(36, 24, 17, 0.12);
 }
 .headline {
-  font-family: var(--font-sign);
+  font-family: var(--font-carve);
   font-size: var(--t-2xl);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.035em;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
 }
 .subhead {
-  font-family: var(--font-sign);
+  font-family: var(--font-carve);
   font-size: var(--t-xl);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.6);
+}
+/* A gilt rule under an inscription: two hairlines */
+.display::after, .headline::after {
+  content: "";
+  display: block;
+  width: 5.5rem;
+  height: 5px;
+  margin-top: 0.35em;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
 }
 .lede {
   font-family: var(--font-wall);
   font-size: var(--t-md);
   font-weight: 400;
-  line-height: 1.45;
+  font-style: italic;
+  line-height: 1.5;
   color: var(--ink-soft);
   max-width: 40ch;
 }
@@ -112,36 +130,40 @@ a:hover { text-decoration-thickness: 2px; }
   max-width: var(--measure);
 }
 .walltext p + p { margin-top: 1em; }
-.walltext em { font-style: normal; font-weight: 600; }
-.walltext strong { font-weight: 800; }
+.walltext em { font-style: italic; }
+.walltext strong { font-weight: 700; }
 
 /* ---------- Shell: header ---------- */
-/* White signage bar, black type, a heavy wordmark. The current page gets a black bar under it. */
+/* A walnut cornice: grained wood, an engraved wordmark, a gold rule with a dark reveal under it */
 .gb-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--paper-lift);
-  color: var(--ink);
-  border-bottom: 1px solid var(--rule);
+  background: var(--grain);
+  color: var(--wing-ink);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 3px 0 var(--walnut-deep), 0 4px 0 var(--gold-line), 0 14px 24px -16px rgba(28, 19, 13, 0.8);
 }
 .gb-header__bar {
   display: flex;
   align-items: center;
   gap: var(--s-6);
-  min-height: 4rem;
+  min-height: 4.25rem;
 }
 .gb-mark {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-3);
   text-decoration: none;
-  font-weight: 900;
+  font-family: var(--font-carve);
+  font-weight: 700;
   font-size: 1.375rem;
-  letter-spacing: -0.045em;
+  letter-spacing: 0.12em;
   white-space: nowrap;
+  color: var(--gold-bright);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 230, 170, 0.12);
 }
-.gb-mark svg { width: 1.5rem; height: 1.5rem; flex: none; }
+.gb-mark svg { width: 1.5rem; height: 1.5rem; flex: none; color: var(--gold); }
 .gb-nav { margin-right: auto; }
 .gb-nav ul {
   display: flex;
@@ -152,18 +174,20 @@ a:hover { text-decoration-thickness: 2px; }
 .gb-nav a {
   display: flex;
   align-items: center;
-  min-height: 4rem;
+  min-height: 4.25rem;
   padding: 0 var(--s-3);
-  font-size: var(--t-base);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sign);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
   text-decoration: none;
-  color: var(--ink);
+  color: color-mix(in srgb, var(--wing-ink) 86%, transparent);
 }
-.gb-nav a:hover { box-shadow: inset 0 -4px 0 var(--rule-strong); }
+.gb-nav a:hover { color: var(--gold-bright); box-shadow: inset 0 -2px 0 var(--gold-line); }
 .gb-nav a[aria-current="page"] {
-  font-weight: 800;
-  box-shadow: inset 0 -4px 0 var(--ink);
+  color: var(--gold-bright);
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 var(--gold);
 }
 .gb-tools { display: flex; align-items: center; gap: var(--s-2); }
 .gb-tool {
@@ -172,18 +196,20 @@ a:hover { text-decoration-thickness: 2px; }
   gap: var(--s-2);
   min-height: 2.5rem;
   padding: var(--s-2) var(--s-3);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--gold-line);
   border-radius: var(--r-sign);
   background: transparent;
+  font-family: var(--font-sign);
   font-size: var(--t-sm);
-  font-weight: 700;
-  color: var(--ink);
+  font-weight: 600;
+  color: var(--wing-ink);
   white-space: nowrap;
 }
-.gb-tool:hover { background: var(--paper); }
-.gb-tool[aria-pressed="true"] { background: var(--ink); color: var(--paper-lift); }
+.gb-tool:hover { background: rgba(195, 160, 80, 0.12); border-color: var(--gold); }
+.gb-tool[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--walnut-deep); }
 .gb-tool svg { width: 1rem; height: 1rem; }
 .gb-menu { display: none; }
+.gb-header :focus-visible, .gb-footer :focus-visible { outline-color: var(--gold-bright); }
 
 @media (max-width: 960px) {
   .gb-header__bar { flex-wrap: wrap; gap: var(--s-3); padding-block: var(--s-3); min-height: 0; }
@@ -191,72 +217,83 @@ a:hover { text-decoration-thickness: 2px; }
   .gb-nav { order: 3; flex-basis: 100%; display: none; margin: 0; }
   .gb-header[data-open] .gb-nav { display: block; }
   .gb-nav ul { flex-direction: column; gap: 0; padding-bottom: var(--s-2); }
-  .gb-nav li + li { border-top: 1px solid var(--rule); }
-  .gb-nav a { min-height: 3.25rem; padding: 0; font-size: var(--t-md); font-weight: 800; letter-spacing: -0.02em; }
+  .gb-nav li + li { border-top: 1px solid rgba(195, 160, 80, 0.25); }
+  .gb-nav a { min-height: 3.25rem; padding: 0; font-family: var(--font-carve); font-size: var(--t-md); font-weight: 600; letter-spacing: 0.05em; }
   .gb-nav a:hover { box-shadow: none; text-decoration: underline; }
-  .gb-nav a[aria-current="page"] { box-shadow: inset 6px 0 0 var(--ink); padding-left: var(--s-4); }
+  .gb-nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--gold); padding-left: var(--s-4); }
   .gb-tools { order: 2; }
   .gb-tool__text { display: none; }
 }
 
 /* ---------- Shell: footer ---------- */
-/* Three wing blocks, then a black base: the museum's wayfinding in one strip. */
+/* Three jewel-toned wing panels framed in gold, then the walnut base */
 .gb-footer {
   margin-top: var(--s-9);
-  background: var(--ink);
-  color: var(--paper-lift);
+  background: var(--stone-veins), var(--grain);
+  color: var(--wing-ink);
   font-size: var(--t-sm);
+  border-top: 1px solid var(--gold);
+  box-shadow: inset 0 3px 0 var(--walnut-deep), inset 0 4px 0 var(--gold-line);
 }
 .gb-footer__wings {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0; padding: 0; list-style: none;
+  gap: var(--s-3);
+  margin: 0; padding: var(--s-5) var(--gutter) 0; list-style: none;
 }
 .gb-footer__wings a {
   display: grid;
   align-content: space-between;
   gap: var(--s-6);
   min-height: 9.5rem;
-  padding: var(--s-5) var(--gutter);
-  background: var(--wing);
+  padding: var(--s-5);
+  background: var(--stone-veins), linear-gradient(160deg, color-mix(in srgb, var(--wing) 82%, white), var(--wing) 55%, color-mix(in srgb, var(--wing) 70%, black));
   color: var(--wing-ink);
   text-decoration: none;
+  box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 0 5px color-mix(in srgb, var(--wing) 70%, black), inset 0 0 0 6px var(--gold-line);
 }
-.gb-footer__wings a:hover .gb-footer__wing-name { text-decoration: underline; text-decoration-thickness: 3px; }
-.gb-footer__wing-num { font-size: var(--t-2xl); font-weight: 900; line-height: 0.9; letter-spacing: -0.03em; }
-.gb-footer__wing-name { font-size: var(--t-md); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.gb-footer__wings a:hover .gb-footer__wing-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.gb-footer__wing-num { font-family: var(--font-carve); font-size: var(--t-2xl); font-weight: 700; line-height: 0.9; letter-spacing: 0.04em; color: var(--gold-bright); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45); }
+.gb-footer__wing-name { font-family: var(--font-carve); font-size: var(--t-md); font-weight: 600; letter-spacing: 0.05em; line-height: 1.2; }
 .gb-footer__grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr;
   gap: var(--s-6);
   padding-block: var(--s-7) var(--s-6);
 }
-.gb-footer .gb-mark { font-size: var(--t-2xl); }
+.gb-footer .gb-mark { font-size: var(--t-xl); }
 .gb-footer .gb-mark svg { width: 2.25rem; height: 2.25rem; }
 .gb-footer h2 {
-  font-family: var(--font-sign);
+  font-family: var(--font-carve);
   font-size: var(--t-base);
-  font-weight: 800;
-  color: var(--paper-lift);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
   margin-bottom: var(--s-3);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--gold-line);
 }
 .gb-footer ul { list-style: none; margin: 0; padding: 0; }
 .gb-footer li + li { margin-top: var(--s-2); }
 .gb-footer .gb-footer__wings li + li { margin-top: 0; }
-.gb-footer a { color: var(--paper-lift); text-decoration: none; }
-.gb-footer a:hover { text-decoration: underline; }
+.gb-footer .gb-footer__wings { padding: var(--s-5) max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter))) 0; }
+.gb-footer a { color: var(--wing-ink); text-decoration: none; }
+.gb-footer a:hover { text-decoration: underline; color: var(--gold-bright); }
 .gb-footer__note {
   margin-top: var(--s-4);
+  font-family: var(--font-wall);
+  font-style: italic;
   font-size: var(--t-base);
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--paper-lift) 78%, transparent);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--wing-ink) 80%, transparent);
   max-width: 34ch;
 }
 .gb-footer__base {
-  border-top: 1px solid color-mix(in srgb, var(--paper-lift) 16%, transparent);
+  border-top: 1px solid var(--gold-line);
   padding-block: var(--s-4);
   display: flex; flex-wrap: wrap; gap: var(--s-4); justify-content: space-between;
-  color: color-mix(in srgb, var(--paper-lift) 66%, transparent);
+  font-family: var(--font-sign);
+  color: color-mix(in srgb, var(--wing-ink) 70%, transparent);
 }
 @media (max-width: 720px) {
   .gb-footer__wings { grid-template-columns: 1fr; }
@@ -266,6 +303,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 /* ---------- Buttons ---------- */
+/* Walnut plaques with a brass edge; the wing button is a jewel set in gold */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -273,36 +311,39 @@ a:hover { text-decoration-thickness: 2px; }
   gap: var(--s-2);
   min-height: 3rem;
   padding: var(--s-2) var(--s-5);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--gold);
   border-radius: var(--r-sign);
-  background: var(--ink);
-  color: var(--paper-lift);
+  background: linear-gradient(180deg, var(--walnut-lift), var(--walnut-deep));
+  color: var(--wing-ink);
+  box-shadow: inset 0 0 0 2px var(--walnut-deep), inset 0 0 0 3px rgba(195, 160, 80, 0.35);
   font-family: var(--font-sign);
   font-size: var(--t-base);
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-decoration: none;
   line-height: 1.2;
   transition: transform calc(140ms * var(--motion)) var(--ease-out), background 140ms, color 140ms;
 }
-.btn:hover { background: var(--ink-soft); border-color: var(--ink-soft); }
+.btn:hover { background: linear-gradient(180deg, #4A3527, var(--walnut)); color: var(--gold-bright); }
 .btn:active { transform: translateY(1px); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-.btn--wing { background: var(--wing); border-color: var(--wing); color: var(--wing-ink); }
-.btn--wing:hover { background: var(--wing); border-color: var(--wing); filter: brightness(0.88); }
-.btn--ghost { background: transparent; color: var(--ink); }
-.btn--ghost:hover { background: var(--ink); border-color: var(--ink); color: var(--paper-lift); }
+.btn--wing { background: linear-gradient(180deg, color-mix(in srgb, var(--wing) 85%, white), var(--wing) 60%); border-color: var(--gold); color: var(--wing-ink); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--wing) 70%, black), inset 0 0 0 3px var(--gold-line); }
+.btn--wing:hover { background: var(--wing); color: var(--wing-ink); filter: brightness(1.1); }
+.btn--ghost { background: transparent; color: var(--ink); border-color: var(--gold-ink); box-shadow: inset 0 0 0 2px transparent, inset 0 0 0 3px rgba(110, 80, 22, 0.25); }
+.btn--ghost:hover { background: var(--walnut); border-color: var(--gold); color: var(--gold-bright); }
 .btn--small { min-height: 2.5rem; padding: var(--s-1) var(--s-4); font-size: var(--t-sm); }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
 
-/* ---------- Wayfinding sign: room number plate ---------- */
+/* ---------- Wayfinding sign: a bronze room plaque ---------- */
 .sign {
   display: inline-grid;
   grid-template-columns: auto 1fr;
   align-items: stretch;
-  background: var(--ink);
-  color: var(--paper-lift);
+  background: var(--grain);
+  color: var(--wing-ink);
+  border: 1px solid var(--gold);
   border-radius: var(--r-sign);
+  box-shadow: inset 0 0 0 3px var(--walnut-deep), inset 0 0 0 4px var(--gold-line);
   overflow: hidden;
   max-width: 100%;
 }
@@ -312,9 +353,11 @@ a:hover { text-decoration-thickness: 2px; }
   padding: var(--s-3) var(--s-4);
   background: var(--wing);
   color: var(--wing-ink);
-  font-weight: 900;
+  border-right: 1px solid var(--gold);
+  font-family: var(--font-carve);
+  font-weight: 700;
   font-size: var(--t-lg);
-  letter-spacing: -0.03em;
+  letter-spacing: 0.04em;
   font-variant-numeric: lining-nums;
   min-width: 4.5rem;
 }
@@ -322,33 +365,35 @@ a:hover { text-decoration-thickness: 2px; }
   display: grid;
   align-content: center;
   padding: var(--s-2) var(--s-5) var(--s-2) var(--s-4);
-  font-weight: 800;
-  letter-spacing: -0.015em;
+  font-family: var(--font-carve);
+  font-weight: 600;
+  letter-spacing: 0.04em;
   line-height: var(--leading-sign);
 }
-.sign__text small { font-weight: 400; letter-spacing: 0; color: color-mix(in srgb, var(--paper-lift) 72%, transparent); font-size: var(--t-sm); }
+.sign__text small { font-family: var(--font-wall); font-style: italic; font-weight: 400; letter-spacing: 0; color: color-mix(in srgb, var(--wing-ink) 78%, transparent); font-size: var(--t-sm); }
 
-/* A wing band: full-width color field with sign-like type */
+/* A wing band: full-width jewel field */
 .band {
-  background: var(--wing);
+  background: var(--stone-veins), var(--wing);
   color: var(--wing-ink);
 }
 
-/* ---------- Plinth: the panel every exhibit stands on ---------- */
+/* ---------- Plinth: a marble plinth with a gilt frame ---------- */
 .plinth {
   position: relative;
-  background: var(--paper-lift);
+  background: var(--veins), var(--paper-lift);
   border-radius: var(--r-paper) var(--r-paper) 0 0;
-  box-shadow: var(--shadow-plinth);
+  box-shadow: var(--frame-gilt), var(--shadow-plinth);
   padding: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
 }
 .plinth::after {
-  /* the plinth's front edge */
+  /* the plinth's front edge: darker stone with a walnut base line */
   content: "";
   position: absolute;
-  left: 0; right: 0; bottom: -10px;
-  height: 10px;
-  background: var(--paper-deep);
+  left: 0; right: 0; bottom: -12px;
+  height: 12px;
+  background: linear-gradient(var(--paper-deep), #B6A88F);
+  border-bottom: 2px solid var(--walnut);
   border-radius: 0 0 2px 2px;
 }
 .plinth__label {
@@ -357,17 +402,16 @@ a:hover { text-decoration-thickness: 2px; }
   gap: var(--s-4);
   padding-bottom: var(--s-4);
   margin-bottom: var(--s-5);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 3px double var(--gold-line);
 }
 
 /* ---------- Quiz: Predict and "before you leave" ---------- */
 .quiz { max-width: 46rem; }
 .quiz__q {
-  font-family: var(--font-sign);
+  font-family: var(--font-wall);
   font-size: var(--t-lg);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-weight: 700;
+  line-height: 1.3;
   margin-bottom: var(--s-5);
 }
 .quiz__options { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
@@ -379,76 +423,86 @@ a:hover { text-decoration-thickness: 2px; }
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
   text-align: left;
-  background: transparent;
-  border: 2px solid var(--rule);
+  border: 1px solid var(--gold-line);
   border-radius: var(--r-sign);
   background: var(--paper-lift);
+  box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px rgba(195, 160, 80, 0.25);
+  font-family: var(--font-wall);
   font-size: var(--t-base);
-  font-weight: 500;
-  line-height: 1.4;
+  font-weight: 400;
+  line-height: 1.45;
   transition: border-color 120ms, background 120ms;
 }
-.quiz__option:hover:not([disabled]) { border-color: var(--ink); }
+.quiz__option:hover:not([disabled]) { border-color: var(--gold-ink); }
 .quiz__option[disabled] { cursor: default; }
 .quiz__key {
   display: grid; place-items: center;
   width: 1.75rem; height: 1.75rem;
-  border: 2px solid currentColor;
+  border: 1px solid var(--gold-ink);
   border-radius: 50%;
+  font-family: var(--font-carve);
   font-size: var(--t-sm);
-  font-weight: 800;
+  font-weight: 700;
+  color: var(--gold-ink);
 }
-.quiz__option[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper-lift); }
-.quiz__option[data-result="right"] { border-color: var(--right); background: var(--right); color: var(--paper-lift); }
+.quiz__option[aria-pressed="true"] { border-color: var(--gold); background: var(--walnut); color: var(--wing-ink); box-shadow: inset 0 0 0 3px var(--walnut), inset 0 0 0 4px var(--gold-line); }
+.quiz__option[aria-pressed="true"] .quiz__key { color: var(--gold-bright); border-color: var(--gold); }
+.quiz__option[data-result="right"] { border-color: var(--gold); background: var(--right); color: var(--wing-ink); box-shadow: inset 0 0 0 3px var(--right), inset 0 0 0 4px var(--gold-line); }
+.quiz__option[data-result="right"] .quiz__key { color: var(--wing-ink); border-color: var(--wing-ink); }
 .quiz__option[data-result="wrong"] { border-color: var(--wrong); color: var(--wrong); background: transparent; }
 .quiz__feedback {
   margin-top: var(--s-4);
   padding: var(--s-4) var(--s-5);
-  border-left: 6px solid var(--wing);
+  border-left: 4px solid var(--wing);
   background: var(--paper-lift);
+  box-shadow: inset 0 0 0 1px var(--rule);
   font-family: var(--font-wall);
-  line-height: 1.55;
+  line-height: 1.6;
   max-width: var(--measure);
 }
 
-/* ---------- Ticket with punches ---------- */
+/* ---------- Admission ticket: engraved, with a perforated stub ---------- */
 .ticket {
   --notch: 12px;
   position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
-  background: var(--paper-lift);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 5px, rgba(110, 80, 22, 0.035) 5px 6px),
+    radial-gradient(ellipse at 30% 20%, #F6F1E6, var(--paper-lift) 70%);
   color: var(--ink);
   border-radius: var(--r-paper);
-  box-shadow: var(--shadow-lift);
+  box-shadow: inset 0 0 0 6px var(--paper-lift), inset 0 0 0 7px var(--gold-ink), inset 0 0 0 9px var(--paper-lift), inset 0 0 0 10px var(--gold-line), var(--shadow-lift);
   -webkit-mask: radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 0, transparent 98%, #000) top / 100% 51% no-repeat,
                 radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
           mask: radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 0, transparent 98%, #000) top / 100% 51% no-repeat,
                 radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
 }
-.ticket__main { padding: var(--s-5); }
+.ticket__main { padding: var(--s-5) var(--s-5) var(--s-5) var(--s-6); }
 .ticket__stub {
   width: 7.5rem;
   padding: var(--s-5) var(--s-4);
-  border-left: 2px dashed var(--rule-strong);
+  border-left: 2px dotted var(--gold-ink);
   display: grid; place-items: center; text-align: center;
 }
 .punches { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
 .punch {
   width: 1.75rem; height: 1.75rem;
   border-radius: 50%;
-  border: 1.5px dashed var(--rule-strong);
+  border: 1px solid var(--gold-ink);
+  box-shadow: inset 0 0 0 2px var(--paper-lift), inset 0 0 0 3px rgba(110, 80, 22, 0.3);
   display: grid; place-items: center;
-  font-size: 0.6875rem; font-weight: 700;
+  font-family: var(--font-sign);
+  font-size: 0.6875rem; font-weight: 600;
   color: var(--ink-faint);
 }
 .punch[data-done] {
-  border: 0;
-  background: var(--wing);
+  border: 1px solid var(--gold);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--wing) 75%, white), var(--wing) 60%);
   color: var(--wing-ink);
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.4);
 }
-.punch[data-gold] { background: var(--lamp); color: var(--ink); }
+.punch[data-gold] { background: radial-gradient(circle at 35% 30%, #EBD39A, var(--lamp) 60%, #9C7A2E); color: var(--walnut-deep); }
 .punch[data-new] { animation: punch-thud calc(520ms * var(--motion)) var(--ease-thud) both; }
 @keyframes punch-thud {
   0% { transform: scale(2.2); opacity: 0; }
@@ -456,7 +510,7 @@ a:hover { text-decoration-thickness: 2px; }
   100% { transform: scale(1); }
 }
 
-/* ---------- Collectible card with flip ---------- */
+/* ---------- Collectible plate with flip: gilt edges ---------- */
 .gcard {
   perspective: 900px;
   width: 100%;
@@ -475,17 +529,20 @@ a:hover { text-decoration-thickness: 2px; }
   backface-visibility: hidden;
   border-radius: var(--r-paper);
   overflow: hidden;
-  box-shadow: var(--shadow-lift);
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 3px var(--walnut-deep), inset 0 0 0 4px var(--gold-line), var(--shadow-lift);
   display: flex; flex-direction: column;
 }
 .gcard__face--back {
-  background: var(--wing);
+  background: var(--stone-veins), radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--wing) 80%, white), var(--wing) 55%, color-mix(in srgb, var(--wing) 65%, black));
   color: var(--wing-ink);
   display: grid; place-items: center;
+  font-family: var(--font-carve);
 }
 .gcard__face--front {
   transform: rotateY(180deg);
-  background: var(--paper-lift);
+  background: var(--veins), var(--paper-lift);
+  box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--gold-line), var(--shadow-lift);
   padding: var(--s-4);
   gap: var(--s-3);
 }
@@ -494,48 +551,52 @@ a:hover { text-decoration-thickness: 2px; }
   display: flex;
   align-items: flex-end;
   padding: 0.55rem 0.6rem;
-  border-radius: 3px;
+  border-radius: 1px;
   background-color: var(--wing);
   color: var(--wing-ink);
+  box-shadow: inset 0 0 0 1px var(--gold);
   min-height: 0;
   overflow: hidden;
 }
 /* Each wing gets its own pattern: a node grid (how it works), notebook ruling (learning), hatching (living with it) */
-.gcard__art[data-wing="1"] { background-image: radial-gradient(circle, rgba(255, 255, 255, 0.38) 1.5px, transparent 2px); background-size: 13px 13px; }
-.gcard__art[data-wing="2"] { background-image: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(255, 255, 255, 0.3) 12px 13px); }
-.gcard__art[data-wing="3"] { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(255, 255, 255, 0.24) 8px 9px); }
+.gcard__art[data-wing="1"] { background-image: radial-gradient(circle, rgba(221, 191, 116, 0.42) 1.5px, transparent 2px); background-size: 13px 13px; }
+.gcard__art[data-wing="2"] { background-image: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(221, 191, 116, 0.32) 12px 13px); }
+.gcard__art[data-wing="3"] { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(221, 191, 116, 0.28) 8px 9px); }
 .gcard__glyph {
-  font-weight: 900;
+  font-family: var(--font-carve);
+  font-weight: 700;
   font-size: clamp(1.5rem, 1rem + 1.6vw, 2.4rem);
-  letter-spacing: -0.045em;
+  letter-spacing: 0.02em;
   line-height: 0.85;
 }
-.gcard__title { font-family: var(--font-sign); font-size: var(--t-md); font-weight: 900; letter-spacing: -0.025em; line-height: 1.05; }
+.gcard__title { font-family: var(--font-carve); font-size: var(--t-md); font-weight: 600; letter-spacing: 0.03em; line-height: 1.15; }
 .gcard__text { font-size: var(--t-sm); color: var(--ink-soft); line-height: 1.45; }
-.gcard__id { font-size: var(--t-xs); font-weight: 800; color: var(--ink-faint); }
+.gcard__id { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--gold-ink); }
 
 /* ---------- Notices, forms, toasts ---------- */
 .notice {
   padding: var(--s-4) var(--s-5);
   border: 0;
-  border-left: 6px solid var(--ink);
+  border-left: 4px solid var(--walnut);
   border-radius: 0;
   background: var(--paper-lift);
+  box-shadow: inset 0 0 0 1px var(--rule);
   max-width: 46rem;
 }
-.notice--lamp { border-left-color: var(--lamp); background: var(--lamp-soft); }
+.notice--lamp { border-left-color: var(--lamp); background: color-mix(in srgb, var(--lamp) 14%, var(--paper-lift)); }
 .field { display: grid; gap: var(--s-2); }
-.field > span { font-weight: 700; font-size: var(--t-sm); }
+.field > span { font-family: var(--font-sign); font-weight: 600; font-size: var(--t-sm); }
 .input, .field input, .field select, .field textarea {
   width: 100%;
   min-height: 3rem;
   padding: var(--s-2) var(--s-3);
-  background: var(--paper-lift);
-  border: 2px solid var(--rule-strong);
+  background: #F7F3EA;
+  border: 1px solid var(--rule-strong);
+  border-bottom: 2px solid var(--gold-ink);
   border-radius: var(--r-sign);
 }
-.field textarea { min-height: 7rem; resize: vertical; font-family: var(--font-wall); line-height: 1.5; }
-.input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); outline: none; box-shadow: 0 0 0 3px var(--lamp-soft); }
+.field textarea { min-height: 7rem; resize: vertical; font-family: var(--font-wall); line-height: 1.55; }
+.input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--walnut); outline: none; box-shadow: 0 0 0 3px var(--lamp-soft); }
 
 .gb-toast {
   position: fixed;
@@ -544,10 +605,12 @@ a:hover { text-decoration-thickness: 2px; }
   transform: translateX(-50%);
   max-width: calc(100vw - 2rem);
   padding: var(--s-3) var(--s-5);
-  background: var(--ink);
-  color: var(--paper-lift);
+  background: var(--walnut);
+  color: var(--wing-ink);
+  border: 1px solid var(--gold);
   border-radius: var(--r-sign);
-  box-shadow: var(--shadow-lift);
+  box-shadow: inset 0 0 0 3px var(--walnut), inset 0 0 0 4px var(--gold-line), var(--shadow-lift);
+  font-family: var(--font-sign);
   font-weight: 500;
   animation: toast-in calc(260ms * var(--motion)) var(--ease-out) both;
 }
