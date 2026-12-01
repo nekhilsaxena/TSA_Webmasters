@@ -379,7 +379,9 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 }
 .casefile-open {
   flex: 1;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   width: 100%;
   padding: var(--s-4);
   background: none;
