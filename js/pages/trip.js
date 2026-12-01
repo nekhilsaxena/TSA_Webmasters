@@ -119,17 +119,18 @@ async function dashboard(trip, { demo = false } = {}) {
     h('h2', { class: 'subhead trip-h2' }, 'Class progress'),
     h('p', { class: 'small' }, 'Filled stops are finished rooms. A ringed stop means the student missed that room\'s last question.'),
     grid,
-    boardBox,
-    goalForm,
+    // Two balanced columns: the class board on the left, where students are stuck and the rules on the right.
     h('div', { class: 'trip-cols' },
-      h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Lost & Found'), h('p', { class: 'small' }, 'Rooms where students got stuck, most first.'), lost),
-      h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'House rules'),
-        trip.house_rules?.length ? h('ol', { class: 'trip-rules-list' }, trip.house_rules.map((r) => h('li', {}, r))) : h('p', { class: 'small' }, 'No house rules yet.'))),
+      h('div', { class: 'trip-col' }, boardBox, goalForm,
+        h('section', { class: 'trip-rules-box' }, h('h2', { class: 'subhead trip-h2' }, 'House rules'),
+          trip.house_rules?.length ? h('ol', { class: 'trip-rules-list' }, trip.house_rules.map((r) => h('li', {}, r))) : h('p', { class: 'small' }, 'No house rules yet.'))),
+      h('div', { class: 'trip-col' },
+        h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Lost & Found'), h('p', { class: 'small' }, 'Rooms where students got stuck, most first.'), lost))),
     demo ? null : uploads(trip),
     demo ? null : h('section', {}, h('h2', { class: 'subhead trip-h2' }, 'Student exhibits'), exhibitsBox),
     h('p', { style: { marginTop: '3rem' } }, demo ? h('a', { class: 'btn btn--ghost', href: 'trip.html' }, 'Run your own trip') : h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => start() }, 'All my trips'))));
 
-  refreshBoard = classBoard(boardBox, trip.id, { title: 'Class goal and leaderboard' });
+  refreshBoard = classBoard(boardBox, trip.id, { title: 'Class leaderboard' });
   await refresh();
   if (!demo) {
     stopWatch = await S.watchRoster(trip.id, () => refresh().catch(() => {}));
@@ -161,7 +162,7 @@ function lostAndFound(trip, people) {
   if (!rows.length) return h('p', { class: 'lede' }, 'Nobody is stuck right now.');
   return h('ul', { class: 'trip-lost__list' }, rows.map(([id, names]) => h('li', {},
     h('a', { class: 'sign', 'data-wing': roomInfo(id).wing, href: `room.html?id=${id}` }, h('span', { class: 'sign__num' }, id), h('span', { class: 'sign__text' }, roomInfo(id).title)),
-    h('span', {}, `${names.length} ${names.length === 1 ? 'student' : 'students'}: ${names.join(', ')}`))));
+    h('span', { class: 'trip-lost__who' }, `${names.length} ${names.length === 1 ? 'student' : 'students'}: ${names.join(', ')}`))));
 }
 
 function uploads(trip) {
