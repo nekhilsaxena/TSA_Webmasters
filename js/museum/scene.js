@@ -123,11 +123,11 @@ export function createScene(renderer) {
   scene.background = new THREE.Color('#EDEBE5');
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.7;
+  scene.environmentIntensity = 0.85;
   pmrem.dispose();
-  scene.add(new THREE.HemisphereLight('#FFFFFF', '#CFC9BC', 1.3));
-  const sun = new THREE.DirectionalLight('#FFF6E8', 1.4);
-  sun.position.set(6, 14, 8);
+  scene.add(new THREE.HemisphereLight('#FFFFFF', '#CBC4B6', 1.15));
+  const sun = new THREE.DirectionalLight('#FFF6E8', 1.1);
+  sun.position.set(1.5, 14, 2.5); // skylight: mostly overhead so both hall walls read the same
   scene.add(sun);
   return scene;
 }

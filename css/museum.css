@@ -176,7 +176,9 @@ body.museum {
   transition: opacity calc(400ms * var(--motion)) var(--ease-out);
 }
 .mu-hint.is-gone { opacity: 0; pointer-events: none; }
-body:not([data-started]) .mu-hint { opacity: 0; }
+body:not([data-started]) .mu-hint,
+body:not([data-started]) .mu-map,
+body:not([data-started]) .mu-list { visibility: hidden; }
 
 /* While a room panel is open, keep the view clear */
 body[data-open] .mu-map,

@@ -358,7 +358,7 @@ export function buildExhibits(scene, museum, halls) {
       const plinth = at(box(0.78, 1.0, 0.78, M.white()), 0, 0.5, 0);
       const base = at(box(0.8, 0.05, 0.8, M.ink()), 0, 0.025, 0);
       root.add(plinth, base, blobShadow(1.7, 1.7));
-      const obj = G(); obj.position.y = 1.0;
+      const obj = G(); obj.position.y = 1.0; obj.scale.setScalar(1.3);
       const inner = (BUILD[room.id] || BUILD['I.1'])();
       obj.add(inner);
       root.add(obj);
@@ -376,7 +376,7 @@ export function buildExhibits(scene, museum, halls) {
       list.push({
         id: room.id, title: room.title, wing: n, kind: 'room', root, obj, badge, hover: 0, phase: i * 1.3,
         anchor: hallToWorld(n, px, 1.75, z),
-        view: { pos: hallToWorld(n, px - side * 2.45, 1.62, z + 0.35), target: hallToWorld(n, px, 1.22, z) },
+        view: { pos: hallToWorld(n, px - side * 2.05, 1.52, z + 0.3), target: hallToWorld(n, px, 1.2, z) },
         back: { pos: hallToWorld(n, -side * 0.7, 1.62, z + 3.4), target: hallToWorld(n, px, 1.2, z) },
         meshes: [root, sign],
       });
