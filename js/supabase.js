@@ -8,9 +8,17 @@ const SUPABASE_KEY = 'sb_publishable_mpNpHuyot_52w6tTcg4itg_2U0FktUr'; // publis
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
 const TRIP_KEY = 'glassbox.trip';
 
+const TIMEOUT_MS = 10000;
+/** Reject if the backend doesn't answer in time, so pages show a notice instead of hanging. */
+function withTimeout(promise) {
+  let timer;
+  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS); });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+
 let clientPromise;
 export function client() {
-  clientPromise ??= import(LIB)
+  clientPromise ??= withTimeout(import(LIB))
     .then(({ createClient }) => createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true } }))
     .catch((err) => { clientPromise = null; throw offline(err); });
   return clientPromise;
@@ -27,8 +35,9 @@ function offline(err) {
 async function run(fn) {
   const sb = await client();
   let res;
-  try { res = await fn(sb); } catch (err) { throw offline(err); }
+  try { res = await withTimeout(fn(sb)); } catch (err) { throw offline(err); }
   if (res?.error) {
+    if (res.error.code === 'PGRST205') throw new Error("Field trips aren't set up on the server yet. The museum itself works; try again later.");
     const msg = res.error.message || 'Something went wrong.';
     throw new Error(/fetch|network/i.test(msg) ? offline(res.error).message : msg);
   }
