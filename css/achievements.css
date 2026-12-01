@@ -119,6 +119,11 @@ html[data-calm] .ach-toast--secret .ach-mini { animation: none; }
 .mu-levelup.is-in .mu-levelup__plate { transform: none; }
 .mu-levelup__kicker { font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; }
 .mu-levelup__name { font-family: var(--font-carve); font-size: var(--t-2xl); font-weight: 800; letter-spacing: 0.08em; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 -1px 0 rgba(0, 0, 0, 0.3); }
+/* Like the map and list, the bar waits behind the title card until the visitor enters */
+body.museum:not([data-started]) .mu-xp { visibility: hidden; }
+@media (max-width: 760px), (max-height: 500px) {
+  body.museum[data-open] .mu-xp { visibility: hidden; } /* the room sheet needs the whole screen */
+}
 /* Phones: top left under the compact bar, opposite the minimap, clear of the exhibit drawer at the bottom */
 @media (max-width: 760px), (max-height: 500px) {
   .mu-xp {
