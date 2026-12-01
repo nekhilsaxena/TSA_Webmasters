@@ -18,7 +18,8 @@
   "wallText": [
     "A chatbot writes one small piece at a time. These pieces are called <em>tokens</em>: a word, part of a word, or a punctuation mark.",
     "At every step, the model scores every token it knows and turns those scores into chances. Then it picks one, adds it to the sentence, and starts over.",
-    "A setting called <strong>temperature</strong> changes how it picks. Low temperature almost always takes the top choice, so replies are safe and repetitive. High temperature gives unlikely words a real chance, so replies get creative, and sometimes strange."
+    "A setting called <strong>temperature</strong> changes how it picks. Low temperature almost always takes the top choice, so replies are safe and repetitive. High temperature gives unlikely words a real chance, so replies get creative, and sometimes strange.",
+    "Want to build one? Upstairs in the Lab, <a href=\"room.html?id=L.3\">Ghostwriter (L.3)</a> lets you train your own next-word model on any text you like."
   ],
   "widget": {
     "type": "sliders",
