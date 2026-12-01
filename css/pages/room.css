@@ -56,7 +56,16 @@ body[data-page="room"] {
   padding-block: var(--s-5) var(--s-7);
 }
 .room-ticket { position: sticky; top: 5rem; grid-template-columns: 1fr 6.5rem; }
-.room-ticket .ticket__stub { width: 6.5rem; }
+.room-ticket .ticket__stub { width: 6.5rem; padding-inline: var(--s-2); }
+.room-ticket .ticket__main { padding: var(--s-4); }
+.room-ticket .punches { gap: 4px; }
+.room-ticket {
+  /* site.css cuts the notches for a 7.5rem stub; this stub is 6.5rem */
+  -webkit-mask: radial-gradient(circle var(--notch) at calc(100% - 6.5rem) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle var(--notch) at calc(100% - 6.5rem) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle var(--notch) at calc(100% - 6.5rem) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle var(--notch) at calc(100% - 6.5rem) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
 .room-ticket__count { font-family: var(--font-wall); font-size: var(--t-md); margin-top: var(--s-1); }
 .room-ticket__latch { font-weight: 700; font-size: var(--t-sm); }
 .room-ticket .punch[aria-current="step"] { outline: 2px solid var(--lamp); outline-offset: 2px; }

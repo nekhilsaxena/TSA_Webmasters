@@ -146,7 +146,15 @@
   width: min(100%, 44rem);
   margin-top: var(--s-7);
 }
-.bbox-photo { width: 100%; }
+.bbox-stage--photo { width: min(100%, 34rem); margin-top: var(--s-5); }
+.bbox-photo {
+  width: 100%;
+  /* The render's studio background is near white: multiply turns it into the paper,
+     keeps the shadows, and the radial mask fades the frame edges away */
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 54%, #000 62%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 54%, #000 62%, transparent 100%);
+}
 
 .bbox {
   --shade: color-mix(in srgb, var(--ink) 82%, var(--paper-lift));
@@ -314,7 +322,12 @@
 .lobby-wing .btn-row { margin-top: var(--s-5); }
 .lobby-wing__walk { background: var(--paper-lift); border-color: var(--paper-lift); color: var(--ink); }
 .lobby-wing__walk:hover { background: var(--paper); }
-.lobby-wing__object img { width: 100%; filter: drop-shadow(0 24px 24px rgba(27, 25, 22, 0.35)); }
+.lobby-wing__object img {
+  width: 100%;
+  /* The render carries its own shadow plane; fade its square edges into the wing color */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%);
+}
 
 /* On a wing band, the wing color is the floor, so punches and sign numbers switch to paper */
 .band .punch { border-color: rgba(241, 236, 227, 0.5); color: rgba(241, 236, 227, 0.78); }
@@ -349,6 +362,70 @@
   .lobby-wing { padding-block: var(--s-7); }
   .lobby-signs { grid-template-columns: 1fr; margin-top: var(--s-6); }
   .lobby-wing__object { max-width: 11rem; }
+}
+
+/* ---------- Hall of Failures: object labels on a wall, one row per year ---------- */
+.lobby-failures__head { display: grid; gap: var(--s-3); margin-bottom: var(--s-7); }
+.lobby-failures__intro { max-width: 52ch; color: var(--ink-soft); }
+
+.failure-year {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--s-5);
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--rule);
+}
+.failure-year__num {
+  align-self: start;
+  position: sticky;
+  top: 4.5rem;
+  font-family: var(--font-wall);
+  font-size: var(--t-xl);
+  line-height: 1;
+  color: var(--ink-soft);
+  font-variant-numeric: oldstyle-nums;
+}
+.failure-year__labels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A label is a small mounted plaque: title, what happened, the lesson, the credit line */
+.failure {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  background: var(--paper-lift);
+  border-radius: var(--r-sign);
+  box-shadow: 0 1px 0 var(--rule-strong);
+}
+.failure__title { font-family: var(--font-wall); font-size: var(--t-md); line-height: 1.25; }
+.failure__what { font-size: var(--t-sm); line-height: 1.55; color: var(--ink-soft); max-width: 48ch; }
+.failure__lesson {
+  font-family: var(--font-wall);
+  font-style: italic;
+  line-height: 1.45;
+  max-width: 40ch;
+}
+.failure__lesson::before {
+  content: "";
+  display: block;
+  width: 2rem;
+  margin-bottom: var(--s-3);
+  border-top: 2px solid var(--ink);
+}
+.failure__source { font-size: var(--t-xs); line-height: 1.45; color: var(--ink-faint); overflow-wrap: anywhere; }
+.failure__source a { color: var(--ink-soft); }
+
+@media (max-width: 640px) {
+  .failure-year { grid-template-columns: 1fr; gap: var(--s-3); }
+  .failure-year__num { position: static; }
+  .failure { padding: var(--s-4); }
 }
 
 /* ---------- Audio guide, field trips, judges ---------- */
