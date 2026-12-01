@@ -43,8 +43,8 @@ async function init() {
 
 function waiting(museum, left) {
   main.replaceChildren(h('section', { class: 'wrap section cert-wait' },
-    h('h1', { class: 'headline' }, 'Your certificate is waiting.'),
-    h('p', { class: 'lede' }, `It prints once every room is finished. ${left.length} of 18 ${left.length === 1 ? 'room is' : 'rooms are'} still ahead of you.`),
+    h('h1', { class: 'headline' }, 'Your certificate'),
+    h('p', { class: 'lede' }, `Finish all 18 rooms to print it. ${left.length} left.`),
     h('div', { class: 'cert-wait__wings' }, museum.wings.map((w) => {
       const rooms = w.rooms.filter((r) => left.includes(r.id));
       return h('section', { class: 'cert-wait__wing', 'data-wing': w.n },
@@ -111,7 +111,7 @@ function certificate() {
     h('div', { class: 'cert-tools' },
       h('div', {},
         h('h1', { class: 'headline' }, 'Your certificate'),
-        h('p', { class: 'cert-tools__note' }, 'Type your name, then print or save it as a PDF.')),
+        h('p', { class: 'cert-tools__note' }, 'Print it or save it as a PDF.')),
       h('div', { class: 'cert-tools__form' },
         h('label', { class: 'field' }, h('span', {}, 'Name on the certificate'), nameIn),
         h('button', { class: 'btn', type: 'button', onclick: () => window.print() }, 'Print certificate'))),

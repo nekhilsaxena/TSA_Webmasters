@@ -179,7 +179,7 @@ export default function mount(el, config, ctx) {
     }
     const left = need - n;
     status.textContent = left > 0 ? `${n} rated. Rate ${left} more to finish, and watch the list change each time.`
-      : bubble ? 'Compare the reel with Explore at 0% and at 70%.' : `${n} rated. Now press "Autoplay the top pick 8 times" to see what happens over time.`;
+      : bubble ? 'Compare the reel with Explore at 0% and at 70%.' : `${n} rated. Now try autoplay.`;
     if (!finished && n >= need && bubble) { finished = true; ctx.complete({ success: true }); }
   }
 
@@ -187,7 +187,7 @@ export default function mount(el, config, ctx) {
     if (explore && r.fresh > 0 && explore * r.fresh > (1 - explore) * r.match) return `Something new: you haven't loved anything tagged ${r.item.tags.filter((t) => ![...mine].some(([id, v]) => v === 5 && items.find((i) => i.id === id).tags.includes(t))).join(' or ')} yet.`;
     if (r.because) return `Because you liked "${r.because.it.title}". Students rated them alike: similarity ${r.because.s.toFixed(2)}.`;
     if (r.tag > 0) return 'Shares a topic with videos you liked.';
-    return 'Not much in common with your ratings. It is here to fill the list.';
+    return 'Little in common with your ratings. It fills the list.';
   }
 
   update(false);

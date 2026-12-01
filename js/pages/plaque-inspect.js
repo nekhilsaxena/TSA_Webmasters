@@ -66,7 +66,7 @@ function fillSide(st) {
     if (t <= st.tier) { A.fit(st.id, t); refreshFit(); }
     showTier(t);
   }));
-  $('ph-next').textContent = st.next ? `Next: ${st.next.name}. ${st.next.text}${st.next.progress ? ` (${st.next.progress} so far)` : ''}.` : 'Fully upgraded. This plaque is marble with a gold inlay.';
+  $('ph-next').textContent = st.next ? `Next: ${st.next.name}. ${st.next.text}${st.next.progress ? ` (${st.next.progress} so far)` : ''}.` : 'Fully upgraded.';
   refreshFit();
 }
 

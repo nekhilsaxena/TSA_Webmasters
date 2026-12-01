@@ -7,13 +7,13 @@
   "wallColor": "#D1C5A6",
   "hook": "Three puzzles stand between you and the first latch.",
   "wallText": [
-    "The fans hum. The door just locked behind you. Three panels glow on the server racks, and each one hides a digit.",
-    "Use what you learned in this wing: what counts as AI, how a neuron decides, and how to catch a chatbot making things up. Solve all three, then enter the digits in order."
+    "Each of the three glowing server panels hides one digit of the door code.",
+    "Solve them with what you learned in this wing, then enter the digits in order."
   ],
   "puzzles": [
     {
       "title": "The sorting rack",
-      "clue": "The first panel only opens for visitors who can tell AI from plain rules.",
+      "clue": "This panel opens for anyone who can tell AI from plain rules.",
       "digit": 3,
       "widget": {
         "type": "sorter",
@@ -72,12 +72,12 @@
     },
     {
       "title": "The alarm neuron",
-      "clue": "A tiny neuron controls the alarm. A night worker with a badge keeps setting it off. Retrain it.",
+      "clue": "A tiny neuron keeps sounding the alarm on a night worker who belongs here.",
       "digit": 7,
       "widget": {
         "type": "sliders",
         "config": {
-          "task": "The door is open, it's after midnight, and a badge was scanned. The worker belongs here, but the alarm is ringing. Turn the badge weight down until the neuron says \"All clear.\"",
+          "task": "Turn the badge weight down until the neuron says \"All clear.\"",
           "model": "neuron",
           "inputs": [
             {
@@ -150,12 +150,12 @@
     },
     {
       "title": "The help desk",
-      "clue": "The server chatbot knows the last digit, but it mixes truth with inventions. Prove you can tell them apart.",
+      "clue": "The server chatbot knows the last digit, but it mixes truth with inventions.",
       "digit": 1,
       "widget": {
         "type": "casefile",
         "config": {
-          "task": "Flag every answer from the server chatbot that's made up.",
+          "task": "Flag every made-up answer.",
           "flagLabel": "Made up",
           "items": [
             {
@@ -188,7 +188,7 @@
               "title": "Where is that rule written?",
               "body": "See Server Room Safety Code 9.4, International Bureau of Cooling, 2021.",
               "flag": true,
-              "why": "Made up for this exhibit. An official-sounding name and a section number are exactly what an invented source looks like."
+              "why": "Made up for this exhibit. Official-sounding names and section numbers are typical of invented sources."
             },
             {
               "id": "e",
@@ -208,7 +208,7 @@
   },
   "card": {
     "title": "First latch",
-    "back": "You told AI from plain rules, retrained a neuron and caught a chatbot making things up. That's wing I, opened."
+    "back": "You told AI from plain rules, retrained a neuron and caught a chatbot inventing facts."
   },
   "sources": [
     {

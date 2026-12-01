@@ -62,7 +62,7 @@ export default function mount(el, config, ctx) {
       h('span', { class: 'sliders-goal__mark', 'aria-hidden': 'true' }, checkSvg()),
       h('div', {},
         h('p', { class: 'sliders-goal__title' }, goal ? 'Goal reached.' : 'Nice exploring.'),
-        h('p', { class: 'sliders-goal__text' }, goal ? at + (config.goalText || 'Keep playing. Try both ends of the scale to see the extremes.') : 'Keep playing as long as you like.'))));
+        h('p', { class: 'sliders-goal__text' }, goal ? at + (config.goalText || 'Try both ends of the scale.') : 'Keep playing as long as you like.'))));
     root.dataset.reached = '';
     ctx.complete({ success: true });
   }
@@ -113,7 +113,7 @@ function softmax(config, api) {
   const lead = h('div', { class: 'sliders-sentence' },
     h('p', { class: 'sliders-sentence__text', 'aria-live': 'polite' },
       `${config.context || ''} `, word, h('span', { class: 'sliders-sentence__slot', 'aria-hidden': 'true' })),
-    h('p', { class: 'sliders-sentence__note small' }, 'The chatbot has written this much. What comes next?'));
+    h('p', { class: 'sliders-sentence__note small' }, 'The reply so far'));
 
   const rows = tokens.map((t) => {
     const fill = h('span', { class: 'sliders-bar__fill' });

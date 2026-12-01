@@ -23,7 +23,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     root.toggleAttribute('data-calm', on);
     try { localStorage.setItem(CALM_KEY, on ? '1' : '0'); } catch {}
     syncCalm();
-    toast(on ? 'Calm mode on. The camera jumps instead of gliding.' : 'Calm mode off.');
+    toast(on ? 'Calm mode on.' : 'Calm mode off.');
   });
 
   /* ---------- Minimap: the plan from layout.js, in world metres (x right, z down the page) ---------- */
@@ -142,7 +142,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
 
   /* ---------- Hint ---------- */
   const hint = document.querySelector('[data-hud="hint"]');
-  if (hint) hint.textContent = 'Walk with the arrow keys or WASD, or click the floor. Click an exhibit to step inside. [ ] for the guided tour.';
+  if (hint) hint.textContent = 'Click the floor or use the arrow keys to walk. Click an exhibit to open it.';
   const dismissHint = () => hint?.classList.add('is-gone');
 
   /* ---------- Walk pad: forward, back, turn left and right (styles: .mu-walk in museum.css) ---------- */

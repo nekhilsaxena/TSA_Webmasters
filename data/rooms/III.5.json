@@ -15,14 +15,14 @@
     "answer": 1
   },
   "wallText": [
-    "Every prompt runs on computers in a data center, and those computers need electricity and water for cooling. In 2025, Google estimated that a typical Gemini text prompt uses about <strong>0.24 watt-hours</strong> and <strong>0.26 milliliters of water</strong>. That's about five drops.",
-    "Images cost more. A 2023 study measured image models using about 2.9 watt-hours per picture on average, more than ten times a text prompt.",
-    "One prompt is tiny. Billions a day are not. Data centers used about 1.5% of the world's electricity in 2024, and AI is a fast-growing part of that. All of these numbers are estimates, and they change as models change."
+    "Every prompt runs on data center computers that use electricity and cooling water. Google's 2025 estimate for a typical Gemini text prompt: <strong>0.24 watt-hours</strong> and <strong>0.26 milliliters of water</strong>, about five drops.",
+    "A 2023 study found an AI image uses about 2.9 watt-hours, over ten times a text prompt.",
+    "Data centers used about 1.5% of the world's electricity in 2024, and AI's share is growing fast. All these numbers are estimates."
   ],
   "widget": {
     "type": "sliders",
     "config": {
-      "task": "Set a day of AI use. Find a mix of prompts and images that adds up to one full phone charge of energy.",
+      "task": "Find a day's mix of prompts and images that uses one full phone charge of energy.",
       "model": "sum",
       "knobs": [
         { "id": "prompts", "label": "Text prompts per day", "min": 0, "max": 100, "step": 1, "value": 10, "unit": "" },
@@ -46,11 +46,11 @@
       "Because the numbers are secret and made up"
     ],
     "answer": 1,
-    "why": "Bigger models and longer answers use more. Companies also decide what to include, like cooling and idle machines. That's why careful sources say \"about\" and show their method."
+    "why": "Bigger models and longer answers use more, and companies count different things, like cooling and idle machines."
   },
   "card": {
     "title": "Small times billions",
-    "back": "One text prompt uses about as much energy as a few seconds of TV. Images cost far more, and billions of prompts a day add up."
+    "back": "One text prompt uses about as much energy as a few seconds of TV, but images cost far more and billions a day add up."
   },
   "sources": [
     { "title": "Measuring the environmental impact of AI inference", "publisher": "Google Cloud Blog", "url": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference", "year": 2025 },
