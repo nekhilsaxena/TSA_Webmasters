@@ -1,4 +1,4 @@
-// Renderer, light, and the building: lobby, three wing halls, Black Box, info desk.
+// Renderer, light, and the building shell: marble floor, stone walls, arched doorways, Black Box, info desk.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -12,10 +12,10 @@ export const FONT = '"Libre Franklin", "Helvetica Neue", Arial, sans-serif';
 
 // Layout (meters). Lobby is a square; each hall runs outward from one lobby wall.
 export const LOBBY = 9;          // half size
-export const LOBBY_H = 6.2;
+export const LOBBY_H = 8.6;
 export const HALL_W = 4;         // half width
 export const HALL_LEN = 26;
-export const HALL_H = 4.6;
+export const HALL_H = 5.0;
 export const DOOR_W = 2.4;       // half width of the lobby doorways
 export const DOOR_H = 3.8;
 export const WINGS = {
@@ -45,8 +45,8 @@ export function mat(key, opts) {
   return matCache.get(key);
 }
 export const M = {
-  wall: () => mat('wall', { color: C.wall, roughness: 0.92 }),
-  white: () => mat('white', { color: C.white, roughness: 0.55 }),
+  wall: () => mat('wall', { color: '#E7DCC6', roughness: 0.85 }),
+  white: () => mat('white', { color: '#EFE8DB', roughness: 0.45 }), // ivory marble, not gallery white
   stone: () => mat('stone', { color: C.stone, roughness: 0.8 }),
   ink: () => mat('ink', { color: C.ink, roughness: 0.4 }),
   brass: () => mat('brass', { color: C.brass, metalness: 1, roughness: 0.32 }),
@@ -114,42 +114,102 @@ export function createRenderer(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
   return renderer;
 }
 
 export function createScene(renderer) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#EDEBE5');
+  scene.background = new THREE.Color('#E8DFCF');
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.85;
+  scene.environmentIntensity = 0.75;
   pmrem.dispose();
-  scene.add(new THREE.HemisphereLight('#FFFFFF', '#CBC4B6', 1.15));
-  const sun = new THREE.DirectionalLight('#FFF6E8', 1.1);
-  sun.position.set(1.5, 14, 2.5); // skylight: mostly overhead so both hall walls read the same
+  scene.add(new THREE.HemisphereLight('#FFF2DD', '#8C7A62', 1.2));
+  const sun = new THREE.DirectionalLight('#FFE8C4', 1.15);
+  sun.position.set(1.5, 14, 2.5); // light from the oculus and skylights: mostly overhead
   scene.add(sun);
   return scene;
 }
 
-/* ---------- The building ---------- */
-function floorTexture() {
-  const t = canvasTexture(512, 512, (g, w, h) => {
-    g.fillStyle = '#DAD6CC'; g.fillRect(0, 0, w, h);
-    // faint stone mottling
-    for (let i = 0; i < 900; i++) {
-      const v = 200 + Math.floor(Math.random() * 30);
-      g.fillStyle = `rgba(${v},${v - 4},${v - 12},0.18)`;
-      const r = 2 + Math.random() * 10;
-      g.beginPath(); g.arc(Math.random() * w, Math.random() * h, r, 0, Math.PI * 2); g.fill();
+/* ---------- Marble and stone ---------- */
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+/** Draw marble veining into a rect: cloudy ground plus a few wandering veins. */
+export function drawMarble(g, x, y, w, h, { base = '#EDE4D3', vein = '90,78,64', seed = 1, veins = 5, cloud = 'rgba(160,140,112,0.07)' } = {}) {
+  const r = rand(seed);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.fillStyle = base; g.fillRect(x, y, w, h);
+  for (let i = 0; i < 60; i++) {
+    const cx = x + r() * w, cy = y + r() * h, rad = (0.08 + r() * 0.25) * Math.max(w, h);
+    const grd = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    grd.addColorStop(0, cloud); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grd; g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+  }
+  for (let v = 0; v < veins; v++) {
+    let px = x + r() * w, py = y + r() * h, a = r() * Math.PI * 2;
+    const width = 0.6 + r() * (v === 0 ? 3 : 1.4);
+    g.strokeStyle = `rgba(${vein},${0.22 + r() * 0.3})`; g.lineWidth = width;
+    g.beginPath(); g.moveTo(px, py);
+    for (let s = 0; s < 70; s++) {
+      a += (r() - 0.5) * 0.7; px += Math.cos(a) * 9; py += Math.sin(a) * 9;
+      g.lineTo(px, py);
+      if (r() < 0.04) { g.stroke(); g.lineWidth = Math.max(0.4, width * (0.4 + r() * 0.8)); g.beginPath(); g.moveTo(px, py); }
     }
-    g.strokeStyle = 'rgba(120,112,98,0.35)'; g.lineWidth = 3;
-    g.strokeRect(1.5, 1.5, w - 3, h - 3);
+    g.stroke();
+  }
+  g.restore();
+}
+function floorTexture() {
+  // Four cream slabs per tile, dark green cabochons where the corners meet
+  const t = canvasTexture(1024, 1024, (g, w) => {
+    const s = w / 2;
+    for (let i = 0; i < 4; i++) drawMarble(g, (i % 2) * s, Math.floor(i / 2) * s, s, s, { seed: 11 + i * 7, veins: 6 });
+    g.strokeStyle = 'rgba(110,96,78,0.55)'; g.lineWidth = 2;
+    for (const p of [1, s, w - 1]) { g.beginPath(); g.moveTo(p, 0); g.lineTo(p, w); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(w, p); g.stroke(); }
+    const cab = (cx, cy) => {
+      g.save(); g.translate(cx, cy); g.rotate(Math.PI / 4);
+      const k = 52;
+      g.fillStyle = '#C9A23A'; g.fillRect(-k - 5, -k - 5, (k + 5) * 2, (k + 5) * 2);
+      g.beginPath(); g.rect(-k, -k, k * 2, k * 2); g.clip();
+      drawMarble(g, -k, -k, k * 2, k * 2, { base: '#1E3B30', vein: '200,214,200', seed: cx + cy, veins: 3, cloud: 'rgba(80,120,100,0.15)' });
+      g.restore();
+    };
+    for (const cx of [0, s, w]) for (const cy of [0, s, w]) cab(cx, cy);
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
   return t;
 }
+let ashlar;
+function ashlarTexture() {
+  // 2 m square of warm limestone: 0.5 m courses, 1 m blocks, offset each course
+  ashlar ??= canvasTexture(512, 512, (g, w) => {
+    const r = rand(5);
+    g.fillStyle = '#E7DCC6'; g.fillRect(0, 0, w, w);
+    const ch = w / 4;
+    for (let row = 0; row < 4; row++) for (let col = -1; col < 2; col++) {
+      const x = col * (w / 2) + (row % 2) * (w / 4), y = row * ch;
+      const v = Math.floor(r() * 14) - 7;
+      g.fillStyle = `rgb(${231 + v},${220 + v},${198 + v})`; g.fillRect(x + 1, y + 1, w / 2 - 2, ch - 2);
+    }
+    for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(150,130,100,${r() * 0.06})`; g.fillRect(r() * w, r() * w, 1 + r() * 4, 1 + r() * 4); }
+    g.fillStyle = 'rgba(120,104,82,0.4)';
+    for (let row = 0; row <= 4; row++) g.fillRect(0, row * ch - 1, w, 2);
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) g.fillRect(col * (w / 2) + (row % 2) * (w / 4) - 1, row * ch, 2, ch);
+  });
+  ashlar.wrapS = ashlar.wrapT = THREE.RepeatWrapping;
+  return ashlar;
+}
+/** Rescale a box's UVs so a texture repeats every `tile` meters on every face. */
+export function meterUV(geo, w, h, d, tile = 2) {
+  const uv = geo.attributes.uv;
+  const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let i = 0; i < uv.count; i++) { const f = dims[Math.floor(i / 4)]; uv.setXY(i, (uv.getX(i) * f[0]) / tile, (uv.getY(i) * f[1]) / tile); }
+  return geo;
+}
+export function stoneM() { return mat('stoneWall', { color: '#FFFFFF', map: ashlarTexture(), roughness: 0.82 }); }
 
+/* ---------- The building ---------- */
 function blobTexture() {
   return canvasTexture(128, 128, (g, w) => {
     const grd = g.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2);
@@ -169,33 +229,42 @@ export function blobShadow(w, d) {
   return m;
 }
 
-/** Wall segment as a thin box from (x0..x1) along an axis. */
-function wallBox(w, h, d, m) { return box(w, h, d, m); }
+/** Wall segment: a box in warm ashlar stone. */
+function wallBox(w, h, d) { return new THREE.Mesh(meterUV(new THREE.BoxGeometry(w, h, d), w, h, d), stoneM()); }
+/** Wall over a doorway with a round arch cut out of it, springing at DOOR_H. */
+function archLintel(H, T) {
+  const s = new THREE.Shape();
+  s.moveTo(-DOOR_W, DOOR_H); s.lineTo(-DOOR_W, H); s.lineTo(DOOR_W, H); s.lineTo(DOOR_W, DOOR_H);
+  s.absarc(0, DOOR_H, DOOR_W, 0, Math.PI, false);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: T, bevelEnabled: false, curveSegments: 24 });
+  geo.translate(0, 0, -T / 2);
+  const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, uv.getY(i) / 2);
+  return new THREE.Mesh(geo, stoneM());
+}
 
 export function buildBuilding(scene) {
   const building = new THREE.Group();
   const pick = []; // meshes that block or receive clicks
-  const wallM = M.wall();
   const T = 0.24;
 
-  // Floor: one stone plane under everything
+  // Floor: one polished marble plane under everything
   const ft = floorTexture();
-  ft.repeat.set(40, 40);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.3, metalness: 0, envMapIntensity: 1.3 }));
+  ft.repeat.set(30, 30);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.16, metalness: 0, envMapIntensity: 1.15 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, -12);
   floor.userData.action = { type: 'floor' };
   building.add(floor); pick.push(floor);
 
-  // Lobby walls with doorways on three sides
+  // Lobby walls with arched doorways on three sides
   const L = LOBBY, H = LOBBY_H;
   const sideLen = L - DOOR_W;
   const addDoorWall = (cx, cz, ry) => {
     const g = new THREE.Group();
     g.position.set(cx, 0, cz); g.rotation.y = ry;
-    const a = at(wallBox(sideLen, H, T, wallM), -(DOOR_W + sideLen / 2), H / 2, 0);
-    const b = at(wallBox(sideLen, H, T, wallM), DOOR_W + sideLen / 2, H / 2, 0);
-    const lintel = at(wallBox(DOOR_W * 2, H - DOOR_H, T, wallM), 0, DOOR_H + (H - DOOR_H) / 2, 0);
+    const a = at(wallBox(sideLen, H, T), -(DOOR_W + sideLen / 2), H / 2, 0);
+    const b = at(wallBox(sideLen, H, T), DOOR_W + sideLen / 2, H / 2, 0);
+    const lintel = archLintel(H, T);
     g.add(a, b, lintel); pick.push(a, b, lintel);
     building.add(g);
     return g;
@@ -203,33 +272,15 @@ export function buildBuilding(scene) {
   addDoorWall(0, -L, 0);              // Wing II, straight ahead
   addDoorWall(-L, 0, Math.PI / 2);    // Wing I, left
   addDoorWall(L, 0, -Math.PI / 2);    // Wing III, right
-  // Entrance wall behind the visitor: glass doors full of daylight
-  const south = new THREE.Group();
-  south.position.set(0, 0, L);
-  const sa = at(wallBox(sideLen, H, T, wallM), -(DOOR_W + sideLen / 2), H / 2, 0);
-  const sb = at(wallBox(sideLen, H, T, wallM), DOOR_W + sideLen / 2, H / 2, 0);
-  const sl = at(wallBox(DOOR_W * 2, H - DOOR_H, T, wallM), 0, DOOR_H + (H - DOOR_H) / 2, 0);
-  const daylight = at(new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W * 2, DOOR_H), new THREE.MeshBasicMaterial({ color: '#FBFAF6' })), 0, DOOR_H / 2, 0.05);
-  daylight.rotation.y = Math.PI;
-  const mull = at(box(0.06, DOOR_H, 0.08, M.ink()), 0, DOOR_H / 2, 0);
-  south.add(sa, sb, sl, daylight, mull); pick.push(sa, sb, sl, daylight);
-  building.add(south);
-
-  // Lobby ceiling with a skylight
-  const ceil = at(box(L * 2, 0.2, L * 2, M.white()), 0, H + 0.1, 0);
-  building.add(ceil);
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: '#FFFFFF' }));
-  sky.rotation.x = Math.PI / 2; sky.position.set(0, H - 0.01, 0);
-  building.add(sky);
-  for (let i = -2; i <= 2; i++) {
-    building.add(at(box(9, 0.12, 0.08, M.ink()), 0, H - 0.07, i * 2.25));
-    building.add(at(box(0.08, 0.12, 9, M.ink()), i * 2.25, H - 0.07, 0));
-  }
-  // Skirting: a black reveal line along the lobby walls
-  const skirtM = M.ink();
-  for (const [x, z, w, d] of [[0, -L + 0.13, L * 2, 0.02], [0, L - 0.13, L * 2, 0.02], [-L + 0.13, 0, 0.02, L * 2], [L - 0.13, 0, 0.02, L * 2]]) {
-    building.add(at(box(w, 0.08, d, skirtM), x, 0.04, z));
-  }
+  // Entrance wall behind the visitor: an arched door full of daylight
+  const south = addDoorWall(0, L, Math.PI);
+  const dayShape = new THREE.Shape();
+  dayShape.moveTo(-DOOR_W, 0); dayShape.lineTo(DOOR_W, 0); dayShape.lineTo(DOOR_W, DOOR_H);
+  dayShape.absarc(0, DOOR_H, DOOR_W, 0, Math.PI, false); dayShape.lineTo(-DOOR_W, 0);
+  const daylight = new THREE.Mesh(new THREE.ShapeGeometry(dayShape, 24), new THREE.MeshBasicMaterial({ color: '#FFF8EA' }));
+  daylight.position.z = -0.05;
+  south.add(daylight); pick.push(daylight);
+  // The lobby ceiling, dome and columns are in decor.js
 
   // Wing halls
   const halls = {};
@@ -242,40 +293,13 @@ export function buildBuilding(scene) {
 function buildHall(n, building, pick) {
   const g = new THREE.Group();
   g.position.copy(WINGS[n].pos); g.rotation.y = WINGS[n].ry;
-  const wallM = M.wall();
   const len = HALL_LEN, hw = HALL_W, H = HALL_H, T = 0.24;
-  const left = at(box(T, H, len, wallM), -hw - T / 2, H / 2, -len / 2 - 0.12);
-  const right = at(box(T, H, len, wallM), hw + T / 2, H / 2, -len / 2 - 0.12);
-  const end = at(box(hw * 2 + T * 2, H, T, M.wing(n)), 0, H / 2, -len - T / 2);
-  const ceil = at(box(hw * 2 + 0.5, 0.2, len, M.white()), 0, H + 0.1, -len / 2);
-  // Gap between the lobby doorway (narrow) and hall width: return walls on the hall side
-  g.add(left, right, end, ceil);
+  const left = at(wallBox(T, H, len), -hw - T / 2, H / 2, -len / 2 - 0.12);
+  const right = at(wallBox(T, H, len), hw + T / 2, H / 2, -len / 2 - 0.12);
+  const end = at(wallBox(hw * 2 + T * 2, H, T), 0, H / 2, -len - T / 2);
+  // The vaulted ceiling, panelling and lamps are in decor.js
+  g.add(left, right, end);
   pick.push(left, right, end);
-  // Long light strip down the middle of the ceiling
-  const strip = new THREE.Mesh(new THREE.PlaneGeometry(1.1, len - 2), new THREE.MeshBasicMaterial({ color: '#FFFFFF' }));
-  strip.rotation.x = Math.PI / 2; strip.position.set(0, H - 0.01, -len / 2 - 0.5);
-  g.add(strip);
-  // Wing color band along both walls at shoulder height, like wayfinding
-  for (const s of [-1, 1]) {
-    g.add(at(box(0.02, 0.1, len - 0.4, M.wing(n)), s * (hw - 0.01), 3.35, -len / 2));
-    g.add(at(box(0.02, 0.08, len, M.ink()), s * (hw - 0.01), 0.04, -len / 2));
-  }
-  // Doorway banner on the lobby side
-  const bannerTex = canvasTexture(1024, 360, (c, w, h) => {
-    c.fillStyle = C.wing[n]; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#FFFFFF'; c.textBaseline = 'middle';
-    c.font = `900 210px ${FONT}`;
-    c.fillText(NUMERAL[n], 56, h / 2 + 10);
-    const nx = 56 + c.measureText(NUMERAL[n]).width + 44;
-    c.font = `600 44px ${FONT}`;
-    c.fillText(`Wing ${NUMERAL[n]}`, nx, h / 2 - 50);
-    c.font = `800 76px ${FONT}`;
-    c.fillText(['', 'How It Works', 'Learning With It', 'Living With It'][n], nx, h / 2 + 30);
-  });
-  const banner = signMesh(bannerTex, 4.6, 1.62);
-  banner.position.set(0, DOOR_H + 1.15, 0.16);
-  banner.rotation.y = 0; // faces +z local = into the lobby
-  g.add(banner);
   // Doorway click target (invisible plane in the opening)
   const door = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W * 2, DOOR_H), new THREE.MeshBasicMaterial({ visible: false }));
   door.position.set(0, DOOR_H / 2, 0.02);
