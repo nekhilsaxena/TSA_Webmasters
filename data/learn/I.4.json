@@ -1,0 +1,340 @@
+{
+  "id": "I.4",
+  "article": {
+    "title": "How a chatbot picks its next word",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "One piece at a time",
+        "body": [
+          "A chatbot doesn't plan its whole answer and then type it out. It writes one token, reads everything so far, and writes the next one.",
+          "A token is a short piece of text: a word, part of a longer word, or a punctuation mark. A full reply is hundreds of these small picks in a row. That is why replies appear word by word on screen: you are watching the picks happen."
+        ],
+        "figure": {
+          "type": "flow",
+          "label": "The loop behind every reply",
+          "nodes": [
+            "The words so far",
+            "Score every token",
+            "Pick one",
+            "Add it, then repeat"
+          ]
+        }
+      },
+      {
+        "heading": "Scores become chances",
+        "body": [
+          "At each step, the model gives a score to every token it knows. Then it turns those scores into chances that add up to 100%.",
+          "Here are the top chances after <em>The museum was quiet until the</em>. Sensible words get big chances. Odd ones, like <em>pancake</em>, get tiny chances, but never zero.",
+          "Then the chatbot rolls a weighted die. <em>Alarm</em> comes up about four times in ten, but any word on the list can win."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "Chances for the next word",
+          "bars": [
+            {
+              "label": "alarm",
+              "value": 0.42
+            },
+            {
+              "label": "doors",
+              "value": 0.26
+            },
+            {
+              "label": "lights",
+              "value": 0.17
+            },
+            {
+              "label": "guard",
+              "value": 0.11
+            },
+            {
+              "label": "dinosaur",
+              "value": 0.03
+            },
+            {
+              "label": "pancake",
+              "value": 0.01
+            }
+          ]
+        }
+      },
+      {
+        "heading": "Temperature sets how bold each pick is",
+        "body": [
+          "Before it picks, the chatbot can stretch or squeeze those chances with a setting called temperature.",
+          "Turn it down and the top choice wins almost every time. Turn it up and the chances even out, so surprising words get picked more often.",
+          "In the next step, you can slide the temperature yourself and watch these chances change shape."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Low temperature",
+            "points": [
+              "Almost always takes the top word",
+              "Good for facts and step-by-step help",
+              "Can sound flat and repetitive"
+            ]
+          },
+          "right": {
+            "title": "High temperature",
+            "points": [
+              "Gives unlikely words a real chance",
+              "Good for brainstorming and stories",
+              "Can drift off topic or get strange"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Same question, different answers",
+        "body": [
+          "Because each pick involves chance, asking the same thing twice can give two different replies. Neither was looked up. Both were written one likely word at a time. Many chatbots have a button to regenerate a reply for exactly this reason.",
+          "That is also why a smooth, confident sentence can still be wrong. Sounding likely is not the same as being checked."
+        ],
+        "figure": {
+          "type": "example",
+          "label": "One prompt, one roll of the dice",
+          "prompt": "Finish this sentence: The museum was quiet until the",
+          "response": "The museum was quiet until the alarm went off at midnight.",
+          "note": "Ask again and you might get <em>doors</em> or <em>lights</em>. Every so often, even a dinosaur."
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "token",
+        "def": "A small piece of text a chatbot reads and writes: a word, part of a word, or a punctuation mark."
+      },
+      {
+        "term": "model",
+        "def": "The program inside a chatbot that learned patterns from huge amounts of text."
+      },
+      {
+        "term": "temperature",
+        "def": "A setting that controls how adventurous a chatbot is when it picks each next token."
+      },
+      {
+        "term": "parameter",
+        "def": "One of the billions of numbers inside a model that training adjusts. Together they hold what it learned."
+      },
+      {
+        "term": "softmax",
+        "def": "The formula that turns a list of scores into chances that add up to 100%."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Where the scores come from",
+        "body": [
+          "The scores come from the model's parameters: billions of numbers set during training. Training showed the model enormous amounts of text and nudged those numbers, over and over, so the real next token got a higher score each time. Training takes months on thousands of chips, but writing a reply only uses the finished numbers, which is why a chatbot can answer in seconds.",
+          "Nobody writes the rules by hand. What tends to follow <em>quiet until the</em> is spread across all of those numbers at once."
+        ]
+      },
+      {
+        "heading": "The math behind temperature",
+        "body": [
+          "The step that turns scores into chances is a formula called softmax. Before it runs, every score is divided by the temperature. At a temperature of exactly zero, many apps skip the die and always take the top token.",
+          "Dividing by a small number pushes the scores apart, so the top token wins by more. Dividing by a big number pulls them together, so the chances even out. Many apps also drop the long tail of very unlikely tokens before picking, which keeps creative replies from going completely off track."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Temperature changes how a chatbot picks, not what it knows."
+        }
+      }
+    ]
+  },
+  "video": {
+    "youtube": "LPZh9BOjkQs",
+    "title": "Large Language Models explained briefly",
+    "channel": "3Blue1Brown",
+    "start": 0,
+    "end": 0,
+    "minutes": 8,
+    "watchFor": [
+      "Every possible next word gets a probability, not just one answer.",
+      "Why the chatbot sometimes picks a less likely word on purpose.",
+      "Parameters: the billions of numbers that training adjusts."
+    ],
+    "summary": "Grant Sanderson explains that a large language model is a function that predicts the next word, giving every possible word a probability. A chatbot is built by predicting one word after another, and picking a less likely word now and then makes its writing sound more natural. The predictions come from hundreds of billions of parameters, tuned during training on huge amounts of text and then refined with feedback from people. He ends with transformers and attention, which let each word's meaning be shaped by the words around it."
+  },
+  "comic": {
+    "title": "Captain Pancake Thunderlamp",
+    "panels": [
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "caption": "The robotics club needs a name for its new robot.",
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Best name wins. Entries are due Friday."
+          },
+          {
+            "who": "maya",
+            "text": "I'll ask the chatbot to brainstorm."
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "confused",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "caption": "That night.",
+        "say": [
+          {
+            "who": "maya",
+            "text": "Give me ten names for a robot."
+          },
+          {
+            "who": "bot",
+            "text": "Robo. Robby. Robo One. Robby Two. Robo Three. Robo Four."
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "worried",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "It keeps giving me the same boring names."
+          },
+          {
+            "who": "leo",
+            "text": "Your temperature is set really low. It always takes the safest word."
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "caption": "Leo turns the temperature way up.",
+        "say": [
+          {
+            "who": "bot",
+            "text": "Sir Bolts-a-Lot! Gearwhisker! Captain Pancake Thunderlamp!"
+          },
+          {
+            "who": "maya",
+            "text": "Pancake? Okay, that one is amazing."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "So why not leave it high all the time?"
+          },
+          {
+            "who": "leo",
+            "text": "Wild picks are great for ideas. For facts, you want the likely word."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "caption": "Friday.",
+        "say": [
+          {
+            "who": "teacher",
+            "text": "And the winner is Captain Pancake Thunderlamp!"
+          },
+          {
+            "who": "maya",
+            "text": "Thanks to one little setting."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "The Curious Case of Neural Text Degeneration",
+      "publisher": "Holtzman et al., ICLR",
+      "url": "https://arxiv.org/abs/1904.09751",
+      "year": 2020
+    },
+    {
+      "title": "Distilling the Knowledge in a Neural Network",
+      "publisher": "Hinton, Vinyals and Dean, arXiv",
+      "url": "https://arxiv.org/abs/1503.02531",
+      "year": 2015
+    },
+    {
+      "title": "The Illustrated GPT-2",
+      "publisher": "Jay Alammar",
+      "url": "https://jalammar.github.io/illustrated-gpt2/",
+      "year": 2019
+    }
+  ]
+}
