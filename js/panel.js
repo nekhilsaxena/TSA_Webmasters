@@ -6,7 +6,7 @@
 import { h, getJSON, isCalm, toast } from './shell.js';
 import * as P from './progress.js';
 
-const LEARN_V = '20261201'; // cache key for js/learn/ (see the Learn step below)
+const LEARN_V = '20261201-2'; // cache key for js/learn/ (see the Learn step below)
 
 let panel = null;       // the panel element (one per page)
 let mode = 'overlay';
@@ -259,8 +259,7 @@ function roomSteps(room, wing, next, lesson) {
   const learn = lesson && (lesson.article || lesson.video || lesson.comic) ? {
     label: 'Learn', cta: 'Learn the idea',
     el: h('section', { class: 'gbp-learn' },
-      h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, 'Learn the idea'),
-      h('p', { class: 'gbp-prompt' }, 'Read it, watch it or see the comic.')),
+      h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, 'Learn the idea')),
     mount(api) { this.api = api; },
     onShow() {
       this.api.done(learn);
@@ -333,7 +332,7 @@ function roomSteps(room, wing, next, lesson) {
       rewardView(this.el, room, wing, next, {
         xp: res.xp,
         head: res.firstTime ? `Room ${room.id} punched` : `You've finished ${room.id} before`,
-        sub: res.firstTime ? `You earned the ${room.card?.title || room.title} card.` : 'Your card is already in your passport.',
+        sub: res.firstTime ? 'A new card for your passport.' : 'This card is already in your passport.',
       });
     },
   };
@@ -501,7 +500,6 @@ async function mountWidget(el, widget, wingN, onDone) {
 }
 
 function rewardView(el, room, wing, next, { xp, head, sub }) {
-  const rank = P.rank();
   const xpEl = h('p', { class: 'gbp-xp', 'aria-label': xp ? `Plus ${xp} XP` : 'No new XP' }, xp ? `+${xp}` : '+0', h('span', {}, 'XP'));
   const card = h('div', { class: 'gbp-card' },
     h('div', { class: 'gbp-card__inner' },
@@ -533,8 +531,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
       xpEl,
       h('div', {},
         h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, head),
-        h('p', { class: 'gbp-prompt' }, sub),
-        h('p', { class: 'gbp-rank' }, `${rank.name}, ${rank.xp} XP`))),
+        h('p', { class: 'gbp-prompt' }, sub))),
     h('div', { class: 'gbp-reward__row' }, card, ticket,
       h('div', { class: 'gbp-reward__actions' }, nextBtn,
         h('a', { class: 'gbp-btn gbp-btn--ghost', href: 'passport.html' }, 'Open my passport'))),

@@ -30,7 +30,7 @@ export function renderArticle(el, art, { uid }) {
   const head = h('header', { class: 'lx-art__head' },
     h('div', {},
       h('h3', { class: 'lx-art__title' }, art.title),
-      art.minutes ? h('p', { class: 'lx-art__meta' }, `${art.minutes} minute read`) : null),
+      null),
     read);
 
   const sections = (art.sections || []).map((s) => section(s, termCtx, 'h4'));

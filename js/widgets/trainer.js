@@ -18,7 +18,7 @@ export function loader(onReady) {
   const text = h('p', { class: 'trainer-load__text', role: 'status' }, 'Getting the model ready');
   const el = h('div', { class: 'trainer-load' }, text, bar);
   const go = () => L.loadML((t, p) => { text.textContent = `${t}…`; bar.value = Math.round(p * 100); })
-    .then((ml) => { text.textContent = 'Model ready. It runs on this device.'; bar.value = 100; el.dataset.ready = ''; onReady(ml); })
+    .then((ml) => { text.textContent = 'Model ready.'; bar.value = 100; el.dataset.ready = ''; onReady(ml); })
     .catch((err) => {
       console.warn(err);
       text.textContent = "The model couldn't load. Check the internet connection, then try again.";
