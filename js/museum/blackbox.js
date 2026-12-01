@@ -113,7 +113,7 @@ function placardTexture() {
     [1, 2, 3].forEach((n, i) => { g.fillStyle = C.wing[n]; g.fillRect(56 + i * 58, 56, 48, 12); });
     g.fillStyle = C.ink; g.textBaseline = 'alphabetic';
     g.font = `800 84px ${FONT}`; g.fillText('The Black Box', 56, 168);
-    g.font = `italic 400 38px ${FONT}`; g.fillStyle = '#3D3D3A'; g.fillText('Artificial intelligence, present day', 56, 224);
+    g.font = `400 38px ${FONT}`; g.fillStyle = '#3D3D3A'; g.fillText('Artificial intelligence, present day', 56, 224);
     g.font = `400 36px ${FONT}`; g.fillStyle = C.ink;
     wrapText(g, 'Lacquer, brass and enamel. Sealed with three latches, one for each wing. Learn enough in a wing to open its latch.', w - 112)
       .slice(0, 4).forEach((l, i) => g.fillText(l, 56, 300 + i * 48));
