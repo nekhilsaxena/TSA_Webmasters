@@ -201,6 +201,7 @@ body.hall:not([data-mode="room"]) .ph-grid { grid-template-columns: repeat(auto-
   .hall-tools { gap: var(--s-1) var(--s-2); }
 }
 @media (max-width: 760px) {
+  .hall-bar { -webkit-backdrop-filter: none; backdrop-filter: none; } /* no per-frame blur over the 3D rotunda on phones */
   .hall-list { padding-top: calc(7.5rem + env(safe-area-inset-top)); padding-bottom: calc(var(--s-7) + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 760px) {
