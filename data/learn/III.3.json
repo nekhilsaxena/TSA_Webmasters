@@ -1,0 +1,266 @@
+{
+  "id": "III.3",
+  "article": {
+    "title": "The trail every chat leaves",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Where your message goes",
+        "body": [
+          "A chat feels private, like talking to yourself. It isn't. Your message travels to the company's computers, where it is usually saved with your account.",
+          "Companies keep chats to spot abuse, fix bugs and improve their models. Deleting a chat from your sidebar doesn't always erase every copy right away.",
+          "That saved trail is your data shadow. It can last long after you close the tab."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "You type a message",
+            "It goes to the company's servers",
+            "It's saved with your account",
+            "It may be reviewed or used for training"
+          ]
+        }
+      },
+      {
+        "heading": "What the fine print says",
+        "body": [
+          "In 2025, Stanford researchers read the privacy policy of each of six big U.S. chatbot makers, including OpenAI, Google and Meta. All six used chats for training by default.",
+          "Some kept chats with no end date. Some let staff read conversations. Several let you opt out of training, but you have to find the setting and switch it off yourself.",
+          "Companies that also run search engines or social media may combine your chats with what they know about you from those products.",
+          "Policies also change, so a setting you picked last year may need a second look."
+        ]
+      },
+      {
+        "heading": "The postcard rule",
+        "body": [
+          "A simple test before you hit send: would you write this on a postcard that anyone could read along the way.",
+          "Help with fractions passes. Your address, your password or your friend's secret does not. Personal information about other people counts too, and they never agreed to share it.",
+          "When in doubt, leave it out."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Fine on a postcard",
+            "points": [
+              "The topic you're studying",
+              "Your draft, with names removed",
+              "A made-up example"
+            ]
+          },
+          "right": {
+            "title": "Keep it out",
+            "points": [
+              "Your address or phone number",
+              "Passwords and ID numbers",
+              "Photos or secrets of friends"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Same help, less data",
+        "body": [
+          "Most tasks don't need private details at all. A chatbot can write a great birthday message without your friend's last name, address or birth date.",
+          "If you need help with something personal, describe the situation in general terms instead of pasting the real messages.",
+          "Give it what shapes the answer, and nothing more."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "Help me write a birthday message for my friend. She loves soccer and just made the varsity team.",
+          "response": "Happy birthday to the newest varsity star. Here's to a year of big wins, on the field and off it.",
+          "note": "No full name, no address, no date of birth. The message is just as good."
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "data shadow",
+        "def": "The trail of information you leave behind when you use apps and websites, often saved long after you forget it."
+      },
+      {
+        "term": "privacy policy",
+        "def": "A company's written rules for what data it collects, how long it keeps it and how it uses it."
+      },
+      {
+        "term": "opt out",
+        "def": "To switch off a setting that is on unless you say no, such as letting your chats train a model."
+      },
+      {
+        "term": "personal information",
+        "def": "Details that point to a real person, like a name, address, phone number, photo or school."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Why companies want your chats",
+        "body": [
+          "Real conversations show what people actually ask and where a model gets things wrong. That makes them valuable training data, which is why training is often switched on by default.",
+          "Some tools offer a temporary chat. ChatGPT's temporary chats, for example, aren't used for training and are deleted after 30 days. The Stanford team still advises thinking before you share, since anything in a file you upload can end up in training too."
+        ]
+      },
+      {
+        "heading": "Age rules are part of the deal",
+        "body": [
+          "Every chatbot has terms of use, and they include an age limit. ChatGPT requires users to be at least 13, with a parent's or guardian's permission until 18. Some chatbots don't allow anyone under 18 at all.",
+          "Those limits exist partly because of data. Laws give children's information extra protection, and many companies would rather keep kids out than handle it.",
+          "Before you sign up for a new tool, check its terms, or ask a teacher which tools your school has approved."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "ottnH427Fr8",
+    "title": "Teen Voices: Oversharing and Your Digital Footprint",
+    "channel": "Common Sense Education",
+    "start": 0,
+    "end": 0,
+    "minutes": 4,
+    "watchFor": [
+      "Why the teens say a deleted post isn't really gone",
+      "How screenshots let other people keep and change what you share",
+      "The question the video ends on, and how it applies to what you type into a chatbot"
+    ],
+    "summary": "Teens talk about oversharing on social media. They point out that anything you post can be screenshotted or saved, even posts that disappear or get deleted, and that a public account can reveal where you live or who you are. They suggest you don't need to post every moment to please other people. The video is about social media, but the lesson carries over to chatbots: what you type is saved somewhere, so share only what you'd be fine with others seeing."
+  },
+  "comic": {
+    "title": "The screenshot",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "I'll paste the whole group chat so the bot gets the full story."
+          }
+        ],
+        "caption": "Leo's friend Sam feels left out, and Leo wants to make it right."
+      },
+      {
+        "scene": "phone",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "worried",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Wait. That screenshot has Sam's phone number and everyone's names."
+          },
+          {
+            "who": "leo",
+            "text": "It's just a chatbot. Who would ever see it?"
+          }
+        ]
+      },
+      {
+        "scene": "phone",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Chats can be saved, read by staff and used for training. Sam never agreed to that."
+          },
+          {
+            "who": "leo",
+            "text": "Then how do I get help?"
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "A friend feels left out of weekend plans. I want to apologize without making it weird."
+          },
+          {
+            "who": "bot",
+            "text": "Try: 'I should have asked you to come. Want to hang out Saturday?'"
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Same help. No names, no numbers, nobody else's data in my trail."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Be Careful What You Tell Your AI Chatbot",
+      "publisher": "Stanford Institute for Human-Centered AI",
+      "url": "https://hai.stanford.edu/news/be-careful-what-you-tell-your-ai-chatbot",
+      "year": 2025
+    },
+    {
+      "title": "Temporary Chat FAQ",
+      "publisher": "OpenAI Help Center",
+      "url": "https://help.openai.com/en/articles/8914046-temporary-chat-faq"
+    },
+    {
+      "title": "Terms of Use",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/policies/terms-of-use/"
+    }
+  ]
+}

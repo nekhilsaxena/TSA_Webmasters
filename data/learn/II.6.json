@@ -1,0 +1,142 @@
+{
+  "id": "II.6",
+  "article": {
+    "title": "When AI is the wrong tool",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Where chatbots shine",
+        "body": [
+          "Chatbots are strong at word jobs: brainstorming, explaining an idea another way, rewording a messy sentence, writing practice questions.",
+          "In these jobs, a small mistake is easy to spot and cheap to fix. If one brainstormed idea is silly, you skip it. You stay the judge of what's good. Even here, check any facts it slips into an explanation against your textbook."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "Good fit", "points": ["Brainstorming ideas", "Explaining another way", "Making practice questions"] },
+          "right": { "title": "Use something else", "points": ["Today's school news", "Exact quotes and page numbers", "Health, safety or money decisions"] }
+        }
+      },
+      {
+        "heading": "Where they slip",
+        "body": [
+          "A chatbot learned from text collected up to a date called its knowledge cutoff. It may not know anything newer, and it never knew your school's calendar or your town's bus schedule.",
+          "It can also invent exact details, like quotes, page numbers or statistics, and say them with total confidence. A made-up detail like this is called a hallucination. Math can slip too: neat-looking steps can still end in a wrong number."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Sounding sure is not the same as being right."
+        }
+      },
+      {
+        "heading": "Two questions first",
+        "body": [
+          "Before you ask a chatbot, ask yourself two things. What happens if it's wrong? Can I check it?",
+          "If a mistake would be cheap and you can check, go ahead. If it's high stakes, meaning a mistake would hurt, and you can't check, pick a different tool: a teacher, a doctor, a textbook, the school website.",
+          "Most homework questions pass this test easily. A few don't, and those are the ones that matter."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": ["Ask: what happens if it's wrong?", "Ask: can I check it?", "High stakes and no way to check? Pick another tool."]
+        }
+      },
+      {
+        "heading": "Sometimes the right tool is a person",
+        "body": [
+          "Some jobs need someone who knows you: a nurse for a rash, a counselor for a hard week, a teacher for what will be on the test.",
+          "And some jobs are yours alone. Your opinion in an essay, or your choice of project, is the thinking the assignment is for. A chatbot can feed you ideas, but the decision should be yours."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "I have a rash on my arm. Is it serious?",
+          "response": "I can't examine you, so I can't tell. Please show it to a doctor, a school nurse or a trusted adult.",
+          "note": "A careful chatbot sends you to a person here. Listen to it."
+        }
+      }
+    ],
+    "terms": [
+      { "term": "knowledge cutoff", "def": "The date a chatbot's training text ends. It may not know about anything after it." },
+      { "term": "hallucination", "def": "When an AI states something made up as if it were true." },
+      { "term": "high stakes", "def": "When a mistake could really hurt: your health, safety, money or grades." }
+    ],
+    "deeper": [
+      {
+        "heading": "Why the weak spots exist",
+        "body": [
+          "Most chatbots learn from a huge snapshot of text that ends at their knowledge cutoff. Some can search the web for newer facts, which helps, but they can still misread a page or grab the wrong one. Local news often isn't online at all. Ask about last week, and it may simply guess.",
+          "Chatbots also write by predicting likely words. A quote or a statistic that sounds right is likely, whether or not it's true. That's why made-up details look so convincing. Their training text can carry the biases of the people who wrote it, too."
+        ]
+      },
+      {
+        "heading": "Keep a human in the loop",
+        "body": [
+          "People who use AI at work follow a simple rule: a person checks the output before anyone relies on it. For your schoolwork, that person is you. The bigger the stakes, the more checking it needs. Sometimes the best choice is to skip the chatbot entirely.",
+          "Checking doesn't have to be slow. Compare one key fact against your textbook, or ask the person who would know."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "4LO8MkUC7Cg",
+    "title": "Understand the Capabilities and Limitations of AI | Google AI Essentials",
+    "channel": "Grow with Google",
+    "start": 0,
+    "end": 0,
+    "minutes": 3,
+    "watchFor": [
+      "What kinds of tasks AI tools handle well",
+      "Why AI output can be biased, out of date or simply wrong",
+      "What it means to keep a human in the loop"
+    ],
+    "summary": "This short lesson from Google's AI Essentials course explains that AI tools are powerful helpers but not perfect. They learn from training data, so they can repeat that data's biases and may not know about recent events. They can also produce answers that sound right but are false. The advice is to keep a human in the loop: check what AI gives you before you rely on it."
+  },
+  "comic": {
+    "title": "The science fair date",
+    "panels": [
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "When is our school's science fair this year?" },
+          { "who": "bot", "text": "Your science fair is on Friday, March 14!" }
+        ]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "parent", "mood": "thinking", "side": "left" }, { "who": "maya", "mood": "surprised", "side": "right" }],
+        "say": [
+          { "who": "parent", "text": "How would a chatbot know your school's calendar?" },
+          { "who": "maya", "text": "Huh. Good point." }
+        ]
+      },
+      {
+        "scene": "phone",
+        "cast": [{ "who": "maya", "mood": "worried", "side": "left" }],
+        "say": [
+          { "who": "maya", "text": "School website says February 6. I would have missed it by five weeks!" }
+        ]
+      },
+      {
+        "scene": "kitchen",
+        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [
+          { "who": "maya", "text": "Give me 15 science fair ideas about plants I could test at home." },
+          { "who": "bot", "text": "1. Do plants grow toward colored light? 2. Does salt water slow seed sprouting?..." },
+          { "who": "maya", "text": "Now this is your kind of job." }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "maya", "mood": "proud", "side": "right" }],
+        "say": [
+          { "who": "teacher", "text": "Before you ask AI anything, ask: what if it's wrong, and can I check it?" },
+          { "who": "maya", "text": "Website for dates. Chatbot for ideas. Me for the final choice." }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Does ChatGPT tell the truth?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
+    { "title": "Google AI Essentials", "publisher": "Grow with Google", "url": "https://grow.google/ai-essentials/", "year": 2024 },
+    { "title": "AI risk assessments", "publisher": "Common Sense Media", "url": "https://www.commonsensemedia.org/ai-ratings" }
+  ]
+}
