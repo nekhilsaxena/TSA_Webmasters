@@ -40,7 +40,7 @@ export function classBoard(box, tripId, { title = 'Class board', onToggleShow = 
           ` ${goal.total} of ${goal.goal} rooms finished by ${goal.visitors} ${goal.visitors === 1 ? 'student' : 'students'}`),
         h('div', { class: 'cb-goal__bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': goal.goal, 'aria-valuenow': goal.total, 'aria-label': 'Class goal progress' },
           h('span', { style: { width: `${pct}%` } })),
-        reached ? h('p', { class: 'small' }, 'Every room any classmate finishes counted toward this. Nice work, everyone.') : null,
+        reached ? h('p', { class: 'small' }, 'Nice work, everyone.') : null,
       ].filter(Boolean));
       listEl.replaceChildren(...(rows || []).slice(0, 10).map((r, i) => h('li', { class: `cb-row${r.is_me ? ' cb-row--me' : ''}` },
         h('span', { class: 'cb-rank' }, String(i + 1)),
