@@ -433,7 +433,6 @@ export function buildExhibits(scene, museum, halls) {
 
 /** Slow turntable (round objects) or gentle sway (front-facing ones), plus the hover lift. */
 export function animateExhibits(list, t, dt, calm) {
-  if (DBG++ < 400) console.log('DBGFRAME', DBG, t.toFixed(2), performance.now().toFixed(0));
   for (const ex of list) {
     const k = Math.min(1, dt * 8);
     ex.hover += ((ex.hovered ? 1 : 0) - ex.hover) * (calm ? 1 : k);
