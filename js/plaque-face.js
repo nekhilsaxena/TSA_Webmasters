@@ -98,7 +98,7 @@ export function drawFace(canvas, st, name, tier, mode = 'color') {
   ctx.font = `700 ${size}px Cinzel, Georgia, serif`;
   while (ctx.measureText(title).width > W - 180 && size > 36) { size -= 4; ctx.font = `700 ${size}px Cinzel, Georgia, serif`; }
   ctx.fillText(title, W / 2, 318);
-  ctx.font = 'italic 28px "Libre Caslon Text", Georgia, serif';
+  ctx.font = '28px "Libre Caslon Text", Georgia, serif';
   const line = st.hidden ? st.def.hint : st.def.what;
   wrap(ctx, line, W - 240).forEach((l, i) => ctx.fillText(l, W / 2, 372 + i * 36));
 
