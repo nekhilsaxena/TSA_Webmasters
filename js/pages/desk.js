@@ -60,8 +60,12 @@ async function loadSources() {
     h('ul', { class: 'desk-refs', role: 'list' }, fails.map((f) => ref(f.source, [], `${f.year ? `${f.year}, ` : ''}${f.title}`)))) : null;
 
   const total = seen.size + fails.length;
+  const note = document.getElementById('desk-source-count');
+  if (note) note.textContent = `${total} sources from ${byRoom.size} rooms`;
   list.replaceChildren(
-    h('p', { class: 'desk-count' }, `${total} sources across ${byRoom.size} rooms${fails.length ? ' and the Hall of Failures' : ''}.`),
+    h('p', { class: 'desk-count' },
+      h('span', { class: 'desk-count__num' }, String(total)),
+      h('span', { class: 'desk-count__text' }, `sources across ${byRoom.size} rooms${fails.length ? ' and the Hall of Failures' : ''}`)),
     ...wings, hall);
 }
 

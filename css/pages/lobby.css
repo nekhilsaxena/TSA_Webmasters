@@ -8,13 +8,15 @@
   gap: var(--s-7);
   align-items: center;
 }
-.lobby-hero__title { font-size: clamp(3rem, 1.6rem + 5.6vw, 6rem); letter-spacing: -0.025em; line-height: 0.95; }
+.lobby-hero__title { font-size: clamp(3.25rem, 1.6rem + 6.4vw, 7rem); font-weight: 900; letter-spacing: -0.055em; line-height: 0.88; }
 .lobby-hero__purpose {
   margin-top: var(--s-4);
-  font-family: var(--font-wall);
-  font-style: italic;
+  font-family: var(--font-sign);
+  font-style: normal;
   font-size: var(--t-xl);
-  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
   max-width: 18ch;
 }
 .lobby-hero__note { margin-top: var(--s-5); max-width: 40ch; color: var(--ink-soft); }
@@ -87,7 +89,7 @@
   font-size: var(--t-sm);
   line-height: 1.25;
 }
-.map-pin__name small { font-weight: 400; font-size: var(--t-xs); color: rgba(241, 236, 227, 0.72); }
+.map-pin__name small { font-weight: 400; font-size: var(--t-xs); color: color-mix(in srgb, var(--paper-lift) 72%, transparent); }
 .map-pin { margin-top: -0.875rem; }
 .map-pin--box .map-pin__num { background: var(--paper-lift); }
 .map-pin__cube { width: 0.875rem; height: 0.875rem; background: var(--ink); border-radius: 1px; }
@@ -175,7 +177,7 @@
   left: 0; right: 0; top: 16%;
   height: 18%;
   background: var(--ink);
-  box-shadow: inset 0 1px 0 rgba(241, 236, 227, 0.12);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper-lift) 12%, transparent);
 }
 .bbox__body {
   position: absolute;
@@ -219,7 +221,7 @@
   height: 48%;
   border-radius: 3px;
   background: var(--shade);
-  box-shadow: inset 0 0 0 2px rgba(241, 236, 227, 0.14);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--paper-lift) 14%, transparent);
 }
 .latch__plate::after {
   /* keyhole */
@@ -237,7 +239,7 @@
   height: 70%;
   border-radius: 3px 3px 8px 8px;
   background: var(--paper-deep);
-  box-shadow: inset 0 -3px 0 rgba(27, 25, 22, 0.25);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 25%, transparent);
   transform-origin: 50% 8%;
 }
 .latch__hasp::after {
@@ -252,7 +254,7 @@
 .latch[data-open] .latch__hasp {
   transform: rotate(180deg);
   background: var(--wing);
-  box-shadow: inset 0 3px 0 rgba(27, 25, 22, 0.25);
+  box-shadow: inset 0 3px 0 color-mix(in srgb, var(--ink) 25%, transparent);
 }
 .latch[data-open] .latch__plate { box-shadow: inset 0 0 0 2px var(--wing); }
 
@@ -303,11 +305,11 @@
   align-items: center;
 }
 .lobby-wing__numeral {
-  font-family: var(--font-wall);
+  font-family: var(--font-sign);
   font-size: clamp(4rem, 2.5rem + 6vw, 8rem);
+  font-weight: 900;
   line-height: 0.85;
-  letter-spacing: -0.02em;
-  opacity: 0.4;
+  letter-spacing: -0.04em;
 }
 .lobby-wing__head .headline { margin-top: var(--s-3); }
 .lobby-wing__intro {
@@ -330,7 +332,7 @@
 }
 
 /* On a wing band, the wing color is the floor, so punches and sign numbers switch to paper */
-.band .punch { border-color: rgba(241, 236, 227, 0.5); color: rgba(241, 236, 227, 0.78); }
+.band .punch { border-color: color-mix(in srgb, var(--paper-lift) 50%, transparent); color: color-mix(in srgb, var(--paper-lift) 78%, transparent); }
 .band .punch[data-done] { background: var(--paper-lift); color: var(--wing); }
 
 .lobby-signs {
@@ -379,11 +381,13 @@
   align-self: start;
   position: sticky;
   top: 4.5rem;
-  font-family: var(--font-wall);
+  font-family: var(--font-sign);
   font-size: var(--t-xl);
+  font-weight: 900;
+  letter-spacing: -0.03em;
   line-height: 1;
-  color: var(--ink-soft);
-  font-variant-numeric: oldstyle-nums;
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
 }
 .failure-year__labels {
   display: grid;
@@ -404,11 +408,12 @@
   border-radius: var(--r-sign);
   box-shadow: 0 1px 0 var(--rule-strong);
 }
-.failure__title { font-family: var(--font-wall); font-size: var(--t-md); line-height: 1.25; }
+.failure__title { font-family: var(--font-sign); font-size: var(--t-md); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 .failure__what { font-size: var(--t-sm); line-height: 1.55; color: var(--ink-soft); max-width: 48ch; }
 .failure__lesson {
   font-family: var(--font-wall);
-  font-style: italic;
+  font-style: normal;
+  font-weight: 600;
   line-height: 1.45;
   max-width: 40ch;
 }
