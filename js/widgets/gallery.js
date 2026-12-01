@@ -160,7 +160,8 @@ function build(el, data, config, ctx) {
           if (s.options[i] === s.answer) o.dataset.result = 'right';
           else if (o === b) o.dataset.result = 'wrong';
         });
-        why.textContent = `${right ? 'Good match.' : `Not the best fit. The best fit is ${optionLabel(s.answer).replace(/^Don't/, "don't")}.`} ${s.why || ''}`;
+        const best = s.answer === NONE ? 'The best choice here is not to use AI.' : `The best fit is ${optionLabel(s.answer)}.`;
+        why.textContent = `${right ? 'Good match.' : `Not the best fit. ${best}`} ${s.why || ''}`;
         why.dataset.result = right ? 'right' : 'wrong';
         next.hidden = false;
         next.focus({ preventScroll: true });
