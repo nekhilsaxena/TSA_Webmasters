@@ -16,15 +16,14 @@
     "answer": 1
   },
   "wallText": [
-    "To train a model, you show it lots of examples with the right answer attached. This photo is a wolf. This one is a husky. The model hunts for any pattern that splits the two groups.",
-    "The model doesn't know which patterns <em>should</em> matter. It only knows which ones <em>work</em> on the examples it saw.",
-    "In a famous 2016 experiment, researchers trained a model on wolf photos that all had snow behind them. The model scored well, but it had learned \"snow means wolf.\" It was looking at the background, not the animal.",
-    "Try it for real: <a href=\"room.html?id=L.1\" onclick=\"if(document.querySelector('.gbp--overlay')){event.preventDefault();dispatchEvent(new CustomEvent('glassbox:open',{detail:{id:'L.1'}}))}\">train your own model in the Lab</a>. It learns from your camera or your drawings, right in this browser."
+    "A model learns whatever pattern splits its labeled examples, whether or not that pattern <em>should</em> matter.",
+    "In a 2016 experiment, every wolf in the training photos stood in snow. The model scored well, but it had learned \"snow means wolf.\" It was looking at the background, not the animal.",
+    "<a href=\"room.html?id=L.1\" onclick=\"if(document.querySelector('.gbp--overlay')){event.preventDefault();dispatchEvent(new CustomEvent('glassbox:open',{detail:{id:'L.1'}}))}\">Train your own model in the Lab</a> with your camera or your drawings."
   ],
   "widget": {
     "type": "sorter",
     "config": {
-      "task": "In training, every wolf photo had snow and every husky photo had grass. Sort these new photos the way the model will label them, not the way you would.",
+      "task": "Every training wolf stood in snow and every husky on grass, so sort these photos the way the model will label them.",
       "bins": [
         {
           "id": "wolf",
@@ -90,11 +89,11 @@
       "It will learn the color of bananas perfectly"
     ],
     "answer": 1,
-    "why": "The kitchen is an easy shortcut that splits the examples. Fix it by mixing places: ripe and unripe bananas in both spots."
+    "why": "The kitchen is a shortcut that splits the examples. Fix it by photographing ripe and unripe bananas in both places."
   },
   "card": {
     "title": "Shortcut learning",
-    "back": "A model learns whatever pattern splits its examples. If the examples have a shortcut, like snow behind every wolf, the model will take it."
+    "back": "A model learns whatever pattern splits its examples, including shortcuts like snow behind every wolf."
   },
   "sources": [
     {

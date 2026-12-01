@@ -96,7 +96,7 @@ export default function mount(el, config, ctx) {
     });
     const again = h('button', { class: 'btn btn--ghost btn--small', type: 'button' }, 'Reopen the case');
     again.addEventListener('click', reopen);
-    results.replaceChildren(h('p', { class: 'casefile-score', tabindex: '-1' }, `Case closed. You judged ${score} of ${items.length} items correctly.`),
+    results.replaceChildren(h('p', { class: 'casefile-score', tabindex: '-1' }, `Case closed: ${score} of ${items.length} right.`),
       h('ul', { class: 'casefile-results__list' }, rows), again);
     results.hidden = false;
     closeBtn.hidden = true;
@@ -118,7 +118,7 @@ export default function mount(el, config, ctx) {
 
   const root = h('div', { class: 'casefile' },
     config.task ? h('p', { class: 'casefile-task' }, config.task) : null,
-    h('p', { class: 'small casefile-how' }, `Open each item to look closer. Flag anything that is ${flagLabel.toLowerCase()}, then close the case.`),
+    h('p', { class: 'small casefile-how' }, 'Open an item to look closer.'),
     desk,
     h('div', { class: 'casefile-actions' }, closeBtn, tally),
     results, dialog);

@@ -15,14 +15,14 @@
     "answer": 1
   },
   "wallText": [
-    "Every chat leaves a trail, a <em>data shadow</em>. Many chatbots save your conversations. Some let staff review them for safety, and some use them to train future models unless you switch that off in the settings.",
-    "That's fine for \"explain fractions.\" It's not fine for your home address, your password or a photo of your friend.",
-    "A simple rule: <strong>don't type anything you wouldn't write on a postcard</strong>. And check the age rules. ChatGPT, for example, requires users to be at least 13, with a parent's permission until 18. Some chatbots are for adults only."
+    "Every chat leaves a trail, a <em>data shadow</em>. Chatbots may save your chats, let staff review them, or train new models on them unless you turn that off.",
+    "So <strong>don't type anything you wouldn't write on a postcard</strong>, like your address, a password or a friend's photo.",
+    "Check age rules too. ChatGPT requires users to be 13 or older, with a parent's permission until 18. Some chatbots are adults only."
   ],
   "widget": {
     "type": "casefile",
     "config": {
-      "task": "Here's what one student shared with AI tools this week. Flag everything that was risky to share. (The student and details are made up.)",
+      "task": "Flag everything this made-up student shouldn't have shared with AI this week.",
       "flagLabel": "Risky to share",
       "items": [
         { "id": "a", "kind": "chat", "title": "Homework help", "body": "\"Explain the causes of World War I in simple words.\"", "flag": false, "why": "Nothing personal here. This is exactly the kind of question chatbots are good for." },
@@ -44,11 +44,11 @@
       "Upload a photo of your friend's ID card"
     ],
     "answer": 2,
-    "why": "The chatbot only needs the details that shape the message. Leaving out private information keeps your friend's data, and yours, out of the trail."
+    "why": "The chatbot only needs details that shape the message, not your friend's private information."
   },
   "card": {
     "title": "Data shadow",
-    "back": "What you type into AI can be saved and reused. Share what the task needs, and nothing you wouldn't put on a postcard."
+    "back": "What you type into AI can be saved and reused, so share only what you'd put on a postcard."
   },
   "sources": [
     { "title": "Data controls in ChatGPT", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/7730893-data-controls-faq" },

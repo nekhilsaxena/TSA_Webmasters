@@ -15,14 +15,14 @@
   },
   "wallText": [
     "This model reads your text and counts which word comes after each word. That table of counts is all it learns.",
-    "To write, it looks at the last word (or two), checks its table, and picks a next word using those chances. Then it does it again.",
-    "Chatbots use the same next-word idea, but with a neural network trained on billions of examples instead of a lookup table."
+    "To write, it looks at the last word or two, checks its table and picks a likely next word, over and over.",
+    "Chatbots use the same next-word idea, with a neural network trained on billions of examples instead of a lookup table."
   ],
   "widget": {
     "type": "textgen",
     "config": {
       "station": "L.3",
-      "task": "Train the model on some text, then let it write. Compare looking back 1 word with looking back 2.",
+      "task": "Train the model on some text, let it write, then compare looking back 1 word with 2.",
       "lookAt": "the",
       "samples": [
         {
@@ -39,9 +39,9 @@
         }
       ],
       "compare": [
-        "Same idea: a chatbot also looks at the words so far and picks a likely next word, over and over. Temperature works the same way too.",
-        "Different scale: your model learned from a few hundred words. Big chatbots learn from billions of examples, far more text than a person could read in many lifetimes.",
-        "Different machine: your model is a lookup table, so it only knows word pairs it has seen, and it only looks back one or two words. A chatbot is a neural network. It learns patterns instead of exact matches, so it can handle sentences nobody wrote before, and it looks back across thousands of words."
+        "Same idea: a chatbot also picks a likely next word, over and over, and temperature works the same way.",
+        "Different scale: your model learned from a few hundred words. Big chatbots learn from billions of examples.",
+        "Different machine: your model is a lookup table that only knows word pairs it has seen and looks back one or two words. A chatbot is a neural network that learns patterns, so it handles sentences nobody wrote before and looks back across thousands of words."
       ]
     }
   },
@@ -54,11 +54,11 @@
       "Two words is too little to write anything new"
     ],
     "answer": 0,
-    "why": "With more context, each lookup matches fewer places in the text, so the model has fewer choices and repeats the original. More training text would give it more choices again. That is one reason chatbots need so much data."
+    "why": "With more context, each lookup matches fewer places in the text, so the model has fewer choices and repeats the original. More training text would give it more choices."
   },
   "card": {
     "title": "Next-word model",
-    "back": "Count what follows each word, then pick from those counts. Chatbots use the same idea with a neural network and far more text."
+    "back": "Count what follows each word and pick from those counts, which chatbots do with a neural network and far more text."
   },
   "sources": [
     {

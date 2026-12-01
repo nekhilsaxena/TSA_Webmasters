@@ -1,0 +1,117 @@
+{
+  "id": "I.6",
+  "article": {
+    "title": "Why chatbots make things up",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Writing what sounds right",
+        "body": [
+          "A chatbot writes one word at a time, picking words that are likely to come next. It learned what's likely from enormous amounts of text. It doesn't look facts up in a database. Everything it writes comes from patterns it picked up in training.",
+          "Most of the time, likely and true line up. But there's no built-in fact checker. When the model doesn't know, it still writes something that sounds right, in the same calm, confident voice. Experts call this a hallucination."
+        ],
+        "figure": { "type": "example", "prompt": "Who wrote the book The Silent River of Ohio?", "response": "The Silent River of Ohio was written by historian Harlan Voss in 1987. It traces life along the river in the 1800s.", "note": "We made up this book for the exhibit. The chatbot answered anyway, with an author and a year." }
+      },
+      {
+        "heading": "Why sources are the danger zone",
+        "body": [
+          "Citations follow a strict pattern: author, title, year, page. The model knows that pattern very well, so it can fill it with details that don't exist. On the page, a real title and a fake one look exactly alike.",
+          "A 2023 study asked ChatGPT to write short research reviews, with sources, on 42 topics. 55 percent of the citations from GPT-3.5 were made up. With the newer GPT-4, it was still 18 percent."
+        ],
+        "figure": { "type": "bars", "label": "Made-up citations in a 2023 study", "bars": [{ "label": "GPT-3.5", "value": 0.55 }, { "label": "GPT-4", "value": 0.18 }] }
+      },
+      {
+        "heading": "Real consequences",
+        "body": [
+          "In 2023, two New York lawyers filed a court brief citing cases ChatGPT had invented, complete with fake quotes. The judge fined them $5,000.",
+          "The chatbot never warned them. When one lawyer asked if a case was real, it said the case did indeed exist. Their real mistake wasn't using a new tool. It was trusting it without checking a single case."
+        ],
+        "figure": { "type": "callout", "text": "Asking a chatbot \"Are you sure?\" isn't checking. Its yes can be made up too." }
+      },
+      {
+        "heading": "Why they guess",
+        "body": [
+          "Researchers at OpenAI argue that part of the problem is how models are graded. It's like a multiple-choice test: a wild guess might score points, but \"I don't know\" always gets zero.",
+          "So check the details that are easiest to invent: names, numbers, quotes, dates and sources. Find them somewhere trusted before you use them."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": { "title": "Easy to invent", "points": ["Quotes and page numbers", "Book and case titles", "Exact numbers and dates"] },
+          "right": { "title": "How to check", "points": ["Find the original source", "Search a library database", "Ask a teacher or librarian"] }
+        }
+      }
+    ],
+    "terms": [
+      { "term": "hallucination", "def": "When an AI states something false or made up as if it were true." },
+      { "term": "citation", "def": "A note that points to a source, like an author, a title and a year." },
+      { "term": "brief", "def": "A written argument a lawyer files with a court." }
+    ],
+    "deeper": [
+      {
+        "heading": "Getting better, not solved",
+        "body": [
+          "Newer chatbots hallucinate less often, but none are free of it. Made-up answers are most likely when you ask about something obscure, very recent or very specific, like an exact statistic or a quote from a little-known book. Those are the cases with the fewest examples to learn from.",
+          "Some chatbots now search the web and show links. That helps, but open the link and read it yourself. A link can be real while the claim attached to it is wrong, so make sure the page actually says what the chatbot claims.",
+          "Researchers are also training models to say \"I'm not sure\" more often. OpenAI's proposed fix is to change the tests: take more points away for confident wrong answers than for honest uncertainty, so guessing stops paying off.",
+          "A good habit: treat a chatbot like a quick, confident classmate. It's great for ideas and explanations. It's not a source you can cite. Let it help you think, then do the checking yourself."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "cfqtFvWOfg0",
+    "title": "Why Large Language Models Hallucinate",
+    "channel": "IBM Technology",
+    "start": 0,
+    "end": 0,
+    "minutes": 10,
+    "watchFor": [
+      "The three \"facts\" at the start, and what they have in common",
+      "Three causes: training data, the way words get picked, and unclear prompts",
+      "Why a higher temperature gives a chatbot more chances to make things up"
+    ],
+    "summary": "An IBM engineer opens with three confident facts that are all false, including a famous mistake Google's Bard chatbot made about the James Webb telescope. He sorts hallucinations into types, from a chatbot contradicting itself to stating false facts. He names three causes: messy or incomplete training data, the way models pick their words, and prompts without enough context. He ends with ways to reduce them, like clear, specific prompts and a lower temperature setting."
+  },
+  "comic": {
+    "title": "The quote that wasn't",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "leo", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [{ "who": "leo", "text": "I need a quote from Abraham Lincoln about libraries." }, { "who": "bot", "text": "\"A library is the backbone of a free people.\" From Speeches of Lincoln, page 214." }]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [{ "who": "leo", "mood": "proud", "side": "left" }],
+        "say": [{ "who": "leo", "text": "It even has a page number. Essay done!" }]
+      },
+      {
+        "scene": "library",
+        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "leo", "mood": "confused", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Did you find it in the book?" }, { "who": "leo", "text": "Why would I? It gave me the page number." }]
+      },
+      {
+        "scene": "library",
+        "cast": [{ "who": "maya", "mood": "surprised", "side": "left" }, { "who": "leo", "mood": "worried", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Page 214 is about railroads. The quote isn't anywhere in this book." }, { "who": "leo", "text": "But it sounded so real!" }]
+      },
+      {
+        "scene": "library",
+        "cast": [{ "who": "leo", "mood": "worried", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "say": [{ "who": "leo", "text": "Are you sure that Lincoln quote is real?" }, { "who": "bot", "text": "Yes, I'm sure!" }]
+      },
+      {
+        "scene": "library",
+        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "say": [{ "who": "maya", "text": "Checking means finding it yourself." }, { "who": "leo", "text": "New rule: no quote goes in my essay until I see it in the source." }],
+        "caption": "Chatbots write what sounds right. Check names, quotes and numbers somewhere trusted."
+      }
+    ]
+  },
+  "sources": [
+    { "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT", "publisher": "Walters and Wilder, Scientific Reports", "url": "https://www.nature.com/articles/s41598-023-41032-5", "year": 2023 },
+    { "title": "Why language models hallucinate", "publisher": "OpenAI", "url": "https://openai.com/index/why-language-models-hallucinate/", "year": 2025 },
+    { "title": "Lawyers who cited fake cases invented by ChatGPT must pay", "publisher": "The Register", "url": "https://www.theregister.com/2023/06/22/lawyers_fake_cases/", "year": 2023 },
+    { "title": "Mata v. Avianca, Inc.", "publisher": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Mata_v._Avianca,_Inc." }
+  ]
+}

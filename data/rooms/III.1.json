@@ -15,9 +15,9 @@
     "answer": 1
   },
   "wallText": [
-    "Using AI isn't cheating by itself. Turning in thinking that isn't yours, when the assignment asks for yours, is. Where that line falls depends on the assignment and on your teacher's rules.",
-    "A useful test: <strong>could you explain every sentence and every idea, without the chatbot open?</strong> If yes, AI probably helped you learn. If no, it probably did the work.",
-    "AI detectors can't settle it for you. In 2023, OpenAI shut down its own detector because it was wrong too often. A Stanford study found detectors often flagged essays by students still learning English as AI-written."
+    "AI crosses the line when you turn in thinking the assignment asked to be yours. Your teacher's rules set where that line is.",
+    "A quick test: <strong>could you explain every idea without the chatbot open?</strong> If not, it did the work.",
+    "Detectors can't settle it. OpenAI shut down its own in 2023 because it was wrong too often. A Stanford study found detectors often flag students still learning English."
   ],
   "widget": {
     "type": "story",
@@ -73,7 +73,7 @@
         "end-mixed": {
           "ending": "mixed",
           "title": "Blurry line",
-          "text": "The teacher asks Jordan to explain a few sentences. Jordan can explain some, but not the fancy ones. They talk it through, and Jordan redoes part of it. Not cheating exactly, but not clearly honest either. Saying how you used AI would have made it simple."
+          "text": "The teacher asks Jordan to explain a few sentences. Jordan can explain some, but not the fancy ones. They talk it through, and Jordan redoes part of it. Saying how AI was used would have made this simple."
         },
         "end-bad": {
           "ending": "bad",
@@ -92,11 +92,11 @@
       "Writing your own draft with no AI at all"
     ],
     "answer": 2,
-    "why": "Writing a paragraph you turn in goes past brainstorming. Following the rule your teacher set is what keeps you on the right side."
+    "why": "Writing a paragraph you turn in goes past brainstorming."
   },
   "card": {
     "title": "The line",
-    "back": "If you can explain every idea without the chatbot, and you followed your teacher's rules and said how you used it, you're on the right side."
+    "back": "Follow your teacher's rules, say how you used AI, and be able to explain every idea without it."
   },
   "sources": [
     { "title": "New AI classifier for indicating AI-written text", "publisher": "OpenAI", "url": "https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/", "year": 2023 },
