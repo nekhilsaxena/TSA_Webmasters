@@ -226,7 +226,8 @@ async function boot() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w < 700 ? 70 : 62;
+    // [mobile] a phone held upright saw a 36° slot through a fixed 70° vertical view; widen it until about 50° shows across (up to 85°)
+    camera.fov = Math.min(85, Math.max(w < 700 ? 70 : 62, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(25)) * h / w))));
     camera.updateProjectionMatrix();
     blur.setSize(w, h); // [nav]
   }
