@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Museum without 3D · Glassbox</title>
+  <meta name="description" content="Glassbox is a museum for opening the black box of AI: three wings of hands-on rooms about how AI works, learning with it and living with it.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,300..900;1,400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/pages/lobby.css">
+  <script type="module" src="js/shell.js"></script>
+</head>
+<body data-page="classic">
+  <header data-shell></header>
+  <main id="main">
+    <section class="lobby-hero" aria-labelledby="lobby-title">
+      <div class="wrap lobby-hero__grid">
+        <div class="lobby-hero__text">
+          <h1 class="display lobby-hero__title" id="lobby-title" data-read>Glassbox</h1>
+          <p class="lobby-hero__purpose" data-read>A museum for opening the black box of AI.</p>
+          <p class="lobby-hero__note" data-read>Three wings, eighteen hands-on rooms and an escape room at the end of each wing. No login, no tickets to buy. Your progress stays in this browser.</p>
+          <div class="btn-row lobby-hero__actions">
+            <a class="btn" href="wing.html?w=1">Start in Wing I</a>
+            <a class="btn btn--ghost" href="#blackbox">See the Black Box</a>
+          </div>
+        </div>
+        <figure class="lobby-map" id="map" aria-label="Museum map">
+          <div class="lobby-map__frame" data-map>
+            <img class="lobby-map__img" src="img/map/museum.webp" alt="Cutaway map of the Glassbox museum: Wing I on the left, Wing II at the back, Wing III on the right and the Black Box in the central hall." decoding="async" fetchpriority="high" width="1600" height="1120">
+          </div>
+          <figcaption class="lobby-map__caption">Museum map. Choose a wing to walk in.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="lobby-box section reveal" id="blackbox" aria-labelledby="blackbox-title" data-blackbox></section>
+
+    <div id="wings" data-wings></div>
+
+    <section class="wrap section lobby-failures" id="failures" aria-labelledby="failures-title">
+      <div class="lobby-failures__head reveal">
+        <h2 class="headline" id="failures-title">Hall of Failures</h2>
+        <p class="lobby-failures__intro">Real cases where AI got it wrong, in the order they happened. Each label says what went wrong, what it teaches, and where the story was reported.</p>
+      </div>
+      <div class="lobby-failures__wall" data-failures></div>
+    </section>
+
+    <section class="wrap section lobby-guide reveal" aria-labelledby="guide-title">
+      <div class="lobby-guide__inner">
+        <h2 class="subhead" id="guide-title">Audio guide</h2>
+        <p class="lobby-guide__text">A two-minute welcome to the museum, read aloud by your browser.</p>
+        <div class="btn-row">
+          <button class="btn btn--ghost" type="button" data-guide aria-pressed="false">Start the audio guide</button>
+        </div>
+        <details class="lobby-guide__script">
+          <summary>Read the script instead</summary>
+          <p data-guide-script></p>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap section lobby-trip reveal" aria-labelledby="trip-title">
+      <div class="lobby-trip__pass">
+        <div>
+          <h2 class="subhead" id="trip-title">Bring your class on a field trip</h2>
+          <p class="lobby-trip__text">Teachers open a trip and share a short code. Students join with a nickname, walk the wings at their own pace, and the teacher sees who has finished which room.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="join.html">Join with a trip code</a>
+          <a class="btn btn--ghost" href="trip.html?demo=1">Open the demo trip</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap lobby-judges reveal" aria-labelledby="judges-title">
+      <h2 class="lobby-judges__title" id="judges-title">For judges</h2>
+      <p class="lobby-judges__text">The <a href="index.html?key=curator">Curator Key</a> opens every room and all three latches in this browser without changing anyone's progress. <a href="index.html?key=off">Turn it off</a> to see the museum as a first-time visitor.</p>
+      <p class="lobby-judges__text">A three-minute route through the highlights:</p>
+      <ol class="lobby-route">
+        <li><a href="room.html?id=I.4">I.4 How chatbots write</a></li>
+        <li><a href="room.html?id=II.1">II.1 Prompt workshop</a></li>
+        <li><a href="room.html?id=III.5">III.5 The cost of a prompt</a></li>
+        <li><a href="room.html?id=III.E">III.E The Hearing, an escape room</a></li>
+        <li><a href="passport.html">Your passport</a></li>
+        <li><a href="desk.html">The Visitor Desk</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer data-shell></footer>
+  <script type="module" src="js/pages/lobby.js"></script>
+</body>
+</html>
