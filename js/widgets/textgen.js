@@ -72,6 +72,7 @@ export function copiedShare(out, words) {
 
 /* ---------- The widget ---------- */
 const pct = (p) => (p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
+const PUNCT = { '.': '. (period)', ',': ', (comma)', '?': '? (question)', '!': '! (exclaim)', ';': '; (semicolon)', ':': ': (colon)' };
 let uid = 0;
 
 function loadCss(name) {
@@ -194,7 +195,7 @@ export default function mount(el, config, ctx) {
   function showTable() {
     const probs = nextProbs(model, pickSel.value, Number(temp.value)).slice(0, 8);
     tableList.replaceChildren(...probs.map((x) => h('li', { class: 'textgen-row-p' },
-      h('span', { class: 'textgen-word' }, x.word),
+      h('span', { class: 'textgen-word' }, PUNCT[x.word] || x.word),
       h('span', { class: 'textgen-track', 'aria-hidden': 'true' }, h('span', { class: 'textgen-fill', style: { transform: `scaleX(${x.p})` } })),
       h('span', { class: 'textgen-pct' }, pct(x.p)),
       h('span', { class: 'textgen-n small' }, `${x.count}×`))));
