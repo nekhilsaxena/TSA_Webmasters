@@ -1,14 +1,13 @@
 // Guided stops: a fixed tour graph, curved glides routed through the doorways,
 // and a gentle look that leans toward the pointer. No floor walking.
 import * as THREE from 'three';
-import { LOBBY, HALL_W, HALL_LEN, WINGS, hallToWorld, worldToHall } from './scene.js';
+import { STOPS, zoneOf as layoutZone, waypoints } from './layout.js'; // positions and routes come from the plan
 
 const EYE = 1.62;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const LOOK_YAW = 0.13, LOOK_PITCH = 0.07; // how far the gentle look leans (radians)
-const BOX_R = 2.7;                        // keep glides this far from the Black Box
 
 export function lookAngles(pos, target) {
   const d = new THREE.Vector3().subVectors(target, pos);
@@ -16,58 +15,20 @@ export function lookAngles(pos, target) {
 }
 
 /** Which part of the building a point is in: 'lobby', 1, 2, 3 or null. */
-export function zoneOf(p) {
-  if (Math.abs(p.x) <= LOBBY && Math.abs(p.z) <= LOBBY) return 'lobby';
-  for (const n of [1, 2, 3]) {
-    const l = worldToHall(n, p);
-    if (Math.abs(l.x) <= HALL_W && l.z <= 0.2 && l.z >= -HALL_LEN) return n;
-  }
-  return null;
-}
+export const zoneOf = layoutZone;
 
 export const SPOTS = {
-  entrance: () => ({ pos: new THREE.Vector3(0, 1.7, LOBBY - 0.6), target: new THREE.Vector3(0, 1.9, -LOBBY) }),
-  lobby: () => ({ pos: new THREE.Vector3(0.4, EYE, 2.9), target: new THREE.Vector3(0, 1.45, 0) }),
-  blackbox: () => ({ pos: new THREE.Vector3(0.4, EYE, 2.9), target: new THREE.Vector3(0, 1.45, 0) }),
-  wing: (n) => ({ pos: hallToWorld(n, 0, EYE, -1.2), target: hallToWorld(n, 0, 1.5, -HALL_LEN) }),
-  door: (n) => ({ pos: WINGS[n].pos.clone().multiplyScalar(0.55).setY(EYE), target: hallToWorld(n, 0, 2.1, -HALL_LEN * 0.5) }),
-  desk: () => ({ pos: new THREE.Vector3(2.6, EYE, 6.4), target: new THREE.Vector3(5.6, 1.2, 4.2) }),
+  entrance: STOPS.entrance,
+  lobby: STOPS.rotunda,
+  blackbox: STOPS.rotunda,
+  wing: STOPS.wing,
+  door: STOPS.door,
+  desk: STOPS.desk,
 };
 
-/* ---------- Routing: waypoints that never cut through a wall or the Black Box ---------- */
-function aroundBox(a, b, out) {
-  // If the lobby segment a->b passes too close to the Black Box, bend it around the near side.
-  const ab = new THREE.Vector2(b.x - a.x, b.z - a.z);
-  const len2 = ab.lengthSq();
-  if (len2 < 1e-6) return;
-  const t = THREE.MathUtils.clamp(-(a.x * ab.x + a.z * ab.y) / len2, 0, 1);
-  const cx = a.x + ab.x * t, cz = a.z + ab.y * t;
-  const d = Math.hypot(cx, cz);
-  if (d >= BOX_R || t <= 0.02 || t >= 0.98) return;
-  let nx = cx, nz = cz;
-  if (d < 0.05) { nx = -ab.y; nz = ab.x; } // dead centre: pick a side
-  const k = (BOX_R + 0.6) / Math.hypot(nx, nz);
-  out.push(new THREE.Vector3(nx * k, EYE, nz * k));
-}
+/* ---------- Routing: layout.js supplies waypoints that never cut through a wall, column or plinth ---------- */
 function route(from, to) {
-  const za = zoneOf(from) ?? 'lobby', zb = zoneOf(to) ?? 'lobby';
-  const pts = [from.clone()];
-  const lobbyLeg = (a, b) => aroundBox(a, b, pts);
-  if (za === zb) {
-    if (za === 'lobby') lobbyLeg(from, to);
-  } else {
-    let last = from;
-    if (za !== 'lobby') {
-      const inA = hallToWorld(za, 0, EYE, -1.0), outA = hallToWorld(za, 0, EYE, 1.0);
-      pts.push(inA, outA); last = outA;
-    }
-    if (zb !== 'lobby') {
-      const outB = hallToWorld(zb, 0, EYE, 1.0), inB = hallToWorld(zb, 0, EYE, -1.0);
-      lobbyLeg(last, outB);
-      pts.push(outB, inB);
-    } else lobbyLeg(last, to);
-  }
-  pts.push(to.clone());
+  const pts = waypoints(from, to);
   // Drop waypoints that sit on top of each other (e.g. starting at a doorway)
   const clean = pts.filter((p, i) => i === 0 || p.distanceTo(pts[i - 1]) > 0.35 || i === pts.length - 1);
   if (clean.length > 2 && clean[clean.length - 1].distanceTo(clean[clean.length - 2]) < 0.35) clean.splice(clean.length - 2, 1);
