@@ -103,17 +103,24 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     return new Promise((resolve) => {
       const a = toTarget ? lookAngles(toPos, toTarget) : { yaw, pitch };
       if (isCalm()) { pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); resolve(); return; }
-      const curve = new THREE.CatmullRomCurve3(route(pos, toPos), false, 'centripetal');
-      const len = curve.getLength();
+      // Already (almost) there: only turn the head. A zero-length curve makes getPointAt divide by zero.
+      const pts = pos.distanceTo(toPos) < 0.05 ? null : route(pos, toPos);
+      const curve = pts && pts.length >= 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal') : null;
+      const len = curve ? curve.getLength() : 0;
+      if (curve && !(len > 1e-4)) {
+        pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); resolve(); return;
+      }
       const dur = duration ?? THREE.MathUtils.clamp(1000 + len * 26, 1150, 2500);
       tween?.resolve?.();
-      tween = { t0: performance.now(), dur, curve, len, fromYaw: yaw, toYaw: a.yaw, fromPitch: pitch, toPitch: a.pitch, resolve };
+      tween = { t0: performance.now(), dur: curve ? dur : 700, curve, len, to: toPos.clone(), fromYaw: yaw, toYaw: a.yaw, fromPitch: pitch, toPitch: a.pitch, resolve };
     });
   }
   // Pose at eased progress e along the current tween
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
   function pose(tw, e, outPos) {
-    tw.curve.getPointAt(e, outPos);
+    e = THREE.MathUtils.clamp(e, 0, 1);
+    if (tw.curve) tw.curve.getPointAt(e, outPos);
+    else outPos.copy(tw.to);   // turning in place
     let y = tw.fromYaw + wrapAngle(tw.toYaw - tw.fromYaw) * e;
     let p = tw.fromPitch + (tw.toPitch - tw.fromPitch) * e;
     if (tw.len > 3) {
@@ -133,7 +140,10 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     lastNow = now;
     motion.gliding = !!tween;
     if (tween) {
-      let t = Math.min(1, (now - tween.t0) / tween.dur);
+      // The frame timestamp can be a little earlier than the glide's start time, so clamp to 0..1;
+      // a negative position on the curve indexes point -1 and throws inside three.js.
+      let t = THREE.MathUtils.clamp((now - tween.t0) / tween.dur, 0, 1);
+      if (!Number.isFinite(t)) t = 1;
       if (freezeAt != null) t = Math.min(t, freezeAt);
       const e = ease(t);
       const o = pose(tween, e, pos);
