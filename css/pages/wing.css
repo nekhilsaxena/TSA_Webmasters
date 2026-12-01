@@ -243,3 +243,8 @@
 .wing-room--escape .wing-room__sign { background: var(--veins), var(--paper-lift); color: var(--ink); }
 .wing-room--escape .wing-room__state { color: #CDBFA5; }
 .wing-plan__here { font-family: var(--font-sign); color: var(--walnut-deep); }
+
+/* ---------- Phones: a thumb-sized way back ---------- */
+@media (max-width: 720px), (pointer: coarse) {
+  .wing-hero__crumb { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--s-4); }
+}

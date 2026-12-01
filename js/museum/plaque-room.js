@@ -300,7 +300,8 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w < 700 ? 68 : 56;
+    // [mobile] keep about 50° across on a phone held upright, as in main.js
+    camera.fov = Math.min(85, Math.max(w < 700 ? 68 : 56, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(25)) * h / w))));
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);

@@ -105,21 +105,28 @@ export function onPaper(inkCanvas, color) {
   return c;
 }
 
-/** Starts the webcam. Resolves to { video, stop } or throws a friendly reason. */
-export async function startCamera() {
+/** Starts the webcam (the front, selfie camera unless asked for 'environment').
+ *  Resolves to { video, facing, stop } or throws a friendly reason. */
+export async function startCamera(facing = 'user') {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser has no camera access here.');
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 320 }, height: { ideal: 240 } }, audio: false });
   } catch (err) {
     const denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
     throw new Error(denied ? 'Camera permission was turned off.' : 'No camera was found.');
   }
-  const video = h('video', { class: 'trainer-video', playsinline: true, muted: true, autoplay: true, 'aria-label': 'Live camera view, mirrored' });
+  const front = facing === 'user';
+  const video = h('video', { class: `trainer-video${front ? '' : ' trainer-video--back'}`, playsinline: true, muted: true, autoplay: true, 'aria-label': front ? 'Live camera view, mirrored' : 'Live view from the back camera' });
   video.muted = true;
   video.srcObject = stream;
   await video.play().catch(() => {});
-  return { video, stop: () => { stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; } };
+  return { video, facing, stop: () => { stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; } };
+}
+
+/** How many cameras this device has (phones usually have a front and a back one). */
+export async function cameraCount() {
+  try { return (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput').length; } catch { return 0; }
 }
 
 /** The center square of the video frame, as a 224 canvas */
