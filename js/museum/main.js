@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { getJSON, isCalm } from '../shell.js';
 import * as P from '../progress.js';
-import { createRenderer, createScene, buildBuilding, buildBlackBox, buildDesk, hallToWorld, NUMERAL, LOBBY, HALL_LEN } from './scene.js';
+import { createRenderer, createScene, buildBuilding, buildDesk, hallToWorld, NUMERAL, LOBBY, HALL_LEN } from './scene.js';
+import { buildBlackBox } from './blackbox.js';
 import { buildExhibits, animateExhibits } from './exhibits.js';
 import { createNav, SPOTS, zoneOf } from './nav.js'; // [nav] guided stops
 import { createBlur } from './blur.js'; // [nav] glide motion blur
@@ -42,7 +43,7 @@ async function boot() {
   progress('Placing the exhibits', 0.8);
 
   // [nav] Guided stops replace click-to-walk: no floor cursor or markers.
-  const nav = createNav(camera, canvas, { isCalm, exhibits });
+  const nav = createNav(camera, canvas, { isCalm, exhibits, hero: box.hero });
   const blur = createBlur(renderer, scene, camera, { isCalm, nav, force: params.has('glide') });
   window.museumNav = nav.api; // [nav] public API: goTo(stopIdOrRoomId), current(), onArrive(fn)
 
@@ -97,7 +98,8 @@ async function boot() {
   }
   function activate(key) {
     if (key === 'desk') { if (nav.current() === 'desk') location.href = 'desk.html'; else nav.goTo('desk'); return; }
-    if (key === 'blackbox' || key === 'lobby') return nav.goTo('rotunda');
+    if (key === 'blackbox') { nav.setHere('rotunda'); return box.click(); } // [nav] box.click glides to the hero spot
+    if (key === 'lobby') return nav.goTo('rotunda');
     if (key.startsWith('door-')) { const n = Number(key.slice(5)); hud.setZone(n, { force: true }); return nav.goTo(`wing-${n}`); }
     return openExhibit(key);
   }
@@ -115,6 +117,7 @@ async function boot() {
     onPreview: preview, onActivate: activate, onJump: (k) => { hud.setZone(k, { force: true }); jump(k); },
     onTour: (dir) => { if (!openId) (dir > 0 ? nav.next() : nav.prev()); }, // [nav]
   });
+  box.wire({ nav, hud, goTo: (id) => { const ex = byId.get(id); if (ex) hud.setZone(ex.wing, { force: true }); nav.goTo(id); } }); // [nav] goTo routes via tour stops
   // [nav] keep the Prev/Next control and list in step with the tour
   const syncTour = () => {
     const id = nav.current();
@@ -164,7 +167,7 @@ async function boot() {
     if (action.type === 'exhibit') return (openId || (nav.current() === action.id && !nav.busy)) ? openExhibit(action.id) : nav.goTo(action.id);
     if (openId) return; // walking is paused while a room is open
     if (action.type === 'door') { hud.setZone(action.wing, { force: true }); return nav.goTo(`wing-${action.wing}`); }
-    if (action.type === 'blackbox') return nav.goTo('rotunda');
+    if (action.type === 'blackbox') return activate('blackbox');
     if (action.type === 'desk') return activate('desk');
   });
 

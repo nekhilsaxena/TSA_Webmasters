@@ -140,6 +140,29 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     nextBtn.setAttribute('aria-label', nextName ? `Next: ${nextName}` : 'Next');
   }
 
+  /* ---------- Black Box card (blackbox.js fills it) ---------- */
+  let boxCard = null;
+  const hideBoxCard = () => { if (boxCard && !boxCard.hidden) boxCard.hidden = true; };
+  function showBoxCard({ title, text, pips = [], actions = [], tone = 'status', focus = false }) {
+    if (!boxCard) {
+      boxCard = h('section', { class: 'mu-boxcard', 'aria-labelledby': 'mu-boxcard-title', hidden: true });
+      boxCard.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); hideBoxCard(); } });
+      document.body.append(boxCard);
+    }
+    boxCard.className = `mu-boxcard mu-boxcard--${tone}`;
+    boxCard.replaceChildren(
+      h('button', { class: 'mu-boxcard__close', type: 'button', 'aria-label': 'Close', onclick: hideBoxCard }),
+      h('div', { class: 'mu-boxcard__pips', 'aria-hidden': 'true' },
+        pips.map((on, i) => h('span', { class: `mu-boxcard__pip w${i + 1}${on ? ' is-open' : ''}` }, NUMERAL[i + 1]))),
+      h('h2', { class: 'mu-boxcard__title', id: 'mu-boxcard-title' }, title),
+      h('p', { class: 'mu-boxcard__text', role: 'status' }, text),
+      h('div', { class: 'mu-boxcard__actions' }, actions.map((a, i) => (a.href
+        ? h('a', { class: `btn btn--small${a.ghost ? ' btn--ghost' : ''}`, href: a.href }, a.label)
+        : h('button', { class: `btn btn--small${i ? ' btn--ghost' : ''}`, type: 'button', onclick: a.onClick }, a.label)))));
+    boxCard.hidden = false;
+    if (focus) boxCard.querySelector('.mu-boxcard__actions .btn')?.focus({ preventScroll: true });
+  }
+
   return {
     setZone(z, { force } = {}) {
       if (z == null || z === zone) return;
@@ -155,5 +178,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     dismissHint,
     setTour,
     calm: isCalm,
+    showBoxCard,
+    hideBoxCard,
   };
 }

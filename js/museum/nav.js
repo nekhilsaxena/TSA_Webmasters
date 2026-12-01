@@ -85,11 +85,11 @@ function route(from, to) {
 }
 
 /* ---------- The tour graph ---------- */
-function buildStops(exhibits) {
+function buildStops(exhibits, hero) {
   const stops = new Map();
   const add = (id, name, spot, extra = {}) => stops.set(id, { id, name, ...spot, ...extra });
   add('entrance', 'Entrance', SPOTS.entrance(), { zone: 'lobby' });
-  add('rotunda', 'The Black Box', SPOTS.blackbox(), { zone: 'lobby' });
+  add('rotunda', 'The Black Box', hero ? { pos: hero.pos.clone(), target: hero.target.clone() } : SPOTS.blackbox(), { zone: 'lobby' });
   add('desk', 'Visitor Desk', SPOTS.desk(), { zone: 'lobby' });
   const names = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
   const numeral = { 1: 'I', 2: 'II', 3: 'III' };
@@ -106,7 +106,7 @@ function buildStops(exhibits) {
   return { stops, order };
 }
 
-export function createNav(camera, dom, { isCalm, exhibits = [] }) {
+export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
   const pos = new THREE.Vector3();
   let yaw = 0, pitch = 0;          // base view; the gentle look adds on top
   let lookYaw = 0, lookPitch = 0, lookTY = 0, lookTP = 0;
@@ -114,7 +114,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [] }) {
   let freezeAt = null;              // debug: hold a glide part-way (for screenshots)
   const moveFns = new Set(), arriveFns = new Set();
   let shift = 0, shiftTarget = 0;
-  const { stops, order } = buildStops(exhibits);
+  const { stops, order } = buildStops(exhibits, hero);
   let here = 'entrance';
   let lastWing = 1;
   let lastNow = performance.now();
