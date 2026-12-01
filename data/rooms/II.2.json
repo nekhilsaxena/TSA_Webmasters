@@ -76,17 +76,17 @@
         "end-good": {
           "ending": "good",
           "title": "Tutor mode",
-          "text": "Maya finishes the last problems herself and uses the chatbot only to check. On Friday's quiz there's no chatbot, and she still knows how. The AI helped her learn instead of learning for her."
+          "text": "Maya finishes the last problems herself and uses the chatbot only to check. On Friday's quiz there's no chatbot, and she still knows how."
         },
         "end-mixed": {
           "ending": "mixed",
           "title": "Half learned",
-          "text": "The homework is done and mostly right, and Maya sort of follows the steps. On the quiz she freezes on the first move. Reading a solution felt like learning, but she got very little practice doing it."
+          "text": "The homework is done and mostly right, and Maya sort of follows the steps. On the quiz she freezes on the first move. Reading a solution felt like learning. It wasn't much practice."
         },
         "end-bad": {
           "ending": "bad",
           "title": "Answer key",
-          "text": "All ten answers are in. Some are wrong, and Maya can't tell which. On the quiz she's stuck at problem one. The homework was practice, and the chatbot did the practicing."
+          "text": "All ten answers are in. Some are wrong, and Maya can't tell which. On the quiz she's stuck at problem one. The chatbot did the practicing."
         }
       }
     }
