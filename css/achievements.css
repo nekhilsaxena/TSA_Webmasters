@@ -110,7 +110,7 @@ html[data-calm] .ach-toast--secret .ach-mini { animation: none; }
 
 /* ---------- Passport medal case ---------- */
 .ach-case {
-  display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center;
+  display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: flex-start;
   padding: var(--s-4) var(--s-5);
   background: var(--grain);
   box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 0 4px var(--walnut-deep), inset 0 0 0 5px var(--gold-line), var(--shadow-plinth);

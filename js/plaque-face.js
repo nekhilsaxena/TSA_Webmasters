@@ -122,7 +122,5 @@ export function drawFace(canvas, st, name, tier, mode = 'color') {
   ctx.font = '600 20px "Libre Franklin", Arial, sans-serif';
   const when = st.at ? new Date(st.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
   ctx.fillText(`${TIERS[tier]} plaque${when ? `, ${when}` : ''}`, W / 2, 616);
-  ctx.textAlign = 'left';
-  ctx.fillText('Glassbox', 64, 616);
   return canvas;
 }
