@@ -126,12 +126,11 @@ function renderBlackBox(museum) {
     })),
     h('div', { class: 'lobby-box__copy walltext', 'data-read': '' },
       all
-        ? [h('p', {}, 'You solved all three escape rooms, so the lid is up. Inside is the Vault: the questions the museum couldn\'t answer for you, and your certificate.'),
+        ? [h('p', {}, 'The lid is up. Inside are the Vault of open questions and your certificate.'),
           h('p', { class: 'btn-row lobby-box__actions' },
             h('a', { class: 'btn', href: 'room.html?id=VAULT' }, 'Step inside the Vault'),
             h('a', { class: 'btn btn--ghost', href: 'certificate.html' }, 'Print your certificate'))]
-        : [h('p', {}, 'Every AI system is a black box until someone opens it. This one has three latches, one for each wing.'),
-          h('p', {}, 'Each wing ends in an escape room. Solve it and that wing\'s latch opens. Open all three to see what\'s inside.')])));
+        : [h('p', {}, 'Each wing ends in an escape room. Solve it to open that wing\'s latch.')])));
   observeReveals(sec);
 }
 
@@ -173,7 +172,7 @@ function wingBand(w) {
         h('li', { class: 'lobby-signs__escape' }, h('a', { class: 'sign lobby-sign lobby-sign--escape', href: `room.html?id=${w.escape.id}`, 'data-done': latch },
           h('span', { class: 'sign__num' }, w.escape.id),
           h('span', { class: 'sign__text' }, `Escape room: ${w.escape.title}`,
-            h('small', {}, latch ? 'Solved. This wing\'s latch is open.' : w.escape.hook)))))));
+            h('small', {}, latch ? 'Solved' : w.escape.hook)))))));
 }
 
 /* ---------- Hall of Failures: object labels on a wall, grouped by year ---------- */
@@ -215,7 +214,7 @@ function mountGuide(museum) {
     'You are standing in the lobby. Ahead of you, in the middle of the hall, is the Black Box. It has three latches, and each one opens when you finish a wing\'s escape room.',
     ...museum.wings.map((w) => `Wing ${w.numeral}, ${w.name}. ${w.intro}`),
     'Every room asks you to make a guess, try an exhibit with your own hands, and answer one question before you leave. Each room you finish punches your ticket.',
-    'Take your time. Your progress stays in this browser, and nothing here needs a login. Enjoy the museum.',
+    'Your progress stays in this browser, and nothing here needs a login.',
   ].join(' ');
   main.querySelector('[data-guide-script]').textContent = script;
 
