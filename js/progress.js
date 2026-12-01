@@ -6,6 +6,7 @@ export const ROOM_IDS = {
   1: ['I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'I.6'],
   2: ['II.1', 'II.2', 'II.3', 'II.4', 'II.5', 'II.6'],
   3: ['III.1', 'III.2', 'III.3', 'III.4', 'III.5', 'III.6'],
+  4: ['L.1', 'L.2', 'L.3', 'L.4', 'L.5'], // The Lab (bonus floor; not needed for the certificate)
 };
 export const ESCAPE_IDS = { 1: 'I.E', 2: 'II.E', 3: 'III.E' };
 export const ALL_ROOMS = [...ROOM_IDS[1], ...ROOM_IDS[2], ...ROOM_IDS[3]];
