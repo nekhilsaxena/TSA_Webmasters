@@ -1,0 +1,77 @@
+/* Glassbox design tokens. Every color on the site comes from here. */
+:root {
+  /* Paper and ink: the museum floor and the wall vinyl */
+  --paper: #E8E2D6;
+  --paper-deep: #DCD4C4;   /* plinth sides, inset panels */
+  --paper-lift: #F1ECE3;   /* plinth tops, open card faces */
+  --ink: #1B1916;
+  --ink-soft: #4A453D;     /* secondary text, 8.6:1 on paper */
+  --ink-faint: #6E675B;    /* captions, 4.9:1 on paper */
+  --rule: rgba(27, 25, 22, 0.16);
+  --rule-strong: rgba(27, 25, 22, 0.42);
+
+  /* Wings */
+  --wing-1: #4E6B54;       /* How It Works: green */
+  --wing-2: #4A5272;       /* Learning With It: indigo */
+  --wing-3: #7E3A2E;       /* Living With It: oxblood */
+  --wing: var(--ink);      /* the current wing, switched by [data-wing] */
+  --wing-ink: #F1ECE3;     /* text on a wing color */
+
+  /* The one highlight: pins, "you are here", the gold punch */
+  --lamp: #C56A24;
+  --lamp-soft: rgba(197, 106, 36, 0.14);
+
+  /* Feedback (quiet, never neon) */
+  --right: #3F6B4A;
+  --wrong: #9A3B2C;
+
+  /* Type */
+  --font-wall: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
+  --font-sign: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+
+  /* Classical scale (Bringhurst): 12 14 17 21 24 30 36 48 60 72 */
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-base: 1.0625rem;
+  --t-md: 1.3125rem;
+  --t-lg: 1.5rem;
+  --t-xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
+  --t-2xl: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  --t-3xl: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem);
+  --leading-wall: 1.62;
+  --leading-sign: 1.25;
+  --measure: 62ch;
+
+  /* Space (4px base) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 7rem;
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --page-max: 76rem;
+
+  /* Shape: signs are crisp, paper things are soft at the corners only slightly */
+  --r-sign: 2px;
+  --r-paper: 6px;
+  --shadow-plinth: 0 1px 0 rgba(27, 25, 22, 0.08), 0 18px 32px -22px rgba(27, 25, 22, 0.45);
+  --shadow-lift: 0 2px 0 rgba(27, 25, 22, 0.1), 0 14px 22px -12px rgba(27, 25, 22, 0.42);
+
+  /* Motion */
+  --motion: 1;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-thud: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+[data-wing="1"] { --wing: var(--wing-1); }
+[data-wing="2"] { --wing: var(--wing-2); }
+[data-wing="3"] { --wing: var(--wing-3); }
+
+html[data-calm] { --motion: 0; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0; }
+}

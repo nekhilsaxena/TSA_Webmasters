@@ -1,0 +1,208 @@
+# Glassbox
+
+A static museum website about how AI works, for the TSA Webmaster event. The full plan is in `Glassbox — Implementation Plan.md`. Read it before changing anything.
+
+## Rules
+
+- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. The only outside code is `@supabase/supabase-js` (loaded from a CDN in `js/supabase.js` only).
+- Rooms are data. A room is one JSON file in `data/rooms/`. Widgets read their content from the room file.
+- Everything except field trips works with no backend.
+- Each widget file stays under about 300 lines.
+- Colors come only from `css/tokens.css` variables. Fonts: Libre Caslon Text (wall text, headlines), Schibsted Grotesk (signs, UI).
+- Sentence case everywhere. No all-caps labels, no `→` on buttons, no middle-dot meta strings, no emoji.
+- Motion: only the five moments in the plan. All motion is off when `html[data-calm]` is set or the visitor prefers reduced motion (`css/site.css` handles both via `--motion`).
+- Every page works at 360px wide with no horizontal scroll, has visible keyboard focus, and has no console errors.
+- Git: one branch per feature (`feat/...`), commit when the feature works, push the branch. End commit messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+
+## Run and check
+
+```bash
+python3 -m http.server 8000          # then open http://localhost:8000
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+  --window-size=1440,1600 --screenshot=/tmp/shot.png "http://localhost:8000/room.html?id=I.4"
+```
+
+Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 wide and phone 390 wide) before you commit.
+
+## Files
+
+| File | Owns |
+| --- | --- |
+| `css/tokens.css` | Colors, fonts, type scale, spacing, wing color switch (`[data-wing="1"]` sets `--wing`) |
+| `css/site.css` | Header, footer, layout, buttons, signs, wall text, plinth, quiz, ticket, card, motion |
+| `js/shell.js` | Header, footer, Calm Mode, Read Aloud, fade-up observer, helpers `h()`, `getJSON()`, `speak()`, `isCalm()`, `toast()` |
+| `js/progress.js` | All saved progress, ranks, save codes, Curator Key |
+| `js/room.js` | Room and escape room template; loads `js/widgets/<type>.js` |
+| `js/supabase.js` | The only file that talks to the backend |
+| `data/museum.json` | Wings, room order, short titles and hooks for every room |
+| `data/rooms/<id>.json` | One room each: `I.1` to `III.6`, escapes `I.E`, `II.E`, `III.E` |
+| `data/questions.json` | Freeplay bank: `[{ "room": "I.4", "q", "options": [], "answer": 0, "why" }]` |
+| `data/failures.json` | Hall of Failures: `[{ "year", "title", "what", "lesson", "source" }]` |
+| `img/map/`, `img/rooms/`, `img/objects/`, `img/cards/` | WebP renders, 400 KB max each |
+
+## Page boilerplate
+
+Every page uses this head and body shape. `shell.js` fills `header[data-shell]` and `footer[data-shell]`.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page name · Glassbox</title>
+  <meta name="description" content="...">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/shell.js"></script>
+</head>
+<body data-page="lobby">
+  <header data-shell></header>
+  <main id="main">...</main>
+  <footer data-shell></footer>
+  <script type="module" src="js/your-page.js"></script>
+</body>
+</html>
+```
+
+`data-page` values: `lobby`, `wing`, `room`, `passport`, `freeplay`, `certificate`, `join`, `trip`, `desk`. Page-specific CSS goes in `css/pages/<page>.css`; page scripts in `js/pages/<page>.js`.
+
+## Progress API (`js/progress.js`)
+
+```js
+import * as P from './progress.js';
+P.state()                    // { rooms: { "I.4": { done, predict, check, at } }, cards: [], xp, notes: [], latches: [] }
+P.isDone(id)                 // true for finished rooms (always true with the Curator Key)
+P.completeRoom(id, { predictCorrect, checkCorrect }) // returns { xp, total, firstTime }
+P.completeEscape(wing)       // opens that wing's latch on the Black Box
+P.latches()                  // e.g. [1, 3]
+P.earnCard(roomId) / P.cards()
+P.addNote(text) / P.notes()
+P.rank()                     // { name, xp, next, progress }  progress is 0..1
+P.punches(wing)              // finished room ids in that wing
+P.isCurator()                // ?key=curator in any URL turns this on for the session's browser
+P.exportCode() / P.importCode(code)   // both async
+P.reset()
+P.onChange(fn)               // called after any save
+```
+
+## Room file
+
+```json
+{
+  "id": "I.4",
+  "wing": 1,
+  "title": "How chatbots write",
+  "render": "img/rooms/I.4.webp",
+  "wallColor": "#d9d2c4",
+  "hook": "How does a chatbot decide what to say next?",
+  "predict": { "q": "...", "options": ["...", "..."], "answer": 1 },
+  "wallText": ["Paragraph one.", "Paragraph two."],
+  "widget": { "type": "sliders", "config": {} },
+  "check": { "q": "...", "options": ["..."], "answer": 1, "why": "..." },
+  "card": { "title": "Temperature", "back": "One or two sentences to remember." },
+  "sources": [{ "title": "...", "publisher": "...", "url": "https://...", "year": 2024 }]
+}
+```
+
+`render` and `wallColor` are optional; the page falls back to the wing color. Escape rooms use `"type": "escape"` and replace `predict`, `widget` and `check` with:
+
+```json
+"puzzles": [
+  { "title": "Puzzle title", "clue": "What to do", "digit": 4, "widget": { "type": "sorter", "config": {} } }
+],
+"lock": { "prompt": "Enter the three digits you found." }
+```
+
+Each solved puzzle reveals its digit; the three digits in order open the lock and the wing's latch.
+
+## Widget contract
+
+Each widget is `js/widgets/<type>.js` with one default export:
+
+```js
+export default function mount(el, config, ctx) {
+  // el: an empty <div> to render into
+  // config: the room's widget.config
+  // ctx.complete({ success: true, score: 3, total: 4 })  call once when the visitor finishes
+  // ctx.calm: true when motion should be off
+  // ctx.wing: 1 | 2 | 3
+  return () => {};  // optional cleanup
+}
+```
+
+Widgets must work with mouse, touch and keyboard (anything draggable also works by tap-to-select then tap-to-place), and style themselves with classes prefixed by the widget name (`.sorter-...`) in `css/widgets.css`, one section per widget.
+
+### `sliders`
+
+```json
+{
+  "task": "Find a temperature where the reply stays on topic but stops repeating itself.",
+  "model": "softmax | neuron | sum | stages",
+  "knobs": [{ "id": "temperature", "label": "Temperature", "min": 0.1, "max": 2, "step": 0.1, "value": 1, "unit": "" }],
+  "goal": { "knob": "temperature", "min": 0.6, "max": 1.2 },
+  "...model fields below"
+}
+```
+
+- `softmax` (I.4): `"context": "The museum was quiet until the"`, `"tokens": [{ "text": "alarm", "logit": 3.1 }]`. Show live probability bars for the given temperature and a "Write the next word" button that samples a word.
+- `neuron` (I.3): knobs are input weights plus one with `"id": "bias"`; `"inputs": [{ "id": "w1", "label": "It has fur", "value": 1 }]`, `"threshold": 0`, `"labels": { "on": "Cat", "off": "Not a cat" }`. Show the weighted sum and whether the neuron fires.
+- `sum` (III.2, III.5): `"outputs": [{ "label": "Energy per day", "unit": "Wh", "terms": [{ "knob": "prompts", "times": 0.3 }], "compare": [{ "per": 12, "label": "phone charges" }] }]`. Each output is the sum of knob × times.
+- `stages` (I.5): one knob; `"stages": [{ "at": 0, "title": "...", "text": "...", "image": "img/..." }]` shows the stage with the highest `at` not above the knob value.
+
+Without a `goal`, the widget completes once every knob has been moved and the visitor presses "I'm done exploring".
+
+### `sorter`
+
+```json
+{
+  "task": "Sort each card into the right bin.",
+  "bins": [{ "id": "ai", "label": "Uses AI" }, { "id": "no", "label": "Doesn't" }],
+  "cards": [{ "id": "c1", "text": "Spam filter", "image": "img/... (optional)", "bin": "ai", "why": "..." }]
+}
+```
+
+Visitor places every card, presses "Check my sort", sees right and wrong with each card's `why`. Completes with score = cards placed correctly.
+
+### `casefile`
+
+```json
+{
+  "task": "Flag every item that's made up.",
+  "flagLabel": "Made up",
+  "items": [{ "id": "a", "kind": "quote | citation | post | image | chat | text", "title": "...", "body": "...", "meta": "optional small print", "image": "optional", "flag": true, "why": "..." }]
+}
+```
+
+Visitor opens items, flags some, presses "Close the case", sees what they got right. Score = items judged correctly.
+
+### `story`
+
+```json
+{
+  "start": "s1",
+  "scenes": {
+    "s1": { "speaker": "optional", "text": "...", "choices": [{ "text": "...", "to": "s2" }] },
+    "end-good": { "text": "...", "ending": "good", "title": "..." }
+  }
+}
+```
+
+`ending` is `good`, `mixed` or `bad`. Reaching any ending completes with `success: ending === "good"`. Offer "Try again" on non-good endings.
+
+### `builder`
+
+```json
+{
+  "task": "Write a prompt that gets study help without getting the answer.",
+  "fields": [{ "id": "prompt", "label": "Your prompt", "type": "textarea | text | select", "options": [], "placeholder": "..." }],
+  "rules": [{ "field": "prompt", "test": "minWords | maxWords | includesAny | excludesAll | regex | filled", "value": 12, "pass": "What's good", "hint": "How to fix it" }],
+  "passAt": 3,
+  "example": "An example answer shown after passing"
+}
+```
+
+"Check" shows every rule as met or not with its text. Completes when at least `passAt` rules pass (default: all).

@@ -1,0 +1,54 @@
+{
+  "id": "I.4",
+  "wing": 1,
+  "title": "How chatbots write",
+  "render": "img/rooms/I.4.webp",
+  "hook": "How does a chatbot decide what to say next?",
+  "predict": {
+    "q": "When a chatbot writes a reply, what is it doing at each step?",
+    "options": [
+      "Looking up the answer in a giant database of facts",
+      "Picking a likely next word, then doing it again",
+      "Copying a sentence a person wrote online",
+      "Planning the whole answer, then typing it out"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "A chatbot writes one small piece at a time. These pieces are called <em>tokens</em>: a word, part of a word, or a punctuation mark.",
+    "At every step, the model scores every token it knows and turns those scores into chances. Then it picks one, adds it to the sentence, and starts over.",
+    "A setting called <strong>temperature</strong> changes how it picks. Low temperature almost always takes the top choice, so replies are safe and repetitive. High temperature gives unlikely words a real chance, so replies get creative, and sometimes strange."
+  ],
+  "widget": {
+    "type": "sliders",
+    "config": {
+      "task": "Find a temperature where the chatbot stays on topic but doesn't always pick the same word.",
+      "model": "softmax",
+      "context": "The museum was quiet until the",
+      "knobs": [{ "id": "temperature", "label": "Temperature", "min": 0.1, "max": 2, "step": 0.1, "value": 1 }],
+      "tokens": [
+        { "text": "alarm", "logit": 3.2 },
+        { "text": "doors", "logit": 2.7 },
+        { "text": "lights", "logit": 2.3 },
+        { "text": "guard", "logit": 1.9 },
+        { "text": "dinosaur", "logit": 0.6 },
+        { "text": "pancake", "logit": -0.8 }
+      ],
+      "goal": { "knob": "temperature", "min": 0.6, "max": 1.2 }
+    }
+  },
+  "check": {
+    "q": "You want a chatbot to brainstorm wild names for a robot. What should you do to the temperature?",
+    "options": ["Turn it down", "Turn it up", "Temperature doesn't change the words", "Set it to exactly zero"],
+    "answer": 1,
+    "why": "Higher temperature gives less likely words a better chance of being picked, which is what you want for unusual ideas. For facts, lower is safer."
+  },
+  "card": {
+    "title": "Temperature",
+    "back": "Chatbots write by picking a likely next token, over and over. Temperature decides how adventurous each pick is."
+  },
+  "sources": [
+    { "title": "Attention Is All You Need", "publisher": "Vaswani et al., NeurIPS", "url": "https://arxiv.org/abs/1706.03762", "year": 2017 },
+    { "title": "What is a token?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them", "year": 2024 }
+  ]
+}
