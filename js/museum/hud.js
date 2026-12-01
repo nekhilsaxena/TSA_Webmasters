@@ -2,6 +2,7 @@
 import { h, isCalm, toast } from '../shell.js';
 import { NUMERAL } from './scene.js';
 import { ROT, VEST, HALL, hallToWorld } from './layout.js'; // [walk] the minimap is drawn from the plan
+import * as S from '../settings.js'; // [perf]
 const PI = Math.PI;
 
 const CALM_KEY = 'glassbox.calm'; // same key shell.js reads
@@ -25,6 +26,44 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     syncCalm();
     toast(on ? 'Calm mode on.' : 'Calm mode off.');
   });
+
+  /* ---------- [perf] Low performance mode: a toggle beside Calm mode, and an offer when frames run slow ---------- */
+  const gauge = s('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+  gauge.append(s('path', { d: 'M2.2 11.6a6 6 0 1 1 11.6 0', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' }),
+    s('path', { d: 'M8 10.4 L4.6 6.6', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' }),
+    s('circle', { cx: '8', cy: '10.6', r: '1.5', fill: 'currentColor' }));
+  const perfBtn = h('button', { class: 'mu-tool', type: 'button', 'data-hud': 'perf', 'aria-pressed': 'false', title: 'For slower computers and Chromebooks' },
+    gauge, h('span', {}, 'Low performance mode'));
+  (calmBtn ? calmBtn.after(perfBtn) : document.querySelector('.mu-bar .mu-tools')?.prepend(perfBtn));
+  const setPerf = (on) => perfBtn.setAttribute('aria-pressed', String(!!on));
+  setPerf(S.get('performance'));
+  const turnPerf = (on) => {
+    S.set('performance', on);
+    toast(on ? 'Low performance mode on.' : 'Low performance mode off.');
+  };
+  perfBtn.addEventListener('click', () => turnPerf(!S.get('performance')));
+
+  const PERF_HINT_KEY = 'glassbox.perfHint';
+  let perfHint = null;
+  function offerPerf() {
+    if (perfHint || S.get('performance')) return;
+    try { if (localStorage.getItem(PERF_HINT_KEY) === 'no') return; } catch {}
+    const close = (remember) => {
+      if (remember) try { localStorage.setItem(PERF_HINT_KEY, 'no'); } catch {}
+      const back = perfHint?.contains(document.activeElement);
+      perfHint?.remove(); perfHint = null;
+      if (back) perfBtn.focus({ preventScroll: true });
+    };
+    const text = h('p', { class: 'mu-perfhint__text', role: 'status' });
+    perfHint = h('aside', { class: 'mu-perfhint', 'aria-label': 'Speed tip' },
+      text,
+      h('div', { class: 'mu-perfhint__actions' },
+        h('button', { class: 'btn btn--small', type: 'button', onclick: () => { close(false); turnPerf(true); } }, 'Turn it on'),
+        h('button', { class: 'btn btn--small btn--ghost', type: 'button', onclick: () => close(true) }, 'No thanks')));
+    perfHint.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
+    document.body.append(perfHint);
+    setTimeout(() => { text.textContent = 'Running slowly? Turn on low performance mode'; }, 60); // a live region announces text set after it exists
+  }
 
   /* ---------- Minimap: the plan from layout.js, in world metres (x right, z down the page) ---------- */
   const mapEl = document.querySelector('[data-hud="map"]');
@@ -235,5 +274,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     calm: isCalm,
     showBoxCard,
     hideBoxCard,
+    setPerf, // [perf]
+    offerPerf, // [perf]
   };
 }

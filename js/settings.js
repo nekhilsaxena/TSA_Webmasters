@@ -3,6 +3,9 @@
 //   import * as S from './settings.js';
 //   S.get('font')  S.set('size', 130)  S.all()  S.reset()  S.apply()
 //   window.addEventListener('glassbox:settings', (e) => e.detail /* { key, value, all } */);
+// Low performance mode (`performance`) is one switch over three others: while it is on, get() reports
+// quality 'low', motionBlur false and animations false, and the visitor's own choices stay stored
+// underneath, so turning it off brings them back. S.stored(key) reads those choices.
 const KEY = 'glassbox.settings';
 const CALM_KEY = 'glassbox.calm'; // Calm mode keeps its own key so older code keeps working
 const root = document.documentElement;
@@ -22,6 +25,7 @@ export const DEFAULTS = Object.freeze({
   voice: '',              // SpeechSynthesisVoice.voiceURI, '' = browser default
   rate: 1,                // read-aloud speed, 0.75 to 1.5
   quality: 'auto',        // 3D museum: 'auto' | 'high' | 'low'
+  performance: false,     // [perf] low performance mode: forces quality low, motion blur and animations off
   no3d: false,            // always open the museum without 3D (index.html -> classic.html)
   bossTimer: true,        // Freeplay: 20-second timer in the Boss round
 });
@@ -55,7 +59,10 @@ function clean(key, value) {
   return String(value ?? d);
 }
 
-function load() {
+/** [perf] What low performance mode forces while it is on. */
+export const PERF_FORCES = Object.freeze({ quality: 'low', motionBlur: false, animations: false });
+
+function loadStored() {
   let saved = memory;
   try {
     const raw = localStorage.getItem(KEY);
@@ -65,6 +72,12 @@ function load() {
   for (const k of Object.keys(DEFAULTS)) if (saved && k in saved) out[k] = clean(k, saved[k]);
   out.calm = readCalm();
   for (const [k, v] of Object.entries(preview)) out[k] = v;
+  return out;
+}
+/** The settings in force: the stored ones, with low performance mode's overrides on top. */
+function load() {
+  const out = loadStored();
+  if (out.performance) Object.assign(out, PERF_FORCES); // [perf]
   return out;
 }
 
@@ -89,13 +102,37 @@ function writeCalm(on) {
 /* ---------- Public API ---------- */
 export const get = (key) => load()[key];
 export const all = () => load();
+/** The visitor's own choice for a key, ignoring low performance mode (Settings shows it greyed out). */
+export const stored = (key) => loadStored()[key];
+
+/* ---------- [perf] Which 3D tier runs, for labels (lighting.js has the same rule plus ?quality=) ---------- */
+/** Phones, small touch screens and low-memory devices get the low tier when quality is 'auto'. */
+export function weakDevice() {
+  try {
+    const mem = navigator.deviceMemory;
+    if (mem && mem <= 4) return true;
+    const ua = navigator.userAgent || '';
+    const mobileUA = navigator.userAgentData?.mobile || /Android|iPhone|iPod|Mobile|Silk|Kindle/i.test(ua);
+    const touch = (navigator.maxTouchPoints || 0) > 1 || matchMedia('(pointer: coarse)').matches;
+    const small = Math.min(screen.width || 9999, screen.height || 9999) < 600;
+    return (touch && mobileUA) || (touch && small);
+  } catch { return false; }
+}
+/** 'performance' | 'low' | 'auto-low' | 'auto' | 'high', with a short sentence-case label. */
+export function museumTier() {
+  const s = load();
+  if (s.performance) return { key: 'performance', label: 'Low performance mode' };
+  if (s.quality === 'high') return { key: 'high', label: 'High quality' };
+  if (s.quality === 'low') return { key: 'low', label: 'Low quality' };
+  return weakDevice() ? { key: 'auto-low', label: 'Auto, running at low quality on this device' } : { key: 'auto', label: 'Auto quality' };
+}
 
 export function set(key, value) {
   if (!(key in DEFAULTS)) return;
   const v = clean(key, value);
   delete preview[key];
   if (key === 'calm') writeCalm(v);
-  else store({ ...load(), [key]: v });
+  else store({ ...loadStored(), [key]: v });
   apply();
   emit(key, v);
 }
@@ -145,6 +182,7 @@ export function apply() {
   attr('data-motion-blur', s.motionBlur ? null : 'off');
   attr('data-sound', s.sound ? null : 'off');
   attr('data-quality', s.quality);
+  attr('data-performance', s.performance ? 'on' : null); // [perf]
 
   attr('data-calm', s.calm);
   lastCalm = s.calm;

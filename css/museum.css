@@ -374,6 +374,26 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
 .mu-boxcard__close::after { transform: rotate(-45deg); }
 body[data-open] .mu-boxcard { display: none; }
 
+/* ---------- [perf] "Running slowly?" offer (hud.js), under the top bar ---------- */
+.mu-perfhint {
+  position: fixed; z-index: 46;
+  top: calc(64px + var(--s-3)); left: 50%; transform: translateX(-50%);
+  width: min(23rem, calc(100vw - 2 * var(--gutter)));
+  display: grid; gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--glass); color: var(--wing-ink);
+  border: 1px solid var(--gold); border-radius: var(--r-sign);
+  box-shadow: inset 0 0 0 3px var(--walnut-deep), inset 0 0 0 4px var(--gold-line), var(--shadow-lift);
+}
+.mu-perfhint__text { margin: 0; font: 600 var(--t-base)/1.35 var(--font-sign); color: var(--gold-bright); }
+.mu-perfhint__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.mu-perfhint .btn { background: var(--gold); border-color: var(--gold); color: var(--walnut-deep); }
+.mu-perfhint .btn:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
+.mu-perfhint .btn--ghost { background: transparent; border-color: var(--gold-line); color: var(--wing-ink); }
+.mu-perfhint .btn--ghost:hover { background: rgba(195, 160, 80, 0.14); color: var(--gold-bright); }
+.mu-perfhint :focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+body[data-open] .mu-perfhint { display: none; }
+
 /* ---------- [walk] Walk pad: forward, back, turn left and right (bottom left; the exhibit list sits above it) ---------- */
 .mu-walk {
   position: fixed; z-index: 34; left: var(--gutter); bottom: var(--gutter);
@@ -412,6 +432,11 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
    js/museum-phone.js) just above. Every edge keeps clear of the notch and the home bar. */
 .mu-list__toggle { display: none; }
 .mu-links a, .mu-tool { white-space: nowrap; }
+/* [perf] Mid-width screens: Calm and Low performance show their icons only (the name stays for screen readers) */
+@media (min-width: 761px) and (max-width: 1279px) {
+  .mu-tool:not(.mu-tool--plain) { min-width: 40px; justify-content: center; }
+  .mu-tool:not(.mu-tool--plain) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
 
 @media (max-width: 760px), (max-height: 500px) {
   body.museum {
@@ -444,6 +469,7 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   .mu-tool:not(.mu-tool--plain) { min-width: 44px; justify-content: center; }
   .mu-tool:not(.mu-tool--plain) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .mu-tool--plain { font-size: var(--t-xs); padding-inline: var(--s-1); }
+  .mu-perfhint { top: calc(var(--mu-top) + var(--mu-row) + var(--s-2)); left: var(--mu-l); right: var(--mu-r); width: auto; transform: none; }
 
   /* Top row, right: the minimap folded to hud.js's Map toggle, which stays under the thumb when the plan opens */
   .mu-map { top: var(--mu-top); right: var(--mu-r); text-align: right; }
