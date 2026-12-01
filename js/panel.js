@@ -1,4 +1,5 @@
-// Glass panel: plays one room as a short stepper (Predict, Play, Before you leave, Reward).
+// Glass panel: plays one room as a short stepper (Guess, Learn, Try it, Check, Reward).
+// Learn appears only when data/learn/<id>.json exists; js/learn/lesson.js renders it.
 // Overlay mode (index.html): listens for `glassbox:open` { detail: { id } } and slides in from the right.
 // Page mode (room.html): openRoom(id, { mode: 'page' }) renders the same panel centered in <main>.
 // Escape rooms run their puzzles and the three-digit lock as steps instead.
@@ -27,9 +28,11 @@ export async function openRoom(id, opts = {}) {
   show();
   try {
     const dir = id.startsWith('L.') ? 'data/lab' : 'data/rooms';
-    const [museum, room] = await Promise.all([getJSON('data/museum.json'), getJSON(`${dir}/${id}.json`)]);
+    // The Learn step's lesson is optional: escape rooms have none, and a missing file just skips the step.
+    const lesson = /\.E$/.test(id) ? null : getJSON(`data/learn/${id}.json`).catch(() => null);
+    const [museum, room, learn] = await Promise.all([getJSON('data/museum.json'), getJSON(`${dir}/${id}.json`), lesson]);
     if (token !== openToken) return;
-    render(museum, room);
+    render(museum, room, learn);
   } catch (err) {
     console.error(err);
     if (token !== openToken) return;
@@ -134,7 +137,7 @@ function wingFor(museum, n) {
 }
 const wingLabel = (wing) => (wing.lab ? wing.name : `Wing ${wing.numeral}: ${wing.name}`);
 
-function render(museum, room) {
+function render(museum, room, lesson) {
   const wing = wingFor(museum, room.wing);
   const order = roomOrder(museum);
   const next = order[order.findIndex((r) => r.id === room.id) + 1] || null;
@@ -151,13 +154,13 @@ function render(museum, room) {
   panel.querySelector('.gbp-title').textContent = room.title;
   panel.querySelector('.gbp-wing').textContent = wingLabel(wing);
 
-  const flow = room.type === 'escape' ? escapeSteps(room, wing, next) : roomSteps(room, wing, next);
+  const flow = room.type === 'escape' ? escapeSteps(room, wing, next) : roomSteps(room, wing, next, lesson);
   stepper(flow);
   const title = panel.querySelector('.gbp-title');
   if (mode === 'overlay') title.focus({ preventScroll: true });
 }
 
-/** Builds the dots, the step sections and the footer. Each step: { label, el, done } */
+/** Builds the dots, the step sections and the footer. Each step: { label, el, done, mount?, onShow?, onHide? } */
 function stepper(steps) {
   const body = panel.querySelector('.gbp-body');
   const nav = panel.querySelector('.gbp-steps');
@@ -182,7 +185,9 @@ function stepper(steps) {
   }));
 
   const api = {
-    done(i) {
+    done(step) { // a step index, or the step object itself (indices shift when Learn is present)
+      const i = typeof step === 'number' ? step : steps.indexOf(step);
+      if (i < 0) return;
       steps[i].done = true;
       reached = Math.max(reached, i + 1);
       sync();
@@ -193,6 +198,7 @@ function stepper(steps) {
 
   function go(i) {
     if (i < 0 || i >= steps.length || i > reached) return;
+    if (i !== at) steps[at].onHide?.();
     at = i;
     steps.forEach((s, j) => { s.el.hidden = j !== i; });
     body.scrollTop = 0;
@@ -222,14 +228,14 @@ function stepper(steps) {
   sync();
 }
 
-function roomSteps(room, wing, next) {
+function roomSteps(room, wing, next, lesson) {
   let predictIdx = null;
   let predictCorrect = false;
   let checkCorrect = false;
 
-  /* Predict: the hook as the headline, then a guess */
+  /* Guess: the hook as the headline, then one tap */
   const predict = {
-    label: 'Predict', cta: 'Continue',
+    label: 'Guess', cta: 'Continue',
     el: h('section', { class: 'gbp-predict' },
       h('h3', { class: 'gbp-hook gbp-step__focus', tabindex: '-1', 'data-read': '' }, room.hook),
       h('p', { class: 'gbp-prompt' }, 'Make a guess first. No penalty for being wrong.')),
@@ -240,16 +246,40 @@ function roomSteps(room, wing, next) {
         onPick: (i) => {
           predictIdx = i;
           predictCorrect = i === room.predict.answer;
-          status.textContent = 'Guess locked in. Now test it.';
-          api.done(0);
+          status.textContent = lesson ? 'Guess locked in. Now learn the idea.' : 'Guess locked in. Now test it.';
+          api.done(predict);
         },
       }), status);
     },
   };
 
-  /* Play: the key idea, then the widget */
+  /* Learn: Read, Watch or Comic. Never a gate: Continue is ready as soon as the step opens. */
+  const learn = lesson && (lesson.article || lesson.video || lesson.comic) ? {
+    label: 'Learn', cta: 'Learn the idea',
+    el: h('section', { class: 'gbp-learn' },
+      h('h3', { class: 'gbp-step__title gbp-step__focus', tabindex: '-1' }, 'Learn the idea'),
+      h('p', { class: 'gbp-prompt' }, 'Pick a way in: read it, watch it or flip through the comic.')),
+    mount(api) { this.api = api; },
+    onShow() {
+      this.api.done(learn);
+      if (this.started) return;
+      this.started = true;
+      const owner = current;
+      import('./learn/lesson.js').then(({ renderLesson }) => {
+        if (owner !== current) return;
+        this.view = renderLesson(this.el, lesson, { wing: wing.n, calm: isCalm() });
+        owner.cleanups.push(() => this.view?.destroy());
+      }).catch((err) => {
+        console.warn("The lesson didn't load", err);
+        this.el.append(h('p', { class: 'gbp-notice' }, "This lesson didn't load. Continue to try the exhibit."));
+      });
+    },
+    onHide() { this.view?.pause(); },
+  } : null;
+
+  /* Try it: the key idea, then the widget */
   const play = {
-    label: 'Play', cta: 'Try the exhibit',
+    label: 'Try it', cta: 'Try the exhibit',
     el: h('section', { class: 'gbp-play' }),
     mount(api) {
       const stage = h('div', { class: 'gbp-stage' });
@@ -262,14 +292,14 @@ function roomSteps(room, wing, next) {
           h('p', { class: 'gbp-result__head', 'data-good': predictCorrect }, predictCorrect ? 'Your prediction held up.' : 'Your prediction was off.'),
           h('p', {}, predictCorrect ? `You guessed "${guess}".` : `The answer: ${answer}.`,
             res.total ? ` You scored ${res.score} of ${res.total}.` : ''));
-        api.done(1);
+        api.done(play);
       });
     },
   };
 
-  /* Before you leave: a question that can change every visit */
+  /* Check: a question that can change every visit */
   const check = {
-    label: 'Before you leave', cta: 'Before you leave',
+    label: 'Check', cta: 'Before you leave',
     el: h('section', { class: 'gbp-check' }),
     mount(api) {
       const status = h('p', { class: 'gbp-sr', role: 'status' });
@@ -281,7 +311,7 @@ function roomSteps(room, wing, next) {
             checkCorrect = i === q.answer;
             try { record?.(room.id, checkCorrect); } catch {}
             window.dispatchEvent(new CustomEvent('glassbox:answer', { detail: { room: room.id, correct: checkCorrect, source: 'room' } }));
-            api.done(2);
+            api.done(check);
           },
         }));
       });
@@ -305,7 +335,7 @@ function roomSteps(room, wing, next) {
     },
   };
 
-  return [predict, play, check, reward];
+  return [predict, learn, play, check, reward].filter(Boolean);
 }
 
 function escapeSteps(room, wing, next) {
