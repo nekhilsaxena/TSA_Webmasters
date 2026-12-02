@@ -151,7 +151,7 @@ function buildHeader(el) {
   document.addEventListener('pointerdown', (e) => {
     if (el.hasAttribute('data-open') && !el.contains(e.target)) setOpen(false);
   });
-  matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  fitHeader(el, () => setOpen(false));
 
   const calmBtn = el.querySelector('[data-tool="calm"]');
   calmBtn.addEventListener('click', () => {
@@ -177,6 +177,29 @@ function buildHeader(el) {
     readBtn.setAttribute('aria-pressed', 'true');
     speak(text, { onend: () => readBtn.setAttribute('aria-pressed', 'false') });
   });
+}
+
+/* The header steps down when its contents don't fit, measured rather than set by screen width, so a
+   bigger text size, a wider reading font or relaxed spacing never pushes it off the page.
+   Each step keeps the ones before it. Tablets and phones start at the menu step, as before. */
+const FIT_STEPS = ['icons', 'menu', 'tight', 'markonly'];
+function fitHeader(el, closeMenu) {
+  const bar = el.querySelector('.gb-header__bar');
+  const fit = () => {
+    const first = innerWidth <= 400 ? 3 : innerWidth <= 960 ? 2 : innerWidth <= 1100 ? 1 : 0;
+    const set = (n) => FIT_STEPS.forEach((name, i) => el.toggleAttribute(`data-${name}`, i < n));
+    for (let step = first; step <= FIT_STEPS.length; step++) {
+      set(step);
+      if (bar.scrollWidth <= bar.clientWidth + 1) break;
+    }
+    if (!el.hasAttribute('data-menu')) closeMenu();
+  };
+  fit();
+  let queued = false;
+  const refit = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fit(); }); } };
+  addEventListener('resize', refit);
+  addEventListener('glassbox:settings', refit);
+  document.fonts?.addEventListener?.('loadingdone', refit);
 }
 
 function buildFooter(el) {

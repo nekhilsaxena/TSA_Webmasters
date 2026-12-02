@@ -60,10 +60,35 @@ async function mountMap(museum) {
   frame.append(h('span', { class: 'map-here', style: at('here') },
     h('span', { class: 'map-here__dot', 'aria-hidden': 'true' }), 'You are here'));
 
-  // On a phone the pins shrink to numerals, so the names are listed under the map.
+  // When the pins shrink to numerals, the names are listed under the map.
   frame.after(h('ul', { class: 'lobby-map__legend', 'aria-hidden': 'true' },
     museum.wings.map((w) => h('li', {}, h('a', { class: 'sign', 'data-wing': w.n, href: `#wing-${w.n}`, tabindex: '-1' },
       h('span', { class: 'sign__num' }, w.numeral), h('span', { class: 'sign__text' }, w.name))))));
+  fitPins(frame);
+}
+
+/* Full plates need room. On a phone, or when a bigger text size or wider reading font makes two plates
+   touch or run off the screen, they shrink to numerals (css/pages/lobby.css, .lobby-map[data-compact]). */
+function fitPins(frame) {
+  const figure = frame.closest('.lobby-map');
+  const phone = matchMedia('(max-width: 640px)');
+  const crowded = () => {
+    const gap = 6;
+    const rects = [...frame.querySelectorAll('.map-pin, .map-here')].map((p) => p.getBoundingClientRect());
+    const right = document.documentElement.clientWidth;
+    return rects.some((a, i) => a.left < 0 || a.right > right || rects.slice(i + 1).some((b) =>
+      a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap));
+  };
+  const fit = () => {
+    figure.removeAttribute('data-compact');
+    if (phone.matches || crowded()) figure.setAttribute('data-compact', '');
+  };
+  fit();
+  let queued = false;
+  const refit = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fit(); }); } };
+  addEventListener('resize', refit);
+  addEventListener('glassbox:settings', refit);
+  document.fonts?.addEventListener?.('loadingdone', refit);
 }
 
 function floorPlanSVG() {
