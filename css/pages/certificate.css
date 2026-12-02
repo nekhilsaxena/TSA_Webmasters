@@ -77,7 +77,7 @@
 
 /* Not finished yet: the rooms still ahead, by wing */
 .cert-wait { display: grid; gap: var(--s-5); }
-.cert-wait__wings { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--s-5); margin-block: var(--s-3); }
+.cert-wait__wings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--s-5); margin-block: var(--s-3); }
 .cert-wait__wing { border-top: 4px solid var(--wing); padding-top: var(--s-3); }
 .cert-wait__name { font-weight: 700; font-size: var(--t-sm); color: var(--wing); margin-bottom: var(--s-2); }
 .cert-wait__rooms { margin: 0; padding: 0; list-style: none; }

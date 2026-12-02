@@ -203,8 +203,11 @@
 .wing-missing .lede { margin-top: var(--s-4); }
 .wing-missing .btn-row { margin-top: var(--s-6); }
 
-/* Phone: the corridor runs down the left edge and every door opens onto it */
-@media (max-width: 720px) {
+/* Phone, or any width where large text leaves the floor under 42rem (720px at the default size):
+   the corridor runs down the left edge and every door opens onto it. A container query measures in
+   the page's current rem, so the plan follows the visitor's text size as well as the screen. */
+.wing-floor { container: wing-floor / inline-size; }
+@container wing-floor (max-width: 42rem) {
   .wing-plan { --corridor: 2.5rem; }
   .wing-plan__corridor { left: 0; translate: none; }
   .wing-plan__here { left: 0; translate: 0 -100%; }
@@ -219,6 +222,8 @@
   .wing-room--escape .wing-room__door { grid-template-columns: 1fr; padding: var(--s-5) var(--s-4); row-gap: var(--s-3); }
   .wing-room--escape .wing-room__sign { grid-row: auto; }
   .wing-room--escape .wing-room__door::after { top: var(--s-5); left: calc(var(--wall) * -1); width: var(--wall); height: 3.25rem; translate: none; }
+}
+@media (max-width: 720px) {
   .wing-hero { padding-bottom: var(--s-7); }
   .wing-ticket { grid-template-columns: 1fr 7rem; }
   .wing-ticket .ticket__main { padding: var(--s-4); }
