@@ -20,6 +20,8 @@
   --shadow-lift: 0 2px 0 rgba(0, 0, 0, 0.3), 0 14px 22px -12px rgba(0, 0, 0, 0.7);
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the panel, whatever the text size */
+  overflow-wrap: break-word;
   font-family: var(--font-wall);
   color: var(--ink);
   background: var(--stone-veins), var(--grain);
@@ -88,6 +90,12 @@
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
 }
 .gbp-plate__text { min-width: 0; }
+/* Container queries measure in the page's current rem, so this follows the visitor's text size:
+   when a large text size leaves the head under 17rem, the title moves under the room number. */
+.gbp-head { container: gbp-head / inline-size; }
+@container gbp-head (max-width: 17rem) {
+  .gbp-plate { flex-direction: column; align-items: flex-start; }
+}
 .gbp-title { font-family: var(--font-carve); font-size: var(--t-md); font-weight: 600; line-height: 1.2; letter-spacing: 0.05em; color: var(--gold-bright); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55); }
 .gbp-title:focus { outline: none; }
 /* Headings that receive focus from code (for screen readers) never show a ring */
@@ -113,7 +121,8 @@
 .gbp-steps {
   display: flex;
   align-items: center;
-  gap: var(--s-4);
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
   padding: var(--s-3) var(--gbp-pad);
   border-bottom: 1px solid var(--gold-line);
   background: rgba(20, 13, 8, 0.35);
@@ -122,13 +131,13 @@
 .gbp-dots li { display: flex; align-items: center; }
 .gbp-dots li + li::before {
   content: "";
-  width: clamp(0.75rem, 2vw, 1.5rem);
+  width: clamp(12px, 2vw, 24px); /* px: the dots are controls and stay put at any text size */
   height: 1px;
   background: var(--gold-line);
 }
 .gbp-dot {
   display: grid; place-items: center;
-  width: 1.75rem; height: 1.75rem;
+  width: 28px; height: 28px;
   padding: 0;
   border: 0;
   background: none;
@@ -136,7 +145,7 @@
 }
 .gbp-dot::before {
   content: "";
-  width: 0.75rem; height: 0.75rem;
+  width: 12px; height: 12px;
   border-radius: 50%;
   border: 1px solid var(--gold);
   background: transparent;
@@ -287,6 +296,7 @@
 .gbp-foot {
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* large text: the next-step button takes its own row instead of squeezing */
   justify-content: space-between;
   gap: var(--s-3);
   padding: var(--s-4) var(--gbp-pad);
@@ -508,8 +518,8 @@
   .gbp-head, .gbp-steps, .gbp-body, .gbp-foot { padding-inline: max(var(--gbp-pad), env(safe-area-inset-left)) max(var(--gbp-pad), env(safe-area-inset-right)); }
   .gbp-foot { padding-block: var(--s-3) calc(var(--s-3) + env(safe-area-inset-bottom)); }
   /* Step dots: 44px hit areas, shorter connectors */
-  .gbp-dot { width: 2.75rem; height: 2.75rem; }
-  .gbp-dots li + li::before { width: 0.25rem; }
+  .gbp-dot { width: 44px; height: 44px; }
+  .gbp-dots li + li::before { width: 4px; }
   .gbp-steps { gap: var(--s-2); padding-block: var(--s-1); }
   .gbp-more__toggle { min-height: 2.75rem; }
   /* Page mode on a phone: the page scrolls, not a box inside it, and the footer stays in reach */
@@ -545,8 +555,8 @@
   .gbp-title { font-size: var(--t-base); }
   .gbp-wing { display: none; }
   .gbp-steps { padding-block: 0; }
-  .gbp-dot { width: 2.75rem; height: 2.75rem; }
-  .gbp-dots li + li::before { width: 0.25rem; }
+  .gbp-dot { width: 44px; height: 44px; }
+  .gbp-dots li + li::before { width: 4px; }
   .gbp-body { padding-bottom: var(--s-5); }
   .gbp-foot { padding-block: var(--s-2) calc(var(--s-2) + env(safe-area-inset-bottom)); }
   .gbp-btn { min-height: 2.75rem; }

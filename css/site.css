@@ -50,14 +50,15 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .skip-link {
   position: absolute;
-  left: var(--s-4); top: -4rem;
+  left: var(--s-4); top: 0;
+  translate: 0 -110%; /* hidden by its own height, so it stays hidden when large text wraps it */
   z-index: 100;
   display: inline-flex; align-items: center; min-height: 2.75rem;
   padding: var(--s-2) var(--s-4);
   background: var(--lamp); color: var(--ink);
   font-weight: 600;
 }
-.skip-link:focus { top: var(--s-4); }
+.skip-link:focus { top: var(--s-4); translate: none; }
 
 /* ---------- Layout ---------- */
 .wrap {
@@ -217,42 +218,40 @@ a:hover { text-decoration-thickness: 2px; }
 .gb-menu { display: none; }
 .gb-header :focus-visible, .gb-footer :focus-visible { outline-color: var(--gold-bright); }
 
-/* Narrow desktops: the tool buttons go icon-only (names stay for screen readers) so nav labels stay on one line */
-@media (max-width: 1100px) {
-  .gb-header__bar { gap: var(--s-5); }
-  .gb-tool__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* The header steps down only when its contents don't fit. js/shell.js measures the bar and sets these
+   attributes, so the layout follows the visitor's text size, reading font and spacing as well as the screen.
+   [data-icons] tool names hidden (kept for screen readers), [data-menu] the nav drops down behind Menu,
+   [data-tight] Menu goes icon-only too, [data-markonly] the wordmark keeps its icon and hides its name. */
+.gb-header[data-icons] .gb-header__bar { gap: var(--s-5); }
+.gb-header[data-icons] .gb-tool__text,
+.gb-header[data-tight] .gb-menu__text,
+.gb-header[data-markonly] .gb-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gb-header[data-menu] .gb-header__bar { flex-wrap: nowrap; gap: var(--s-2); padding-block: var(--s-1); min-height: 3.5rem; }
+.gb-header[data-menu] .gb-mark { margin-right: auto; min-height: 2.75rem; gap: var(--s-2); font-size: 1.125rem; letter-spacing: 0.1em; }
+.gb-header[data-menu] .gb-mark svg { width: 1.25rem; height: 1.25rem; }
+.gb-header[data-menu] .gb-tools { gap: var(--s-1); }
+.gb-header[data-menu] .gb-tool { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; padding: 0 var(--s-2); }
+.gb-header[data-menu] .gb-menu { display: inline-flex; padding-inline: var(--s-3); }
+.gb-header[data-menu] .gb-nav {
+  position: absolute; top: 100%; left: 0; right: 0;
+  display: none; margin: 0;
+  max-height: calc(100dvh - 3.5rem - env(safe-area-inset-top));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--s-1) max(var(--gutter), env(safe-area-inset-right)) var(--s-3) max(var(--gutter), env(safe-area-inset-left));
+  background: var(--grain);
+  border-top: 3px solid var(--walnut-deep);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 1px 0 var(--gold-line), 0 24px 32px -16px rgba(28, 19, 13, 0.85);
 }
-/* Tablets and phones: one compact row (wordmark, icon tools, Menu); the nav drops down over the page */
-@media (max-width: 960px) {
-  .gb-header__bar { flex-wrap: nowrap; gap: var(--s-2); padding-block: var(--s-1); min-height: 3.5rem; }
-  .gb-mark { margin-right: auto; min-height: 2.75rem; gap: var(--s-2); font-size: 1.125rem; letter-spacing: 0.1em; }
-  .gb-mark svg { width: 1.25rem; height: 1.25rem; }
-  .gb-tools { gap: var(--s-1); }
-  .gb-tool { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; padding: 0 var(--s-2); }
-  .gb-menu { display: inline-flex; padding-inline: var(--s-3); }
-  .gb-nav {
-    position: absolute; top: 100%; left: 0; right: 0;
-    display: none; margin: 0;
-    max-height: calc(100dvh - 3.5rem - env(safe-area-inset-top));
-    overflow-y: auto; overscroll-behavior: contain;
-    padding: var(--s-1) max(var(--gutter), env(safe-area-inset-right)) var(--s-3) max(var(--gutter), env(safe-area-inset-left));
-    background: var(--grain);
-    border-top: 3px solid var(--walnut-deep);
-    border-bottom: 1px solid var(--gold);
-    box-shadow: 0 1px 0 var(--gold-line), 0 24px 32px -16px rgba(28, 19, 13, 0.85);
-  }
-  .gb-header[data-open] .gb-nav { display: block; }
-  .gb-nav ul { flex-direction: column; gap: 0; }
-  .gb-nav li + li { border-top: 1px solid rgba(195, 160, 80, 0.25); }
-  .gb-nav a { min-height: 3.25rem; padding: 0; font-family: var(--font-carve); font-size: var(--t-md); font-weight: 600; letter-spacing: 0.05em; }
-  .gb-nav a:hover { box-shadow: none; text-decoration: underline; }
-  .gb-nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--gold); padding-left: var(--s-4); }
-}
-@media (max-width: 400px) {
-  /* The smallest phones: Menu goes icon-only too (its name stays for screen readers) */
-  .gb-menu { padding: 0; }
-  .gb-menu__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
+.gb-header[data-menu][data-open] .gb-nav { display: block; }
+.gb-header[data-menu] .gb-nav ul { flex-direction: column; gap: 0; }
+.gb-header[data-menu] .gb-nav li + li { border-top: 1px solid rgba(195, 160, 80, 0.25); }
+.gb-header[data-menu] .gb-nav a { min-height: 3.25rem; padding: 0; font-family: var(--font-carve); font-size: var(--t-md); font-weight: 600; letter-spacing: 0.05em; white-space: normal; }
+.gb-header[data-menu] .gb-nav a:hover { box-shadow: none; text-decoration: underline; }
+.gb-header[data-menu] .gb-nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--gold); padding-left: var(--s-4); }
+.gb-header[data-tight] .gb-menu { padding: 0; }
+.gb-header[data-tight] .gb-header__bar { gap: var(--s-1); }
+.gb-header[data-tight] .gb-mark { letter-spacing: 0.04em; }
 
 /* ---------- Shell: footer ---------- */
 /* Three jewel-toned wing panels framed in gold, then the walnut base */
@@ -366,7 +365,7 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------- Wayfinding sign: a bronze room plaque ---------- */
 .sign {
   display: inline-grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: stretch;
   background: var(--grain);
   color: var(--wing-ink);
@@ -398,6 +397,7 @@ a:hover { text-decoration-thickness: 2px; }
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: var(--leading-sign);
+  overflow-wrap: break-word; /* a long word at a large text size wraps instead of leaving the sign */
 }
 .sign__text small { font-family: var(--font-wall); font-style: italic; font-weight: 400; letter-spacing: 0; color: color-mix(in srgb, var(--wing-ink) 78%, transparent); font-size: var(--t-sm); }
 
@@ -495,7 +495,8 @@ a:hover { text-decoration-thickness: 2px; }
   --notch: 12px;
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow-wrap: anywhere; /* large text sizes wrap inside the ticket instead of widening it */
   background:
     repeating-linear-gradient(135deg, transparent 0 5px, rgba(110, 80, 22, 0.035) 5px 6px),
     radial-gradient(ellipse at 30% 20%, #F6F1E6, var(--paper-lift) 70%);

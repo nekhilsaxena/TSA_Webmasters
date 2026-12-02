@@ -40,7 +40,7 @@ main [hidden] { display: none !important; }
 .pp-ticket__wing a { text-decoration: none; }
 .pp-ticket__wing a:hover { text-decoration: underline; }
 .pp-ticket__count { font-family: var(--font-sign); font-size: var(--t-lg); font-weight: 900; letter-spacing: -0.025em; margin-top: var(--s-1); }
-.pp-ticket .punches { gap: 0.3125rem; flex-wrap: nowrap; }
+.pp-ticket .punches { gap: 0.3125rem; } /* one row at normal sizes; wraps only when a large text size needs it */
 .pp-ticket .punch { flex: none; }
 .pp-ticket .punch a { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: inherit; text-decoration: none; }
 .pp-ticket__stub { gap: var(--s-1); border-top: 6px solid var(--wing); align-content: center; }
@@ -146,7 +146,7 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
 .pp-ticket { background: linear-gradient(180deg, var(--wing) 0 8px, transparent 8px), repeating-linear-gradient(135deg, transparent 0 5px, rgba(110, 80, 22, 0.035) 5px 6px), radial-gradient(ellipse at 30% 20%, #F6F1E6, var(--paper-lift) 70%); }
 .pp-ticket .ticket__main { padding-top: var(--s-6); }
 .pp-ticket__wing { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; color: var(--wing-text); }
-.pp-ticket__count { font-family: var(--font-wall); font-weight: 700; font-size: var(--t-md); letter-spacing: 0; white-space: nowrap; }
+.pp-ticket__count { font-family: var(--font-wall); font-weight: 700; font-size: var(--t-md); letter-spacing: 0; text-wrap: balance; }
 .pp-ticket__stub { padding: var(--s-6) calc(var(--s-2) + 10px) var(--s-4) var(--s-2); }
 .pp-ticket__stub a { display: block; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
 .pp-ticket__latch { font-family: var(--font-sign); font-weight: 600; font-size: var(--t-xs); }
