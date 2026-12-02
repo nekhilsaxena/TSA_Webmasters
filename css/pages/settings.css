@@ -103,9 +103,10 @@
 .set-preview__note { max-width: 30ch; }
 
 /* ---------- Groups: each under a gold rule, titles cut in Cinzel ---------- */
-.set-form { display: grid; gap: var(--s-8); min-width: 0; }
+.set-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); min-width: 0; }
 .set-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
   padding-top: var(--s-5);
   border-top: 1px solid var(--gold-line);
@@ -151,6 +152,7 @@
   cursor: pointer;
 }
 .set-choice {
+  overflow-wrap: anywhere; /* "OpenDyslexic" in its own face at 150% is wider than a phone */
   padding: var(--s-3) var(--s-4);
   background: var(--paper-lift);
   border: 1px solid var(--rule-strong);
@@ -204,6 +206,7 @@
 /* ---------- [perf] Low performance mode: a walnut-and-gold switch plate at the top of 3D museum ---------- */
 .set-perf {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
   padding: var(--s-4) var(--s-5);
   background: var(--paper-lift);
@@ -212,7 +215,7 @@
   box-shadow: inset 4px 0 0 var(--gold), var(--shadow-plinth);
 }
 .set-perf__switch { display: flex; align-items: center; gap: var(--s-4); cursor: pointer; }
-.set-perf__text { flex: 1; display: grid; gap: var(--s-1); min-width: 0; }
+.set-perf__text { flex: 1; display: grid; gap: var(--s-1); min-width: 0; overflow-wrap: anywhere; }
 .set-perf__text strong { font-family: var(--font-sign); font-weight: 700; font-size: var(--t-md); line-height: 1.25; }
 .set-perf__text small { font-size: var(--t-sm); color: var(--ink-faint); line-height: 1.45; }
 /* The real checkbox sits over the drawn track, so it keeps its own focus, click and screen reader role */
@@ -272,7 +275,7 @@
 
 /* Shortcuts */
 .set-keys { width: 100%; border-collapse: collapse; font-size: var(--t-base); }
-.set-keys th, .set-keys td { text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--rule); vertical-align: top; }
+.set-keys th, .set-keys td { overflow-wrap: anywhere; text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--rule); vertical-align: top; }
 .set-keys thead th { font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft); border-bottom: 2px solid var(--ink); }
 .set-keys tbody th { font-family: var(--font-sign); font-weight: 700; }
 .set-keys kbd {

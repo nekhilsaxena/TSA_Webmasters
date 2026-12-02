@@ -130,7 +130,7 @@
 .desk-built { display: grid; gap: var(--s-3); margin-bottom: var(--s-6); }
 .desk-built__big { font-size: var(--t-xl); font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
 .desk-table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); line-height: 1.45; }
-.desk-table th, .desk-table td { text-align: left; vertical-align: top; padding: var(--s-3) var(--s-3) var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+.desk-table th, .desk-table td { overflow-wrap: anywhere; text-align: left; vertical-align: top; padding: var(--s-3) var(--s-3) var(--s-3) 0; border-bottom: 1px solid var(--rule); }
 .desk-table thead th { font-weight: 700; color: var(--ink-faint); border-bottom: 2px solid var(--ink); }
 .desk-table tbody th { font-size: var(--t-base); font-weight: 800; letter-spacing: -0.01em; padding-right: var(--s-4); }
 .desk-version { display: inline-block; margin-left: var(--s-1); padding: 0 var(--s-1); background: var(--ink); color: var(--paper-lift); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0; vertical-align: 0.15em; }
