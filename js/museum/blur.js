@@ -32,7 +32,7 @@ const MotionBlurShader = {
     uniform float uRadial;
     uniform vec2 uCenter;
     varying vec2 vUv;
-    const int N = 8;
+    const int N = 10;
     void main() {
       vec2 toC = vUv - uCenter;
       // radial smear grows toward the edges, so the centre (where you're heading) stays crisp
@@ -183,9 +183,10 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
       inv.copy(camera.quaternion).invert();
       v.copy(m.vel).applyQuaternion(inv);
       const fwd = -v.z;
-      radial = THREE.MathUtils.clamp(fwd * 0.0045, -0.05, 0.05);
+      // Gentle: the smear builds with speed and tops out low, so 10 taps blend smoothly instead of striping
+      radial = THREE.MathUtils.clamp(fwd * 0.0026, -0.028, 0.028);
       dir.set(v.x * 0.0022 - m.yawRate * 0.015, -v.y * 0.0022 + m.pitchRate * 0.015);
-      if (dir.length() > 0.022) dir.setLength(0.022);
+      if (dir.length() > 0.014) dir.setLength(0.014);
     } else { radial = 0; dir.set(0, 0); }
     const target = allowed && m.gliding ? 1 : 0;
     const k = 1 - Math.exp(-dt * (target ? 9 : 6));
