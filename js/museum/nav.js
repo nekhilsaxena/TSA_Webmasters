@@ -7,6 +7,7 @@ import { floorAt, groundY, fieldAt, fieldNormal, free, nearestFree, findPath, ra
 
 const EYE = 1.62;
 const WALK = 2.0, STRAFE = 1.4, TURN = 1.6;   // m/s, m/s, rad/s
+const GLIDE_MAX = 11;                         // m/s, top cruise speed of a tour glide
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -118,7 +119,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
   function glide(toPos, toTarget, { duration, path, ground = false } = {}) {
     return new Promise((resolve) => {
       const a = toTarget ? lookAngles(toPos, toTarget) : { yaw, pitch };
-      if (isCalm()) { pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); resolve(); return; }
+      if (isCalm()) { blink(() => { pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); }).then(resolve); return; }
       // Already (almost) there: only turn the head. A zero-length curve makes getPointAt divide by zero.
       const pts = pos.distanceTo(toPos) < 0.05 ? null : (path || route(pos, toPos));
       const curve = pts && pts.length >= 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal') : null;
@@ -136,10 +137,45 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
         prof = { v, ta, td, T: len / v + (ta + td) / 2 };
         dur = prof.T * 1000;
       }
+      // A tour glide: speed up, cruise, slow down. The cruise speed grows with the distance but is capped,
+      // so a long move never whips past. (A cubic ease squeezed into 1.2 to 2.5 s peaked at 40 to 50 m/s,
+      // which read as a teleport.) An explicit duration sets the pace, under the same cap.
+      let cruise = null;
+      if (!ground && curve) {
+        const ta = 0.55, td = 0.7, ramps = (ta + td) / 2;
+        let v = duration ? len / Math.max(0.4, duration / 1000 - ramps) : THREE.MathUtils.clamp(len / 1.6, 3, GLIDE_MAX);
+        v = Math.min(v, GLIDE_MAX);
+        if (len < v * ramps) v = len / ramps;
+        cruise = { v, ta, td, T: len / v + ramps };
+        dur = cruise.T * 1000;
+      }
       tween?.resolve?.();
-      tween = { t0: performance.now(), dur: curve ? dur : 700, curve, len, ground, prof, to: toPos.clone(), fromYaw: yaw, toYaw: a.yaw, fromPitch: pitch, toPitch: a.pitch, resolve };
+      tween = { t0: performance.now(), dur: curve ? dur : 700, curve, len, ground, prof, cruise, to: toPos.clone(), fromYaw: yaw, toYaw: a.yaw, fromPitch: pitch, toPitch: a.pitch, resolve };
     });
   }
+  /** Calm mode and reduced motion skip the glide. A short dip to dark hides the cut so the jump is not
+   *  jarring; only brightness changes, nothing moves. Resolves once the view is at its new place. */
+  let blinkAnim = null, blinkPending = null;
+  function blink(move) {
+    blinkPending?.(); // a second jump while dimming: finish the first one now
+    return new Promise((done) => {
+      let fired = false;
+      const go = () => {
+        if (fired) return;
+        fired = true; blinkPending = null;
+        move(); done();
+        blinkAnim?.cancel();
+        blinkAnim = dom.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }) ?? null;
+      };
+      if (!dom.animate) { go(); return; }
+      blinkPending = go;
+      blinkAnim?.cancel();
+      blinkAnim = dom.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' });
+      blinkAnim.finished.then(go, () => {});
+    });
+  }
+  /** Progress 0..1 along the current tour glide at time fraction t. */
+  const progress = (tw, t) => (tw.cruise ? walked(tw.cruise, tw.len, t * tw.cruise.T) / tw.len : ease(t));
   /** The visitor takes over mid-glide: keep the current speed and let walking ease it from there. */
   function cancelGlide() {
     if (!tween) return;
@@ -299,13 +335,13 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       let t = THREE.MathUtils.clamp((now - tween.t0) / tween.dur, 0, 1);
       if (!Number.isFinite(t)) t = 1;
       if (freezeAt != null) t = Math.min(t, freezeAt);
-      const e = ease(t);
+      const e = progress(tween, t);
       const o = pose(tween, e, pos, POSE);
       yaw = o.yaw; pitch = o.pitch;
       // Analytic velocity (so a frozen debug glide still reports its speed)
       const h = 1 / 120;
       const t2 = Math.min(1, t + h / (tween.dur / 1000));
-      const o2 = pose(tween, ease(t2), tmpP, POSE2);
+      const o2 = pose(tween, progress(tween, t2), tmpP, POSE2);
       const span = Math.max(1e-4, (t2 - t) * tween.dur / 1000);
       motion.vel.subVectors(tmpP, pos).divideScalar(span);
       motion.yawRate = wrapAngle(o2.yaw - yaw) / span;
