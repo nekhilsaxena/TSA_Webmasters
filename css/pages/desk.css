@@ -165,13 +165,6 @@
 .desk-record > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--rule); }
 .desk-record dt { font-weight: 900; font-size: var(--t-base); letter-spacing: -0.015em; }
 .desk-record dd { margin: 0; line-height: 1.5; }
-.desk-prompts { margin: var(--s-4) 0 0; padding: 0; list-style: none; counter-reset: prompt; display: grid; gap: var(--s-5); }
-.desk-prompts li { counter-increment: prompt; }
-.desk-prompts__q { font-size: var(--t-md); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: var(--s-2); }
-.desk-prompts__q::before { content: counter(prompt) ". "; color: var(--ink-faint); }
-.desk-answer { padding: var(--s-4) var(--s-5); border-left: 6px solid var(--lamp); background: var(--paper-lift); line-height: 1.55; }
-.desk-answer p + p { margin-top: 0.8em; }
-.desk-answer[data-empty] { min-height: 6rem; border: 2px dashed var(--rule-strong); border-left: 6px solid var(--lamp); background: transparent; color: var(--ink-faint); }
 
 @media (max-width: 900px) {
   .desk-top { grid-template-columns: 1fr; align-items: start; gap: var(--s-6); padding-block: var(--s-7) var(--s-6); }
@@ -243,6 +236,3 @@
 .desk-signoff__line { border-bottom: 1px solid var(--ink); }
 .desk-record { border-top: 3px double var(--gold-ink); }
 .desk-record dt { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; }
-.desk-prompts__q { font-family: var(--font-wall); font-weight: 700; letter-spacing: 0; }
-.desk-prompts__q::before { font-family: var(--font-carve); color: var(--gold-ink); }
-.desk-answer { background: var(--paper-lift); border-left: 3px solid var(--gold); box-shadow: inset 0 0 0 1px var(--rule); }
