@@ -57,6 +57,7 @@ export default function mount(el, config, ctx) {
     if (inRange && fires && tried) finish();
   }
 
+  // Complete once, whichever way the visit reaches the end.
   function finish() {
     if (reached) return;
     reached = true;
