@@ -57,6 +57,7 @@ export default function mount(el, config, ctx) {
     if (e.key === 'Escape' && held) { e.preventDefault(); const c = held; drop(); c.el.focus(); }
   }));
 
+  // Pick a card up. The live region says which card is held.
   function pick(c) {
     held = c;
     cards.forEach((x) => x.el.setAttribute('aria-pressed', String(x === c)));
@@ -68,6 +69,7 @@ export default function mount(el, config, ctx) {
     cards.forEach((x) => x.el.setAttribute('aria-pressed', 'false'));
     delete root.dataset.holding;
   }
+  // Put the held card in a bin, or back in the pile when binId is null.
   function placeHeld(binId) {
     if (!held || checked) return;
     const c = held;
@@ -76,6 +78,7 @@ export default function mount(el, config, ctx) {
     drop();
     if (viaKeys) (cards.find((x) => x.at === null)?.el || checkBtn).focus();
   }
+  // Move one card, and let it land with a short animation.
   function move(c, binId) {
     c.at = binId;
     const z = zones.find((x) => x.id === binId);
@@ -84,6 +87,7 @@ export default function mount(el, config, ctx) {
     say.textContent = z ? `"${c.text}" is in ${z.label}.` : `"${c.text}" is back in the pile.`;
     refresh();
   }
+  // Counts, labels and the Check button all follow where the cards are.
   function refresh() {
     const n = cards.filter((c) => c.at === null).length;
     zones.forEach((z) => {
@@ -97,6 +101,7 @@ export default function mount(el, config, ctx) {
   }
 
   /* Pointer drag: the card follows the finger; drop it on any bin. */
+  // Which zone sits under a point: a bin, or the pile.
   function zoneAt(x, y) {
     return [...zones.map((z) => ({ id: z.id, el: z.zone })), { id: null, el: pileZone }]
       .find((z) => { const r = z.el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
