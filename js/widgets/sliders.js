@@ -2,11 +2,14 @@
 // Models: softmax (next-word picker), neuron (weighted sum), sum (running totals), stages (one knob steps through stages).
 import { h } from '../shell.js';
 
+// How many decimals a step asks for, so a value shows the same precision as its knob.
 const places = (step) => (String(step ?? 1).split('.')[1] || '').length;
 const fmt = (n, step) => Number(n).toFixed(places(step));
+// A probability as a short percentage. The ends say "<1%" or ">99%" rather than 0 or 100.
 const pct = (p) => (p < 0.01 ? '<1%' : p > 0.99 ? '>99%' : `${Math.round(p * 100)}%`);
 const withUnit = (k) => `${fmt(k.value, k.step)}${!k.unit ? '' : k.unit === '%' ? '%' : ` ${k.unit}`}`;
 const big = (n) => (Math.abs(n) >= 100 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10));
+// The four models, picked by config.model. A config without one uses sum.
 const MODELS = { softmax, neuron, sum, stages };
 
 export default function mount(el, config, ctx) {
@@ -36,6 +39,7 @@ export default function mount(el, config, ctx) {
     return model.metric ? model.metric(goal.knob) : NaN;
   }
 
+  // A goal is reached when its value is in range, any extra test passes, and something has been moved.
   function check() {
     if (!goal) {
       const ready = knobs.every((k) => k.moved);
@@ -53,6 +57,7 @@ export default function mount(el, config, ctx) {
     if (inRange && fires && tried) finish();
   }
 
+  // Complete once, whichever way the visit reaches the end.
   function finish() {
     if (reached) return;
     reached = true;
