@@ -47,6 +47,7 @@ function loadCss(name) {
 }
 // Two decimals, except for large numbers, where those decimals are noise.
 const f2 = (n) => (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(2));
+// One id per mounted widget, so its labels and inputs stay unique on the page.
 let uid = 0;
 
 export default function mount(el, config, ctx) {
