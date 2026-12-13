@@ -82,6 +82,7 @@ export function completeRoom(id, { predictCorrect = false, checkCorrect = false 
   return { xp, total: s.xp, firstTime };
 }
 
+/** Finish an escape room: open that wing's latch and pay escape XP once. */
 export function completeEscape(wing) {
   const s = load();
   const id = ESCAPE_IDS[wing];
