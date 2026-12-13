@@ -65,6 +65,7 @@ function onTrip(trip) {
   const side = h('div', { class: 'trip-pass__side' }, h('div', {}, h('h2', { class: 'label' }, 'Your route'), routeList));
   const rules = trip.rules?.length ? h('div', { class: 'trip-rules' }, h('h2', { class: 'label' }, 'House rules'),
     h('ol', {}, trip.rules.map((r) => h('li', {}, r)))) : null;
+  // Room names come from the museum index, so a changed title shows here too.
   getJSON('data/museum.json').then((m) => {
     const titles = Object.fromEntries(m.wings.flatMap((w) => [...w.rooms, w.escape].map((r) => [r.id, { ...r, wing: w.n }])));
     for (const id of trip.route || []) {
