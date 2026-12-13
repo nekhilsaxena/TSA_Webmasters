@@ -55,10 +55,12 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
   const root = h('div', { class: 'lx', 'data-wing': wing }, list, h('div', { class: 'lx-leaf' }, panes));
   el.append(root);
 
+  // A tab renders the first time it opens, not before.
   const built = new Set();
   const views = {}; // format id -> { pause, destroy } returned by its renderer
   let at = -1;
 
+  // Open one tab, build it the first time, and pause whatever was playing.
   function select(i, { focus = false, remember = true } = {}) {
     if (i === at) { if (focus) tabs[i].focus(); return; }
     if (at >= 0) views[formats[at].id]?.pause?.();
@@ -83,6 +85,7 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
     window.dispatchEvent(new CustomEvent('glassbox:learn', { detail: { room, format: f.id } }));
   }
 
+  // Arrow keys, Home and End move between tabs, the way a tablist should.
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(i));
     t.addEventListener('keydown', (e) => {
@@ -94,8 +97,10 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
     });
   });
 
+  // Reopen the tab used last time, or the first one the lesson has.
   const start = Math.max(0, formats.findIndex((f) => f.id === savedTab()));
   select(start, { remember: false });
+  // Call one method on every view that has it, and never let one stop the rest.
   const each = (fn) => Object.values(views).forEach((v) => { try { v?.[fn]?.(); } catch {} });
   return {
     select: (id) => select(Math.max(0, formats.findIndex((f) => f.id === id))),
