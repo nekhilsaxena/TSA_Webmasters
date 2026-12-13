@@ -31,6 +31,7 @@ function emblem(kind) {
   return svg;
 }
 
+// The gallery's stylesheet, added once.
 function ensureStyles() {
   if (document.querySelector('link[data-widget-css="gallery"]')) return;
   document.head.append(h('link', { rel: 'stylesheet', href: CSS_HREF, 'data-widget-css': 'gallery' }));
