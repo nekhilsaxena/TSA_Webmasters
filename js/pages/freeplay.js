@@ -33,6 +33,7 @@ init().catch((err) => {
     h('p', { class: 'lede' }, 'Refresh the page to try again.')));
 });
 
+// Load the index and the question bank, drop any question with a broken shape, then honour a deep link.
 async function init() {
   museum = await getJSON('data/museum.json');
   const raw = await getJSON('data/questions.json').catch(() => []);
