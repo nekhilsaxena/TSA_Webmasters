@@ -52,6 +52,7 @@ function signIn() {
     h('p', { class: 'small' }, h('a', { href: 'trip.html?demo=1' }, 'See a demo trip with sample students')))));
 }
 
+// The teacher's trips, and the form that makes the next one.
 async function trips(session) {
   const list = await S.myTrips();
   const routeBoxes = museum.wings.map((w) => h('fieldset', { class: 'trip-route-pick', 'data-wing': w.n },
