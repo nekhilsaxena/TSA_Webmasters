@@ -72,6 +72,7 @@ export function copiedShare(out, words) {
 
 /* ---------- The widget ---------- */
 const pct = (p) => (p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
+// Punctuation with its name, so a voice reading the text says "period".
 const PUNCT = { '.': '. (period)', ',': ', (comma)', '?': '? (question)', '!': '! (exclaim)', ';': '; (semicolon)', ':': ': (colon)' };
 let uid = 0;
 
