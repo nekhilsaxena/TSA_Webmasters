@@ -51,6 +51,7 @@ function form() {
   ]);
 }
 
+// The pass itself: the route, the house rules and the class board.
 function onTrip(trip) {
   // A wide pass: the trip and its buttons on top, then the route and rules beside the class board.
   const box = pass([
