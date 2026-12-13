@@ -3,6 +3,7 @@
 import { h } from '../shell.js';
 
 /* ---------- The model: plain counting, no magic ---------- */
+// Words, numbers and single punctuation marks, lowercased, with curly quotes straightened.
 export function tokenize(text) {
   return (String(text).toLowerCase().replace(/[’‘]/g, "'").match(/[a-z0-9]+(?:'[a-z]+)?|[.,!?;:]/g)) || [];
 }
@@ -71,15 +72,19 @@ export function copiedShare(out, words) {
 }
 
 /* ---------- The widget ---------- */
+// A chance as a short percentage, with the smallest ones spelled out.
 const pct = (p) => (p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
+// Punctuation with its name, so a voice reading the text says "period".
 const PUNCT = { '.': '. (period)', ',': ', (comma)', '?': '? (question)', '!': '! (exclaim)', ';': '; (semicolon)', ':': ': (colon)' };
 let uid = 0;
 
+// The widget's stylesheet, added once.
 function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
 }
 
+// Put words back into a line: a space between words, none before punctuation.
 function joinWords(list) {
   let s = '';
   list.forEach((w, i) => { s += (i && !/^[.,!?;:]$/.test(w) ? ' ' : '') + w; });
