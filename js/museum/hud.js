@@ -90,6 +90,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
       label(4, 0, (H4.lab.z0 + H4.lab.z1) / 2, 'Lab'), label(4, -H4.lab.hw - 11, (H4.lab.z0 + H4.lab.z1) / 2, 'Upstairs', 'mu-map__note')],
     lobby: () => [s('circle', { cx: 0, cy: 0, r: ROT.r, class: 'mu-map__shape' })],
   };
+  // Map areas in reading order: three wings, the Lab, then the lobby.
   const regions = [
     [1, `Wing I: ${WING_NAMES[1]}`, 'w1'], [2, `Wing II: ${WING_NAMES[2]}`, 'w2'], [3, `Wing III: ${WING_NAMES[3]}`, 'w3'],
     [4, 'The Lab, up the grand stair', 'w4'], ['lobby', 'The lobby', 'lobby'],
