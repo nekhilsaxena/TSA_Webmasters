@@ -2,6 +2,7 @@
 // "Go deeper" as a disclosure, and Read aloud through the shell's speak(). Returns { pause, destroy }.
 import { h, speak } from '../shell.js';
 
+// Read aloud needs plain text, so tags come off first.
 const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, '');
 const pct = (v) => `${Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 100)}%`;
 let openTerm = null; // only one definition open at a time
