@@ -96,6 +96,7 @@ const calmSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A
 const speakSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 const menuSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
+// The header nav in reading order, with the page key that marks each link current.
 const NAV = [
   ['museum', 'index.html', 'Museum'],
   ['passport', 'passport.html', 'Passport'],
