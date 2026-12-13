@@ -57,6 +57,7 @@ export default function mount(el, config, ctx) {
     if (e.key === 'Escape' && held) { e.preventDefault(); const c = held; drop(); c.el.focus(); }
   }));
 
+  // Pick a card up. The live region says which card is held.
   function pick(c) {
     held = c;
     cards.forEach((x) => x.el.setAttribute('aria-pressed', String(x === c)));
