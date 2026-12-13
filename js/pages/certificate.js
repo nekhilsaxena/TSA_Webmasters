@@ -33,6 +33,7 @@ init().catch((err) => {
     h('p', { class: 'lede', style: { marginTop: '1rem' } }, 'Refresh the page to try again. Your progress is still saved in this browser.')));
 });
 
+// All 18 rooms, or the Curator Key, before the certificate is drawn.
 async function init() {
   const museum = await getJSON('data/museum.json');
   const left = P.ALL_ROOMS.filter((id) => !P.isDone(id));
