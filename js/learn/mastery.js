@@ -10,6 +10,7 @@ export const ROOMS = [
 const GAPS = [3, 6, 12, 24, 48]; // answers until a room in each box is due again
 const ALPHA = 0.3;               // weight of the newest answer in the running average
 
+// A fresh record: no answers yet, no rooms, no XP.
 const empty = () => ({ n: 0, rooms: {}, xp: 0, best: 0, daily: {} });
 let memory = null;
 
