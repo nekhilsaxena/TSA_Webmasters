@@ -24,6 +24,7 @@ function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
 
+// Build one viewer for the dialog, and do not retry after a failure.
 async function ensureViewer() {
   if (viewer || viewerFailed) return viewer;
   if (!hasWebGL()) { viewerFailed = true; return null; }
