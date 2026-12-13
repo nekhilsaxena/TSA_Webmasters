@@ -3,6 +3,7 @@ import { h, getJSON, observeReveals } from '../shell.js';
 import * as P from '../progress.js';
 
 const main = document.getElementById('main');
+// The wing number from ?w=. The page checks it before it draws anything.
 const n = Number(new URLSearchParams(location.search).get('w'));
 
 init().catch((err) => {
