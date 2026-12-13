@@ -7,6 +7,7 @@ import { classBoard } from './classboard.js';
 const main = document.getElementById('main');
 render();
 
+// The join form, or the pass once this browser is on a trip.
 function render() {
   const trip = S.currentTrip();
   main.replaceChildren(trip ? onTrip(trip) : form());
