@@ -7,15 +7,18 @@ import { classBoard } from './classboard.js';
 const main = document.getElementById('main');
 render();
 
+// The join form, or the pass once this browser is on a trip.
 function render() {
   const trip = S.currentTrip();
   main.replaceChildren(trip ? onTrip(trip) : form());
 }
 
+// The pass shape every state of this page sits in.
 function pass(children) {
   return h('section', { class: 'wrap section trip-wrap' }, h('div', { class: 'trip-pass' }, children));
 }
 
+// A code and a nickname. No email and no password.
 function form() {
   const code = h('input', { name: 'code', required: true, maxlength: 6, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', class: 'trip-code-input', placeholder: 'ABC234' });
   const nick = h('input', { name: 'nickname', required: true, maxlength: 24, autocomplete: 'off', placeholder: 'A nickname, not your real name' });
@@ -48,6 +51,7 @@ function form() {
   ]);
 }
 
+// The pass itself: the route, the house rules and the class board.
 function onTrip(trip) {
   // A wide pass: the trip and its buttons on top, then the route and rules beside the class board.
   const box = pass([
@@ -61,6 +65,7 @@ function onTrip(trip) {
   const side = h('div', { class: 'trip-pass__side' }, h('div', {}, h('h2', { class: 'label' }, 'Your route'), routeList));
   const rules = trip.rules?.length ? h('div', { class: 'trip-rules' }, h('h2', { class: 'label' }, 'House rules'),
     h('ol', {}, trip.rules.map((r) => h('li', {}, r)))) : null;
+  // Room names come from the museum index, so a changed title shows here too.
   getJSON('data/museum.json').then((m) => {
     const titles = Object.fromEntries(m.wings.flatMap((w) => [...w.rooms, w.escape].map((r) => [r.id, { ...r, wing: w.n }])));
     for (const id of trip.route || []) {
