@@ -101,6 +101,7 @@ export default function mount(el, config, ctx) {
   }
 
   /* Pointer drag: the card follows the finger; drop it on any bin. */
+  // Which zone sits under a point: a bin, or the pile.
   function zoneAt(x, y) {
     return [...zones.map((z) => ({ id: z.id, el: z.zone })), { id: null, el: pileZone }]
       .find((z) => { const r = z.el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
