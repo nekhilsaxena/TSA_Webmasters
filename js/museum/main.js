@@ -28,6 +28,7 @@ const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With I
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
+// The loading card: what is being built, and how far along it is.
 function progress(text, f) { if (status) status.textContent = text; if (bar) bar.style.setProperty('--p', f); }
 
 async function boot() {
