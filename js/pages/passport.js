@@ -49,6 +49,7 @@ function render() {
 
 /* ---------- Top: who you are ---------- */
 
+// Who you are: rooms finished, latches open, and whether the Curator Key is on.
 function intro() {
   const done = P.ALL_ROOMS.filter(P.isDone).length;
   return h('div', { class: 'pp-intro' },
