@@ -74,6 +74,7 @@ function rankPanel() {
 
 /* ---------- Tickets ---------- */
 
+// One wing ticket: a room count and a punched hole for each finished room.
 function ticket(wing) {
   const done = P.punches(wing.n);
   const latch = P.latches().includes(wing.n);
