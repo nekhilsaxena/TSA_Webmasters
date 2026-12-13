@@ -117,6 +117,7 @@ export function earnCard(roomId) {
 }
 export const cards = () => state().cards;
 
+/** Save a notebook line, trimmed and cut to 400 characters. */
 export function addNote(text) {
   const t = String(text || '').trim();
   if (!t) return;
