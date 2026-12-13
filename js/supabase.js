@@ -8,6 +8,7 @@ const SUPABASE_KEY = 'sb_publishable_mpNpHuyot_52w6tTcg4itg_2U0FktUr'; // publis
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
 const TRIP_KEY = 'glassbox.trip';
 
+// Ten seconds: enough for a school network, short enough to show a notice.
 const TIMEOUT_MS = 10000;
 /** Reject if the backend doesn't answer in time, so pages show a notice instead of hanging. */
 function withTimeout(promise) {
@@ -24,6 +25,7 @@ export function client() {
   return clientPromise;
 }
 
+// One error shape for a backend that cannot be reached, marked with .offline.
 function offline(err) {
   const e = new Error("The field trip service can't be reached right now. The museum still works; try the trip again in a minute.");
   e.offline = true;
@@ -46,6 +48,7 @@ async function run(fn) {
 
 /* ---------- Students ---------- */
 
+// The trip this browser joined, kept in local storage.
 export function currentTrip() {
   try { return JSON.parse(localStorage.getItem(TRIP_KEY) || 'null'); } catch { return null; }
 }
@@ -66,6 +69,7 @@ export async function joinTrip(code, nickname) {
   return trip;
 }
 
+// Forget the trip but keep the visitor's progress.
 export function leaveTrip() {
   localStorage.removeItem(TRIP_KEY);
 }
@@ -96,6 +100,7 @@ export function startAutoSync() {
 
 /* ---------- Teachers ---------- */
 
+// A teacher's sign-in, or null for a student or anonymous session.
 export async function teacherSession() {
   const sb = await client();
   const { data: { session } } = await sb.auth.getSession();
