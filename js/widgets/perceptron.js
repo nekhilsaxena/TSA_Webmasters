@@ -15,6 +15,7 @@ export function loss(m, pts) {
   }, 0) / pts.length;
 }
 
+// The share of points that land on the right side of the line.
 export const accuracy = (m, pts) => (pts.length ? pts.filter((p) => (predict(m, p) > 0.5 ? 1 : 0) === p.c).length / pts.length : 0);
 
 /** One step of gradient descent over every point. Returns the gradient it used. */
@@ -34,8 +35,10 @@ export const PRESETS = {
   messy: [[-1.8, 1.5, 0], [-1.2, 2.1, 0], [-2.1, 0.6, 0], [-0.9, 1.05, 0], [-1.65, -0.3, 0], [0.45, -0.15, 0], [-0.3, 1.8, 0], [1.5, -1.2, 1], [0.9, -1.8, 1], [2.1, -0.6, 1], [-0.6, 0.3, 1], [1.8, 0.45, 1], [0.15, -2.1, 1]],
   xor: [[-1.8, 1.8, 1], [-1.2, 1.2, 1], [-2.1, 1.2, 1], [1.8, -1.8, 1], [1.2, -1.2, 1], [2.1, -1.2, 1], [1.8, 1.8, 0], [1.2, 1.2, 0], [1.2, 2.1, 0], [-1.8, -1.8, 0], [-1.2, -1.2, 0], [-2.1, -1.2, 0]],
 };
+// The learning rates on the slider, from tiny steps to very large ones.
 const RATES = [0.03, 0.1, 0.3, 1, 3, 10, 30, 100];
 const SPAN = 3; // the board runs from -3 to 3 on both axes
+// Where the weights begin: a line already tilted, so training has something to move.
 const START = { w1: 0.2, w2: 0.6, b: -0.3 };
 
 /* ---------- The widget ---------- */
@@ -43,7 +46,9 @@ function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
 }
+// Two decimals, except for large numbers, where those decimals are noise.
 const f2 = (n) => (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(2));
+// One id per mounted widget, so its labels and inputs stay unique on the page.
 let uid = 0;
 
 export default function mount(el, config, ctx) {
