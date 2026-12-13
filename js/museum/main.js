@@ -31,6 +31,7 @@ function hasWebGL() {
 // The loading card: what is being built, and how far along it is.
 function progress(text, f) { if (status) status.textContent = text; if (bar) bar.style.setProperty('--p', f); }
 
+// Build the museum in stages, so the loading card can say what it is doing.
 async function boot() {
   if (!hasWebGL()) { location.replace('classic.html'); return; }
   progress('Hanging the signs', 0.15);
