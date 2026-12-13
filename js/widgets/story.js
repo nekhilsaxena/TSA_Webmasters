@@ -19,6 +19,7 @@ function paragraphs(text) {
   return list.filter((p) => String(p).trim()).map((p) => h('p', { html: p }));
 }
 
+// One scene at a time, with a record of the choices already made.
 export default function mount(el, config, ctx) {
   const scenes = config.scenes || {};
   const startId = config.start || Object.keys(scenes)[0];
