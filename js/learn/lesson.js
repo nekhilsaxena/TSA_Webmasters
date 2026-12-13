@@ -59,6 +59,7 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
   const views = {}; // format id -> { pause, destroy } returned by its renderer
   let at = -1;
 
+  // Open one tab, build it the first time, and pause whatever was playing.
   function select(i, { focus = false, remember = true } = {}) {
     if (i === at) { if (focus) tabs[i].focus(); return; }
     if (at >= 0) views[formats[at].id]?.pause?.();
