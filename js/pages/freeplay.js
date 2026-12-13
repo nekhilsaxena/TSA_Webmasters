@@ -19,6 +19,7 @@ let museum, bank = [];
 let game = null;   // { mode, room?, total?, i, score, streak, results: [], timer }
 let noTimer = isCalm() || !setting('bossTimer');
 
+// Today as YYYY-MM-DD, the key the daily challenge is saved under.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const wingOf = (id) => museum.wings.find((w) => w.rooms.some((r) => r.id === id));
 const roomOf = (id) => wingOf(id)?.rooms.find((r) => r.id === id);
