@@ -57,6 +57,7 @@ function showTier(t, { ceremony = false } = {}) {
   $('ph-path').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.tier) === t)));
 }
 
+// The text panel: title, name field, upgrade path, and the step after this one.
 function fillSide(st) {
   $('ph-d-title').textContent = st.def.title;
   $('ph-d-what').textContent = st.def.what;
