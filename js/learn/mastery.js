@@ -10,9 +10,11 @@ export const ROOMS = [
 const GAPS = [3, 6, 12, 24, 48]; // answers until a room in each box is due again
 const ALPHA = 0.3;               // weight of the newest answer in the running average
 
+// A fresh record: no answers yet, no rooms, no XP.
 const empty = () => ({ n: 0, rooms: {}, xp: 0, best: 0, daily: {} });
 let memory = null;
 
+// Read the record, or use the memory copy when storage is blocked.
 function load() {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
@@ -20,6 +22,7 @@ function load() {
   } catch {}
   return memory ?? empty();
 }
+// Write the record, and keep the memory copy in step.
 function save(s) {
   memory = s;
   try { globalThis.localStorage?.setItem(KEY, JSON.stringify(s)); } catch {}
@@ -42,7 +45,9 @@ export function record(roomId, correct) {
   return r.score;
 }
 
+// Mastery for one room. A room never seen counts as 0.
 export const mastery = (roomId) => load().rooms[roomId]?.score ?? 0;
+// Everything recorded for one room, with zeros as the starting point.
 export const stats = (roomId) => load().rooms[roomId] ?? { seen: 0, right: 0, score: 0, box: 0, due: 0 };
 
 /** Average mastery of a list of rooms (a wing). */
