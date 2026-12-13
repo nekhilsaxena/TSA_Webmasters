@@ -45,6 +45,7 @@ function drawFlat(st) {
   c.setAttribute('aria-label', `${st.def.title} plaque, ${A.TIERS[viewTier]}`);
 }
 
+// Show one tier, with a preview ribbon when it is above what has been earned.
 function showTier(t, { ceremony = false } = {}) {
   const st = A.status(openId);
   viewTier = t;
