@@ -58,6 +58,7 @@ export function renderArticle(el, art, { uid }) {
   return { pause, destroy: pause };
 }
 
+// The article as one stretch of speech: title, headings, body, and any callout.
 function spoken(art) {
   const parts = [art.title];
   for (const s of art.sections || []) {
