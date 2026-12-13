@@ -109,6 +109,7 @@ function wrapTerms(p, { terms, used, next }) {
   }
 }
 
+// A key term becomes a button with a small definition of its own.
 function termButton(text, t, id) {
   const pop = h('span', { class: 'lx-pop', id, role: 'note', hidden: true },
     h('span', { class: 'lx-pop__term' }, t.term), ' ', h('span', { class: 'lx-pop__def' }, t.def));
