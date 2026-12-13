@@ -18,6 +18,7 @@ function pass(children) {
   return h('section', { class: 'wrap section trip-wrap' }, h('div', { class: 'trip-pass' }, children));
 }
 
+// A code and a nickname. No email and no password.
 function form() {
   const code = h('input', { name: 'code', required: true, maxlength: 6, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', class: 'trip-code-input', placeholder: 'ABC234' });
   const nick = h('input', { name: 'nickname', required: true, maxlength: 24, autocomplete: 'off', placeholder: 'A nickname, not your real name' });
