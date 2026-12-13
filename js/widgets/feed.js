@@ -3,6 +3,7 @@
 import { h } from '../shell.js';
 
 // Everything above the widget reads plain data and touches no DOM, so the same code runs in Node.
+// The students are made up, so nothing is uploaded and no real taste is stored.
 /* ---------- The model ---------- */
 // Seeded, so a class sees the same students and the same feed on every visit.
 export function rng(seed) { // mulberry32: the same seed always gives the same "other students"
