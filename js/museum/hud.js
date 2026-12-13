@@ -127,6 +127,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   const here = listEl.querySelector('[data-hud="here"]');
   let zone = 'lobby';
 
+  // The lobby lists doors; a wing lists its own rooms and a way back.
   function itemsFor(z) {
     if (z === 'lobby') {
       return [
