@@ -69,6 +69,7 @@ export default function mount(el, config, ctx) {
     cards.forEach((x) => x.el.setAttribute('aria-pressed', 'false'));
     delete root.dataset.holding;
   }
+  // Put the held card in a bin, or back in the pile when binId is null.
   function placeHeld(binId) {
     if (!held || checked) return;
     const c = held;
