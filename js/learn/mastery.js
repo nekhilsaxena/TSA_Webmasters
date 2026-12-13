@@ -22,6 +22,7 @@ function load() {
   } catch {}
   return memory ?? empty();
 }
+// Write the record, and keep the memory copy in step.
 function save(s) {
   memory = s;
   try { globalThis.localStorage?.setItem(KEY, JSON.stringify(s)); } catch {}
