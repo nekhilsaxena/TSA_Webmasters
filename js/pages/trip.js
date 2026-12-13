@@ -27,6 +27,7 @@ async function start() {
   }
 }
 
+// A room's title and wing from the museum index, with the id as a fallback.
 const roomInfo = (id) => {
   for (const w of museum.wings) for (const r of [...w.rooms, w.escape]) if (r.id === id) return { ...r, wing: w.n };
   return { id, title: id, wing: 1 };
