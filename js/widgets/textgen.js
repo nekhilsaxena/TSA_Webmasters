@@ -82,6 +82,7 @@ function loadCss(name) {
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
 }
 
+// Put words back into a line: a space between words, none before punctuation.
 function joinWords(list) {
   let s = '';
   list.forEach((w, i) => { s += (i && !/^[.,!?;:]$/.test(w) ? ' ' : '') + w; });
