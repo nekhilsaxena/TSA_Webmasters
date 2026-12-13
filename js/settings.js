@@ -83,6 +83,7 @@ function load() {
   return out;
 }
 
+/** Save everything but Calm, which keeps its own key so older code still works. */
 function store(s) {
   const { calm, ...rest } = s;
   memory = rest;
