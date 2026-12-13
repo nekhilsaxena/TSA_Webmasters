@@ -71,6 +71,7 @@ export function copiedShare(out, words) {
 }
 
 /* ---------- The widget ---------- */
+// A chance as a short percentage, with the smallest ones spelled out.
 const pct = (p) => (p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
 // Punctuation with its name, so a voice reading the text says "period".
 const PUNCT = { '.': '. (period)', ',': ', (comma)', '?': '? (question)', '!': '! (exclaim)', ';': '; (semicolon)', ':': ': (colon)' };
