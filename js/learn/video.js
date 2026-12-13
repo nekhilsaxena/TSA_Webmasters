@@ -3,6 +3,7 @@
 // Returns { pause, destroy } so the lesson can stop playback when the tab, step or room changes.
 import { h } from '../shell.js';
 
+// How long to wait for the player before the written summary takes over.
 const LOAD_TIMEOUT = 12000;
 const OFFLINE = "You're offline, so here's what the video covers.";
 const FAILED = "The video didn't load here, so here's what it covers.";
