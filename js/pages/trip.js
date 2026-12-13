@@ -11,6 +11,7 @@ let stopWatch;
 
 start();
 
+// Demo first, then the teacher's session, then the sign-in form.
 async function start() {
   main.replaceChildren(h('section', { class: 'wrap section' }, h('p', { class: 'small' }, 'Opening the teacher desk…')));
   try {
@@ -26,11 +27,13 @@ async function start() {
   }
 }
 
+// A room's title and wing from the museum index, with the id as a fallback.
 const roomInfo = (id) => {
   for (const w of museum.wings) for (const r of [...w.rooms, w.escape]) if (r.id === id) return { ...r, wing: w.n };
   return { id, title: id, wing: 1 };
 };
 
+// A sign-in link by email: no password to make up or forget.
 function signIn() {
   const email = h('input', { type: 'email', required: true, autocomplete: 'email', placeholder: 'you@school.org' });
   const msg = h('p', { class: 'trip-msg', role: 'status' });
@@ -49,6 +52,7 @@ function signIn() {
     h('p', { class: 'small' }, h('a', { href: 'trip.html?demo=1' }, 'See a demo trip with sample students')))));
 }
 
+// The teacher's trips, and the form that makes the next one.
 async function trips(session) {
   const list = await S.myTrips();
   const routeBoxes = museum.wings.map((w) => h('fieldset', { class: 'trip-route-pick', 'data-wing': w.n },
@@ -81,6 +85,7 @@ async function trips(session) {
     h('h2', { class: 'subhead', style: { marginTop: '3rem' } }, 'New trip'), f));
 }
 
+// One trip: the live roster, Lost and Found, house rules and exhibit review.
 async function dashboard(trip, { demo = false } = {}) {
   if (!trip) throw new Error('The demo trip isn\'t set up yet.');
   stopWatch?.();
