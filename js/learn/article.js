@@ -4,6 +4,7 @@ import { h, speak } from '../shell.js';
 
 // Read aloud needs plain text, so tags come off first.
 const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, '');
+// A figure value as a whole percentage, kept inside 0 to 100.
 const pct = (v) => `${Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 100)}%`;
 let openTerm = null; // only one definition open at a time
 
