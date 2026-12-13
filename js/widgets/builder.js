@@ -10,6 +10,7 @@ const MARK_NOT = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy
 
 // Count words the way a reader would: anything between spaces.
 const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
+// Escape a string so it can sit inside a RegExp as plain text.
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const list = (v) => (Array.isArray(v) ? v : [v]).map((x) => String(x ?? '').trim()).filter(Boolean);
 
