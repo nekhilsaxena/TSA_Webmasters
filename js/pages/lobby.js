@@ -29,6 +29,7 @@ async function init() {
 
 /* ---------- Map ---------- */
 
+// Pins on the map. Without the render, a drawn floor plan stands in.
 async function mountMap(museum) {
   const frame = main.querySelector('[data-map]');
   const img = frame.querySelector('img');
