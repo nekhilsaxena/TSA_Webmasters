@@ -1,8 +1,10 @@
 // Case file: evidence on a desk. Open each item to inspect it, flag the suspicious ones, then close the case.
 import { h } from '../shell.js';
 
+// Each kind of evidence, in the words shown on the card.
 const KIND_NAMES = { quote: 'Quote', citation: 'Citation', post: 'Social post', image: 'Photo', chat: 'Chat', text: 'Document' };
 
+// A desk of evidence: open each item, flag the doubtful ones, close the case.
 export default function mount(el, config, ctx) {
   const flagLabel = config.flagLabel || 'Flag';
   const items = (config.items || []).map((it) => ({ ...it, kind: KIND_NAMES[it.kind] ? it.kind : 'text', flagged: false, opened: false }));
@@ -39,6 +41,7 @@ export default function mount(el, config, ctx) {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { current?.openBtn.focus(); current = null; });
 
+  // Inspect one item in a dialog. After the case closes, the same dialog shows the truth.
   function open(it) {
     current = it;
     it.opened = true;
@@ -59,6 +62,7 @@ export default function mount(el, config, ctx) {
     paint();
   }
 
+  // Keep the flag buttons, the stamps and the tally in step with the items.
   function paint() {
     items.forEach((it) => {
       it.flagBtn.setAttribute('aria-pressed', String(it.flagged));
@@ -74,6 +78,7 @@ export default function mount(el, config, ctx) {
     tally.textContent = closed ? '' : `${f} flagged. ${o} of ${items.length} opened.`;
   }
 
+  // What this item really is, and whether the call was right.
   function truth(it) {
     const label = it.flag ? flagLabel.toLowerCase() : (config.okLabel || `not ${flagLabel.toLowerCase()}`);
     return `${it.flagged === !!it.flag ? 'Right call.' : 'Missed.'} This one is ${label}. ${it.why || ''}`;
