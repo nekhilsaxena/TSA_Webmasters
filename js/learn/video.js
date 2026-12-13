@@ -5,6 +5,7 @@ import { h } from '../shell.js';
 
 // How long to wait for the player before the written summary takes over.
 const LOAD_TIMEOUT = 12000;
+// Said instead of the video when the visitor has no connection.
 const OFFLINE = "You're offline, so here's what the video covers.";
 const FAILED = "The video didn't load here, so here's what it covers.";
 
