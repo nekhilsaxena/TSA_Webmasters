@@ -43,6 +43,7 @@ function render(museum, wing) {
 
 /* ---------- Intro band ---------- */
 
+// The intro band: numeral, name, the wing ticket and the wing's object.
 function hero(wing) {
   const done = P.punches(wing.n);
   const latch = P.latches().includes(wing.n);
