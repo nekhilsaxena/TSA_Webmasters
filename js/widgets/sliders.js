@@ -2,6 +2,7 @@
 // Models: softmax (next-word picker), neuron (weighted sum), sum (running totals), stages (one knob steps through stages).
 import { h } from '../shell.js';
 
+// How many decimals a step asks for, so a value shows the same precision as its knob.
 const places = (step) => (String(step ?? 1).split('.')[1] || '').length;
 const fmt = (n, step) => Number(n).toFixed(places(step));
 const pct = (p) => (p < 0.01 ? '<1%' : p > 0.99 ? '>99%' : `${Math.round(p * 100)}%`);
