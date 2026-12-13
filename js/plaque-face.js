@@ -52,6 +52,7 @@ export function drawFace(canvas, st, name, tier, mode = 'color') {
   const ctx = canvas.getContext('2d');
   const W = FACE_W, H = FACE_H;
   const p = palette(tier);
+  // The top tier is marble, with a gold inlay instead of a metal face.
   const marble = tier === 4;
   // Engraved marks: dark in the bump map (cut in), ink-colored in the color map, metal on marble's gold inlay.
   const markColor = mode === 'bump' ? '#202020' : mode === 'metal' ? '#ffffff' : p.ink;
