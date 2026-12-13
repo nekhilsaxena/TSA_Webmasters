@@ -37,6 +37,7 @@ function ensureStyles() {
   document.head.append(h('link', { rel: 'stylesheet', href: CSS_HREF, 'data-widget-css': 'gallery' }));
 }
 
+// A date in words, from an ISO day such as 2026-11-30.
 const longDate = (iso) => {
   const d = new Date(`${iso}T12:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
