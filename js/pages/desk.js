@@ -97,6 +97,7 @@ function lessonSources(lesson) {
   return [...(lesson.sources || []), ...video];
 }
 
+// One link in the rail beside the list, with the number of sources behind it.
 function jumpLink(id, name, note, count, wing) {
   return h('li', { 'data-wing': wing },
     h('a', { href: `#${id}` },
