@@ -69,6 +69,7 @@ export async function joinTrip(code, nickname) {
   return trip;
 }
 
+// Forget the trip but keep the visitor's progress.
 export function leaveTrip() {
   localStorage.removeItem(TRIP_KEY);
 }
