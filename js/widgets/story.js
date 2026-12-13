@@ -41,6 +41,7 @@ export default function mount(el, config, ctx) {
       h('span', { class: 'story-trail__choice' }, h('span', { class: 'story-trail__you' }, 'You: '), t.choice))));
   }
 
+  // An ending completes the widget when it is the good one, or any ending if config.anyEnding.
   function finish(scene) {
     const kind = ENDING_LABEL[scene.ending] ? scene.ending : 'mixed';
     const good = kind === 'good';
