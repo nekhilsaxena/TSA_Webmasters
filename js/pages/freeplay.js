@@ -6,6 +6,7 @@ import * as P from '../progress.js';
 import { get as setting } from '../settings.js';
 
 const main = document.getElementById('main');
+// The Boss round timer, unless Calm mode or the visitor's setting turns it off.
 const BOSS_SECONDS = 20;
 const MODES = {
   endless: { name: 'Endless', line: 'Questions until you miss.', tone: 'green' },
