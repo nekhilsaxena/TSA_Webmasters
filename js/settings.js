@@ -131,6 +131,7 @@ export function museumTier() {
   return weakDevice() ? { key: 'auto-low', label: 'Auto, running at low quality on this device' } : { key: 'auto', label: 'Auto quality' };
 }
 
+/** Save one setting, apply it to the page, then tell listeners through glassbox:settings. */
 export function set(key, value) {
   if (!(key in DEFAULTS)) return;
   const v = clean(key, value);
