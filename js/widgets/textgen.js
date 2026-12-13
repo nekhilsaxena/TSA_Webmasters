@@ -3,6 +3,7 @@
 import { h } from '../shell.js';
 
 /* ---------- The model: plain counting, no magic ---------- */
+// Words, numbers and single punctuation marks, lowercased, with curly quotes straightened.
 export function tokenize(text) {
   return (String(text).toLowerCase().replace(/[’‘]/g, "'").match(/[a-z0-9]+(?:'[a-z]+)?|[.,!?;:]/g)) || [];
 }
