@@ -3,6 +3,7 @@
 // Only a good ending completes, unless config.anyEnding is true (then any ending completes once).
 import { h } from '../shell.js';
 
+// The three ways a story can end, in the words the visitor sees.
 const ENDING_LABEL = { good: 'Good ending', mixed: 'Mixed ending', bad: 'Bad ending' };
 
 // Small drawn markers, one per ending type (no emoji, no icon font)
@@ -18,6 +19,7 @@ function paragraphs(text) {
   return list.filter((p) => String(p).trim()).map((p) => h('p', { html: p }));
 }
 
+// One scene at a time, with a record of the choices already made.
 export default function mount(el, config, ctx) {
   const scenes = config.scenes || {};
   const startId = config.start || Object.keys(scenes)[0];
@@ -39,6 +41,7 @@ export default function mount(el, config, ctx) {
       h('span', { class: 'story-trail__choice' }, h('span', { class: 'story-trail__you' }, 'You: '), t.choice))));
   }
 
+  // An ending completes the widget when it is the good one, or any ending if config.anyEnding.
   function finish(scene) {
     const kind = ENDING_LABEL[scene.ending] ? scene.ending : 'mixed';
     const good = kind === 'good';
@@ -61,6 +64,7 @@ export default function mount(el, config, ctx) {
       actions);
   }
 
+  // Draw one scene. A missing id leaves a notice and a way to start over.
   function show(id, focus) {
     const scene = scenes[id];
     if (!scene) {
@@ -92,6 +96,7 @@ export default function mount(el, config, ctx) {
     }
   }
 
+  // Back to the first scene with an empty record.
   function restart() {
     trail = [];
     drawTrail();
