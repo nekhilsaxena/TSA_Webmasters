@@ -14,6 +14,7 @@ const ALPHA = 0.3;               // weight of the newest answer in the running a
 const empty = () => ({ n: 0, rooms: {}, xp: 0, best: 0, daily: {} });
 let memory = null;
 
+// Read the record, or use the memory copy when storage is blocked.
 function load() {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
