@@ -25,6 +25,7 @@ async function init() {
   P.onChange(() => render(museum, wing));
 }
 
+// A wrong wing number still leaves a way back to the museum.
 function notFound(message) {
   document.title = 'Wing not found · Glassbox';
   main.replaceChildren(h('section', { class: 'wrap section wing-missing' },
