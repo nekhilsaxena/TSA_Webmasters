@@ -15,6 +15,7 @@ init().catch((err) => {
     h('p', { class: 'lede', style: { marginTop: '1rem' } }, 'Refresh the page to try again. Your progress is still saved in this browser.')));
 });
 
+// Draw first, then redraw on every saved change; room files fill the card faces in afterwards.
 async function init() {
   museum = await getJSON('data/museum.json');
   render();
