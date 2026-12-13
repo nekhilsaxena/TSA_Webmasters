@@ -2,6 +2,7 @@
 // blended with a tag match, plus an explore knob and a "filter bubble" autoplay that shows the feed narrowing.
 import { h } from '../shell.js';
 
+// Everything above the widget reads plain data and touches no DOM, so the same code runs in Node.
 /* ---------- The model ---------- */
 export function rng(seed) { // mulberry32: the same seed always gives the same "other students"
   let a = seed >>> 0;
