@@ -100,6 +100,7 @@ export function startAutoSync() {
 
 /* ---------- Teachers ---------- */
 
+// A teacher's sign-in, or null for a student or anonymous session.
 export async function teacherSession() {
   const sb = await client();
   const { data: { session } } = await sb.auth.getSession();
