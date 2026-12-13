@@ -38,6 +38,7 @@ async function ensureViewer() {
   return viewer;
 }
 
+// The plaque as a flat drawing, for browsers without WebGL.
 function drawFlat(st) {
   const c = flat.querySelector('canvas') || flat.appendChild(h('canvas', { role: 'img' }));
   drawFace(c, st, A.name(), viewTier, 'color');
