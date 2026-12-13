@@ -100,6 +100,7 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
   // Reopen the tab used last time, or the first one the lesson has.
   const start = Math.max(0, formats.findIndex((f) => f.id === savedTab()));
   select(start, { remember: false });
+  // Call one method on every view that has it, and never let one stop the rest.
   const each = (fn) => Object.values(views).forEach((v) => { try { v?.[fn]?.(); } catch {} });
   return {
     select: (id) => select(Math.max(0, formats.findIndex((f) => f.id === id))),
