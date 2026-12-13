@@ -102,6 +102,7 @@ for (const d of DEFS) if (d.secret) { d.need = [1, ...TOP]; d.unit = ''; d.metri
 const byId = new Map(DEFS.map((d) => [d.id, d]));
 
 /* ---------- Storage ---------- */
+/** The counters the plaques measure, kept beside the tiers already earned. */
 const emptyN = () => ({ right: 0, comebacks: 0, trains: 0, cleanCases: 0, stations: [], visited: [], secrets: [], missed: {} });
 const empty = () => ({ got: {}, name: '', n: emptyN() });
 let memory = null;
