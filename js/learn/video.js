@@ -32,6 +32,7 @@ export function renderVideo(el, v, { uid }) {
     h('p', { class: 'lx-vid__sumhead' }, 'What the video covers'),
     h('p', {}, v.summary || ''));
   const toggle = h('button', { class: 'lx-link', type: 'button', 'aria-expanded': 'false', 'aria-controls': summary.id }, 'Read the summary instead');
+  // One tap from the video to its summary, and one tap back.
   const showSummary = (on, why = '') => {
     if (on) pause();
     summary.hidden = !on;
