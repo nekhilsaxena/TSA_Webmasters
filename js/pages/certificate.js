@@ -5,6 +5,7 @@ import * as P from '../progress.js';
 
 const NAME_KEY = 'glassbox.name';
 const main = document.getElementById('main');
+// The date written out in full, the way a printed certificate reads.
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
 const SEAL_SVG = `<svg viewBox="0 0 200 200" role="img" aria-label="Glassbox seal">
@@ -32,6 +33,7 @@ init().catch((err) => {
     h('p', { class: 'lede', style: { marginTop: '1rem' } }, 'Refresh the page to try again. Your progress is still saved in this browser.')));
 });
 
+// All 18 rooms, or the Curator Key, before the certificate is drawn.
 async function init() {
   const museum = await getJSON('data/museum.json');
   const left = P.ALL_ROOMS.filter((id) => !P.isDone(id));
@@ -41,6 +43,7 @@ async function init() {
 
 /* ---------- Not finished yet ---------- */
 
+// Not finished yet: what is left, wing by wing, with a link into each room.
 function waiting(museum, left) {
   main.replaceChildren(h('section', { class: 'wrap section cert-wait' },
     h('h1', { class: 'headline' }, 'Your certificate'),
@@ -75,9 +78,11 @@ function certId(s) {
   return `GB-${part(a)}-${part(b)}`;
 }
 
+// The name on the certificate, kept in this browser and nowhere else.
 function readName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } }
 function saveName(v) { try { localStorage.setItem(NAME_KEY, v); } catch {} }
 
+// The certificate itself, with its ID in the address so a saved link prints the same page.
 function certificate() {
   const s = P.state();
   const rank = P.rank();
