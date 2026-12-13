@@ -62,6 +62,7 @@ export default function mount(el, config, ctx) {
     paint();
   }
 
+  // Keep the flag buttons, the stamps and the tally in step with the items.
   function paint() {
     items.forEach((it) => {
       it.flagBtn.setAttribute('aria-pressed', String(it.flagged));
