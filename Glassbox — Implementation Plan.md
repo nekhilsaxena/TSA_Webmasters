@@ -1,6 +1,6 @@
 # Glassbox — Implementation Plan
 
-Nov 30, 2026 · @Sriram Barla
+Nov 30, 2026 · Nekhil Saxena
 
 A plain static site that looks like a museum, with a tiny Supabase backend for field trips only. Rooms are data files; five reusable widgets do all the interaction.
 
