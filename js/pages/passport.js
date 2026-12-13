@@ -15,6 +15,7 @@ init().catch((err) => {
     h('p', { class: 'lede', style: { marginTop: '1rem' } }, 'Refresh the page to try again. Your progress is still saved in this browser.')));
 });
 
+// Draw first, then redraw on every saved change; room files fill the card faces in afterwards.
 async function init() {
   museum = await getJSON('data/museum.json');
   render();
@@ -27,6 +28,7 @@ async function init() {
   if (roomFiles.size) render();
 }
 
+// Redraw the whole passport, and put focus back on the control that was in use.
 function render() {
   const keep = document.activeElement?.id;
   main.replaceChildren(
@@ -47,6 +49,7 @@ function render() {
 
 /* ---------- Top: who you are ---------- */
 
+// Who you are: rooms finished, latches open, and whether the Curator Key is on.
 function intro() {
   const done = P.ALL_ROOMS.filter(P.isDone).length;
   return h('div', { class: 'pp-intro' },
@@ -57,6 +60,7 @@ function intro() {
     P.isCurator() ? h('p', { class: 'notice notice--lamp pp-curator' }, 'Curator Key is on. ', h('a', { href: 'passport.html?key=off' }, 'Turn it off')) : null);
 }
 
+// The rank, and the XP still needed for the next one.
 function rankPanel() {
   const r = P.rank();
   const pct = Math.round(r.progress * 100);
@@ -70,6 +74,7 @@ function rankPanel() {
 
 /* ---------- Tickets ---------- */
 
+// One wing ticket: a room count and a punched hole for each finished room.
 function ticket(wing) {
   const done = P.punches(wing.n);
   const latch = P.latches().includes(wing.n);
