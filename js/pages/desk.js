@@ -5,6 +5,7 @@ import { h, getJSON } from '../shell.js';
 const list = document.getElementById('sources-list');
 
 /* ---------- Print one section at a time ---------- */
+// A print button names its section, then opens the print dialog.
 document.querySelectorAll('[data-print]').forEach((btn) => btn.addEventListener('click', () => {
   document.body.dataset.printing = btn.dataset.print;
   window.print();
@@ -17,8 +18,10 @@ loadSources().catch((err) => {
   list.replaceChildren(h('p', { class: 'notice' }, "The source list didn't load. Each room still lists its own sources at the bottom of its page."));
 });
 
+// One key per source, so a link cited twice is listed once.
 const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim().toLowerCase().replace(/\/+$/, '');
 
+// Every exhibit's sources in wing order, each one under the first room that cites it.
 async function loadSources() {
   const museum = await getJSON('data/museum.json');
   // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II) and the Lab stations upstairs.
@@ -94,6 +97,7 @@ function lessonSources(lesson) {
   return [...(lesson.sources || []), ...video];
 }
 
+// One link in the rail beside the list, with the number of sources behind it.
 function jumpLink(id, name, note, count, wing) {
   return h('li', { 'data-wing': wing },
     h('a', { href: `#${id}` },
@@ -102,6 +106,7 @@ function jumpLink(id, name, note, count, wing) {
       h('span', { class: 'desk-jump__count' }, String(count), h('span', { class: 'visually-hidden' }, ' sources'))));
 }
 
+// One source line: a link when there is a URL, the title when there is not.
 function ref(s, alsoIn, context) {
   const src = typeof s === 'string' ? { title: s } : s;
   const title = src.url
