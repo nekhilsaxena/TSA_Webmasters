@@ -37,6 +37,7 @@ export const PRESETS = {
 // The learning rates on the slider, from tiny steps to very large ones.
 const RATES = [0.03, 0.1, 0.3, 1, 3, 10, 30, 100];
 const SPAN = 3; // the board runs from -3 to 3 on both axes
+// Where the weights begin: a line already tilted, so training has something to move.
 const START = { w1: 0.2, w2: 0.6, b: -0.3 };
 
 /* ---------- The widget ---------- */
