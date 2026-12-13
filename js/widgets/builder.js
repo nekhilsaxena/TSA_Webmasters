@@ -5,11 +5,15 @@
 // and matches from the start of a word, so "quiz" also matches "quizzes" and "quizzing", but "wait" doesn't match "await".
 import { h } from '../shell.js';
 
+// Drawn marks, so a met rule and an unmet one differ by shape as well as color.
 const MARK_MET = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MARK_NOT = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>';
 
+// Count words the way a reader would: anything between spaces.
 const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
+// Escape a string so it can sit inside a RegExp as plain text.
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// A rule value is one term or a list of terms; both come back as a clean array.
 const list = (v) => (Array.isArray(v) ? v : [v]).map((x) => String(x ?? '').trim()).filter(Boolean);
 
 /** Case-insensitive phrase match that starts at a word boundary; any word ending may follow. */
@@ -31,6 +35,7 @@ export function testRule(rule, text) {
   }
 }
 
+// A short form, checked on submit. Nothing leaves the browser.
 export default function mount(el, config, ctx) {
   const fields = config.fields || [];
   const rules = config.rules || [];
