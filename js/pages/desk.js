@@ -18,6 +18,7 @@ loadSources().catch((err) => {
   list.replaceChildren(h('p', { class: 'notice' }, "The source list didn't load. Each room still lists its own sources at the bottom of its page."));
 });
 
+// One key per source, so a link cited twice is listed once.
 const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim().toLowerCase().replace(/\/+$/, '');
 
 async function loadSources() {
