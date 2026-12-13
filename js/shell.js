@@ -64,6 +64,7 @@ export function speak(text, { onend } = {}) {
 }
 
 let toastTimer;
+/** A short message at the bottom of the page. It leaves on its own after a few seconds. */
 export function toast(message) {
   document.querySelector('.gb-toast')?.remove();
   const t = h('div', { class: 'gb-toast', role: 'status' }, message);
