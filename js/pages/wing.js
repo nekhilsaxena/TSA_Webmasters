@@ -3,6 +3,7 @@ import { h, getJSON, observeReveals } from '../shell.js';
 import * as P from '../progress.js';
 
 const main = document.getElementById('main');
+// The wing number from ?w=. The page checks it before it draws anything.
 const n = Number(new URLSearchParams(location.search).get('w'));
 
 init().catch((err) => {
@@ -10,6 +11,7 @@ init().catch((err) => {
   notFound("The wing didn't load. Reload the page.");
 });
 
+// Load the index, find this wing, then redraw on every saved change.
 async function init() {
   const museum = await getJSON('data/museum.json');
   const wing = museum.wings.find((w) => w.n === n);
@@ -23,6 +25,7 @@ async function init() {
   P.onChange(() => render(museum, wing));
 }
 
+// A wrong wing number still leaves a way back to the museum.
 function notFound(message) {
   document.title = 'Wing not found · Glassbox';
   main.replaceChildren(h('section', { class: 'wrap section wing-missing' },
@@ -40,6 +43,7 @@ function render(museum, wing) {
 
 /* ---------- Intro band ---------- */
 
+// The intro band: numeral, name, the wing ticket and the wing's object.
 function hero(wing) {
   const done = P.punches(wing.n);
   const latch = P.latches().includes(wing.n);
@@ -71,6 +75,7 @@ function hero(wing) {
 
 /* ---------- The corridor ---------- */
 
+// The corridor: six rooms, then the escape room that opens the latch.
 function plan(museum, wing) {
   const latch = P.latches().includes(wing.n);
   const doors = wing.rooms.map((r, i) => {
