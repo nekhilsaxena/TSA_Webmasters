@@ -142,6 +142,7 @@ export function set(key, value) {
   emit(key, v);
 }
 
+/** Back to the defaults, Calm included. */
 export function reset() {
   preview = {};
   store({ ...DEFAULTS });
