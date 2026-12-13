@@ -12,6 +12,7 @@ const MARK_NOT = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy
 const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
 // Escape a string so it can sit inside a RegExp as plain text.
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// A rule value is one term or a list of terms; both come back as a clean array.
 const list = (v) => (Array.isArray(v) ? v : [v]).map((x) => String(x ?? '').trim()).filter(Boolean);
 
 /** Case-insensitive phrase match that starts at a word boundary; any word ending may follow. */
