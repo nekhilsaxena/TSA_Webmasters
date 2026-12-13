@@ -109,6 +109,7 @@ export function addXp(n) {
   return s.xp;
 }
 
+/** Add a card once. Returns true when the card is new. */
 export function earnCard(roomId) {
   const s = load();
   if (!s.cards.includes(roomId)) { s.cards.push(roomId); save(s); return true; }
