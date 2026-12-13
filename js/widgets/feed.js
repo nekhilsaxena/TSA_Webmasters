@@ -86,6 +86,7 @@ export function autoplay(items, sim, mine, opts, steps = 12) {
 }
 
 /* ---------- The widget ---------- */
+// The widget's own stylesheet, added once however many times the widget mounts.
 function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
