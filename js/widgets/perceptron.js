@@ -15,6 +15,7 @@ export function loss(m, pts) {
   }, 0) / pts.length;
 }
 
+// The share of points that land on the right side of the line.
 export const accuracy = (m, pts) => (pts.length ? pts.filter((p) => (predict(m, p) > 0.5 ? 1 : 0) === p.c).length / pts.length : 0);
 
 /** One step of gradient descent over every point. Returns the gradient it used. */
