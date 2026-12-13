@@ -142,6 +142,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     ];
   }
   function render() {
+    // The wing name is carved on the hall itself, so the list only says which wing you are in.
     here.textContent = zone === 'lobby' ? 'Lobby' : zone === 4 ? 'The Lab' : `Wing ${NUMERAL[zone]}`; // the hall's name is on its sign; the chip row says which wing
     listEl.dataset.zone = String(zone);
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === String(zone))));
