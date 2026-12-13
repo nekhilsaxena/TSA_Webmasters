@@ -17,6 +17,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   document.querySelector('.mu-bar .mu-links')?.append(h('a', { href: 'plaques.html' }, 'Plaques')); // [achievements]
 
   /* ---------- Calm mode ---------- */
+  // The Calm mode switch in the top bar shows what the data-calm attribute says.
   const calmBtn = document.querySelector('[data-hud="calm"]');
   const syncCalm = () => calmBtn?.setAttribute('aria-pressed', String(root.hasAttribute('data-calm')));
   syncCalm();
