@@ -85,6 +85,7 @@ async function trips(session) {
     h('h2', { class: 'subhead', style: { marginTop: '3rem' } }, 'New trip'), f));
 }
 
+// One trip: the live roster, Lost and Found, house rules and exhibit review.
 async function dashboard(trip, { demo = false } = {}) {
   if (!trip) throw new Error('The demo trip isn\'t set up yet.');
   stopWatch?.();
