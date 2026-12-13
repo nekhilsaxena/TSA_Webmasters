@@ -8,6 +8,7 @@ const SUPABASE_KEY = 'sb_publishable_mpNpHuyot_52w6tTcg4itg_2U0FktUr'; // publis
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
 const TRIP_KEY = 'glassbox.trip';
 
+// Ten seconds: enough for a school network, short enough to show a notice.
 const TIMEOUT_MS = 10000;
 /** Reject if the backend doesn't answer in time, so pages show a notice instead of hanging. */
 function withTimeout(promise) {
