@@ -33,6 +33,7 @@ export function veins(ctx, w, h, seed = 7, color = 'rgba(120, 104, 84, 0.22)') {
   ctx.restore();
 }
 
+// Break a name into at most two lines that fit the plaque.
 function wrap(ctx, text, maxW) {
   const words = String(text).split(' ');
   const lines = [''];
