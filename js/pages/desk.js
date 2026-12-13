@@ -5,6 +5,7 @@ import { h, getJSON } from '../shell.js';
 const list = document.getElementById('sources-list');
 
 /* ---------- Print one section at a time ---------- */
+// A print button names its section, then opens the print dialog.
 document.querySelectorAll('[data-print]').forEach((btn) => btn.addEventListener('click', () => {
   document.body.dataset.printing = btn.dataset.print;
   window.print();
