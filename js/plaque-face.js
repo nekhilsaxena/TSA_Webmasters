@@ -7,6 +7,7 @@ export const FACE_W = 1024, FACE_H = 680;
 // Read a design token from the live stylesheet, with a fallback.
 const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
+// The two ends of a tier's metal, and the ink used for its engraving.
 export function palette(tier) {
   if (tier === 1) return { hi: css('--tier-bronze-lift', '#C98C55'), lo: css('--tier-bronze', '#9A6236'), ink: '#3A2210' };
   if (tier === 2) return { hi: css('--tier-silver-lift', '#E4E7EA'), lo: css('--tier-silver', '#A9AEB5'), ink: '#2F333A' };
