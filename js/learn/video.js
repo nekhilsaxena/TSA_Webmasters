@@ -43,6 +43,7 @@ export function renderVideo(el, v, { uid }) {
   };
   toggle.addEventListener('click', () => showSummary(summary.hidden));
 
+  // Nothing loads from YouTube until this click.
   facade.addEventListener('click', () => {
     if (navigator.onLine === false) { showSummary(true, OFFLINE); return; }
     const q = new URLSearchParams({ rel: '0', autoplay: '1', enablejsapi: '1' });
