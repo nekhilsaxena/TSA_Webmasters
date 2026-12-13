@@ -21,6 +21,7 @@ loadSources().catch((err) => {
 // One key per source, so a link cited twice is listed once.
 const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim().toLowerCase().replace(/\/+$/, '');
 
+// Every exhibit's sources in wing order, each one under the first room that cites it.
 async function loadSources() {
   const museum = await getJSON('data/museum.json');
   // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II) and the Lab stations upstairs.
