@@ -121,6 +121,7 @@ function floorPlanSVG() {
 
 /* ---------- The Black Box ---------- */
 
+// The Black Box drawing, swapped for a render when img/map/blackbox-<n>.webp loads.
 function renderBlackBox(museum) {
   const sec = main.querySelector('[data-blackbox]');
   const open = P.latches();
