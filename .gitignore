@@ -6,3 +6,5 @@ supabase/.temp
 blender/out/
 node_modules/
 .claude/
+__pycache__/
+*.pyc
