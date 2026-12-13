@@ -21,13 +21,17 @@ const card = document.querySelector('[data-hud="card"]');
 const status = document.querySelector('[data-hud="status"]');
 const bar = document.querySelector('[data-hud="bar"]');
 const enterBtn = document.querySelector('[data-hud="enter"]');
+// The three ground-floor wings. The Lab has its own name upstairs.
 const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
 
+// Without WebGL, the visitor goes to the same museum without 3D.
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
+// The loading card: what is being built, and how far along it is.
 function progress(text, f) { if (status) status.textContent = text; if (bar) bar.style.setProperty('--p', f); }
 
+// Build the museum in stages, so the loading card can say what it is doing.
 async function boot() {
   if (!hasWebGL()) { location.replace('classic.html'); return; }
   progress('Hanging the signs', 0.15);
@@ -70,6 +74,7 @@ async function boot() {
   let openId = null;
   let needFrame = true; // [perf] draw the next frame even if low performance mode would hold the view
   let selfDispatch = null;
+  // Turn the camera to an exhibit, and hold still while its room panel is open.
   async function frameExhibit(id) {
     const ex = byId.get(id);
     if (!ex) return;
