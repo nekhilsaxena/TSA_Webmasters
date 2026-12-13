@@ -87,6 +87,7 @@ export default function mount(el, config, ctx) {
     say.textContent = z ? `"${c.text}" is in ${z.label}.` : `"${c.text}" is back in the pile.`;
     refresh();
   }
+  // Counts, labels and the Check button all follow where the cards are.
   function refresh() {
     const n = cards.filter((c) => c.at === null).length;
     zones.forEach((z) => {
