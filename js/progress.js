@@ -67,6 +67,7 @@ export function state() {
 
 export const isDone = (id) => !!state().rooms[id]?.done;
 
+/** Finish a room once. XP is paid only the first time; a later visit keeps the earlier marks. */
 export function completeRoom(id, { predictCorrect = false, checkCorrect = false } = {}) {
   const s = load();
   const prev = s.rooms[id];
@@ -81,6 +82,7 @@ export function completeRoom(id, { predictCorrect = false, checkCorrect = false 
   return { xp, total: s.xp, firstTime };
 }
 
+/** Finish an escape room: open that wing's latch and pay escape XP once. */
 export function completeEscape(wing) {
   const s = load();
   const id = ESCAPE_IDS[wing];
@@ -107,6 +109,7 @@ export function addXp(n) {
   return s.xp;
 }
 
+/** Add a card once. Returns true when the card is new. */
 export function earnCard(roomId) {
   const s = load();
   if (!s.cards.includes(roomId)) { s.cards.push(roomId); save(s); return true; }
@@ -114,6 +117,7 @@ export function earnCard(roomId) {
 }
 export const cards = () => state().cards;
 
+/** Save a notebook line, trimmed and cut to 400 characters. */
 export function addNote(text) {
   const t = String(text || '').trim();
   if (!t) return;
@@ -123,6 +127,7 @@ export function addNote(text) {
 }
 export const notes = () => state().notes;
 
+/** The rank in force, with progress toward the next one from 0 to 1. */
 export function rank() {
   const xp = state().xp;
   let i = 0;
