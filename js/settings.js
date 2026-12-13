@@ -47,6 +47,7 @@ let preview = {};    // ?preview=font:opendyslexic,size:130 overrides, never sav
 let memoryCalm = null;
 
 /* ---------- Storage ---------- */
+/** Keep a stored value only if it is valid: one of OPTIONS, a real boolean, or in range. */
 function clean(key, value) {
   const d = DEFAULTS[key];
   if (d === undefined) return undefined;
