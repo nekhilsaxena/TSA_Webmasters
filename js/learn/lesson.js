@@ -85,6 +85,7 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
     window.dispatchEvent(new CustomEvent('glassbox:learn', { detail: { room, format: f.id } }));
   }
 
+  // Arrow keys, Home and End move between tabs, the way a tablist should.
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(i));
     t.addEventListener('keydown', (e) => {
