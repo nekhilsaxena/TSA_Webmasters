@@ -43,6 +43,7 @@ async function init() {
 
 /* ---------- Not finished yet ---------- */
 
+// Not finished yet: what is left, wing by wing, with a link into each room.
 function waiting(museum, left) {
   main.replaceChildren(h('section', { class: 'wrap section cert-wait' },
     h('h1', { class: 'headline' }, 'Your certificate'),
