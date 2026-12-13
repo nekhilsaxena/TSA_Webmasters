@@ -5,6 +5,7 @@ import * as P from '../progress.js';
 
 const NAME_KEY = 'glassbox.name';
 const main = document.getElementById('main');
+// The date written out in full, the way a printed certificate reads.
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
 const SEAL_SVG = `<svg viewBox="0 0 200 200" role="img" aria-label="Glassbox seal">
