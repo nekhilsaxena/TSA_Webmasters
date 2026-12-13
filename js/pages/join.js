@@ -13,6 +13,7 @@ function render() {
   main.replaceChildren(trip ? onTrip(trip) : form());
 }
 
+// The pass shape every state of this page sits in.
 function pass(children) {
   return h('section', { class: 'wrap section trip-wrap' }, h('div', { class: 'trip-pass' }, children));
 }
