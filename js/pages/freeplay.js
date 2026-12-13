@@ -47,6 +47,7 @@ async function init() {
 }
 
 /* ---------- The hall: pick a game, see your mastery ---------- */
+// The hall: four cabinets, the timer switch and the mastery board.
 function hall() {
   stopTimer();
   game = null;
