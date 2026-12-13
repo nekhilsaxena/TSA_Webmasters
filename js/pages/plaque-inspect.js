@@ -19,10 +19,12 @@ let viewTier = 1;
 let opener = null;
 let closed = null;
 
+// The turning plaque needs WebGL. Without it, the drawn plaque is used.
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
 
+// Build one viewer for the dialog, and do not retry after a failure.
 async function ensureViewer() {
   if (viewer || viewerFailed) return viewer;
   if (!hasWebGL()) { viewerFailed = true; return null; }
@@ -36,12 +38,14 @@ async function ensureViewer() {
   return viewer;
 }
 
+// The plaque as a flat drawing, for browsers without WebGL.
 function drawFlat(st) {
   const c = flat.querySelector('canvas') || flat.appendChild(h('canvas', { role: 'img' }));
   drawFace(c, st, A.name(), viewTier, 'color');
   c.setAttribute('aria-label', `${st.def.title} plaque, ${A.TIERS[viewTier]}`);
 }
 
+// Show one tier, with a preview ribbon when it is above what has been earned.
 function showTier(t, { ceremony = false } = {}) {
   const st = A.status(openId);
   viewTier = t;
@@ -53,6 +57,7 @@ function showTier(t, { ceremony = false } = {}) {
   $('ph-path').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.tier) === t)));
 }
 
+// The text panel: title, name field, upgrade path, and the step after this one.
 function fillSide(st) {
   $('ph-d-title').textContent = st.def.title;
   $('ph-d-what').textContent = st.def.what;
