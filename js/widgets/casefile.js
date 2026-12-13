@@ -1,6 +1,7 @@
 // Case file: evidence on a desk. Open each item to inspect it, flag the suspicious ones, then close the case.
 import { h } from '../shell.js';
 
+// Each kind of evidence, in the words shown on the card.
 const KIND_NAMES = { quote: 'Quote', citation: 'Citation', post: 'Social post', image: 'Photo', chat: 'Chat', text: 'Document' };
 
 export default function mount(el, config, ctx) {
