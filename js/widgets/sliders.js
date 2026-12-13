@@ -39,6 +39,7 @@ export default function mount(el, config, ctx) {
     return model.metric ? model.metric(goal.knob) : NaN;
   }
 
+  // A goal is reached when its value is in range, any extra test passes, and something has been moved.
   function check() {
     if (!goal) {
       const ready = knobs.every((k) => k.moved);
