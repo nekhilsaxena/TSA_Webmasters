@@ -94,6 +94,7 @@ function fitPins(frame) {
   document.fonts?.addEventListener?.('loadingdone', refit);
 }
 
+// A drawn plan in SVG, used only when the map picture is missing.
 function floorPlanSVG() {
   // A quiet top-down plan of the building. Wing rooms are drawn as cells, six per wing plus the escape room.
   const cells = (x, y, w, hgt, cols, rows) => {
