@@ -19,6 +19,7 @@ let viewTier = 1;
 let opener = null;
 let closed = null;
 
+// The turning plaque needs WebGL. Without it, the drawn plaque is used.
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
