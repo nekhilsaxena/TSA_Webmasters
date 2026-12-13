@@ -78,6 +78,7 @@ export default function mount(el, config, ctx) {
     drop();
     if (viaKeys) (cards.find((x) => x.at === null)?.el || checkBtn).focus();
   }
+  // Move one card, and let it land with a short animation.
   function move(c, binId) {
     c.at = binId;
     const z = zones.find((x) => x.id === binId);
