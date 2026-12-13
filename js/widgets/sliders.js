@@ -9,6 +9,7 @@ const fmt = (n, step) => Number(n).toFixed(places(step));
 const pct = (p) => (p < 0.01 ? '<1%' : p > 0.99 ? '>99%' : `${Math.round(p * 100)}%`);
 const withUnit = (k) => `${fmt(k.value, k.step)}${!k.unit ? '' : k.unit === '%' ? '%' : ` ${k.unit}`}`;
 const big = (n) => (Math.abs(n) >= 100 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10));
+// The four models, picked by config.model. A config without one uses sum.
 const MODELS = { softmax, neuron, sum, stages };
 
 export default function mount(el, config, ctx) {
