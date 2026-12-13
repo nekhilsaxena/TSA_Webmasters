@@ -78,6 +78,7 @@ function certId(s) {
   return `GB-${part(a)}-${part(b)}`;
 }
 
+// The name on the certificate, kept in this browser and nowhere else.
 function readName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } }
 function saveName(v) { try { localStorage.setItem(NAME_KEY, v); } catch {} }
 
