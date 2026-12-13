@@ -24,6 +24,7 @@ const enterBtn = document.querySelector('[data-hud="enter"]');
 // The three ground-floor wings. The Lab has its own name upstairs.
 const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
 
+// Without WebGL, the visitor goes to the same museum without 3D.
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
