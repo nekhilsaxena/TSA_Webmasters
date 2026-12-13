@@ -60,6 +60,7 @@ export default function mount(el, config, ctx) {
   return () => { alive = false; teardown(); };
 }
 
+// The gallery itself: a filter row, the cases, and each case's label.
 function build(el, data, config, ctx) {
   const tools = data.tools || [];
   const byId = new Map(tools.map((t) => [t.id, t]));
