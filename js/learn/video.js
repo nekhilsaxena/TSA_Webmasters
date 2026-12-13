@@ -3,7 +3,9 @@
 // Returns { pause, destroy } so the lesson can stop playback when the tab, step or room changes.
 import { h } from '../shell.js';
 
+// How long to wait for the player before the written summary takes over.
 const LOAD_TIMEOUT = 12000;
+// Said instead of the video when the visitor has no connection.
 const OFFLINE = "You're offline, so here's what the video covers.";
 const FAILED = "The video didn't load here, so here's what it covers.";
 
@@ -30,6 +32,7 @@ export function renderVideo(el, v, { uid }) {
     h('p', { class: 'lx-vid__sumhead' }, 'What the video covers'),
     h('p', {}, v.summary || ''));
   const toggle = h('button', { class: 'lx-link', type: 'button', 'aria-expanded': 'false', 'aria-controls': summary.id }, 'Read the summary instead');
+  // One tap from the video to its summary, and one tap back.
   const showSummary = (on, why = '') => {
     if (on) pause();
     summary.hidden = !on;
@@ -40,6 +43,7 @@ export function renderVideo(el, v, { uid }) {
   };
   toggle.addEventListener('click', () => showSummary(summary.hidden));
 
+  // Nothing loads from YouTube until this click.
   facade.addEventListener('click', () => {
     if (navigator.onLine === false) { showSummary(true, OFFLINE); return; }
     const q = new URLSearchParams({ rel: '0', autoplay: '1', enablejsapi: '1' });
@@ -60,6 +64,7 @@ export function renderVideo(el, v, { uid }) {
     iframe.focus();
   });
 
+  // What to notice, shown beside the video when the lesson names it.
   const watch = v.watchFor?.length
     ? h('aside', { class: 'lx-vid__watch', 'aria-label': 'Watch for' },
       h('p', { class: 'lx-vid__watchhead' }, 'Watch for'),
