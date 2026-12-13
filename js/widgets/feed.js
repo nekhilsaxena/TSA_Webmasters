@@ -48,6 +48,7 @@ export function similarities(items, students) {
   return sim;
 }
 
+// How much two tag lists overlap: 0 for nothing shared, 1 for the same tags.
 const jaccard = (a, b) => { const s = new Set([...a, ...b]); return a.filter((t) => b.includes(t)).length / s.size; };
 
 /** Score every unrated item. mine: Map<id, rating 1..5>. Returns items sorted best first, each with its reason. */
