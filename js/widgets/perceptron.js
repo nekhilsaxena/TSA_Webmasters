@@ -45,6 +45,7 @@ function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
 }
+// Two decimals, except for large numbers, where those decimals are noise.
 const f2 = (n) => (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(2));
 let uid = 0;
 
