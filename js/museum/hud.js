@@ -8,6 +8,7 @@ const PI = Math.PI;
 const CALM_KEY = 'glassbox.calm'; // same key shell.js reads
 const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It', 4: 'The Lab' };
 const svgNS = 'http://www.w3.org/2000/svg';
+// A tiny SVG builder. The HUD draws its map instead of loading pictures.
 const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
 
 export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump, onTour, onWalk }) {
