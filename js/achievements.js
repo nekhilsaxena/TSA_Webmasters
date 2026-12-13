@@ -131,6 +131,7 @@ export function preview() {
 function context() { return { s: P.state(), a: load(), daily: (() => { try { return JSON.parse(localStorage.getItem('glassbox.mastery') || '{}').daily || {}; } catch { return {}; } })(), rank: RANK_AT[P.rank().name] ?? 0 }; }
 /** A need is met when a number is reached, a rank is climbed, or a custom test says yes. */
 const met = (step, value, c) => (typeof step === 'string' ? c.rank >= (RANK_AT[step.slice(5)] ?? 99) : typeof step === 'object' ? step.ok(c, value) : value >= step);
+/** Walk up the four tiers while each need is met, and report the value behind them. */
 function reached(def, c) {
   const value = def.metric(c);
   let tier = 0;
