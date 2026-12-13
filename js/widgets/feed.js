@@ -2,7 +2,10 @@
 // blended with a tag match, plus an explore knob and a "filter bubble" autoplay that shows the feed narrowing.
 import { h } from '../shell.js';
 
+// Everything above the widget reads plain data and touches no DOM, so the same code runs in Node.
+// The students are made up, so nothing is uploaded and no real taste is stored.
 /* ---------- The model ---------- */
+// Seeded, so a class sees the same students and the same feed on every visit.
 export function rng(seed) { // mulberry32: the same seed always gives the same "other students"
   let a = seed >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -48,6 +51,7 @@ export function similarities(items, students) {
   return sim;
 }
 
+// How much two tag lists overlap: 0 for nothing shared, 1 for the same tags.
 const jaccard = (a, b) => { const s = new Set([...a, ...b]); return a.filter((t) => b.includes(t)).length / s.size; };
 
 /** Score every unrated item. mine: Map<id, rating 1..5>. Returns items sorted best first, each with its reason. */
@@ -85,6 +89,7 @@ export function autoplay(items, sim, mine, opts, steps = 12) {
 }
 
 /* ---------- The widget ---------- */
+// The widget's own stylesheet, added once however many times the widget mounts.
 function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
