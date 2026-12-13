@@ -25,6 +25,7 @@ export function client() {
   return clientPromise;
 }
 
+// One error shape for a backend that cannot be reached, marked with .offline.
 function offline(err) {
   const e = new Error("The field trip service can't be reached right now. The museum still works; try the trip again in a minute.");
   e.offline = true;
