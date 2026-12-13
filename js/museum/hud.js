@@ -8,6 +8,7 @@ const PI = Math.PI;
 const CALM_KEY = 'glassbox.calm'; // same key shell.js reads
 const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It', 4: 'The Lab' };
 const svgNS = 'http://www.w3.org/2000/svg';
+// A tiny SVG builder. The HUD draws its map instead of loading pictures.
 const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
 
 export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump, onTour, onWalk }) {
@@ -16,6 +17,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   document.querySelector('.mu-bar .mu-links')?.append(h('a', { href: 'plaques.html' }, 'Plaques')); // [achievements]
 
   /* ---------- Calm mode ---------- */
+  // The Calm mode switch in the top bar shows what the data-calm attribute says.
   const calmBtn = document.querySelector('[data-hud="calm"]');
   const syncCalm = () => calmBtn?.setAttribute('aria-pressed', String(root.hasAttribute('data-calm')));
   syncCalm();
@@ -89,6 +91,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
       label(4, 0, (H4.lab.z0 + H4.lab.z1) / 2, 'Lab'), label(4, -H4.lab.hw - 11, (H4.lab.z0 + H4.lab.z1) / 2, 'Upstairs', 'mu-map__note')],
     lobby: () => [s('circle', { cx: 0, cy: 0, r: ROT.r, class: 'mu-map__shape' })],
   };
+  // Map areas in reading order: three wings, the Lab, then the lobby.
   const regions = [
     [1, `Wing I: ${WING_NAMES[1]}`, 'w1'], [2, `Wing II: ${WING_NAMES[2]}`, 'w2'], [3, `Wing III: ${WING_NAMES[3]}`, 'w3'],
     [4, 'The Lab, up the grand stair', 'w4'], ['lobby', 'The lobby', 'lobby'],
@@ -126,6 +129,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   const here = listEl.querySelector('[data-hud="here"]');
   let zone = 'lobby';
 
+  // The lobby lists doors; a wing lists its own rooms and a way back.
   function itemsFor(z) {
     if (z === 'lobby') {
       return [
@@ -140,6 +144,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     ];
   }
   function render() {
+    // The wing name is carved on the hall itself, so the list only says which wing you are in.
     here.textContent = zone === 'lobby' ? 'Lobby' : zone === 4 ? 'The Lab' : `Wing ${NUMERAL[zone]}`; // the hall's name is on its sign; the chip row says which wing
     listEl.dataset.zone = String(zone);
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === String(zone))));
