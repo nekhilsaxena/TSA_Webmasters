@@ -3,6 +3,7 @@
 // Only a good ending completes, unless config.anyEnding is true (then any ending completes once).
 import { h } from '../shell.js';
 
+// The three ways a story can end, in the words the visitor sees.
 const ENDING_LABEL = { good: 'Good ending', mixed: 'Mixed ending', bad: 'Bad ending' };
 
 // Small drawn markers, one per ending type (no emoji, no icon font)
