@@ -17,6 +17,7 @@ const EMBLEMS = {
   brackets: ['M8 6l-5 6l5 6', 'M16 6l5 6l-5 6', 'M14 4l-4 16'],
 };
 
+// One line emblem per kind of tool, drawn from paths. Never a logo.
 function emblem(kind) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
