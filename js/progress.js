@@ -67,6 +67,7 @@ export function state() {
 
 export const isDone = (id) => !!state().rooms[id]?.done;
 
+/** Finish a room once. XP is paid only the first time; a later visit keeps the earlier marks. */
 export function completeRoom(id, { predictCorrect = false, checkCorrect = false } = {}) {
   const s = load();
   const prev = s.rooms[id];
