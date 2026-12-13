@@ -34,6 +34,7 @@ export function testRule(rule, text) {
   }
 }
 
+// A short form, checked on submit. Nothing leaves the browser.
 export default function mount(el, config, ctx) {
   const fields = config.fields || [];
   const rules = config.rules || [];
