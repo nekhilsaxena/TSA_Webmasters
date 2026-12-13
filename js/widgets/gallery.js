@@ -17,6 +17,7 @@ const EMBLEMS = {
   brackets: ['M8 6l-5 6l5 6', 'M16 6l5 6l-5 6', 'M14 4l-4 16'],
 };
 
+// One line emblem per kind of tool, drawn from paths. Never a logo.
 function emblem(kind) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -30,16 +31,19 @@ function emblem(kind) {
   return svg;
 }
 
+// The gallery's stylesheet, added once.
 function ensureStyles() {
   if (document.querySelector('link[data-widget-css="gallery"]')) return;
   document.head.append(h('link', { rel: 'stylesheet', href: CSS_HREF, 'data-widget-css': 'gallery' }));
 }
 
+// A date in words, from an ISO day such as 2026-11-30.
 const longDate = (iso) => {
   const d = new Date(`${iso}T12:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 };
 
+// Load the tool list, then build. A failed load leaves a skip button, not a dead end.
 export default function mount(el, config, ctx) {
   ensureStyles();
   let alive = true;
@@ -56,6 +60,7 @@ export default function mount(el, config, ctx) {
   return () => { alive = false; teardown(); };
 }
 
+// The gallery itself: a filter row, the cases, and each case's label.
 function build(el, data, config, ctx) {
   const tools = data.tools || [];
   const byId = new Map(tools.map((t) => [t.id, t]));
