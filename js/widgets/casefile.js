@@ -78,6 +78,7 @@ export default function mount(el, config, ctx) {
     tally.textContent = closed ? '' : `${f} flagged. ${o} of ${items.length} opened.`;
   }
 
+  // What this item really is, and whether the call was right.
   function truth(it) {
     const label = it.flag ? flagLabel.toLowerCase() : (config.okLabel || `not ${flagLabel.toLowerCase()}`);
     return `${it.flagged === !!it.flag ? 'Right call.' : 'Missed.'} This one is ${label}. ${it.why || ''}`;
