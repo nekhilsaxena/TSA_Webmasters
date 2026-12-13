@@ -14,6 +14,7 @@ init().catch((err) => {
       h('a', { href: 'wing.html?w=1' }, 'Wing I'), '.')));
 });
 
+// Load the museum index, then draw the parts of the lobby page.
 async function init() {
   const museum = await getJSON('data/museum.json');
   mountMap(museum);
