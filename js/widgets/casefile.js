@@ -41,6 +41,7 @@ export default function mount(el, config, ctx) {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { current?.openBtn.focus(); current = null; });
 
+  // Inspect one item in a dialog. After the case closes, the same dialog shows the truth.
   function open(it) {
     current = it;
     it.opened = true;
