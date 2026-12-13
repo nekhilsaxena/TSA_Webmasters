@@ -75,6 +75,7 @@ function hero(wing) {
 
 /* ---------- The corridor ---------- */
 
+// The corridor: six rooms, then the escape room that opens the latch.
 function plan(museum, wing) {
   const latch = P.latches().includes(wing.n);
   const doors = wing.rooms.map((r, i) => {
