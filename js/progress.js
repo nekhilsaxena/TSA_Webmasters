@@ -127,6 +127,7 @@ export function addNote(text) {
 }
 export const notes = () => state().notes;
 
+/** The rank in force, with progress toward the next one from 0 to 1. */
 export function rank() {
   const xp = state().xp;
   let i = 0;
