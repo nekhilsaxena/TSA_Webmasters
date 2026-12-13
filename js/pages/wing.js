@@ -11,6 +11,7 @@ init().catch((err) => {
   notFound("The wing didn't load. Reload the page.");
 });
 
+// Load the index, find this wing, then redraw on every saved change.
 async function init() {
   const museum = await getJSON('data/museum.json');
   const wing = museum.wings.find((w) => w.n === n);
