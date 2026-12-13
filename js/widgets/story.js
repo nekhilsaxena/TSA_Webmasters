@@ -64,6 +64,7 @@ export default function mount(el, config, ctx) {
       actions);
   }
 
+  // Draw one scene. A missing id leaves a notice and a way to start over.
   function show(id, focus) {
     const scene = scenes[id];
     if (!scene) {
