@@ -45,6 +45,7 @@ export function record(roomId, correct) {
   return r.score;
 }
 
+// Mastery for one room. A room never seen counts as 0.
 export const mastery = (roomId) => load().rooms[roomId]?.score ?? 0;
 export const stats = (roomId) => load().rooms[roomId] ?? { seen: 0, right: 0, score: 0, box: 0, due: 0 };
 
