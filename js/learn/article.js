@@ -2,7 +2,9 @@
 // "Go deeper" as a disclosure, and Read aloud through the shell's speak(). Returns { pause, destroy }.
 import { h, speak } from '../shell.js';
 
+// Read aloud needs plain text, so tags come off first.
 const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, '');
+// A figure value as a whole percentage, kept inside 0 to 100.
 const pct = (v) => `${Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 100)}%`;
 let openTerm = null; // only one definition open at a time
 
@@ -56,6 +58,7 @@ export function renderArticle(el, art, { uid }) {
   return { pause, destroy: pause };
 }
 
+// The article as one stretch of speech: title, headings, body, and any callout.
 function spoken(art) {
   const parts = [art.title];
   for (const s of art.sections || []) {
@@ -65,6 +68,7 @@ function spoken(art) {
   return parts.filter(Boolean).join('. ').replace(/([.!?])\./g, '$1');
 }
 
+// One section: heading, paragraphs with key terms marked, then its figure.
 function section(s, termCtx, tag) {
   const paras = (s.body || []).map((p) => {
     const el = h('p', { html: p });
@@ -105,6 +109,7 @@ function wrapTerms(p, { terms, used, next }) {
   }
 }
 
+// A key term becomes a button with a small definition of its own.
 function termButton(text, t, id) {
   const pop = h('span', { class: 'lx-pop', id, role: 'note', hidden: true },
     h('span', { class: 'lx-pop__term' }, t.term), ' ', h('span', { class: 'lx-pop__def' }, t.def));
