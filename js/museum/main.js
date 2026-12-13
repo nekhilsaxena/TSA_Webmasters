@@ -21,6 +21,7 @@ const card = document.querySelector('[data-hud="card"]');
 const status = document.querySelector('[data-hud="status"]');
 const bar = document.querySelector('[data-hud="bar"]');
 const enterBtn = document.querySelector('[data-hud="enter"]');
+// The three ground-floor wings. The Lab has its own name upstairs.
 const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
 
 function hasWebGL() {
