@@ -47,6 +47,7 @@ let preview = {};    // ?preview=font:opendyslexic,size:130 overrides, never sav
 let memoryCalm = null;
 
 /* ---------- Storage ---------- */
+/** Keep a stored value only if it is valid: one of OPTIONS, a real boolean, or in range. */
 function clean(key, value) {
   const d = DEFAULTS[key];
   if (d === undefined) return undefined;
@@ -62,6 +63,7 @@ function clean(key, value) {
 /** [perf] What low performance mode forces while it is on. */
 export const PERF_FORCES = Object.freeze({ quality: 'low', motionBlur: false, animations: false });
 
+/** What is on disk, with Calm and any ?preview= override on top, before low performance mode has its say. */
 function loadStored() {
   let saved = memory;
   try {
@@ -81,12 +83,14 @@ function load() {
   return out;
 }
 
+/** Save everything but Calm, which keeps its own key so older code still works. */
 function store(s) {
   const { calm, ...rest } = s;
   memory = rest;
   try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch {}
 }
 
+/** Calm mode reads and writes '1' or '0' under its own key, the same key the 3D HUD uses. */
 function readCalm() {
   try {
     const v = localStorage.getItem(CALM_KEY);
@@ -127,6 +131,7 @@ export function museumTier() {
   return weakDevice() ? { key: 'auto-low', label: 'Auto, running at low quality on this device' } : { key: 'auto', label: 'Auto quality' };
 }
 
+/** Save one setting, apply it to the page, then tell listeners through glassbox:settings. */
 export function set(key, value) {
   if (!(key in DEFAULTS)) return;
   const v = clean(key, value);
@@ -137,6 +142,7 @@ export function set(key, value) {
   emit(key, v);
 }
 
+/** Back to the defaults, Calm included. */
 export function reset() {
   preview = {};
   store({ ...DEFAULTS });
