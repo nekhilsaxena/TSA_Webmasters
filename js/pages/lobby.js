@@ -14,6 +14,7 @@ init().catch((err) => {
       h('a', { href: 'wing.html?w=1' }, 'Wing I'), '.')));
 });
 
+// Load the museum index, then draw the parts of the lobby page.
 async function init() {
   const museum = await getJSON('data/museum.json');
   mountMap(museum);
@@ -28,6 +29,7 @@ async function init() {
 
 /* ---------- Map ---------- */
 
+// Pins on the map. Without the render, a drawn floor plan stands in.
 async function mountMap(museum) {
   const frame = main.querySelector('[data-map]');
   const img = frame.querySelector('img');
@@ -46,6 +48,7 @@ async function mountMap(museum) {
     frame.classList.add('lobby-map__frame--plan');
   }
 
+  // Pin positions as percentages, so they follow the picture at any width.
   const at = (key) => ({ left: `${pins[key][0]}%`, top: `${pins[key][1]}%` });
   for (const w of museum.wings) {
     const done = P.punches(w.n).length;
@@ -91,6 +94,7 @@ function fitPins(frame) {
   document.fonts?.addEventListener?.('loadingdone', refit);
 }
 
+// A drawn plan in SVG, used only when the map picture is missing.
 function floorPlanSVG() {
   // A quiet top-down plan of the building. Wing rooms are drawn as cells, six per wing plus the escape room.
   const cells = (x, y, w, hgt, cols, rows) => {
@@ -118,6 +122,7 @@ function floorPlanSVG() {
 
 /* ---------- The Black Box ---------- */
 
+// The Black Box drawing, swapped for a render when img/map/blackbox-<n>.webp loads.
 function renderBlackBox(museum) {
   const sec = main.querySelector('[data-blackbox]');
   const open = P.latches();
