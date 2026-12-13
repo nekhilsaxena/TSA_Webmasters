@@ -139,6 +139,7 @@ function buildHeader(el) {
   // Escape, a tap outside, or tabbing out of the header closes it.
   const menu = el.querySelector('.gb-menu');
   const nav = el.querySelector('.gb-nav');
+  // Open or close the phone menu, and move focus with it when asked.
   const setOpen = (open, { focus = false } = {}) => {
     el.toggleAttribute('data-open', open);
     menu.setAttribute('aria-expanded', String(open));
