@@ -33,6 +33,7 @@ const roomInfo = (id) => {
   return { id, title: id, wing: 1 };
 };
 
+// A sign-in link by email: no password to make up or forget.
 function signIn() {
   const email = h('input', { type: 'email', required: true, autocomplete: 'email', placeholder: 'you@school.org' });
   const msg = h('p', { class: 'trip-msg', role: 'status' });
