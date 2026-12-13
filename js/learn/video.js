@@ -64,6 +64,7 @@ export function renderVideo(el, v, { uid }) {
     iframe.focus();
   });
 
+  // What to notice, shown beside the video when the lesson names it.
   const watch = v.watchFor?.length
     ? h('aside', { class: 'lx-vid__watch', 'aria-label': 'Watch for' },
       h('p', { class: 'lx-vid__watchhead' }, 'Watch for'),
