@@ -99,6 +99,7 @@ export const DEFS = [
   { id: 'reading-font', secret: true, title: 'Accessibility explorer', icon: 'letter', hint: 'Settings hold more than one way to read.', what: 'Switched to a different reading font in Settings.' },
 ];
 for (const d of DEFS) if (d.secret) { d.need = [1, ...TOP]; d.unit = ''; d.metric = (c) => (c.a.n.secrets.includes(d.id) ? 1 : 0); }
+// Look up by id, built once from DEFS.
 const byId = new Map(DEFS.map((d) => [d.id, d]));
 
 /* ---------- Storage ---------- */
