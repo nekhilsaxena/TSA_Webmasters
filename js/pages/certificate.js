@@ -82,6 +82,7 @@ function certId(s) {
 function readName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } }
 function saveName(v) { try { localStorage.setItem(NAME_KEY, v); } catch {} }
 
+// The certificate itself, with its ID in the address so a saved link prints the same page.
 function certificate() {
   const s = P.state();
   const rank = P.rank();
