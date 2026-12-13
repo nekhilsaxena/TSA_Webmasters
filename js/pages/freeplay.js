@@ -21,6 +21,7 @@ let noTimer = isCalm() || !setting('bossTimer');
 
 // Today as YYYY-MM-DD, the key the daily challenge is saved under.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// Which wing holds a room, and the room entry itself, both read from museum.json.
 const wingOf = (id) => museum.wings.find((w) => w.rooms.some((r) => r.id === id));
 const roomOf = (id) => wingOf(id)?.rooms.find((r) => r.id === id);
 const pctText = (x) => `${Math.round(x * 100)}%`;
