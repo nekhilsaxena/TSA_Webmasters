@@ -6,6 +6,7 @@ import * as P from '../progress.js';
 import { get as setting } from '../settings.js';
 
 const main = document.getElementById('main');
+// The Boss round timer, unless Calm mode or the visitor's setting turns it off.
 const BOSS_SECONDS = 20;
 const MODES = {
   endless: { name: 'Endless', line: 'Questions until you miss.', tone: 'green' },
@@ -18,7 +19,9 @@ let museum, bank = [];
 let game = null;   // { mode, room?, total?, i, score, streak, results: [], timer }
 let noTimer = isCalm() || !setting('bossTimer');
 
+// Today as YYYY-MM-DD, the key the daily challenge is saved under.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// Which wing holds a room, and the room entry itself, both read from museum.json.
 const wingOf = (id) => museum.wings.find((w) => w.rooms.some((r) => r.id === id));
 const roomOf = (id) => wingOf(id)?.rooms.find((r) => r.id === id);
 const pctText = (x) => `${Math.round(x * 100)}%`;
@@ -30,6 +33,7 @@ init().catch((err) => {
     h('p', { class: 'lede' }, 'Refresh the page to try again.')));
 });
 
+// Load the index and the question bank, drop any question with a broken shape, then honour a deep link.
 async function init() {
   museum = await getJSON('data/museum.json');
   const raw = await getJSON('data/questions.json').catch(() => []);
@@ -43,6 +47,7 @@ async function init() {
 }
 
 /* ---------- The hall: pick a game, see your mastery ---------- */
+// The hall: four cabinets, the timer switch and the mastery board.
 function hall() {
   stopTimer();
   game = null;
