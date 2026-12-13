@@ -74,6 +74,7 @@ async function boot() {
   let openId = null;
   let needFrame = true; // [perf] draw the next frame even if low performance mode would hold the view
   let selfDispatch = null;
+  // Turn the camera to an exhibit, and hold still while its room panel is open.
   async function frameExhibit(id) {
     const ex = byId.get(id);
     if (!ex) return;
