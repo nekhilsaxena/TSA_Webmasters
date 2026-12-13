@@ -48,6 +48,7 @@ async function mountMap(museum) {
     frame.classList.add('lobby-map__frame--plan');
   }
 
+  // Pin positions as percentages, so they follow the picture at any width.
   const at = (key) => ({ left: `${pins[key][0]}%`, top: `${pins[key][1]}%` });
   for (const w of museum.wings) {
     const done = P.punches(w.n).length;
