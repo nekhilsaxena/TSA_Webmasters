@@ -90,6 +90,7 @@ function store(s) {
   try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch {}
 }
 
+/** Calm mode reads and writes '1' or '0' under its own key, the same key the 3D HUD uses. */
 function readCalm() {
   try {
     const v = localStorage.getItem(CALM_KEY);
