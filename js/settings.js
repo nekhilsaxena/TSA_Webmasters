@@ -63,6 +63,7 @@ function clean(key, value) {
 /** [perf] What low performance mode forces while it is on. */
 export const PERF_FORCES = Object.freeze({ quality: 'low', motionBlur: false, animations: false });
 
+/** What is on disk, with Calm and any ?preview= override on top, before low performance mode has its say. */
 function loadStored() {
   let saved = memory;
   try {
