@@ -48,6 +48,7 @@ async function run(fn) {
 
 /* ---------- Students ---------- */
 
+// The trip this browser joined, kept in local storage.
 export function currentTrip() {
   try { return JSON.parse(localStorage.getItem(TRIP_KEY) || 'null'); } catch { return null; }
 }
