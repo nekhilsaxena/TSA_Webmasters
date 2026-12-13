@@ -60,6 +60,7 @@ function intro() {
     P.isCurator() ? h('p', { class: 'notice notice--lamp pp-curator' }, 'Curator Key is on. ', h('a', { href: 'passport.html?key=off' }, 'Turn it off')) : null);
 }
 
+// The rank, and the XP still needed for the next one.
 function rankPanel() {
   const r = P.rank();
   const pct = Math.round(r.progress * 100);
