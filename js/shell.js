@@ -64,6 +64,7 @@ export function speak(text, { onend } = {}) {
 }
 
 let toastTimer;
+/** A short message at the bottom of the page. It leaves on its own after a few seconds. */
 export function toast(message) {
   document.querySelector('.gb-toast')?.remove();
   const t = h('div', { class: 'gb-toast', role: 'status' }, message);
@@ -95,6 +96,7 @@ const calmSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A
 const speakSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 const menuSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
+// The header nav in reading order, with the page key that marks each link current.
 const NAV = [
   ['museum', 'index.html', 'Museum'],
   ['passport', 'passport.html', 'Passport'],
@@ -105,12 +107,14 @@ const NAV = [
 ];
 // Pages that count as "in the museum" for the nav highlight.
 const IN_MUSEUM = ['museum', 'lobby', 'classic', 'wing', 'room'];
+// The three wings of the ground floor. The Lab is upstairs, so it is not in the nav.
 const WINGS = [
   [1, 'I', 'How It Works'],
   [2, 'II', 'Learning With It'],
   [3, 'III', 'Living With It'],
 ];
 
+// Write the header into the page, then wire the phone menu, Calm mode and Read aloud.
 function buildHeader(el) {
   const page = document.body.dataset.page;
   el.className = 'gb-header';
@@ -135,6 +139,7 @@ function buildHeader(el) {
   // Escape, a tap outside, or tabbing out of the header closes it.
   const menu = el.querySelector('.gb-menu');
   const nav = el.querySelector('.gb-nav');
+  // Open or close the phone menu, and move focus with it when asked.
   const setOpen = (open, { focus = false } = {}) => {
     el.toggleAttribute('data-open', open);
     menu.setAttribute('aria-expanded', String(open));
