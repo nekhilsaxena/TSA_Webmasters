@@ -76,6 +76,7 @@ const pct = (p) => (p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
 const PUNCT = { '.': '. (period)', ',': ', (comma)', '?': '? (question)', '!': '! (exclaim)', ';': '; (semicolon)', ':': ': (colon)' };
 let uid = 0;
 
+// The widget's stylesheet, added once.
 function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
