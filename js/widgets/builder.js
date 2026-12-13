@@ -5,6 +5,7 @@
 // and matches from the start of a word, so "quiz" also matches "quizzes" and "quizzing", but "wait" doesn't match "await".
 import { h } from '../shell.js';
 
+// Drawn marks, so a met rule and an unmet one differ by shape as well as color.
 const MARK_MET = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MARK_NOT = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>';
 
