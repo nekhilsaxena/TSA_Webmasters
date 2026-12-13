@@ -11,6 +11,7 @@ let stopWatch;
 
 start();
 
+// Demo first, then the teacher's session, then the sign-in form.
 async function start() {
   main.replaceChildren(h('section', { class: 'wrap section' }, h('p', { class: 'small' }, 'Opening the teacher desk…')));
   try {
