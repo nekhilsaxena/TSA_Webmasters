@@ -68,6 +68,7 @@ function spoken(art) {
   return parts.filter(Boolean).join('. ').replace(/([.!?])\./g, '$1');
 }
 
+// One section: heading, paragraphs with key terms marked, then its figure.
 function section(s, termCtx, tag) {
   const paras = (s.body || []).map((p) => {
     const el = h('p', { html: p });
