@@ -96,6 +96,7 @@ export default function mount(el, config, ctx) {
     }
   }
 
+  // Back to the first scene with an empty record.
   function restart() {
     trail = [];
     drawTrail();
