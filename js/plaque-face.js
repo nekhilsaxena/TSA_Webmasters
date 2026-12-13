@@ -2,6 +2,7 @@
 // Used by the 3D viewer (js/museum/plaque-viewer.js) and, with no WebGL, shown as the plaque itself.
 import { ICONS, TIERS } from './achievements.js';
 
+// One canvas size for every plaque, shared by the 3D texture and the flat drawing.
 export const FACE_W = 1024, FACE_H = 680;
 const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
