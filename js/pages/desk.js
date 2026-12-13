@@ -106,6 +106,7 @@ function jumpLink(id, name, note, count, wing) {
       h('span', { class: 'desk-jump__count' }, String(count), h('span', { class: 'visually-hidden' }, ' sources'))));
 }
 
+// One source line: a link when there is a URL, the title when there is not.
 function ref(s, alsoIn, context) {
   const src = typeof s === 'string' ? { title: s } : s;
   const title = src.url
