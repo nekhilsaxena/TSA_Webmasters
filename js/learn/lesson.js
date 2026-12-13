@@ -55,6 +55,7 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
   const root = h('div', { class: 'lx', 'data-wing': wing }, list, h('div', { class: 'lx-leaf' }, panes));
   el.append(root);
 
+  // A tab renders the first time it opens, not before.
   const built = new Set();
   const views = {}; // format id -> { pause, destroy } returned by its renderer
   let at = -1;
