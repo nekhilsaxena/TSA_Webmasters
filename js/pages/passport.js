@@ -28,6 +28,7 @@ async function init() {
   if (roomFiles.size) render();
 }
 
+// Redraw the whole passport, and put focus back on the control that was in use.
 function render() {
   const keep = document.activeElement?.id;
   main.replaceChildren(
