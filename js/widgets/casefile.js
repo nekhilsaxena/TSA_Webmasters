@@ -4,6 +4,7 @@ import { h } from '../shell.js';
 // Each kind of evidence, in the words shown on the card.
 const KIND_NAMES = { quote: 'Quote', citation: 'Citation', post: 'Social post', image: 'Photo', chat: 'Chat', text: 'Document' };
 
+// A desk of evidence: open each item, flag the doubtful ones, close the case.
 export default function mount(el, config, ctx) {
   const flagLabel = config.flagLabel || 'Flag';
   const items = (config.items || []).map((it) => ({ ...it, kind: KIND_NAMES[it.kind] ? it.kind : 'text', flagged: false, opened: false }));
