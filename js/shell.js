@@ -114,6 +114,7 @@ const WINGS = [
   [3, 'III', 'Living With It'],
 ];
 
+// Write the header into the page, then wire the phone menu, Calm mode and Read aloud.
 function buildHeader(el) {
   const page = document.body.dataset.page;
   el.className = 'gb-header';
