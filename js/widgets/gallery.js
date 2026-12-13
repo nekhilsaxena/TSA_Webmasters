@@ -43,6 +43,7 @@ const longDate = (iso) => {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 };
 
+// Load the tool list, then build. A failed load leaves a skip button, not a dead end.
 export default function mount(el, config, ctx) {
   ensureStyles();
   let alive = true;
