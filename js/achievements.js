@@ -99,9 +99,11 @@ export const DEFS = [
   { id: 'reading-font', secret: true, title: 'Accessibility explorer', icon: 'letter', hint: 'Settings hold more than one way to read.', what: 'Switched to a different reading font in Settings.' },
 ];
 for (const d of DEFS) if (d.secret) { d.need = [1, ...TOP]; d.unit = ''; d.metric = (c) => (c.a.n.secrets.includes(d.id) ? 1 : 0); }
+// Look up by id, built once from DEFS.
 const byId = new Map(DEFS.map((d) => [d.id, d]));
 
 /* ---------- Storage ---------- */
+/** The counters the plaques measure, kept beside the tiers already earned. */
 const emptyN = () => ({ right: 0, comebacks: 0, trains: 0, cleanCases: 0, stations: [], visited: [], secrets: [], missed: {} });
 const empty = () => ({ got: {}, name: '', n: emptyN() });
 let memory = null;
@@ -126,8 +128,11 @@ export function preview() {
 }
 
 /* ---------- Tiers ---------- */
+/** One read of progress, plaque state, daily mastery and rank, shared by every test below. */
 function context() { return { s: P.state(), a: load(), daily: (() => { try { return JSON.parse(localStorage.getItem('glassbox.mastery') || '{}').daily || {}; } catch { return {}; } })(), rank: RANK_AT[P.rank().name] ?? 0 }; }
+/** A need is met when a number is reached, a rank is climbed, or a custom test says yes. */
 const met = (step, value, c) => (typeof step === 'string' ? c.rank >= (RANK_AT[step.slice(5)] ?? 99) : typeof step === 'object' ? step.ok(c, value) : value >= step);
+/** Walk up the four tiers while each need is met, and report the value behind them. */
 function reached(def, c) {
   const value = def.metric(c);
   let tier = 0;
