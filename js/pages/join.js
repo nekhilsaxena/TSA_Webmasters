@@ -1,5 +1,5 @@
 // Join a field trip: code + nickname, nothing else.
-import { h, getJSON, toast } from '../shell.js';
+import { h, getJSON, toast, exhibits } from '../shell.js';
 import * as P from '../progress.js';
 import * as S from '../supabase.js';
 import { classBoard } from './classboard.js';
@@ -67,7 +67,7 @@ function onTrip(trip) {
     h('ol', {}, trip.rules.map((r) => h('li', {}, r)))) : null;
   // Room names come from the museum index, so a changed title shows here too.
   getJSON('data/museum.json').then((m) => {
-    const titles = Object.fromEntries(m.wings.flatMap((w) => [...w.rooms, w.escape].map((r) => [r.id, { ...r, wing: w.n }])));
+    const titles = Object.fromEntries(exhibits(m).map((r) => [r.id, r]));
     for (const id of trip.route || []) {
       const r = titles[id];
       if (!r) continue;

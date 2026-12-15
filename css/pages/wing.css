@@ -190,6 +190,9 @@
 .wing-room--escape .wing-room__state::before { border-color: color-mix(in srgb, var(--paper-lift) 50%, transparent); }
 .wing-room--escape [data-done] .wing-room__state { color: var(--paper-lift); }
 
+.wing-also { margin-top: var(--s-6); font-family: var(--font-wall); color: var(--ink-soft); max-width: var(--measure); }
+.wing-also a { color: var(--ink); font-weight: 700; }
+
 .wing-next {
   display: flex;
   flex-wrap: wrap;

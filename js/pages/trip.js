@@ -1,6 +1,6 @@
 // Teacher page: email-link sign-in, trips, live roster grid, Lost & Found, house rules, uploads, exhibit review.
 // ?demo=1 opens the seeded demo trip with no login, for judges.
-import { h, getJSON, toast } from '../shell.js';
+import { h, getJSON, toast, exhibits } from '../shell.js';
 import * as S from '../supabase.js';
 import { classBoard } from './classboard.js';
 
@@ -28,10 +28,7 @@ async function start() {
 }
 
 // A room's title and wing from the museum index, with the id as a fallback.
-const roomInfo = (id) => {
-  for (const w of museum.wings) for (const r of [...w.rooms, w.escape]) if (r.id === id) return { ...r, wing: w.n };
-  return { id, title: id, wing: 1 };
-};
+const roomInfo = (id) => exhibits(museum).find((r) => r.id === id) || { id, title: id, wing: 1 };
 
 // A sign-in link by email: no password to make up or forget.
 function signIn() {
@@ -55,9 +52,11 @@ function signIn() {
 // The teacher's trips, and the form that makes the next one.
 async function trips(session) {
   const list = await S.myTrips();
-  const routeBoxes = museum.wings.map((w) => h('fieldset', { class: 'trip-route-pick', 'data-wing': w.n },
-    h('legend', {}, `Wing ${w.numeral}: ${w.name}`),
-    [...w.rooms, w.escape].map((r) => h('label', {}, h('input', { type: 'checkbox', value: r.id, checked: ['I.4', 'II.1', 'III.5'].includes(r.id) }), ` ${r.id} ${r.title}`))));
+  const all = exhibits(museum);
+  const groups = [...museum.wings.map((w) => ({ n: w.n, label: `Wing ${w.numeral}: ${w.name}` })), ...(museum.lab ? [{ n: 4, label: museum.lab.name }] : [])];
+  const routeBoxes = groups.map((w) => h('fieldset', { class: 'trip-route-pick', 'data-wing': w.n },
+    h('legend', {}, w.label),
+    all.filter((r) => r.wing === w.n).map((r) => h('label', {}, h('input', { type: 'checkbox', value: r.id, checked: ['I.4', 'II.1', 'III.5'].includes(r.id) }), ` ${r.id} ${r.title}`))));
   const name = h('input', { required: true, maxlength: 80, placeholder: '3rd period, AI unit' });
   const rules = h('textarea', { rows: 4, placeholder: 'One rule per line, e.g. Say when you used AI and how.' });
   const msg = h('p', { class: 'trip-msg', role: 'status' });

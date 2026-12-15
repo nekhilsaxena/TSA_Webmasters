@@ -106,9 +106,14 @@ function plan(museum, wing) {
       h('div', { class: 'wing-plan__corridor', 'aria-hidden': 'true' },
         h('span', { class: 'wing-plan__here' }, h('span', { class: 'wing-plan__dot' }), 'You are here')),
       h('ol', { class: 'wing-plan__rooms' }, doors, escape)),
+    museum.toolGallery?.wing === wing.n ? h('p', { class: 'wing-also reveal' }, 'Also in this wing: ',
+      h('a', { href: `room.html?id=${museum.toolGallery.id}` }, `${museum.toolGallery.id} ${museum.toolGallery.title}`), `. ${museum.toolGallery.hook}`) : null,
     h('nav', { class: 'wing-next reveal', 'aria-label': 'Other wings' },
       h('a', { class: 'btn btn--ghost', href: 'index.html?view=blackbox' }, 'See the Black Box'),
       others.map((w) => h('a', { class: 'sign wing-next__sign', 'data-wing': w.n, href: `wing.html?w=${w.n}` },
         h('span', { class: 'sign__num' }, w.numeral),
-        h('span', { class: 'sign__text' }, `Wing ${w.numeral}: ${w.name}`)))));
+        h('span', { class: 'sign__text' }, `Wing ${w.numeral}: ${w.name}`))),
+      museum.lab ? h('a', { class: 'sign wing-next__sign', 'data-wing': 4, href: 'classic.html#lab' },
+        h('span', { class: 'sign__num' }, museum.lab.numeral),
+        h('span', { class: 'sign__text' }, museum.lab.name)) : null));
 }

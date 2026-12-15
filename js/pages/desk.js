@@ -18,7 +18,7 @@ if (printParam) document.body.dataset.printing = printParam;
 /* ---------- Sources ---------- */
 loadSources().catch((err) => {
   console.error(err);
-  list.replaceChildren(h('p', { class: 'notice' }, "The source list didn't load. Each room still lists its own sources at the bottom of its page."));
+  list.replaceChildren(h('p', { class: 'notice' }, "The source list didn't load. Each room still lists its own sources under its exhibit."));
 });
 
 // One key per source, so a link cited twice is listed once.

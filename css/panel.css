@@ -276,6 +276,12 @@
 .gbp-more { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid rgba(110, 80, 22, 0.25); color: #4A3A2D; line-height: var(--leading-wall); max-width: 56ch; }
 .gbp-more p + p { margin-top: var(--s-3); }
 
+/* Sources, folded under the exhibit */
+.gbp-sources { margin-top: var(--s-6); padding-top: var(--s-3); border-top: 1px solid var(--rule); font-size: var(--t-sm); color: var(--ink-soft); }
+.gbp-sources summary { font-family: var(--font-sign); font-weight: 600; color: var(--gold-ink); cursor: pointer; }
+.gbp-sources ol { margin-top: var(--s-2); padding-left: 1.4em; display: grid; gap: var(--s-1); }
+.gbp-sources a { color: inherit; overflow-wrap: anywhere; }
+
 /* ---------- Play ---------- */
 .gbp-stage { margin-top: var(--s-6); min-height: 8rem; }
 .gbp-prompt + .gbp-stage { margin-top: var(--s-4); }
