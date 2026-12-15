@@ -119,6 +119,20 @@ function renderMissing(id) {
   panel.querySelector('.gbp-foot').replaceChildren(h('button', { class: 'gbp-btn gbp-btn--ghost', type: 'button', onclick: backToHall }, 'Back to the hall'));
 }
 
+/** An escape room stays shut until the visitor has finished enough rooms in its wing. */
+function renderLocked(room, wing) {
+  const left = wing.rooms.filter((r) => !P.isDone(r.id));
+  const need = P.ESCAPE_NEEDS - (wing.rooms.length - left.length);
+  panel.querySelector('.gbp-steps').replaceChildren();
+  panel.querySelector('.gbp-body').replaceChildren(h('section', { class: 'gbp-predict' },
+    h('h3', { class: 'gbp-hook gbp-step__focus', tabindex: '-1' }, 'This door is still locked.'),
+    h('p', { class: 'gbp-prompt' }, `Finish ${need} more ${need === 1 ? 'room' : 'rooms'} in ${wingLabel(wing)} to open it. The puzzles use what those rooms teach.`),
+    h('ul', { class: 'gbp-locked', role: 'list' }, left.map((r) => h('li', {},
+      h('button', { class: 'gbp-btn gbp-btn--ghost', type: 'button', onclick: () => goNext(r.id) }, `${r.id} ${r.title}`))))));
+  panel.querySelector('.gbp-foot').replaceChildren(h('button', { class: 'gbp-btn gbp-btn--quiet', type: 'button', onclick: backToHall }, 'Back to the hall'));
+  if (mode === 'overlay') panel.querySelector('.gbp-title').focus({ preventScroll: true });
+}
+
 /* ---------- Room flow ---------- */
 
 /** The Lab upstairs behaves like a fourth wing with five stations and no escape room. */
@@ -145,6 +159,7 @@ function render(museum, room, lesson) {
   panel.querySelector('.gbp-title').textContent = room.title;
   panel.querySelector('.gbp-wing').textContent = wingLabel(wing);
 
+  if (room.type === 'escape' && !P.escapeOpen(wing.n)) { renderLocked(room, wing); return; }
   const flow = room.type === 'escape' ? escapeSteps(room, wing, next) : roomSteps(room, wing, next, lesson);
   stepper(flow);
   const title = panel.querySelector('.gbp-title');

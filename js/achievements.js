@@ -70,7 +70,7 @@ export const DEFS = [
   { id: 'opening-day', title: 'Room by room', icon: 'door', what: 'Finish rooms across the three wings.', unit: 'rooms finished', need: [6, 12, 18, R('Director')], metric: roomsDone },
   { id: 'perfect-wing', title: 'Perfect wing', icon: 'star', what: 'Get all six check questions right in one wing.', unit: 'perfect wings', need: [1, 2, 3, R('Director')], metric: (c) => wingsWhere((w) => P.ROOM_IDS[w].every((id) => c.s.rooms[id]?.check)) },
   { id: 'fact-checker', title: 'Fact checker', icon: 'lens', what: 'Flag every fake in a casefile without a single miss.', unit: 'perfect casefiles', need: [2, 6, 12, 20], metric: (c) => c.a.n.cleanCases },
-  { id: 'temperature-tamer', title: 'Temperature tamer', icon: 'thermo', what: 'Hit the temperature goal in I.4 and get its check question right.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['I.4']?.done && c.s.rooms['I.4']?.check ? 1 : 0) },
+  { id: 'temperature-tamer', title: 'Temperature tamer', icon: 'thermo', what: 'Finish I.4, the temperature room, and get its last question right.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['I.4']?.done && c.s.rooms['I.4']?.check ? 1 : 0) },
   { id: 'on-a-roll', title: 'On a roll', icon: 'flame', what: 'Answer 10 Freeplay questions in a row.', unit: 'in a row', need: [10, 15, 20, R('Director')], metric: () => M.best() },
   { id: 'unbroken', title: 'Unbroken', icon: 'loop', what: 'Stretch a Freeplay streak to 25.', unit: 'in a row', need: [25, 35, 50, 75], metric: () => M.best() },
   { id: 'daily-regular', title: 'Daily regular', icon: 'calendar', what: 'Play the daily challenge three days running.', unit: 'days in a row', need: [3, 9, 18, 30], metric: (c) => longestRun(Object.keys(c.daily)) },

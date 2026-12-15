@@ -160,7 +160,7 @@ function renderBlackBox(museum) {
           h('p', { class: 'btn-row lobby-box__actions' },
             h('a', { class: 'btn', href: 'passport.html' }, 'See your progress'),
             h('a', { class: 'btn btn--ghost', href: 'certificate.html' }, 'Your certificate'))]
-        : [h('p', {}, 'Each wing ends in an escape room. Solve it to open that wing\'s latch.')])));
+        : [h('p', {}, `Each wing ends in an escape room. It opens after ${P.ESCAPE_NEEDS} rooms in that wing; solve it to open the wing's latch.`)])));
   observeReveals(sec);
 }
 
@@ -205,7 +205,7 @@ function wingBand(w, museum) {
         h('li', { class: 'lobby-signs__escape' }, h('a', { class: 'sign lobby-sign lobby-sign--escape', href: `room.html?id=${w.escape.id}`, 'data-done': latch },
           h('span', { class: 'sign__num' }, w.escape.id),
           h('span', { class: 'sign__text' }, `Escape room: ${w.escape.title}`,
-            h('small', {}, latch ? 'Solved' : w.escape.hook)))))));
+            h('small', {}, latch ? 'Solved' : P.escapeOpen(w.n) ? w.escape.hook : `Opens after ${P.ESCAPE_NEEDS} rooms`)))))));
 }
 
 // The Lab upstairs: five stations where the visitor trains real models in the browser.

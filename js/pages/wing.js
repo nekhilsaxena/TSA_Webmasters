@@ -95,7 +95,7 @@ function plan(museum, wing) {
       h('span', { class: 'sign wing-room__sign' },
         h('span', { class: 'sign__num' }, wing.escape.id),
         h('span', { class: 'sign__text' }, wing.escape.title, h('small', {}, 'Escape room'))),
-      h('span', { class: 'wing-room__hook' }, wing.escape.hook),
+      h('span', { class: 'wing-room__hook' }, P.escapeOpen(wing.n) ? wing.escape.hook : `Opens after ${P.ESCAPE_NEEDS} rooms in this wing. ${wing.escape.hook}`),
       h('span', { class: 'wing-room__state' }, latch ? 'Solved' : '')));
 
   const others = museum.wings.filter((w) => w.n !== wing.n);

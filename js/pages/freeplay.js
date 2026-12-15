@@ -73,13 +73,14 @@ function hall() {
         h('h1', { class: 'fp-title' }, 'Freeplay'),
         h('p', { class: 'fp-sub' }, 'Questions from all 18 rooms.')),
       h('dl', { class: 'fp-stats' },
-        stat('XP', M.xp()), stat('Mastery', pctText(M.average(M.ROOMS))))),
+        stat('Practice XP today', `${P.practiceToday().used} of ${P.PRACTICE_CAP}`), stat('Mastery', pctText(M.average(M.ROOMS))))),
     h('div', { class: 'fp-cabs' }, cabinets),
     h('label', { class: 'fp-calm', for: 'fp-notimer' }, calm, ' Boss round without the timer'),
     h('h2', { class: 'fp-h2' }, 'Your mastery'),
     h('div', { class: 'fp-board' }, museum.wings.map(wingPanel))));
 }
 
+const xpToday = () => `${P.practiceToday().used} of ${P.PRACTICE_CAP} XP today`;
 const stat = (label, value) => h('div', { class: 'fp-stat' }, h('dt', {}, label), h('dd', {}, String(value)));
 
 function meter(x, label) {
@@ -151,7 +152,7 @@ function ask() {
       h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: hall }, 'Back to the hall'),
       h('span', { class: 'fp-bar__mode' }, game.room ? `${MODES.endless.name}: room ${game.room}` : MODES[game.mode].name),
       h('span', { class: 'fp-bar__count', 'aria-live': 'polite' }, count),
-      h('span', { class: 'fp-bar__xp' }, `${M.xp()} XP`)),
+      h('span', { class: 'fp-bar__xp' }, xpToday())),
     game.clock,
     h('div', { class: 'fp-play' },
       h('a', { class: 'fp-plate', href: `room.html?id=${q.room}`, 'aria-label': `From room ${q.room}, ${r.title}. Visit the room.` },
@@ -183,23 +184,22 @@ function answer(i) {
   let gained = 0;
   if (right) {
     game.score += 1;
-    gained = (game.mode === 'boss' ? 15 : 10) + Math.min(game.streak - 1, 5) * 2;
+    gained = P.addPracticeXp((game.mode === 'boss' ? 15 : 10) + Math.min(game.streak - 1, 5) * 2);
     M.addXp(gained);
-    P.addXp(gained);
     game.xp += gained;
   }
   const newBest = !game.total && M.setBest(game.streak);
   const count = main.querySelector('.fp-bar__count');
   if (count && !game.total) count.textContent = `Streak ${game.streak}`;
   const xpEl = main.querySelector('.fp-bar__xp');
-  if (xpEl) xpEl.textContent = `${M.xp()} XP`;
+  if (xpEl) xpEl.textContent = xpToday();
 
   const last = game.total && game.i + 1 >= game.total;
   const nextBtn = h('button', { class: 'btn btn--wing', type: 'button', onclick: advance }, last ? 'See your score' : 'Next question');
   game.after.replaceChildren(
     h('p', { class: `fp-verdict fp-verdict--${right ? 'right' : 'wrong'}`, role: 'status' },
       i < 0 ? 'Time is up.' : right ? 'Right.' : 'Not quite.',
-      gained ? h('span', {}, ` +${gained} XP`) : null,
+      gained ? h('span', {}, ` +${gained} XP`) : right && !P.practiceToday().left ? h('span', {}, ' Today\'s practice XP is full. Answers still build mastery.') : null,
       newBest ? h('span', {}, ' New best streak.') : null),
     h('p', { class: 'fp-why' }, q.why),
     h('div', { class: 'btn-row' }, nextBtn));
@@ -219,7 +219,7 @@ function finish() {
   const g = game;
   let bonus = 0;
   if (g.mode === 'daily') {
-    if (M.daily(today()) == null) { bonus = 25; M.addXp(bonus); P.addXp(bonus); }
+    if (M.daily(today()) == null) { bonus = P.addPracticeXp(25); M.addXp(bonus); }
     M.setDaily(today(), g.score);
   }
   delete document.body.dataset.wing;
@@ -228,7 +228,7 @@ function finish() {
     h('p', { class: 'fp-sub' }, MODES[g.mode].name),
     h('h1', { class: 'fp-score' }, `${g.score} of ${g.total}`),
     h('ol', { class: 'fp-dots', 'aria-label': 'Your answers in order' }, g.results.map((ok, i) => h('li', { class: ok ? 'is-right' : 'is-wrong' }, h('span', { class: 'visually-hidden' }, `Question ${i + 1}: ${ok ? 'right' : 'wrong'}`)))),
-    h('p', { class: 'fp-sub' }, `+${g.xp + bonus} XP${bonus ? ', with 25 for today\'s first run' : ''}.${g.mode === 'daily' ? ' New set tomorrow.' : ''}`),
+    h('p', { class: 'fp-sub' }, `+${g.xp + bonus} XP${bonus ? `, with ${bonus} for today's first run` : ''}.${g.mode === 'daily' ? ' New set tomorrow.' : ''}`),
     h('div', { class: 'btn-row' }, again,
       h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => start('review') }, 'Review weak rooms'),
       h('button', { class: 'btn btn--ghost', type: 'button', onclick: hall }, 'Back to the hall'))));
