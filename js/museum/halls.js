@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { FONT, mat, archWall } from './scene.js';
 import { HALL, DOOR, SLOTS, FLOOR, LAB_WINDOW } from './layout.js';
+import { failuresBoard } from './failures-case.js';
 import {
   PI, JEWEL, JEWEL_HI, GOLD, noop, tex, rng, goldFill, cofferTex, booksTex, MAT, bx, pl, uvScale, frame, batch, giltFrame, column,
   ringRect, rope, stanchion, readingLamp, urn, signStand, lightMats, panel, insideOf, polar, gearGeo, damask,
@@ -331,6 +332,7 @@ function justice(hall, secret) {
   B.add(pl(2.4, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(3)), 0, 0.004, zc);
   for (const s of [-1, 1]) B.add(pl(0.1, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.gold()), s * 1.28, 0.005, zc);
   pools(hall, 3);
+  hall.add(failuresBoard(secret));
   B.flush(hall, { pick: [MAT.stone()] });
 }
 

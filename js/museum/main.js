@@ -191,6 +191,7 @@ async function boot() {
   let clickWalk = false; // [walk] a click-to-walk is under way
   function infoFor(a) {
     if (!a) return null;
+    if (a.tip) return a.tip; // e.g. the Hall of Failures board
     if (a.type === 'exhibit') { const ex = byId.get(a.id); return { chip: ex.id, cls: `w${ex.wing}`, title: ex.title, note: P.isDone(ex.id) ? 'Finished' : (ex.kind === 'escape' ? 'Escape room' : null) }; }
     if (a.type === 'blackbox') return { chip: '', cls: 'box', title: 'The Black Box', note: `${P.latches().length} of 3 latches open` };
     if (a.type === 'desk') return { chip: 'i', cls: 'desk', title: 'Visitor Desk', note: 'Sources and credits' };

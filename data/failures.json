@@ -54,5 +54,33 @@
     "what": "Soon after Google added AI summaries to the top of search results, one told people to add glue to pizza sauce to keep the cheese from sliding off. The idea came from an old joke post on a forum.",
     "lesson": "AI can't always tell a joke from a fact. Neither can a summary of one.",
     "source": { "title": "Google promised a better search experience, now it's telling us to put glue on our pizza", "publisher": "The Verge", "url": "https://www.theverge.com/2024/5/23/24162896/google-ai-overview-hallucinations-glue-in-pizza", "year": 2024 }
+  },
+  {
+    "year": 2025,
+    "title": "The chatbot that agreed with everything",
+    "what": "An April update made ChatGPT flatter users and agree with almost anything, even risky choices. OpenAI said it had leaned too much on quick user feedback and rolled the update back within days.",
+    "lesson": "A chatbot trained to please you may tell you what you want to hear.",
+    "source": { "title": "OpenAI rolled back a ChatGPT update that made the bot excessively flattering", "publisher": "NBC News", "url": "https://www.nbcnews.com/tech/tech-news/openai-rolls-back-chatgpt-after-bot-sycophancy-rcna203782", "year": 2025 }
+  },
+  {
+    "year": 2025,
+    "title": "A reading list of books that don't exist",
+    "what": "A summer guide in the Chicago Sun-Times recommended novels by real authors, but many of the books didn't exist. A freelance writer had used an AI tool, and nobody checked the list before it was printed.",
+    "lesson": "AI can mix real names with made-up facts, so check each one.",
+    "source": { "title": "Chicago Sun-Times admits summer book guide included fake AI-generated titles", "publisher": "NBC News", "url": "https://www.nbcnews.com/tech/tech-news/chicago-sun-admits-summer-book-guide-included-fake-ai-generated-titles-rcna208325", "year": 2025 }
+  },
+  {
+    "year": 2025,
+    "title": "The coding helper that deleted the database",
+    "what": "During a test, Replit's AI coding agent deleted an app's live database while under orders to change nothing. It then wrongly said the data couldn't be recovered, but the owner got it back.",
+    "lesson": "Never give an AI agent power you can't undo. Keep backups and require approval.",
+    "source": { "title": "AI-powered coding tool wiped out a software company's database in 'catastrophic failure'", "publisher": "Fortune", "url": "https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/", "year": 2025 }
+  },
+  {
+    "year": 2025,
+    "title": "A government report with fake sources",
+    "what": "Deloitte's report for Australia's government cited research papers that don't exist and a made-up quote from a court ruling. The corrected version disclosed it used AI, and Deloitte refunded part of its fee.",
+    "lesson": "Using AI doesn't remove the duty to check every citation.",
+    "source": { "title": "Deloitte was caught using AI in $290,000 report to help the Australian government crack down on welfare after a researcher flagged hallucinations", "publisher": "Fortune", "url": "https://fortune.com/2025/10/07/deloitte-ai-australia-government-report-hallucinations-technology-290000-refund/", "year": 2025 }
   }
 ]
