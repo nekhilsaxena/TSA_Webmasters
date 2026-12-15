@@ -1,5 +1,5 @@
 // Freeplay: an arcade hall of generated questions. Four games, a mastery board, local XP.
-import { h, getJSON, isCalm } from '../shell.js';
+import { h, getJSON, isCalm, exhibits } from '../shell.js';
 import { generate, rng } from '../learn/generators.js';
 import * as M from '../learn/mastery.js';
 import * as P from '../progress.js';
@@ -10,7 +10,7 @@ const main = document.getElementById('main');
 const BOSS_SECONDS = 20;
 const MODES = {
   endless: { name: 'Endless', line: 'Questions until you miss.', tone: 'green' },
-  review: { name: 'Review', line: 'Your weakest rooms first.', tone: 'blue' },
+  review: { name: 'Review', line: 'Rooms due today, then your weakest.', tone: 'blue' },
   daily: { name: 'Daily', line: 'Five questions, same for everyone.', tone: 'lamp' },
   boss: { name: 'Boss round', line: 'Ten fast questions, every wing.', tone: 'ink' },
 };
@@ -21,9 +21,9 @@ let noTimer = isCalm() || !setting('bossTimer');
 
 // Today as YYYY-MM-DD, the key the daily challenge is saved under.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-// Which wing holds a room, and the room entry itself, both read from museum.json.
-const wingOf = (id) => museum.wings.find((w) => w.rooms.some((r) => r.id === id));
-const roomOf = (id) => wingOf(id)?.rooms.find((r) => r.id === id);
+// Any exhibit by id (wing rooms, the Tool Gallery, Lab stations), with its wing number, from museum.json.
+let rooms = [];
+const roomOf = (id) => rooms.find((r) => r.id === id && r.kind !== 'escape');
 const pctText = (x) => `${Math.round(x * 100)}%`;
 
 init().catch((err) => {
@@ -36,6 +36,7 @@ init().catch((err) => {
 // Load the index and the question bank, drop any question with a broken shape, then honour a deep link.
 async function init() {
   museum = await getJSON('data/museum.json');
+  rooms = exhibits(museum);
   const raw = await getJSON('data/questions.json').catch(() => []);
   bank = (Array.isArray(raw) ? raw : []).filter((q) => q && q.q && Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.answer) && roomOf(q.room));
   document.addEventListener('keydown', onKey);
@@ -55,7 +56,7 @@ function hall() {
   const doneToday = M.daily(today());
   const cabinets = Object.entries(MODES).map(([id, m]) => {
     const meta = id === 'endless' ? `Best streak ${M.best()}`
-      : id === 'review' ? `Next up: ${M.reviewQueue(3).join(', ')}`
+      : id === 'review' ? (M.dueRooms(P.finishedAt()).length ? `${M.dueRooms(P.finishedAt()).length} due today` : `Nothing due. Weakest: ${M.reviewQueue(2).join(', ')}`)
       : id === 'daily' ? (doneToday != null ? `Today: ${doneToday} of 5` : 'Not played today')
       : noTimer ? 'Timer off' : '20-second timer';
     return h('button', { class: `fp-cab fp-cab--${m.tone}`, type: 'button', onclick: () => start(id) },
@@ -112,6 +113,11 @@ function start(mode, room = null) {
     const wings = museum.wings;
     game.plan = [0, 1, 2, 0, 1].map((k, i) => ({ room: pick(wings[(k + Math.floor(r() * 3)) % 3].rooms).id, seed: `daily-${today()}-${i}` }));
   }
+  if (mode === 'review') {
+    // The daily review: up to five rooms that are due today. With none due, practice the weakest rooms.
+    const due = M.dueRooms(P.finishedAt()).slice(0, 5);
+    if (due.length) { game.plan = due.map((id) => ({ room: id })); game.total = due.length; }
+  }
   if (mode === 'boss') {
     const all = M.ROOMS.slice().sort(() => Math.random() - 0.5);
     game.plan = all.slice(0, 10).map((id) => ({ room: id }));
@@ -121,23 +127,32 @@ function start(mode, room = null) {
 
 function nextQuestion() {
   const g = game;
-  if (g.plan) { const p = g.plan[g.i]; return generate(p.room, { seed: p.seed }); }
-  if (g.room) return generate(g.room);
-  if (g.mode === 'review') { const q = M.reviewQueue(3); return generate(q[Math.floor(Math.random() * q.length)]); }
-  if (bank.length && Math.random() < 0.2) {
-    const b = bank[Math.floor(Math.random() * bank.length)];
+  if (g.plan) { const p = g.plan[g.i]; return questionFor(p.room, p.seed); }
+  if (g.room) return questionFor(g.room);
+  if (g.mode === 'review') { const q = M.reviewQueue(3); return questionFor(q[Math.floor(Math.random() * q.length)]); }
+  return questionFor(M.ROOMS[Math.floor(Math.random() * M.ROOMS.length)]);
+}
+
+// A question for one room: sometimes from the written bank, otherwise generated.
+// Rooms with no generator (the Tool Gallery, the Lab) always use the bank. A seed keeps the daily set the same for everyone.
+function questionFor(room, seed) {
+  const r = seed ? rng(`${seed}-bank`) : Math.random;
+  const pool = bank.filter((b) => b.room === room);
+  const fromBank = () => {
+    const b = pool[Math.floor(r() * pool.length)];
     const order = b.options.map((_, i) => i);
-    for (let j = order.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [order[j], order[k]] = [order[k], order[j]]; }
+    for (let j = order.length - 1; j > 0; j--) { const k = Math.floor(r() * (j + 1)); [order[j], order[k]] = [order[k], order[j]]; }
     return { ...b, options: order.map((i) => b.options[i]), answer: order.indexOf(b.answer), why: b.why || `The answer: ${b.options[b.answer]}.` };
-  }
-  return generate(M.ROOMS[Math.floor(Math.random() * M.ROOMS.length)]);
+  };
+  if (pool.length && r() < 0.3) return fromBank();
+  return generate(room, { seed }) || (pool.length ? fromBank() : generate('I.1', { seed }));
 }
 
 function ask() {
   stopTimer();
   const q = nextQuestion();
-  const w = wingOf(q.room), r = roomOf(q.room);
-  document.body.dataset.wing = w.n;
+  const r = roomOf(q.room);
+  document.body.dataset.wing = r.wing;
   game.q = q;
   game.answered = false;
 
