@@ -276,6 +276,10 @@ function mountShell() {
   let onTrip = false;
   try { onTrip = !!localStorage.getItem('glassbox.trip'); } catch {}
   if (onTrip) import('./supabase.js').then((m) => m.startAutoSync()).catch(() => {});
+  // The judge tour (js/judge.js) loads only while one is running or asked for.
+  let judging = /[?&]judge=/.test(location.search);
+  try { judging ||= sessionStorage.getItem('glassbox.judge') != null || localStorage.getItem('glassbox.judge.backup') != null; } catch {}
+  if (judging) import('./judge.js').catch((err) => console.error(err));
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountShell);
