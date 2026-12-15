@@ -3,10 +3,10 @@
 // Each tab renders the first time it opens.
 // Opening a tab dispatches `glassbox:learn` { room, format }. The last-used tab is remembered.
 import { h } from '../shell.js';
-import { renderArticle } from './article.js?v=20261215-1'; // ?v= matches LEARN_V in panel.js
-import { renderVideo } from './video.js?v=20261215-1';
-import { renderComic } from './comic.js?v=20261215-1';
-import { renderDocent } from './docent.js?v=20261215-1';
+import { renderArticle } from './article.js?v=20261215-2'; // ?v= matches LEARN_V in panel.js
+import { renderVideo } from './video.js?v=20261215-2';
+import { renderComic } from './comic.js?v=20261215-2';
+import { renderDocent } from './docent.js?v=20261215-2';
 
 const TAB_KEY = 'glassbox.learnTab';
 
@@ -26,7 +26,7 @@ const FORMATS = [
 
 function loadCSS() {
   if (document.querySelector('link[data-learn-css]')) return;
-  const href = new URL('../../css/learn.css?v=20261215-1', import.meta.url).href;
+  const href = new URL('../../css/learn.css?v=20261215-2', import.meta.url).href;
   document.head.append(h('link', { rel: 'stylesheet', href, 'data-learn-css': '' }));
 }
 

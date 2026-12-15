@@ -30,7 +30,10 @@ export function renderVideo(el, v, { uid }) {
   const note = h('p', { class: 'lx-vid__note', role: 'status' });
   const summary = h('div', { class: 'lx-vid__summary', id: `${uid}-summary`, hidden: true, 'data-read': '' },
     h('p', { class: 'lx-vid__sumhead' }, 'What the video covers'),
-    h('p', {}, v.summary || ''));
+    h('p', {}, v.summary || ''),
+    h('p', { class: 'lx-vid__transcript' }, 'Want every word? ',
+      h('a', { href: watchUrl, target: '_blank', rel: 'noopener' }, 'Open the video on YouTube'),
+      ' and choose Show transcript under the description.'));
   const toggle = h('button', { class: 'lx-link', type: 'button', 'aria-expanded': 'false', 'aria-controls': summary.id }, 'Read the summary instead');
   // One tap from the video to its summary, and one tap back.
   const showSummary = (on, why = '') => {
@@ -46,7 +49,7 @@ export function renderVideo(el, v, { uid }) {
   // Nothing loads from YouTube until this click.
   facade.addEventListener('click', () => {
     if (navigator.onLine === false) { showSummary(true, OFFLINE); return; }
-    const q = new URLSearchParams({ rel: '0', autoplay: '1', enablejsapi: '1' });
+    const q = new URLSearchParams({ rel: '0', autoplay: '1', enablejsapi: '1', cc_load_policy: '1', cc_lang_pref: 'en' }); // captions on
     if (start) q.set('start', String(start));
     if (end) q.set('end', String(end));
     iframe = h('iframe', {

@@ -344,3 +344,4 @@
 .lx-dc__card { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-4); background: rgba(255, 255, 255, 0.5); border: 1px solid var(--gold); border-radius: 3px; }
 .lx-dc__card-head { font-family: var(--font-carve); font-weight: 700; }
 .lx-dc__prompt { font-family: var(--font-sign); font-size: var(--t-sm); line-height: 1.5; padding: var(--s-3); background: var(--marble); border-left: 3px solid var(--wing); }
+.lx-vid__transcript { margin-top: var(--s-3); font-size: var(--t-sm); color: var(--ink-soft); }
