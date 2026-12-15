@@ -39,6 +39,8 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `js/supabase.js` | The only file that talks to the backend |
 | `js/judge.js` | Judge tour (`?judge=1`): sample progress, 11 stops, restores the visitor's own progress at the end |
 | `js/pages/progress-board.js` | "My progress" dashboard on the passport |
+| `js/pages/capstone.js` | Wing capstones (config in `museum.json` wings[].capstone), saved as notebook notes, shown on the certificate |
+| `js/learn/docent.js` | Ask tab: offline Socratic tutor from a lesson's `docent` field |
 | `data/worklog.json` | Work log for the Visitor Desk; rebuild with `python tools/worklog.py` before submitting |
 | `data/museum.json` | Wings, room order, short titles and hooks for every room |
 | `data/rooms/<id>.json` | One room each: `I.1` to `III.6`, escapes `I.E`, `II.E`, `III.E` |
