@@ -33,9 +33,11 @@
       </div>
       <nav class="desk-directory" aria-label="Visitor Desk">
         <ul>
+          <li><a href="#why"><span class="desk-directory__name">Why it's built this way</span><span class="desk-directory__note">Research and standards</span></a></li>
           <li><a href="#sources"><span class="desk-directory__name">Sources</span></a></li>
           <li><a href="#permissions"><span class="desk-directory__name">Permissions and libraries</span></a></li>
           <li><a href="#forms"><span class="desk-directory__name">Required forms</span><span class="desk-directory__note">Two PDFs for TSA</span></a></li>
+          <li><a href="#worklog"><span class="desk-directory__name">Work log</span></a></li>
           <li><a href="#copyright"><span class="desk-directory__name">Copyright checklist</span></a></li>
           <li><a href="#ai"><span class="desk-directory__name">AI reflection</span></a></li>
         </ul>
@@ -65,6 +67,54 @@
               <span class="desk-form__pages">Up to 4 pages</span>
             </a>
           </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Why it's built this way: the research behind each feature, and the AI4K12 map -->
+    <section class="wrap desk-section" id="why" aria-labelledby="why-h">
+      <header class="desk-section__head">
+        <h2 class="subhead" id="why-h">Why it's built this way</h2>
+        <p class="desk-section__note">Each feature has a reason we can point to.</p>
+      </header>
+      <div class="desk-section__body">
+        <h3 class="desk-h3">The three required areas</h3>
+        <dl class="desk-record">
+          <div><dt>Fundamental AI concepts</dt><dd>Wing I, How It Works, and the Lab upstairs, where students train real models in the browser.</dd></div>
+          <div><dt>Practical AI tools and techniques</dt><dd>Wing II, Learning With It, and the Tool Gallery (II.T).</dd></div>
+          <div><dt>Ethical AI usage</dt><dd>Wing III, Living With It, its escape room The Hearing, and the Hall of Failures.</dd></div>
+        </dl>
+
+        <h3 class="desk-h3">Design choices and the research behind them</h3>
+        <dl class="desk-record">
+          <div><dt>XP pays for learning</dt><dd>Points come from finishing rooms and answering right, and Freeplay XP is capped each day. Gamification reliably helps learning, and its motivation effects are small, so we reward mastery rather than time spent (Sailer and Homner, 2020).</dd></div>
+          <div><dt>Guess first</dt><dd>Every room opens with a guess before the lesson. A wrong guess before learning still improves what students remember (Richland, Kornell and Kao, 2009).</dd></div>
+          <div><dt>Check, then review</dt><dd>Each room ends with a question, and Freeplay brings weak rooms back on a spaced schedule. Testing yourself beats rereading (Roediger and Karpicke, 2006), and spaced practice beats cramming (Cepeda and others, 2006).</dd></div>
+          <div><dt>A class goal, not a ranking</dt><dd>Field trips share one class goal, and students can hide from the class board. Competition works best mixed with collaboration (Sailer and Homner, 2020), and points alone barely raise students' sense of competence (Li, Hew and Du, 2024).</dd></div>
+          <div><dt>Build it to understand it</dt><dd>The Lab has students train an image classifier, a text model, a neuron and a recommender, then break them on purpose. AI4K12 names learning from data as one of the five big ideas (Touretzky and others, 2023).</dd></div>
+        </dl>
+
+        <h3 class="desk-h3">Mapped to the AI4K12 five big ideas</h3>
+        <table class="desk-table desk-map">
+          <caption class="visually-hidden">Which Glassbox exhibits teach each of the AI4K12 five big ideas in AI</caption>
+          <thead><tr><th scope="col">Big idea</th><th scope="col">What it means</th><th scope="col">Where to find it</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1. Perception</th><td>Computers sense the world with sensors and turn it into data.</td><td><a href="room.html?id=I.5">I.5</a>, <a href="room.html?id=III.4">III.4</a>, <a href="room.html?id=L.1">L.1</a>, <a href="room.html?id=L.2">L.2</a></td></tr>
+            <tr><th scope="row">2. Representation and reasoning</th><td>Models store what they know in a form they can reason with.</td><td><a href="room.html?id=I.1">I.1</a>, <a href="room.html?id=I.3">I.3</a>, <a href="room.html?id=L.5">L.5</a></td></tr>
+            <tr><th scope="row">3. Learning</th><td>Computers learn from data.</td><td><a href="room.html?id=I.2">I.2</a>, <a href="room.html?id=III.2">III.2</a>, <a href="room.html?id=L.1">L.1</a>, <a href="room.html?id=L.3">L.3</a>, <a href="room.html?id=L.4">L.4</a></td></tr>
+            <tr><th scope="row">4. Natural interaction</th><td>Talking with people is hard for AI: language, context and trust.</td><td><a href="room.html?id=I.4">I.4</a>, <a href="room.html?id=I.6">I.6</a>, Wing II (<a href="room.html?id=II.1">II.1</a> to <a href="room.html?id=II.6">II.6</a>), <a href="room.html?id=II.T">II.T</a></td></tr>
+            <tr><th scope="row">5. Societal impact</th><td>AI can help and harm people, so its use has to be fair and honest.</td><td>Wing III (<a href="room.html?id=III.1">III.1</a> to <a href="room.html?id=III.6">III.6</a>), <a href="room.html?id=III.E">III.E</a>, <a href="room.html?id=II.2">II.2</a></td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="desk-h3">Works cited for this section</h3>
+        <ul class="desk-cites" role="list">
+          <li>Cepeda, Nicholas J., et al. "Distributed Practice in Verbal Recall Tasks." <i>Psychological Bulletin</i>, vol. 132, no. 3, 2006, pp. 354–380.</li>
+          <li>Li, Liuyufeng, Khe Foon Hew, and Jiahui Du. "Gamification Enhances Student Intrinsic Motivation, Perceptions of Autonomy and Relatedness, but Minimal Impact on Competency: A Meta-analysis and Systematic Review." <i>Educational Technology Research and Development</i>, vol. 72, 2024, pp. 765–796, <a href="https://link.springer.com/article/10.1007/s11423-023-10337-7" target="_blank" rel="noopener">doi.org/10.1007/s11423-023-10337-7</a>.</li>
+          <li>Richland, Lindsey E., Nate Kornell, and Liche Sean Kao. "The Pretesting Effect: Do Unsuccessful Retrieval Attempts Enhance Learning?" <i>Journal of Experimental Psychology: Applied</i>, vol. 15, no. 3, 2009, pp. 243–257.</li>
+          <li>Roediger, Henry L., and Jeffrey D. Karpicke. "Test-Enhanced Learning." <i>Psychological Science</i>, vol. 17, no. 3, 2006, pp. 249–255.</li>
+          <li>Sailer, Michael, and Lisa Homner. "The Gamification of Learning: A Meta-analysis." <i>Educational Psychology Review</i>, vol. 32, 2020, pp. 77–112, <a href="https://link.springer.com/article/10.1007/s10648-019-09498-w" target="_blank" rel="noopener">doi.org/10.1007/s10648-019-09498-w</a>.</li>
+          <li>Touretzky, David, et al. "Machine Learning and the Five Big Ideas in AI." <i>International Journal of Artificial Intelligence in Education</i>, vol. 33, no. 2, 2023, pp. 233–266, <a href="https://doi.org/10.1007/s40593-022-00314-1" target="_blank" rel="noopener">doi.org/10.1007/s40593-022-00314-1</a>.</li>
         </ul>
       </div>
     </section>
@@ -195,6 +245,17 @@
             </tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- Work log: data/worklog.json, rebuilt from git history by tools/worklog.py -->
+    <section class="wrap desk-section" id="worklog" aria-labelledby="worklog-h">
+      <header class="desk-section__head">
+        <h2 class="subhead" id="worklog-h">Work log</h2>
+        <p class="desk-section__note">Every working day, from the project's history.</p>
+      </header>
+      <div class="desk-section__body" id="worklog-list">
+        <p class="small">Loading the work log…</p>
       </div>
     </section>
 

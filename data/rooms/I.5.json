@@ -8,10 +8,10 @@
   "predict": {
     "q": "An AI restores a photo with a big piece missing. Where do the new details come from?",
     "options": [
-      "A hidden copy of the original photo",
+      "A hidden copy of the original photo saved inside the file",
       "Patterns it learned from millions of other pictures",
-      "The camera's memory chip",
-      "The people who were in the photo"
+      "The camera's memory chip, which saved the full photo",
+      "The people who were in the photo, through their phones"
     ],
     "answer": 1
   },
@@ -74,8 +74,8 @@
     "q": "A museum uses AI to \"restore\" a badly damaged painting. What should the label next to it say?",
     "options": [
       "Nothing. The restored version is the original",
-      "Which parts were filled in by AI, because those parts are guesses",
-      "That AI found the original colors hidden in the paint",
+      "Which parts AI filled in, because those parts are guesses",
+      "That AI found the original colors still hidden deep in the paint",
       "That the painting is now worth more"
     ],
     "answer": 1,

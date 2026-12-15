@@ -6,8 +6,8 @@
   "predict": {
     "q": "What's the most reliable way to tell if a viral photo is real?",
     "options": [
-      "Look closely for weird hands or blurry text",
-      "Check whether trusted sources show the same thing, and where it first came from",
+      "Look closely for weird hands, blurry text, odd shadows and wrong reflections",
+      "Check if trusted sources show it too, and where it first came from",
       "Trust it if it has lots of likes",
       "Trust it if it looks very sharp"
     ],
@@ -96,7 +96,7 @@
     "options": [
       "Share it right away so friends know",
       "Check the school's website or messages before believing or sharing it",
-      "Look for weird blinking, and believe it if there isn't any",
+      "Look for weird blinking or lip sync, and believe it if there isn't any",
       "Comment asking if it's real, then share it anyway"
     ],
     "answer": 1,

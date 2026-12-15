@@ -6,10 +6,10 @@
   "predict": {
     "q": "Every fish you draw is on blue paper. Birds go on gold or red. Then you draw a bird on blue paper. What will the model say?",
     "options": [
-      "Bird. It learned the shapes",
+      "Bird. It learned the shapes of wings and beaks",
       "Fish. It learned that blue paper means fish",
-      "It will refuse to answer",
-      "Half fish, half bird, every time"
+      "It will refuse to answer because it's unsure",
+      "Half fish, half bird, every single time you try"
     ],
     "answer": 1
   },

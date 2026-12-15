@@ -9,9 +9,9 @@
     "q": "Why do chatbots sometimes state facts that aren't true?",
     "options": [
       "They are programmed to lie on purpose",
-      "They write what sounds likely, and a made-up answer can sound just as likely as a true one",
+      "They write what sounds likely, and false facts can sound likely too",
       "They copy every mistake from one bad website",
-      "They only make things up when the internet is down"
+      "They only make things up when the internet is down and they can't check"
     ],
     "answer": 1
   },
@@ -93,7 +93,7 @@
       "Use it. A page number means it's real",
       "Find the book or another trusted source that shows the quote first",
       "Ask the chatbot if it's sure, and trust its yes",
-      "Change a few words so it isn't a quote anymore"
+      "Change a few words so it isn't a quote anymore, and skip the citation"
     ],
     "answer": 1,
     "why": "Page numbers are easy to invent, and the chatbot's \"Yes, I'm sure\" can be made up too."

@@ -6,10 +6,10 @@
   "predict": {
     "q": "You train a next-word model on one short fable. What will its writing look like?",
     "options": [
-      "A brand new story with new ideas",
+      "A brand new story with new ideas and new characters",
       "Mixed-up pieces of the fable, stitched together",
-      "A perfect copy of the fable every time",
-      "Random letters"
+      "A perfect word-for-word copy of the fable every time",
+      "Random letters and made-up words with no grammar"
     ],
     "answer": 1
   },
@@ -48,10 +48,10 @@
   "check": {
     "q": "Why does the look-back-2-words model copy more of the original text?",
     "options": [
-      "Most two-word pairs appeared only once, so there is often just one choice for the next word",
+      "Most two-word pairs appeared once, so there's often only one next word",
       "It memorized the text on purpose",
       "It secretly uses a neural network",
-      "Two words is too little to write anything new"
+      "Two words are too few to write anything new, so it has to copy the fable"
     ],
     "answer": 0,
     "why": "With more context, each lookup matches fewer places in the text, so the model has fewer choices and repeats the original. More training text would give it more choices."

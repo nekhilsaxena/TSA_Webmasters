@@ -3,7 +3,7 @@
 // Overlay mode (index.html): listens for `glassbox:open` { detail: { id } } and slides in from the right.
 // Page mode (room.html): openRoom(id, { mode: 'page' }) renders the same panel centered in <main>.
 // Escape rooms run their puzzles and the three-digit lock as steps instead.
-import { h, getJSON, isCalm, toast } from './shell.js';
+import { h, getJSON, isCalm, toast, exhibits } from './shell.js';
 import * as P from './progress.js';
 
 const LEARN_V = '20261201-2'; // cache key for js/learn/ (see the Learn step below)
@@ -119,18 +119,21 @@ function renderMissing(id) {
   panel.querySelector('.gbp-foot').replaceChildren(h('button', { class: 'gbp-btn gbp-btn--ghost', type: 'button', onclick: backToHall }, 'Back to the hall'));
 }
 
-/* ---------- Room flow ---------- */
-
-function roomOrder(museum) {
-  const tool = museum.toolGallery;
-  const halls = museum.wings.flatMap((w) => [
-    ...w.rooms.map((r) => ({ ...r, wing: w.n })),
-    ...(tool && tool.wing === w.n ? [{ ...tool }] : []),
-    { ...w.escape, wing: w.n },
-  ]);
-  const lab = (museum.lab?.stations || []).map((s) => ({ ...s, wing: 4 }));
-  return [...halls, ...lab];
+/** An escape room stays shut until the visitor has finished enough rooms in its wing. */
+function renderLocked(room, wing) {
+  const left = wing.rooms.filter((r) => !P.isDone(r.id));
+  const need = P.ESCAPE_NEEDS - (wing.rooms.length - left.length);
+  panel.querySelector('.gbp-steps').replaceChildren();
+  panel.querySelector('.gbp-body').replaceChildren(h('section', { class: 'gbp-predict' },
+    h('h3', { class: 'gbp-hook gbp-step__focus', tabindex: '-1' }, 'This door is still locked.'),
+    h('p', { class: 'gbp-prompt' }, `Finish ${need} more ${need === 1 ? 'room' : 'rooms'} in ${wingLabel(wing)} to open it. The puzzles use what those rooms teach.`),
+    h('ul', { class: 'gbp-locked', role: 'list' }, left.map((r) => h('li', {},
+      h('button', { class: 'gbp-btn gbp-btn--ghost', type: 'button', onclick: () => goNext(r.id) }, `${r.id} ${r.title}`))))));
+  panel.querySelector('.gbp-foot').replaceChildren(h('button', { class: 'gbp-btn gbp-btn--quiet', type: 'button', onclick: backToHall }, 'Back to the hall'));
+  if (mode === 'overlay') panel.querySelector('.gbp-title').focus({ preventScroll: true });
 }
+
+/* ---------- Room flow ---------- */
 
 /** The Lab upstairs behaves like a fourth wing with five stations and no escape room. */
 function wingFor(museum, n) {
@@ -141,7 +144,7 @@ const wingLabel = (wing) => (wing.lab ? wing.name : `Wing ${wing.numeral}: ${win
 
 function render(museum, room, lesson) {
   const wing = wingFor(museum, room.wing);
-  const order = roomOrder(museum);
+  const order = exhibits(museum);
   const next = order[order.findIndex((r) => r.id === room.id) + 1] || null;
 
   panel.dataset.wing = room.wing;
@@ -156,6 +159,7 @@ function render(museum, room, lesson) {
   panel.querySelector('.gbp-title').textContent = room.title;
   panel.querySelector('.gbp-wing').textContent = wingLabel(wing);
 
+  if (room.type === 'escape' && !P.escapeOpen(wing.n)) { renderLocked(room, wing); return; }
   const flow = room.type === 'escape' ? escapeSteps(room, wing, next) : roomSteps(room, wing, next, lesson);
   stepper(flow);
   const title = panel.querySelector('.gbp-title');
@@ -287,7 +291,7 @@ function roomSteps(room, wing, next, lesson) {
     mount(api) {
       const stage = h('div', { class: 'gbp-stage' });
       const result = h('div', { class: 'gbp-result', role: 'status' });
-      this.el.append(keyIdea(room), stage, result);
+      this.el.append(keyIdea(room), stage, result, sourcesList(room, lesson));
       mountWidget(stage, room.widget, wing.n, (res) => {
         const answer = room.predict.options[room.predict.answer];
         const more = [predictCorrect ? '' : `The answer: ${answer}.`, res.total ? `You scored ${res.score} of ${res.total}.` : ''].filter(Boolean).join(' ');
@@ -356,7 +360,7 @@ function escapeSteps(room, wing, next) {
     mount(api) {
       const stage = h('div', { class: 'gbp-stage' });
       const result = h('div', { class: 'gbp-result', role: 'status' });
-      this.el.append(stage, result);
+      this.el.append(stage, result, i === room.puzzles.length - 1 ? sourcesList(room) : null);
       mountWidget(stage, pz.widget, wing.n, () => {
         digits[i] = pz.digit;
         paintFound();
@@ -440,12 +444,33 @@ function keyIdea(room) {
     toggle, more);
 }
 
+/** The room's and its lesson's sources, once each, folded away under the exhibit. */
+function sourcesList(room, lesson) {
+  const seen = new Set();
+  const all = [...(room.sources || []), ...(lesson?.sources || [])].filter((s) => {
+    const key = (s.url || s.title || '').toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (!all.length) return null;
+  return h('details', { class: 'gbp-sources' },
+    h('summary', {}, `Sources (${all.length})`),
+    h('ol', {}, all.map((s) => h('li', {},
+      s.url ? h('a', { href: s.url, rel: 'noopener', target: '_blank' }, s.title) : s.title,
+      [s.publisher, s.year].filter(Boolean).map((x) => `, ${x}`).join('')))));
+}
+
 /** Big answer buttons. reveal=true marks right and wrong and shows `why`. */
 function quiz(q, { reveal, onPick }) {
   const box = h('div', { class: 'gbp-quiz' });
   const list = h('ul', { class: 'gbp-options', role: 'list' });
-  const buttons = q.options.map((text, i) => h('button', { class: 'gbp-option', type: 'button', 'aria-pressed': 'false' },
-    h('span', { class: 'gbp-option__key', 'aria-hidden': 'true' }, String.fromCharCode(65 + i)), h('span', { class: 'gbp-option__text' }, text)));
+  // Shown in a random order, so the right answer's place in the data file never gives it away.
+  const order = q.options.map((_, i) => i);
+  for (let j = order.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [order[j], order[k]] = [order[k], order[j]]; }
+  const buttons = q.options.map((text) => h('button', { class: 'gbp-option', type: 'button', 'aria-pressed': 'false' },
+    h('span', { class: 'gbp-option__key', 'aria-hidden': 'true' }), h('span', { class: 'gbp-option__text' }, text)));
+  order.forEach((i, pos) => { buttons[i].firstChild.textContent = String.fromCharCode(65 + pos); });
   buttons.forEach((b, i) => {
     b.addEventListener('click', () => {
       buttons.forEach((x) => { x.disabled = true; });
@@ -458,8 +483,8 @@ function quiz(q, { reveal, onPick }) {
       }
       onPick(i);
     });
-    list.append(h('li', {}, b));
   });
+  order.forEach((i) => list.append(h('li', {}, buttons[i])));
   box.append(h('p', { class: 'gbp-q', 'data-read': '' }, q.q), list);
   return box;
 }

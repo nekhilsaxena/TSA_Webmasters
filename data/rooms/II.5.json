@@ -7,8 +7,8 @@
     "q": "What helps someone, human or AI, help you fix a bug fastest?",
     "options": [
       "\"My code doesn't work.\"",
-      "The exact error, what you expected to happen, and what you already tried",
-      "Your whole project with no message at all",
+      "The exact error, what you expected, and what you already tried",
+      "Your whole project with no message, so they can see everything",
       "A blurry photo of your screen"
     ],
     "answer": 1
@@ -110,8 +110,8 @@
     "q": "You asked for a hint, but the AI hands you a fully fixed program anyway. What's the best move?",
     "options": [
       "Paste it in and turn it in",
-      "Don't copy it. Ask it to explain just the bug, then write the fix yourself",
-      "Ask it to add comments so the code looks like yours",
+      "Don't copy it. Ask it to explain the bug, then write the fix yourself",
+      "Ask it to add comments so the code looks like yours and you understand it",
       "Delete your program and start from scratch"
     ],
     "answer": 1,

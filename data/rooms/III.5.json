@@ -8,7 +8,7 @@
     "options": [
       "The text answer, by a lot",
       "The image, by a lot",
-      "Exactly the same",
+      "Exactly the same amount",
       "Neither uses any energy"
     ],
     "answer": 1
@@ -112,8 +112,8 @@
   "check": {
     "q": "Why are the numbers for a prompt's energy use called estimates?",
     "options": [
-      "Because nobody has ever measured it",
-      "Because it changes with the model, the length of the answer, and what each company counts",
+      "Because nobody has ever measured it, so the numbers are only guesses",
+      "Because it changes with the model, answer length and what's counted",
       "Because prompts don't really use energy",
       "Because the numbers are secret and made up"
     ],

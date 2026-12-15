@@ -156,11 +156,11 @@ function renderBlackBox(museum) {
     })),
     h('div', { class: 'lobby-box__copy walltext', 'data-read': '' },
       all
-        ? [h('p', {}, 'The lid is up. Inside are the Vault of open questions and your certificate.'),
+        ? [h('p', {}, 'The lid is up. Every wing is solved.'),
           h('p', { class: 'btn-row lobby-box__actions' },
-            h('a', { class: 'btn', href: 'room.html?id=VAULT' }, 'Step inside the Vault'),
-            h('a', { class: 'btn btn--ghost', href: 'certificate.html' }, 'Print your certificate'))]
-        : [h('p', {}, 'Each wing ends in an escape room. Solve it to open that wing\'s latch.')])));
+            h('a', { class: 'btn', href: 'passport.html' }, 'See your progress'),
+            h('a', { class: 'btn btn--ghost', href: 'certificate.html' }, 'Your certificate'))]
+        : [h('p', {}, `Each wing ends in an escape room. It opens after ${P.ESCAPE_NEEDS} rooms in that wing; solve it to open the wing's latch.`)])));
   observeReveals(sec);
 }
 
@@ -168,11 +168,11 @@ function renderBlackBox(museum) {
 
 function renderWings(museum) {
   const holder = main.querySelector('[data-wings]');
-  holder.replaceChildren(...museum.wings.map(wingBand));
+  holder.replaceChildren(...museum.wings.map((w) => wingBand(w, museum)), labBand(museum));
   observeReveals(holder);
 }
 
-function wingBand(w) {
+function wingBand(w, museum) {
   const done = P.punches(w.n);
   const latch = P.latches().includes(w.n);
   const img = h('img', { src: w.object, alt: w.objectAlt, loading: 'lazy', decoding: 'async', width: 640, height: 640 });
@@ -199,10 +199,32 @@ function wingBand(w) {
             h('span', { class: 'sign__num' }, r.id),
             h('span', { class: 'sign__text' }, r.title, h('small', {}, isDone ? 'Visited' : r.hook))));
         }),
+        museum.toolGallery?.wing === w.n ? h('li', {}, h('a', { class: 'sign lobby-sign', href: `room.html?id=${museum.toolGallery.id}`, 'data-done': P.isDone(museum.toolGallery.id) },
+          h('span', { class: 'sign__num' }, museum.toolGallery.id),
+          h('span', { class: 'sign__text' }, museum.toolGallery.title, h('small', {}, P.isDone(museum.toolGallery.id) ? 'Visited' : museum.toolGallery.hook)))) : null,
         h('li', { class: 'lobby-signs__escape' }, h('a', { class: 'sign lobby-sign lobby-sign--escape', href: `room.html?id=${w.escape.id}`, 'data-done': latch },
           h('span', { class: 'sign__num' }, w.escape.id),
           h('span', { class: 'sign__text' }, `Escape room: ${w.escape.title}`,
-            h('small', {}, latch ? 'Solved' : w.escape.hook)))))));
+            h('small', {}, latch ? 'Solved' : P.escapeOpen(w.n) ? w.escape.hook : `Opens after ${P.ESCAPE_NEEDS} rooms`)))))));
+}
+
+// The Lab upstairs: five stations where the visitor trains real models in the browser.
+function labBand(museum) {
+  const lab = museum.lab;
+  if (!lab) return null;
+  return h('section', { class: 'band lobby-wing', 'data-wing': 4, id: 'lab', 'aria-labelledby': 'lab-title' },
+    h('div', { class: 'wrap' },
+      h('div', { class: 'lobby-wing__head reveal' },
+        h('p', { class: 'lobby-wing__numeral', 'aria-hidden': 'true' }, lab.numeral),
+        h('h2', { class: 'headline', id: 'lab-title' }, lab.name),
+        h('p', { class: 'lobby-wing__intro' }, lab.intro)),
+      h('ul', { class: 'lobby-signs reveal', 'aria-label': `Stations in ${lab.name}` },
+        lab.stations.map((r) => {
+          const isDone = P.isDone(r.id);
+          return h('li', {}, h('a', { class: 'sign lobby-sign', href: `room.html?id=${r.id}`, 'data-done': isDone },
+            h('span', { class: 'sign__num' }, r.id),
+            h('span', { class: 'sign__text' }, r.title, h('small', {}, isDone ? 'Visited' : r.hook))));
+        }))));
 }
 
 /* ---------- Hall of Failures: object labels on a wall, grouped by year ---------- */

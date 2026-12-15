@@ -8,7 +8,7 @@
     "options": [
       "Fewer than 1 in 100",
       "More than half",
-      "None at all",
+      "None of them at all",
       "Only the ones with web links"
     ],
     "answer": 1
@@ -86,9 +86,9 @@
   "check": {
     "q": "A chatbot cites a journal article that sounds perfect for your report. What's the best first check?",
     "options": [
-      "Search the exact title in Google Scholar or your library's catalog",
+      "Search the exact title in Google Scholar or a library catalog",
       "Make sure the citation is formatted correctly",
-      "Ask the chatbot whether the article is real",
+      "Ask the chatbot whether the article is real and where it found it",
       "Count how many authors it has"
     ],
     "answer": 0,

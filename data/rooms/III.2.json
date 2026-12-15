@@ -8,7 +8,7 @@
     "options": [
       "About a week",
       "About a year",
-      "About one lifetime",
+      "About one lifetime of reading",
       "Tens of thousands of years"
     ],
     "answer": 3
@@ -74,8 +74,8 @@
   "check": {
     "q": "Why do some authors and news companies object to how AI models are trained?",
     "options": [
-      "Their work was used to train the models, often without asking or paying them",
-      "The models refuse to read their work",
+      "Their work trained the models, often without asking or paying them",
+      "The models refuse to read their work, so it never shows up in answers",
       "Training deletes their books from the internet",
       "They don't want anyone to read their work"
     ],

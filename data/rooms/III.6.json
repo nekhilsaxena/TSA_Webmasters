@@ -6,8 +6,8 @@
   "predict": {
     "q": "What makes a class AI rule easy to follow?",
     "options": [
-      "It bans every app with AI in it, including spell check",
-      "It says clearly when AI is allowed, when it isn't, and how to say you used it",
+      "It bans every app with AI in it, even spell check, so there's no confusion",
+      "It says when AI is allowed, when it isn't, and how to say you used it",
       "It changes every week without telling anyone",
       "It only says \"use AI responsibly\""
     ],
@@ -157,9 +157,9 @@
   "check": {
     "q": "Which class rule is the clearest?",
     "options": [
-      "\"Use AI responsibly.\"",
+      "\"Use AI responsibly, think carefully, and always do your own best honest work.\"",
       "\"AI is bad. Don't use it.\"",
-      "\"You may use AI to brainstorm and get feedback, but not on tests. Add a note saying how you used it.\"",
+      "\"Use AI to brainstorm or get feedback, not on tests. Say how you used it.\"",
       "\"Do whatever your friends do.\""
     ],
     "answer": 2,

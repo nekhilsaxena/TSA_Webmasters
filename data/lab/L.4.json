@@ -7,9 +7,9 @@
     "q": "A neuron draws a line to split two colors and gets some points wrong. How does it get better?",
     "options": [
       "A person drags the line into place",
-      "It nudges its weights a little in the direction that shrinks its mistakes, again and again",
+      "It nudges its weights to shrink its mistakes, again and again",
       "It memorizes where every point is",
-      "It tries a random new line each time"
+      "It tries a random new line each time until one happens to work"
     ],
     "answer": 1
   },

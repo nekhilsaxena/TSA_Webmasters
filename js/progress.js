@@ -20,8 +20,12 @@ const RANKS = [
 ];
 
 const XP = { room: 50, predict: 10, check: 20, escape: 100 };
+// Practice XP per day: Freeplay keeps teaching after this, but rank comes from learning new rooms.
+export const PRACTICE_CAP = 100;
+// Rooms finished in a wing before its escape room opens.
+export const ESCAPE_NEEDS = 4;
 
-const empty = () => ({ rooms: {}, cards: [], xp: 0, notes: [], latches: [], created: Date.now() });
+const empty = () => ({ rooms: {}, cards: [], xp: 0, notes: [], latches: [], practice: { day: '', xp: 0 }, created: Date.now() });
 const listeners = new Set();
 let memory = null; // used when localStorage is blocked
 
@@ -99,7 +103,34 @@ export function completeEscape(wing) {
 
 export const latches = () => state().latches;
 
-/** XP from practice (Freeplay) counts toward rank too. */
+const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
+
+/** Practice XP already earned today, and how much is left before the daily cap. */
+export function practiceToday() {
+  const p = load().practice;
+  const used = p?.day === today() ? p.xp : 0;
+  return { used, left: Math.max(0, PRACTICE_CAP - used), cap: PRACTICE_CAP };
+}
+
+/** XP from Freeplay, capped per day. Returns the XP actually added. */
+export function addPracticeXp(n) {
+  const want = Math.max(0, Math.round(Number(n) || 0));
+  const gained = Math.min(want, practiceToday().left);
+  if (!gained) return 0;
+  const s = load();
+  const used = s.practice?.day === today() ? s.practice.xp : 0;
+  s.practice = { day: today(), xp: used + gained };
+  s.xp += gained;
+  save(s);
+  return gained;
+}
+
+/** Rooms finished in a wing, and whether its escape room is open yet. */
+export function escapeOpen(wing) {
+  return isCurator() || punches(wing).length >= ESCAPE_NEEDS;
+}
+
+/** XP from plaques (fixed, earned once each). */
 export function addXp(n) {
   const amount = Math.max(0, Math.round(Number(n) || 0));
   if (!amount) return state().xp;
@@ -141,7 +172,11 @@ export const RANK_LIST = RANKS;
 
 export const punches = (wing) => ROOM_IDS[wing].filter((id) => isDone(id));
 
-export function reset() { save(empty()); }
+/** Clear everything this browser has saved: progress, Freeplay mastery and plaques. */
+export function reset() {
+  try { ['glassbox.mastery', 'glassbox.achievements'].forEach((k) => localStorage.removeItem(k)); } catch {}
+  save(empty());
+}
 
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
@@ -154,9 +189,21 @@ async function pipe(bytes, stream) {
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
 
+const KNOWN = new Set([...ALL_ROOMS, ...ROOM_IDS[4], ...Object.values(ESCAPE_IDS), 'II.T']);
+// FNV-1a over the code's body. Not a lock, but a typo or a hand-edited XP number no longer loads.
+const fnv = (str) => { let x = 0x811c9dc5; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 0x01000193) >>> 0; return x.toString(36); };
+const payload = (d) => JSON.stringify([d.r, d.c, d.x, d.l, d.n]);
+
+/** The most XP a save could hold from rooms alone, plus plaques and a year of daily practice. */
+function maxXp(d) {
+  const rooms = d.r.filter((id) => !/\.E$/.test(id)).length * (XP.room + XP.predict + XP.check);
+  return rooms + d.l.length * XP.escape + 29 * 4 * 50 + 365 * PRACTICE_CAP;
+}
+
 export async function exportCode() {
   const s = load();
-  const compact = JSON.stringify({ r: Object.keys(s.rooms).filter((k) => s.rooms[k].done), c: s.cards, x: s.xp, l: s.latches, n: s.notes.map((n) => n.text) });
+  const d = { r: Object.keys(s.rooms).filter((k) => s.rooms[k].done), c: s.cards, x: s.xp, l: s.latches, n: s.notes.map((n) => n.text) };
+  const compact = JSON.stringify({ ...d, k: fnv(payload(d)) });
   const bytes = new TextEncoder().encode(compact);
   if ('CompressionStream' in window) return 'G1' + b64url(await pipe(bytes, new CompressionStream('deflate-raw')));
   return 'G0' + b64url(bytes);
@@ -168,13 +215,15 @@ export async function importCode(code) {
   let bytes = unb64url(body);
   if (c.startsWith('G1')) bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
   else if (!c.startsWith('G0')) throw new Error("That isn't a Glassbox save code.");
-  const d = JSON.parse(new TextDecoder().decode(bytes));
+  const raw = JSON.parse(new TextDecoder().decode(bytes));
+  const d = { r: raw.r || [], c: raw.c || [], x: Number(raw.x) || 0, l: raw.l || [], n: raw.n || [] };
+  if (raw.k != null && raw.k !== fnv(payload(d))) throw new Error('This save code was changed or cut short.');
   const s = empty();
-  for (const id of d.r || []) s.rooms[id] = { done: true, at: Date.now() };
-  s.cards = d.c || [];
-  s.xp = Number(d.x) || 0;
-  s.latches = d.l || [];
-  s.notes = (d.n || []).map((text) => ({ text, at: Date.now() }));
+  for (const id of d.r) if (KNOWN.has(id)) s.rooms[id] = { done: true, at: Date.now() };
+  s.cards = d.c.filter((id) => KNOWN.has(id));
+  s.latches = d.l.filter((n) => [1, 2, 3].includes(n) && s.rooms[ESCAPE_IDS[n]]);
+  s.xp = Math.max(0, Math.min(d.x, maxXp({ r: Object.keys(s.rooms), l: s.latches })));
+  s.notes = d.n.map((text) => ({ text: String(text).slice(0, 400), at: Date.now() }));
   save(s);
   return s;
 }

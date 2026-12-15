@@ -9,9 +9,9 @@
     "q": "What do most AI tools have in common?",
     "options": [
       "They look and move like robots",
-      "They learned how to do their job from lots of examples",
+      "They learned their job from lots of examples",
       "They are smarter than people at everything",
-      "They only work when you talk to them"
+      "They only work when you talk to them out loud"
     ],
     "answer": 1
   },
@@ -90,8 +90,8 @@
     "q": "Your music app makes a playlist of songs \"you might like.\" Is it likely using AI?",
     "options": [
       "No, a person at the company picks songs for every user",
-      "Yes, it learned patterns from what you and similar listeners played",
-      "No, it plays songs in alphabetical order",
+      "Yes, it learned from what you and similar listeners played",
+      "No, it plays songs in alphabetical order from your saved list",
       "Only if it talks to you out loud"
     ],
     "answer": 1,

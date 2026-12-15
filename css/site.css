@@ -691,3 +691,34 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 /* No italics anywhere: the team prefers upright type. Emphasis uses weight instead. */
 *, *::before, *::after { font-style: normal !important; }
 em, i, cite, dfn { font-weight: 700; }
+
+/* ---------- Judge tour (js/judge.js) ---------- */
+.judge {
+  position: fixed; left: var(--s-4); bottom: var(--s-4); z-index: 1000;
+  width: min(24rem, calc(100vw - 2 * var(--s-4)));
+  display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5);
+  background: var(--walnut); color: var(--walnut-ink);
+  border-radius: var(--r-paper); box-shadow: var(--frame-gilt), var(--shadow-lift);
+  font-family: var(--font-wall);
+}
+.judge__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+.judge__count, .judge__area { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 600; color: var(--gold-bright); }
+.judge__body { display: grid; gap: var(--s-2); }
+.judge__title { font-family: var(--font-carve); font-size: var(--t-md); font-weight: 700; line-height: 1.2; color: var(--walnut-ink); }
+.judge__text { font-size: var(--t-sm); line-height: 1.5; }
+.judge__text a { color: var(--gold-bright); }
+.judge__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.judge__hide, .judge__end {
+  background: none; border: 0; padding: var(--s-1); cursor: pointer;
+  font-family: var(--font-sign); font-size: var(--t-sm); color: var(--walnut-ink); text-decoration: underline;
+}
+.judge__end { margin-left: auto; }
+.judge .btn--ghost { color: var(--walnut-ink); border-color: var(--gold-line); background: transparent; }
+.judge .btn--ghost:disabled { opacity: 0.5; }
+.judge [hidden] { display: none; }
+@media (max-width: 640px) {
+  .judge { right: var(--s-2); left: var(--s-2); bottom: var(--s-2); width: auto; }
+  body:has(.judge) { padding-bottom: 9rem; } /* phones scroll the page, so the folded card never hides the last button */
+  body:has(.judge) .gbp--page .gbp-foot { bottom: 8.5rem; } /* the room's sticky Continue bar sits above the card */
+}
+@media print { .judge { display: none; } }

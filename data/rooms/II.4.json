@@ -6,10 +6,10 @@
   "predict": {
     "q": "You have a test next week. Which way of studying helps you remember more?",
     "options": [
-      "Rereading your notes three times",
+      "Rereading your notes three times over",
       "Quizzing yourself on the material",
       "Highlighting every important line",
-      "They all work exactly the same"
+      "They all work exactly the same for memory"
     ],
     "answer": 1
   },

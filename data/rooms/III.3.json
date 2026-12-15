@@ -6,8 +6,8 @@
   "predict": {
     "q": "What can happen to what you type into a free chatbot?",
     "options": [
-      "It disappears the moment you close the tab",
-      "It may be saved, and depending on your settings, used to train future models",
+      "It disappears the moment you close the tab, like a private window",
+      "It may be saved and, depending on settings, used to train models",
       "Only your teacher can see it",
       "Nothing. Chatbots can't save text"
     ],
@@ -88,7 +88,7 @@
     "options": [
       "Give your friend's full name, address and birthday",
       "Paste in your friend's private messages so it gets the tone right",
-      "Describe what your friend likes, using only a first name or no name",
+      "Describe what your friend likes, with only a first name or none",
       "Upload a photo of your friend's ID card"
     ],
     "answer": 2,

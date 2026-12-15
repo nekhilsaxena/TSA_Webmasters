@@ -7,8 +7,8 @@
     "q": "A website says it can tell whether an essay was written by AI. How reliable are tools like this?",
     "options": [
       "Perfect. They are never wrong",
-      "Unreliable. They miss AI writing and sometimes flag real student work",
-      "Reliable, but only for long essays",
+      "Unreliable. They miss AI writing and flag real student work",
+      "Reliable, but only for long essays, where there's more text to check",
       "They can read the writer's mind"
     ],
     "answer": 1
@@ -116,8 +116,8 @@
     "q": "Your teacher allows AI for brainstorming only. Which of these crosses the line?",
     "options": [
       "Asking for ten possible topics, then choosing one",
-      "Asking for arguments on both sides before you write",
-      "Asking it to write your conclusion paragraph, then pasting it in",
+      "Asking for arguments on both sides before you write your own",
+      "Asking it to write your conclusion, then pasting it in",
       "Writing your own draft with no AI at all"
     ],
     "answer": 2,

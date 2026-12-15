@@ -1,7 +1,8 @@
 // Passport: wing tickets, rank, card collection, notebook, certificate, save codes, start over.
-import { h, getJSON, toast, observeReveals } from '../shell.js';
+import { h, getJSON, toast, observeReveals, exhibits } from '../shell.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
+import { progressBoard } from './progress-board.js';
 
 const main = document.getElementById('main');
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -23,7 +24,7 @@ async function init() {
   A.onChange(render);
   // Fill earned cards with their real titles once the room files arrive
   const earned = P.cards();
-  const results = await Promise.allSettled(earned.map((id) => getJSON(`data/rooms/${id}.json`)));
+  const results = await Promise.allSettled(earned.map((id) => getJSON(`data/${id.startsWith('L.') ? 'lab' : 'rooms'}/${id}.json`)));
   results.forEach((r, i) => { if (r.status === 'fulfilled') roomFiles.set(earned[i], r.value); });
   if (roomFiles.size) render();
 }
@@ -33,13 +34,14 @@ function render() {
   const keep = document.activeElement?.id;
   main.replaceChildren(
     h('section', { class: 'wrap pp-top' }, intro(), rankPanel()),
+    progressBoard(museum),
     h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-tickets' },
       h('h2', { class: 'subhead', id: 'pp-tickets' }, 'Your tickets'),
       h('div', { class: 'pp-tickets' }, museum.wings.map(ticket))),
     h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-cards' },
       h('h2', { class: 'subhead', id: 'pp-cards' }, 'Card collection'),
-      h('p', { class: 'pp-sub' }, `${P.cards().length} of 21 cards`),
-      h('div', { class: 'pp-wall' }, museum.wings.map(cardRow))),
+      h('p', { class: 'pp-sub' }, `${P.cards().filter((id) => exhibits(museum).some((r) => r.id === id)).length} of ${exhibits(museum).length} cards`),
+      h('div', { class: 'pp-wall' }, cardRows().map(cardRow))),
     plaquesCase(),
     h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-notes' }, notebook()),
     h('section', { class: 'wrap pp-section', 'aria-label': 'Certificate, save code and start over' }, desk()));
@@ -94,11 +96,19 @@ function ticket(wing) {
 
 /* ---------- Cards ---------- */
 
-function cardRow(wing) {
-  const items = [...wing.rooms, { ...wing.escape, escape: true }];
-  return h('div', { class: 'pp-cardrow', 'data-wing': wing.n },
-    h('p', { class: 'pp-cardrow__label' }, `Wing ${wing.numeral}`),
-    h('ul', { class: 'pp-cardrow__list', role: 'list' }, items.map((r) => h('li', {}, card(r)))));
+// One row per wing, with the Tool Gallery in its wing, then a row for the Lab.
+function cardRows() {
+  const all = exhibits(museum);
+  return [
+    ...museum.wings.map((w) => ({ n: w.n, label: `Wing ${w.numeral}`, items: all.filter((r) => r.wing === w.n) })),
+    ...(museum.lab ? [{ n: 4, label: museum.lab.name, items: all.filter((r) => r.wing === 4) }] : []),
+  ];
+}
+
+function cardRow(row) {
+  return h('div', { class: 'pp-cardrow', 'data-wing': row.n },
+    h('p', { class: 'pp-cardrow__label' }, row.label),
+    h('ul', { class: 'pp-cardrow__list', role: 'list' }, row.items.map((r) => h('li', {}, card(r)))));
 }
 
 function card(r) {
@@ -133,7 +143,7 @@ function plaquesCase() {
     earned.length
       ? h('ul', { class: 'ach-case', role: 'list' }, earned.map((s) => h('li', {},
         h('a', { href: `plaques.html#${s.id}`, title: s.def.title, 'aria-label': `${s.def.title}, ${A.TIERS[s.shown]}` }, A.miniPlaque(s, { size: 'md' })))))
-      : h('div', { class: 'ach-case' }, h('p', { class: 'ach-case__empty' }, 'None yet. Make a prediction in any room to earn one.')));
+      : h('div', { class: 'ach-case' }, h('p', { class: 'ach-case__empty' }, 'None yet. Finish rooms, make predictions and play Freeplay to earn them.')));
 }
 
 /* ---------- Notebook ---------- */

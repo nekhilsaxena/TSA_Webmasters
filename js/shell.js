@@ -47,6 +47,20 @@ export function getJSON(path) {
   return jsonCache.get(path);
 }
 
+/** Every exhibit in visiting order: each wing's rooms (plus the Tool Gallery in its wing), its escape room, then the Lab (wing 4).
+    Each item: { id, title, hook, wing, kind: 'room' | 'escape' | 'gallery' | 'lab' }. */
+export function exhibits(museum) {
+  const tool = museum.toolGallery;
+  return [
+    ...museum.wings.flatMap((w) => [
+      ...w.rooms.map((r) => ({ ...r, wing: w.n, kind: 'room' })),
+      ...(tool && tool.wing === w.n ? [{ ...tool, kind: 'gallery' }] : []),
+      { ...w.escape, wing: w.n, kind: 'escape' },
+    ]),
+    ...(museum.lab?.stations || []).map((s) => ({ ...s, wing: 4, kind: 'lab' })),
+  ];
+}
+
 export const isCalm = () => root.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Read text aloud with the browser's built-in voice. Returns false if unsupported. */
@@ -262,6 +276,10 @@ function mountShell() {
   let onTrip = false;
   try { onTrip = !!localStorage.getItem('glassbox.trip'); } catch {}
   if (onTrip) import('./supabase.js').then((m) => m.startAutoSync()).catch(() => {});
+  // The judge tour (js/judge.js) loads only while one is running or asked for.
+  let judging = /[?&]judge=/.test(location.search);
+  try { judging ||= sessionStorage.getItem('glassbox.judge') != null || localStorage.getItem('glassbox.judge.backup') != null; } catch {}
+  if (judging) import('./judge.js').catch((err) => console.error(err));
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountShell);
