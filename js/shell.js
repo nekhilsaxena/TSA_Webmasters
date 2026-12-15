@@ -1,6 +1,7 @@
 // Shared page shell: header, footer, Calm Mode, Read Aloud, fade-up observer, small helpers.
 import * as Settings from './settings.js'; // first, so fonts, size and contrast apply before anything draws
-import './progress.js'; // reads ?key=curator on every page
+import * as P from './progress.js'; // also reads ?key=curator on every page
+import { dueRooms } from './learn/mastery.js';
 import './achievements.js'; // plaques, secret badges and the unlock banner on every page
 
 Settings.apply();
@@ -139,7 +140,7 @@ function buildHeader(el) {
       <nav class="gb-nav" id="gb-nav" aria-label="Main">
         <ul>${NAV.map(([key, href, label]) => {
           const current = key === page || (key === 'museum' && IN_MUSEUM.includes(page)) || (key === 'join' && page === 'trip');
-          return `<li><a href="${href}"${current ? ' aria-current="page"' : ''}>${label}</a></li>`;
+          return `<li><a href="${href}"${current ? ' aria-current="page"' : ''}${key === 'freeplay' ? ' data-due' : ''}>${label}</a></li>`;
         }).join('')}</ul>
       </nav>
       <div class="gb-tools">
@@ -148,6 +149,17 @@ function buildHeader(el) {
       </div>
       <button class="gb-tool gb-menu" type="button" aria-expanded="false" aria-controls="gb-nav">${menuSVG}<span class="gb-menu__text">Menu</span></button>
     </div>`;
+
+  // Rooms due for the daily review, as a small count on the Freeplay link.
+  const dueLink = el.querySelector('[data-due]');
+  const showDue = () => {
+    const n = dueRooms(P.finishedAt()).length;
+    dueLink.querySelector('.gb-due')?.remove();
+    if (n) dueLink.insertAdjacentHTML('beforeend', `<span class="gb-due"><span aria-hidden="true">${n}</span><span class="visually-hidden">, ${n} ${n === 1 ? 'room' : 'rooms'} due for review</span></span>`);
+  };
+  showDue();
+  P.onChange(showDue);
+  window.addEventListener('glassbox:answer', showDue);
 
   // Phones: the nav is a disclosure under the bar. Opening it moves focus to the first link;
   // Escape, a tap outside, or tabbing out of the header closes it.

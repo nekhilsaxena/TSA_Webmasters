@@ -96,6 +96,7 @@ export const DEFS = [
   { id: 'lab-window', secret: true, title: 'Skylight', icon: 'arch', hint: 'At the top of the stairs, look out.', what: 'Looked out the window at the top of the Lab stairs.' },
   { id: 'night-owl', secret: true, title: 'Night owl', icon: 'moon', hint: 'Some lessons are learned after dark.', what: 'Finished a room between 10 pm and 5 am.' },
   { id: 'konami', secret: true, title: 'Old school', icon: 'pad', hint: 'Up, up, and a famous code.', what: 'Entered the Konami code: up up down down left right left right B A.' },
+  { id: 'team-quest', secret: true, title: 'Team effort', icon: 'star', hint: 'Some goals take a whole class.', what: 'Your field trip class reached its goal together.' },
   { id: 'reading-font', secret: true, title: 'Accessibility explorer', icon: 'letter', hint: 'Settings hold more than one way to read.', what: 'Switched to a different reading font in Settings.' },
 ];
 for (const d of DEFS) if (d.secret) { d.need = [1, ...TOP]; d.unit = ''; d.metric = (c) => (c.a.n.secrets.includes(d.id) ? 1 : 0); }

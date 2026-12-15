@@ -40,6 +40,10 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `js/judge.js` | Judge tour (`?judge=1`): sample progress, 11 stops, restores the visitor's own progress at the end |
 | `js/pages/progress-board.js` | "My progress" dashboard on the passport |
 | `js/pages/capstone.js` | Wing capstones (config in `museum.json` wings[].capstone), saved as notebook notes, shown on the certificate |
+| `js/onboarding.js` | Three-tap first-visit questions (`glassbox.profile`) and the path they build |
+| `js/pages/flashcards.js` | Study earned cards as flashcards on the passport |
+| `js/pages/trip-student.js` | Student trip extras: readings, build an exhibit, class gallery (opens at the class goal) |
+| `js/museum/failures-case.js` | Hall of Failures board in the 3D Hall of Justice and its reading panel |
 | `js/learn/docent.js` | Ask tab: offline Socratic tutor from a lesson's `docent` field |
 | `data/worklog.json` | Work log for the Visitor Desk; rebuild with `python tools/worklog.py` before submitting |
 | `data/museum.json` | Wings, room order, short titles and hooks for every room |

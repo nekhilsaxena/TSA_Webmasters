@@ -157,6 +157,8 @@ export function addNote(text) {
   save(s);
 }
 export const notes = () => state().notes;
+/** { roomId: finishedAt } for every finished room, for the daily review schedule. */
+export const finishedAt = () => Object.fromEntries(Object.entries(state().rooms).filter(([, r]) => r.done).map(([id, r]) => [id, r.at || 0]));
 
 /** The rank in force, with progress toward the next one from 0 to 1. */
 export function rank() {

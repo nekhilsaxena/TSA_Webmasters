@@ -567,3 +567,20 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   .mu-card__enter { min-height: 48px; }
   .mu-card__load { margin-top: var(--s-2); }
 }
+
+/* ---------- Hall of Failures reading panel (js/museum/failures-case.js) ---------- */
+.mu-failures {
+  width: min(44rem, calc(100vw - 1.5rem)); max-height: 86vh; padding: var(--s-5); overflow-y: auto;
+  color: var(--marble-ink); background: var(--veins), linear-gradient(180deg, var(--marble), var(--marble-deep));
+  border: 1px solid var(--gold); border-top: 4px solid var(--wing-3); border-radius: 3px;
+}
+.mu-failures::backdrop { background: rgba(20, 13, 8, 0.7); }
+.mu-failures__head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+.mu-failures__head h2 { font-family: var(--font-carve); font-size: var(--t-xl); }
+.mu-failures__lede { margin-top: var(--s-2); font-style: italic; color: var(--marble-ink-soft); }
+.mu-failures__list { display: grid; gap: var(--s-4); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
+.mu-failures__list li { display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4); background: rgba(255, 255, 255, 0.5); border-left: 3px solid var(--wing-3); }
+.mu-failures__list h3 { font-family: var(--font-carve); font-size: var(--t-md); }
+.mu-failures__year { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--marble-ink-soft); }
+.mu-failures__lesson { font-weight: 700; }
+.mu-failures .btn--ghost { color: var(--marble-ink); border-color: var(--marble-ink-soft); }

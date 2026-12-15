@@ -22,6 +22,7 @@ async function init() {
   renderWings(museum);
   mountGuide(museum);
   renderFailures();
+  import('../onboarding.js').then((o) => o.maybeAsk({ onDone: (ids) => { location.href = `room.html?id=${ids[0]}`; } })).catch((err) => console.error(err));
   if (P.isCurator()) toast('Curator Key on. Every room and latch is open in this browser.');
   P.onChange(() => { renderBlackBox(museum); renderWings(museum); });
   observeReveals();

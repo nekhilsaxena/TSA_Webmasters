@@ -2,6 +2,7 @@
 import { h, getJSON, toast, observeReveals, exhibits } from '../shell.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
+import { flashcardButton } from './flashcards.js';
 import { progressBoard } from './progress-board.js';
 
 const main = document.getElementById('main');
@@ -22,6 +23,7 @@ async function init() {
   render();
   P.onChange(render);
   A.onChange(render);
+  window.addEventListener('glassbox:profile', render); // a changed onboarding path
   // Fill earned cards with their real titles once the room files arrive
   const earned = P.cards();
   const results = await Promise.allSettled(earned.map((id) => getJSON(`data/${id.startsWith('L.') ? 'lab' : 'rooms'}/${id}.json`)));
@@ -41,6 +43,7 @@ function render() {
     h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-cards' },
       h('h2', { class: 'subhead', id: 'pp-cards' }, 'Card collection'),
       h('p', { class: 'pp-sub' }, `${P.cards().filter((id) => exhibits(museum).some((r) => r.id === id)).length} of ${exhibits(museum).length} cards`),
+      flashcardButton(roomFiles),
       h('div', { class: 'pp-wall' }, cardRows().map(cardRow))),
     plaquesCase(),
     h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-notes' }, notebook()),

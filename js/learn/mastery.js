@@ -6,8 +6,13 @@ export const ROOMS = [
   'I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'I.6',
   'II.1', 'II.2', 'II.3', 'II.4', 'II.5', 'II.6',
   'III.1', 'III.2', 'III.3', 'III.4', 'III.5', 'III.6',
+  'II.T', 'L.1', 'L.2', 'L.3', 'L.4', 'L.5', // no generators: Freeplay draws these from the written bank
 ];
 const GAPS = [3, 6, 12, 24, 48]; // answers until a room in each box is due again
+const DAY_GAPS = [1, 2, 4, 8, 16]; // days until a room in each box is due for the daily review
+const DAY = 864e5;
+/** A local calendar day as YYYY-MM-DD. */
+export const dayKey = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA');
 const ALPHA = 0.3;               // weight of the newest answer in the running average
 
 // A fresh record: no answers yet, no rooms, no XP.
@@ -39,10 +44,11 @@ export function record(roomId, correct) {
   r.score = r.score * (1 - ALPHA) + (correct ? 1 : 0) * ALPHA;
   r.box = correct ? Math.min(r.box + 1, GAPS.length - 1) : 0;
   r.due = s.n + GAPS[r.box];
+  r.dueDay = dayKey(Date.now() + DAY_GAPS[r.box] * DAY);
   r.at = Date.now();
   s.rooms[roomId] = r;
   // One [right, seen] pair per local day, for the progress chart.
-  const day = new Date().toLocaleDateString('en-CA');
+  const day = dayKey();
   const d = (s.days ||= {})[day] || [0, 0];
   s.days[day] = [d[0] + (correct ? 1 : 0), d[1] + 1];
   save(s);
@@ -76,6 +82,15 @@ export function reviewQueue(n = 5) {
     .map(([id]) => id);
   const rest = weakest(ROOMS.length).filter((id) => !due.includes(id));
   return [...due, ...rest].slice(0, n);
+}
+
+/** Rooms due for the daily review today, most overdue first. A room finished in the museum
+ *  but never practiced is due the day after it was finished. `finished` is { roomId: finishedAt }. */
+export function dueRooms(finished = {}) {
+  const s = load();
+  const today = dayKey();
+  const when = (id) => s.rooms[id]?.dueDay ?? (s.rooms[id]?.at || finished[id] ? dayKey((s.rooms[id]?.at || finished[id]) + DAY) : null);
+  return ROOMS.filter((id) => when(id) && when(id) <= today).sort((a, b) => (when(a) < when(b) ? -1 : 1));
 }
 
 /* XP and bests for Freeplay. Kept here because progress.js has no general XP function. */

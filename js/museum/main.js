@@ -191,6 +191,7 @@ async function boot() {
   let clickWalk = false; // [walk] a click-to-walk is under way
   function infoFor(a) {
     if (!a) return null;
+    if (a.tip) return a.tip; // e.g. the Hall of Failures board
     if (a.type === 'exhibit') { const ex = byId.get(a.id); return { chip: ex.id, cls: `w${ex.wing}`, title: ex.title, note: P.isDone(ex.id) ? 'Finished' : (ex.kind === 'escape' ? 'Escape room' : null) }; }
     if (a.type === 'blackbox') return { chip: '', cls: 'box', title: 'The Black Box', note: `${P.latches().length} of 3 latches open` };
     if (a.type === 'desk') return { chip: 'i', cls: 'desk', title: 'Visitor Desk', note: 'Sources and credits' };
@@ -365,6 +366,7 @@ async function boot() {
     // [nav] debug: ?glide=<stop> starts a glide from ?view (or the entrance) and freezes it half way
     if (params.get('glide')) { if (!view) nav.jumpTo('entrance'); nav.freeze(Number(params.get('t')) || 0.5); nav.goTo(params.get('glide')); return; }
     nav.goTo(startId(), { duration: 2200 });
+    import('../onboarding.js').then((o) => o.maybeAsk({ onDone: (ids) => activate(ids[0]) })).catch((err) => console.error(err));
   };
   if (params.has('autostart') || params.has('view') || params.has('open')) {
     nav.jumpTo(startId()); // [nav]

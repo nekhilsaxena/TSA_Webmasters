@@ -4,6 +4,7 @@
 import { h, exhibits } from '../shell.js';
 import * as P from '../progress.js';
 import * as M from '../learn/mastery.js';
+import * as O from '../onboarding.js';
 
 // The design brief's own words for each wing, so a judge can tick them off.
 const AREAS = { 1: 'Fundamental AI concepts', 2: 'Practical AI tools and techniques', 3: 'Ethical AI usage' };
@@ -20,7 +21,7 @@ export function progressBoard(museum) {
         h('h2', { class: 'subhead', id: 'pb-title' }, 'My progress'),
         h('p', { class: 'pp-sub' }, `${done} of ${all.length} exhibits finished`))),
     h('div', { class: 'pb-areas' }, museum.wings.map((w) => area(w, all))),
-    h('div', { class: 'pb-row' }, streakTile(), nextTile(all)),
+    h('div', { class: 'pb-row' }, streakTile(), nextTile(all, museum)),
     h('div', { class: 'pb-row pb-row--wide' }, accuracyChart(), masteryGrid(museum)));
 }
 
@@ -32,7 +33,9 @@ function area(w, all) {
   const share = finished / rooms.length;
   const latch = P.latches().includes(w.n);
   const mastery = M.average(w.rooms.map((r) => r.id));
-  return h('a', { class: 'pb-area', 'data-wing': w.n, href: `wing.html?w=${w.n}` },
+  const focus = O.focusWing() === w.n;
+  return h('a', { class: 'pb-area', 'data-wing': w.n, 'data-focus': focus || null, href: `wing.html?w=${w.n}` },
+    focus ? h('p', { class: 'pb-area__focus' }, 'Your focus') : null,
     h('p', { class: 'pb-area__name' }, AREAS[w.n] || w.name),
     h('p', { class: 'pb-area__wing' }, `Wing ${w.numeral}: ${w.name}`),
     h('div', { class: 'pb-meter', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': rooms.length, 'aria-valuenow': finished, 'aria-label': `${AREAS[w.n]}: ${finished} of ${rooms.length} rooms` },
@@ -77,11 +80,12 @@ function streakTile() {
     h('p', { class: 'small' }, `Best ${s.best}. Active on ${s.total} ${s.total === 1 ? 'day' : 'days'} in all.`));
 }
 
-// Next: a room due for review if the visitor has answered enough to have one, else the first unfinished exhibit.
-function nextTile(all) {
+// Next: the next room on the visitor's onboarding path, else a room due for review, else the first unfinished exhibit.
+function nextTile(all, museum) {
+  const onPath = O.nextOnPath(museum);
   const due = M.reviewQueue(1)[0];
   const review = due && M.stats(due).seen > 0 && M.mastery(due) < 0.6 ? all.find((r) => r.id === due) : null;
-  const fresh = all.find((r) => !P.isDone(r.id) && (r.kind !== 'escape' || P.escapeOpen(r.wing)));
+  const fresh = (onPath && all.find((r) => r.id === onPath)) || all.find((r) => !P.isDone(r.id) && (r.kind !== 'escape' || P.escapeOpen(r.wing)));
   const pick = fresh || review;
   if (!pick) {
     return h('div', { class: 'pb-tile' },
@@ -91,10 +95,12 @@ function nextTile(all) {
   }
   const isReview = !fresh;
   return h('div', { class: 'pb-tile' },
-    h('p', { class: 'pb-tile__label' }, isReview ? 'Review next' : 'Next exhibit'),
+    h('p', { class: 'pb-tile__label' }, isReview ? 'Review next' : pick.id === onPath ? 'Next on your path' : 'Next exhibit'),
     h('p', { class: 'pb-tile__title' }, `${pick.id} ${pick.title}`),
     h('p', { class: 'small' }, isReview ? 'Your answers here are shaky. A short review locks it in.' : pick.hook),
-    h('a', { class: 'btn btn--small', href: isReview ? `freeplay.html?room=${pick.id}` : `room.html?id=${pick.id}` }, isReview ? 'Review this room' : 'Go to this exhibit'));
+    h('div', { class: 'btn-row' },
+      h('a', { class: 'btn btn--small', href: isReview ? `freeplay.html?room=${pick.id}` : `room.html?id=${pick.id}` }, isReview ? 'Review this room' : 'Go to this exhibit'),
+      h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => O.ask(museum) }, O.path(museum).length ? 'Change my path' : 'Plan my path')));
 }
 
 /* ---------- Accuracy over the last 14 days ---------- */
