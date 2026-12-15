@@ -749,3 +749,14 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   }
   .casefile-dialog__foot .btn { flex: 1; }
 }
+
+/* Builder: a weak and a strong prompt side by side, shown after passing */
+.builder-compare { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+.builder-compare__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--s-3); }
+.builder-compare__side { display: grid; gap: var(--s-2); align-content: start; margin: 0; padding: var(--s-4); background: var(--paper-lift); border: 1px solid var(--gold-line); border-radius: 2px; }
+.builder-compare__side--strong { border-top: 3px solid var(--wing); }
+.builder-compare__side--weak { border-top: 3px dashed var(--ink-faint); }
+.builder-compare__label { font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 700; color: var(--ink-soft); }
+.builder-compare__prompt { font-family: var(--font-sign); font-size: var(--t-sm); padding: var(--s-2) var(--s-3); background: var(--wing); color: var(--wing-ink); border-radius: 12px 12px 3px 12px; justify-self: end; max-width: 92%; }
+.builder-compare__reply { font-size: var(--t-sm); line-height: 1.55; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-strong); border-radius: 12px 12px 12px 3px; white-space: pre-wrap; max-width: 92%; }
+.builder-compare__note { font-size: var(--t-xs); font-style: italic; color: var(--ink-soft); }

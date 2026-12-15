@@ -103,7 +103,18 @@
         }
       ],
       "passAt": 4,
-      "example": "I'm learning Python. My program averages a list of scores, but it crashes with ZeroDivisionError: division by zero. I printed len(scores) and it's sometimes 0. Can you explain why that causes the crash and give me a hint? Please don't write the fixed code. I want to try it myself."
+      "example": "I'm learning Python. My program averages a list of scores, but it crashes with ZeroDivisionError: division by zero. I printed len(scores) and it's sometimes 0. Can you explain why that causes the crash and give me a hint? Please don't write the fixed code. I want to try it myself.",
+      "compare": {
+        "weak": {
+          "prompt": "fix my code",
+          "reply": "Here's the fixed version:\n\ndef average(scores):\n    if not scores:\n        return 0\n    return sum(scores) / len(scores)\n\nThis should work now!"
+        },
+        "strong": {
+          "prompt": "I'm learning Python. My program averages a list of scores, but it crashes with ZeroDivisionError on an empty list. Can you explain why and give me a hint? Please don't write the fixed code.",
+          "reply": "Dividing by len(scores) means dividing by 0 when the list is empty, and Python won't divide by zero.\n\nHint: what should your function do before it divides, if there are no scores at all?"
+        },
+        "note": "Sample replies written by the museum team. The weak prompt gets working code you didn't write and can't explain; the strong one gets the reason and a hint, so you still learn to fix it."
+      }
     }
   },
   "check": {

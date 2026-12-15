@@ -100,7 +100,18 @@
         }
       ],
       "passAt": 4,
-      "example": "I'm in 7th grade and have a science quiz on the water cycle on Friday. Explain evaporation, condensation and precipitation in 5 short steps with an everyday example for each. Then quiz me with 3 questions, one at a time."
+      "example": "I'm in 7th grade and have a science quiz on the water cycle on Friday. Explain evaporation, condensation and precipitation in 5 short steps with an everyday example for each. Then quiz me with 3 questions, one at a time.",
+      "compare": {
+        "weak": {
+          "prompt": "water cycle",
+          "reply": "The water cycle is the continuous movement of water on, above and below the surface of the Earth. It involves evaporation, transpiration, condensation, precipitation, infiltration, runoff and sublimation, and is driven by solar energy and gravity…"
+        },
+        "strong": {
+          "prompt": "I'm in 7th grade and have a science quiz on the water cycle on Friday. Explain evaporation, condensation and precipitation in 5 short steps with an everyday example for each. Then quiz me with 3 questions, one at a time.",
+          "reply": "1. Evaporation: the sun heats a puddle and the water rises as vapor.\n2. Condensation: vapor cools into droplets, like fog on a cold glass.\n…\nQuestion 1 of 3: What makes the puddle disappear on a sunny day?"
+        },
+        "note": "Sample replies written by the museum team. The weak prompt gets a textbook dump at the wrong level; the strong one gets the right level, the right shape and practice."
+      }
     }
   },
   "check": {

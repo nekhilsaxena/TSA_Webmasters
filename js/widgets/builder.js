@@ -1,6 +1,7 @@
 // Builder widget: a short form checked against a list of rules.
 // config: { task, fields: [{ id, label, type: "textarea"|"text"|"select", options, placeholder }],
-//           rules: [{ field, test, value, pass, hint }], passAt?, example? }
+//           rules: [{ field, test, value, pass, hint }], passAt?, example?,
+//           compare?: { weak: { prompt, reply }, strong: { prompt, reply }, note } }  shown side by side after passing
 // Tests: minWords, maxWords, includesAny, excludesAll, regex, filled. Phrase matching ignores case
 // and matches from the start of a word, so "quiz" also matches "quizzes" and "quizzing", but "wait" doesn't match "await".
 import { h } from '../shell.js';
@@ -72,10 +73,11 @@ export default function mount(el, config, ctx) {
 
   const results = h('ol', { class: 'builder-rules', 'aria-label': 'Rule checks', hidden: true });
   const example = h('div', { class: 'builder-example', hidden: true });
+  const compare = h('div', { class: 'builder-compare', hidden: true });
 
   const root = h('div', { class: 'builder' },
     config.task ? h('p', { class: 'builder-task', 'data-read': '' }, config.task) : null,
-    form, results, example);
+    form, results, example, compare);
   el.replaceChildren(root);
 
   // The text a rule reads: its field, or every field together if none is named
@@ -110,6 +112,18 @@ export default function mount(el, config, ctx) {
       example.replaceChildren(
         h('p', { class: 'builder-example__head' }, 'One way to write it'),
         h('blockquote', { class: 'builder-example__text' }, String(config.example)));
+    }
+    if (enough && config.compare) {
+      const c = config.compare;
+      const side = (label, x, kind) => h('figure', { class: `builder-compare__side builder-compare__side--${kind}` },
+        h('figcaption', { class: 'builder-compare__label' }, label),
+        h('p', { class: 'builder-compare__prompt' }, x.prompt),
+        h('p', { class: 'builder-compare__reply' }, x.reply));
+      compare.hidden = false;
+      compare.replaceChildren(
+        h('p', { class: 'builder-example__head' }, 'Same chatbot, two prompts'),
+        h('div', { class: 'builder-compare__grid' }, side('A weak prompt', c.weak, 'weak'), side('A strong prompt', c.strong, 'strong')),
+        h('p', { class: 'builder-compare__note' }, c.note || 'Sample replies written by the museum team to show the difference.'));
     }
     if (enough && !passed) {
       passed = true;

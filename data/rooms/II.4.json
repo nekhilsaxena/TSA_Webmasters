@@ -95,7 +95,18 @@
         }
       ],
       "passAt": 4,
-      "example": "Here are my notes on photosynthesis. Make 5 quiz questions using only these notes. Ask them one at a time and wait for my answer before telling me if I'm right. At the end, explain any I missed."
+      "example": "Here are my notes on photosynthesis. Make 5 quiz questions using only these notes. Ask them one at a time and wait for my answer before telling me if I'm right. At the end, explain any I missed.",
+      "compare": {
+        "weak": {
+          "prompt": "Make a quiz about photosynthesis.",
+          "reply": "1. Which pigment absorbs light? (chlorophyll)\n2. What happens in the Calvin cycle? (carbon fixation)\n3. Where do light reactions happen? (thylakoid membranes)\nAnswers are in brackets."
+        },
+        "strong": {
+          "prompt": "Here are my notes on photosynthesis. Make 5 quiz questions using only these notes. Ask them one at a time and wait for my answer before telling me if I'm right.",
+          "reply": "Question 1 of 5: Plants use three things to make sugar. What are they?\n\nTake your time. I'll wait for your answer."
+        },
+        "note": "Sample replies written by the museum team. The weak prompt quizzes on things your notes never covered and prints the answers next to the questions; the strong one sticks to your notes and makes you do the remembering."
+      }
     }
   },
   "check": {
