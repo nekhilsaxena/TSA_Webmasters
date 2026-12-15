@@ -116,3 +116,25 @@
 .cb-goal-form { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-top: var(--s-3); }
 .cb-goal-input { max-width: 8rem; }
 @media (max-width: 480px) { .cb-row { grid-template-columns: 1.6rem 1fr auto; } .cb-row .cb-stat:not(.cb-xp) { display: none; } }
+
+/* ---------- Student side: readings, build an exhibit, class gallery (js/pages/trip-student.js) ---------- */
+.ts { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+.ts-form { display: grid; gap: var(--s-3); max-width: 40rem; }
+.ts-quiz { display: grid; gap: var(--s-3); margin: 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--gold-line); border-radius: 2px; }
+.ts-quiz legend { padding-inline: var(--s-2); font-family: var(--font-sign); font-weight: 600; }
+.ts-lock { padding: var(--s-3) var(--s-4); border: 1px dashed var(--gold-line); font-style: italic; color: var(--ink-soft); }
+.ts-cards { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.ts-card { display: grid; gap: var(--s-2); padding: var(--s-4); background: var(--paper-lift); border: 1px solid var(--gold-line); border-left: 3px solid var(--wing); border-radius: 2px; }
+.ts-card h3 { font-family: var(--font-carve); font-size: var(--t-md); }
+.ts-card__hook { font-style: italic; }
+.cb-mine { margin-block: var(--s-2); font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; }
+
+/* ---------- Printable class report (trip.js printReport) ---------- */
+.trip-report { display: none; }
+@media print {
+  body:has(.trip-report) > :not(.trip-report) { display: none !important; }
+  .trip-report { display: block; color: var(--marble-ink); background: var(--paper-lift); font-family: var(--font-wall); }
+  .trip-report h1 { font-family: var(--font-carve); font-size: 20pt; margin-bottom: 6pt; }
+  .trip-report table { width: 100%; margin-top: 12pt; border-collapse: collapse; font-size: 10pt; }
+  .trip-report th, .trip-report td { padding: 4pt 6pt; text-align: left; border-bottom: 1px solid var(--gold-line); }
+}

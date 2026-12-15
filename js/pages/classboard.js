@@ -7,6 +7,7 @@ export function classBoard(box, tripId, { title = 'Class board', onToggleShow = 
   const goalEl = h('div', { class: 'cb-goal' });
   const listEl = h('ol', { class: 'cb-list' });
   const note = h('p', { class: 'small cb-note', role: 'status' });
+  const mine = h('p', { class: 'cb-mine' }); // the student against their own last look, not against classmates
 
   let toggle = null;
   if (onToggleShow) {
@@ -24,6 +25,7 @@ export function classBoard(box, tripId, { title = 'Class board', onToggleShow = 
   box.replaceChildren(...[
     h('h2', { class: 'subhead cb-title' }, title),
     goalEl,
+    onToggleShow ? mine : null,
     listEl,
     toggle,
     note,
@@ -40,8 +42,16 @@ export function classBoard(box, tripId, { title = 'Class board', onToggleShow = 
           ` ${goal.total} of ${goal.goal} rooms finished by ${goal.visitors} ${goal.visitors === 1 ? 'student' : 'students'}`),
         h('div', { class: 'cb-goal__bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': goal.goal, 'aria-valuenow': goal.total, 'aria-label': 'Class goal progress' },
           h('span', { style: { width: `${pct}%` } })),
-        reached ? h('p', { class: 'small' }, 'Nice work, everyone.') : null,
+        reached ? h('p', { class: 'small' }, onToggleShow ? 'Nice work, everyone. Your class gallery is open below.' : 'Nice work, everyone. Students can now open the class gallery.') : null,
       ].filter(Boolean));
+      const me = rows?.find((r) => r.is_me);
+      if (me && onToggleShow) {
+        const key = `glassbox.board.last.${tripId}`;
+        let last = null;
+        try { last = JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify({ rooms: me.rooms, xp: me.xp })); } catch {}
+        const d = last ? me.rooms - last.rooms : 0;
+        mine.textContent = `You: ${me.rooms} rooms, ${me.xp} XP.${last ? (d > 0 ? ` Up ${d} ${d === 1 ? 'room' : 'rooms'} since your last look.` : ' Same as your last look.') : ''}`;
+      }
       listEl.replaceChildren(...(rows || []).slice(0, 10).map((r, i) => h('li', { class: `cb-row${r.is_me ? ' cb-row--me' : ''}` },
         h('span', { class: 'cb-rank' }, String(i + 1)),
         h('span', { class: 'cb-name' }, r.nickname, r.is_me ? h('span', { class: 'cb-you' }, ' (you)') : null),

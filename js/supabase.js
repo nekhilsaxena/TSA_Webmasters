@@ -137,6 +137,12 @@ export async function classGoal(tripId) {
 /** A student can hide their own row from the class board. */
 export const setShowOnBoard = (visitorId, show) => run((c) => c.from('visitors').update({ show_on_board: !!show }).eq('id', visitorId));
 export const exhibits = (tripId) => run((c) => c.from('exhibits').select('id, title, data, approved, created_at, visitors(nickname)').eq('trip_id', tripId).order('created_at', { ascending: false }));
+/** A student's own exhibit for their trip; the teacher approves it before classmates see it. */
+export function createExhibit(title, data) {
+  const trip = currentTrip();
+  if (!trip) throw new Error('Join a trip first.');
+  return run((c) => c.from('exhibits').insert({ trip_id: trip.id, visitor_id: trip.visitorId, title, data }).select().single());
+}
 export const reviewExhibit = (id, approved) => run((c) => c.from('exhibits').update({ approved }).eq('id', id));
 
 /** Live roster updates: calls onChange whenever a student's row changes. Returns an unsubscribe function. */

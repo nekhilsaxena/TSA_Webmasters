@@ -2,6 +2,7 @@
 import { h, getJSON, toast, exhibits } from '../shell.js';
 import * as P from '../progress.js';
 import * as S from '../supabase.js';
+import { studentExtras } from './trip-student.js';
 import { classBoard } from './classboard.js';
 
 const main = document.getElementById('main');
@@ -85,11 +86,12 @@ function onTrip(trip) {
   inner.append(h('div', { class: 'trip-pass__cols' }, side, h('div', { class: 'trip-pass__side' }, boardBox, rules)));
   classBoard(boardBox, trip.id, {
     title: 'Your class',
-    showing: trip.showOnBoard !== false,
+    showing: trip.showOnBoard === true, // the board is opt-in
     onToggleShow: async (show) => {
       await S.setShowOnBoard(trip.visitorId, show);
       localStorage.setItem('glassbox.trip', JSON.stringify({ ...trip, showOnBoard: show }));
     },
   });
+  inner.append(studentExtras(trip));
   return box;
 }

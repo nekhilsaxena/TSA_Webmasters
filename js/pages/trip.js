@@ -2,6 +2,7 @@
 // ?demo=1 opens the seeded demo trip with no login, for judges.
 import { h, getJSON, toast, exhibits } from '../shell.js';
 import * as S from '../supabase.js';
+import { exhibitCard } from './trip-student.js';
 import { classBoard } from './classboard.js';
 
 const main = document.getElementById('main');
@@ -94,8 +95,9 @@ async function dashboard(trip, { demo = false } = {}) {
   const boardBox = h('section', { class: 'cb cb--teacher' });
   let refreshBoard = () => {};
 
+  let people = [];
   async function refresh() {
-    const people = await S.roster(trip.id);
+    people = await S.roster(trip.id);
     grid.replaceChildren(rosterGrid(trip, people));
     lost.replaceChildren(lostAndFound(trip, people));
     refreshBoard();
@@ -117,7 +119,8 @@ async function dashboard(trip, { demo = false } = {}) {
   main.replaceChildren(h('section', { class: 'wrap section' },
     demo ? h('p', { class: 'notice notice--lamp trip-demo-note' }, 'Demo trip with made-up students.') : null,
     h('div', { class: 'trip-head' },
-      h('div', {}, h('h1', { class: 'headline' }, trip.name)),
+      h('div', {}, h('h1', { class: 'headline' }, trip.name),
+        h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => printReport(trip, people) }, 'Print class report')),
       h('div', { class: 'trip-codecard' }, h('p', { class: 'small' }, 'Students join on the Field trips page with'), h('p', { class: 'trip-codecard__code' }, trip.code))),
     h('h2', { class: 'subhead trip-h2' }, 'Class progress'),
     h('p', { class: 'small' }, 'Filled: finished. Ringed: missed the last question.'),
@@ -198,7 +201,32 @@ async function loadExhibits(trip, box) {
     box.replaceChildren(h('ul', { class: 'trip-exhibits' }, items.map((x) => {
       const btn = h('button', { class: 'btn btn--small', type: 'button' }, x.approved ? 'Hide from class' : 'Approve');
       btn.addEventListener('click', async () => { await S.reviewExhibit(x.id, !x.approved); loadExhibits(trip, box); });
-      return h('li', {}, h('strong', {}, x.title), h('span', { class: 'small' }, ` by ${x.visitors?.nickname || 'a student'}`), btn);
+      return h('li', {}, h('details', {}, h('summary', {}, h('strong', {}, x.title), h('span', { class: 'small' }, ` by ${x.visitors?.nickname || 'a student'}${x.approved ? ', approved' : ', waiting'}`)),
+        h('ul', { class: 'ts-cards' }, exhibitCard(x))), btn);
     })));
   } catch (err) { box.replaceChildren(h('p', { class: 'small' }, err.message)); }
+}
+
+/* ---------- Printable class report ---------- */
+// One page a teacher can print or save: each student's rooms, XP and where they got stuck.
+function printReport(trip, people) {
+  document.querySelector('.trip-report')?.remove();
+  const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const total = people.reduce((a, p) => a + (p.progress?.rooms?.length || 0), 0);
+  const report = h('section', { class: 'trip-report', 'aria-label': 'Class report' },
+    h('h1', {}, `${trip.name}: class report`),
+    h('p', {}, `${date}. ${people.length} ${people.length === 1 ? 'student' : 'students'}, ${total} rooms finished in all${trip.class_goal ? ` (class goal ${trip.class_goal})` : ''}.`),
+    h('table', {},
+      h('thead', {}, h('tr', {}, ['Student', 'Rooms finished', 'Route done', 'XP', 'Got stuck on'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, people.map((p) => {
+        const rooms = p.progress?.rooms || [];
+        const route = (trip.route || []).filter((id) => rooms.includes(id)).length;
+        return h('tr', {}, h('th', { scope: 'row' }, p.nickname), h('td', {}, String(rooms.length)),
+          h('td', {}, `${route} of ${(trip.route || []).length}`), h('td', {}, String(p.progress?.xp ?? 0)),
+          h('td', {}, (p.progress?.stuck || []).join(', ') || 'None'));
+      }))),
+    h('p', { class: 'small' }, 'From Glassbox field trips. Progress is what each student\'s browser last synced.'));
+  document.body.append(report);
+  window.addEventListener('afterprint', () => report.remove(), { once: true });
+  window.print();
 }
