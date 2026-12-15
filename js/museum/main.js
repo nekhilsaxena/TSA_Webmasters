@@ -366,6 +366,7 @@ async function boot() {
     // [nav] debug: ?glide=<stop> starts a glide from ?view (or the entrance) and freezes it half way
     if (params.get('glide')) { if (!view) nav.jumpTo('entrance'); nav.freeze(Number(params.get('t')) || 0.5); nav.goTo(params.get('glide')); return; }
     nav.goTo(startId(), { duration: 2200 });
+    import('../onboarding.js').then((o) => o.maybeAsk({ onDone: (ids) => activate(ids[0]) })).catch((err) => console.error(err));
   };
   if (params.has('autostart') || params.has('view') || params.has('open')) {
     nav.jumpTo(startId()); // [nav]

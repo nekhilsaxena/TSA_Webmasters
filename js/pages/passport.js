@@ -23,6 +23,7 @@ async function init() {
   render();
   P.onChange(render);
   A.onChange(render);
+  window.addEventListener('glassbox:profile', render); // a changed onboarding path
   // Fill earned cards with their real titles once the room files arrive
   const earned = P.cards();
   const results = await Promise.allSettled(earned.map((id) => getJSON(`data/${id.startsWith('L.') ? 'lab' : 'rooms'}/${id}.json`)));

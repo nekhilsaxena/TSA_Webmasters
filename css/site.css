@@ -727,3 +727,25 @@ em, i, cite, dfn { font-weight: 700; }
   body:has(.judge) .gbp--page .gbp-foot { bottom: 8.5rem; } /* the room's sticky Continue bar sits above the card */
 }
 @media print { .judge { display: none; } }
+
+/* ---------- Onboarding: three taps on a first visit (js/onboarding.js) ---------- */
+.ob {
+  width: min(30rem, calc(100vw - 1.5rem)); padding: var(--s-5); border: 1px solid var(--gold); border-top: 4px solid var(--gold); border-radius: 3px;
+  color: var(--marble-ink); background: var(--veins), linear-gradient(180deg, var(--marble), var(--marble-deep));
+}
+.ob::backdrop { background: rgba(20, 13, 8, 0.72); }
+.ob h2 { font-family: var(--font-carve); font-size: var(--t-xl); }
+.ob-kicker, .ob-step { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 600; color: var(--marble-ink-soft); }
+.ob-body { display: grid; gap: var(--s-3); margin-block: var(--s-4); }
+.ob-q { margin: 0; padding: 0; border: 0; font-family: var(--font-wall); font-size: var(--t-md); font-weight: 700; }
+.ob-q legend { margin-bottom: var(--s-3); }
+.ob-options { display: grid; gap: var(--s-2); }
+.ob-option {
+  min-height: 3rem; padding: var(--s-2) var(--s-4); text-align: left; cursor: pointer;
+  font: inherit; font-family: var(--font-sign); font-size: var(--t-base); font-weight: 600;
+  color: var(--marble-ink); background: rgba(255, 255, 255, 0.6); border: 1px solid var(--gold); border-radius: 3px;
+}
+.ob-option:hover { background: var(--marble); box-shadow: inset 4px 0 0 var(--gold); }
+.ob-path { display: grid; gap: var(--s-2); margin: 0; padding-left: var(--s-5); font-family: var(--font-wall); }
+.ob-path__id { display: inline-block; min-width: 3rem; font-family: var(--font-sign); font-weight: 700; color: var(--marble-ink-soft); }
+.ob .btn--ghost { color: var(--marble-ink); border-color: var(--marble-ink-soft); }

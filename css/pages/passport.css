@@ -176,6 +176,8 @@ a.pp-card:hover .gcard__face--front { box-shadow: inset 0 0 0 3px var(--paper-li
   border-top: 4px solid var(--wing); color: var(--ink); text-decoration: none;
 }
 .pb-area:hover { box-shadow: var(--shadow-lift); }
+.pb-area[data-focus] { outline: 2px solid var(--wing); outline-offset: 2px; }
+.pb-area__focus { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--wing-text, var(--wing)); }
 .pb-area__name { font-family: var(--font-carve); font-size: var(--t-md); font-weight: 700; line-height: 1.2; }
 .pb-area__wing { font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft); }
 .pb-meter { height: 8px; margin-block: var(--s-2); background: var(--paper-deep); border-radius: 4px; overflow: hidden; }
