@@ -151,5 +151,107 @@
     { "title": "Test-enhanced learning: Taking memory tests improves long-term retention", "publisher": "Roediger and Karpicke, Psychological Science", "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x", "year": 2006 },
     { "title": "Improving students' learning with effective learning techniques", "publisher": "Dunlosky et al., Psychological Science in the Public Interest", "url": "https://doi.org/10.1177/1529100612453266", "year": 2013 },
     { "title": "3 tips on how to study effectively", "publisher": "TED-Ed", "url": "https://ed.ted.com/lessons/3-tips-on-how-to-study-effectively", "year": 2023 }
-  ]
+  ],
+  "docent": {
+    "intro": "Test next week? Let's see which way of studying actually sticks.",
+    "steps": [
+      {
+        "ask": "You reread your notes three times and they feel easy. Does that mean you know them?",
+        "hint": "On the test, do you see your notes, or do you have to recall them?",
+        "replies": [
+          {
+            "text": "Not really. Familiar isn't the same as remembering",
+            "say": "Right. A test makes you pull the answer out of memory. What kind of studying practices that?",
+            "ok": true
+          },
+          {
+            "text": "Yes, if it feels that easy, it must be stored in my memory",
+            "say": "In one study, rereaders felt more confident but remembered less a week later. What might feel easy without being memory?"
+          },
+          {
+            "text": "Yes, as long as I highlight the key lines",
+            "say": "Highlighting marks what looks important. Does it make you recall anything?"
+          }
+        ]
+      },
+      {
+        "ask": "What kind of studying makes a memory stronger each time?",
+        "hint": "Think about what a test asks your brain to do.",
+        "replies": [
+          {
+            "text": "Copying your notes out neatly a second time",
+            "say": "Copying keeps the notes in front of you. When do you have to dig the answer out yourself?"
+          },
+          {
+            "text": "Reading the textbook chapter again, slowly and carefully",
+            "say": "That's still looking at the answer. What if the answer were hidden?"
+          },
+          {
+            "text": "Quizzing yourself so you have to pull it out",
+            "say": "Yes, that's retrieval practice. Writing questions takes time, though. How could AI help, and what should you watch for?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "Your AI quiz says plants take in oxygen for photosynthesis. Your notes say carbon dioxide. What now?",
+        "hint": "Where did your notes come from, and where did the AI's answer come from?",
+        "replies": [
+          {
+            "text": "Trust the AI, since it has read more than me",
+            "say": "AI answers can be wrong and sound just as sure. Which source came from your class?"
+          },
+          {
+            "text": "Ask two more chatbots and take the majority",
+            "say": "Could three chatbots share the same mistake? What do you already have that you can check against?"
+          },
+          {
+            "text": "Trust my notes and tell the AI it's wrong",
+            "say": "Good. Tell it to use only your notes and wait for your answer. Then quiz yourself again in a few days.",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how can AI turn your notes into practice?",
+      "ideas": [
+        {
+          "any": [
+            "quiz",
+            "test",
+            "question",
+            "retriev",
+            "recall",
+            "remember"
+          ],
+          "nudge": "What kind of studying beats rereading?"
+        },
+        {
+          "any": [
+            "notes",
+            "check",
+            "wrong",
+            "mistake",
+            "verify"
+          ],
+          "nudge": "Can you trust every answer the AI's quiz gives?"
+        },
+        {
+          "any": [
+            "wait",
+            "myself",
+            "yourself",
+            "my own",
+            "your own",
+            "space",
+            "again"
+          ],
+          "nudge": "Who should do the remembering, and when should you practice again?"
+        }
+      ],
+      "good": "You just did retrieval practice on retrieval practice."
+    },
+    "prompt": "I'm learning how to use AI to turn my notes into practice quizzes. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

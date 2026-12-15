@@ -108,5 +108,104 @@
     { "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier", "publisher": "Ribeiro, Singh and Guestrin, KDD", "url": "https://arxiv.org/abs/1602.04938", "year": 2016 },
     { "title": "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study", "publisher": "Zech et al., PLOS Medicine", "url": "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002683", "year": 2018 },
     { "title": "Shortcut Learning in Deep Neural Networks", "publisher": "Geirhos et al., Nature Machine Intelligence", "url": "https://arxiv.org/abs/2004.07780", "year": 2020 }
-  ]
+  ],
+  "docent": {
+    "intro": "Let's find out what a model really learns from examples. You're the detective.",
+    "steps": [
+      {
+        "ask": "You train a model on photos labeled wolf or husky. What does it actually see?",
+        "hint": "Does a computer see an animal, or a grid of pixels?",
+        "replies": [
+          {
+            "text": "A wolf, the same way you do",
+            "say": "Does a computer know what an animal is? What is a photo made of, to it?"
+          },
+          {
+            "text": "Pixels, plus the label you attached",
+            "ok": true,
+            "say": "Right. It hunts the pixels for anything that predicts the label. Which clue will it pick?"
+          },
+          {
+            "text": "The file name, which says the animal",
+            "say": "Then what would it do with a new photo that has no name?"
+          }
+        ]
+      },
+      {
+        "ask": "Every wolf photo has snow behind it. Every husky stands on grass. Which clue is easiest for the model?",
+        "hint": "Which is bigger and easier to spot: snow, or the shape of an ear?",
+        "replies": [
+          {
+            "text": "The snow, since it splits them perfectly",
+            "ok": true,
+            "say": "Yes. It keeps whatever splits the examples best. So what will it call a husky in snow?"
+          },
+          {
+            "text": "The face, because that's what matters",
+            "say": "It matters to you. But does the model know which clues should matter?"
+          },
+          {
+            "text": "Both equally, to be fair",
+            "say": "If one clue gets every example right alone, why would it need a harder one?"
+          }
+        ]
+      },
+      {
+        "ask": "How would you stop the model from learning \"snow means wolf\"?",
+        "hint": "What if some of the wolves stood on grass?",
+        "replies": [
+          {
+            "text": "Add a million more wolf photos in snow",
+            "say": "A million snowy wolves still all have snow. What lesson would that teach, just more confidently?"
+          },
+          {
+            "text": "Tell the model to ignore the background",
+            "say": "The model doesn't take advice. What could you change in the examples themselves?"
+          },
+          {
+            "text": "Put wolves on grass and huskies in snow",
+            "ok": true,
+            "say": "That's it. Leave no easy shortcut, then test it on photos it has never seen."
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how does a machine learn from examples?",
+      "ideas": [
+        {
+          "any": [
+            "label",
+            "answer",
+            "tag",
+            "name"
+          ],
+          "nudge": "What comes attached to each training example?"
+        },
+        {
+          "any": [
+            "pattern",
+            "clue",
+            "shortcut",
+            "split",
+            "predict"
+          ],
+          "nudge": "What does the model hunt for in the examples?"
+        },
+        {
+          "any": [
+            "background",
+            "snow",
+            "wrong",
+            "matter",
+            "know",
+            "any"
+          ],
+          "nudge": "Does the model know which clues should matter?"
+        }
+      ],
+      "good": "Nice detective work. That's the lesson in your words."
+    },
+    "prompt": "I'm learning how machines learn from labeled examples and why they take shortcuts. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

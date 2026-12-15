@@ -102,5 +102,104 @@
     { "title": "Artificial Intelligence (AI) Coined at Dartmouth", "publisher": "Dartmouth College", "url": "https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth" },
     { "title": "Five Big Ideas in AI", "publisher": "AI4K12 Initiative", "url": "https://ai4k12.org/" },
     { "title": "Elements of AI", "publisher": "University of Helsinki and MinnaLearn", "url": "https://www.elementsofai.com/" }
-  ]
+  ],
+  "docent": {
+    "intro": "I won't tell you what counts as AI. Let's sort it out together. Ready?",
+    "steps": [
+      {
+        "ask": "A calculator always says 2 + 2 is 4. Where did it get that answer?",
+        "hint": "Did anyone show the calculator examples, or did someone write its steps?",
+        "replies": [
+          {
+            "text": "A person wrote the rule into it",
+            "ok": true,
+            "say": "Right. It follows steps, and nothing changes with use. So could rules alone run a spam filter?"
+          },
+          {
+            "text": "It learned it from lots of math problems",
+            "say": "If it learned from examples, would it change as people used it? Does a calculator ever change?"
+          },
+          {
+            "text": "It's AI, because it's a smart machine",
+            "say": "Is being fast and correct the same as learning? Where did its steps come from?"
+          }
+        ]
+      },
+      {
+        "ask": "Say you block every email with the word \"free\". What happens next?",
+        "hint": "Think about a friend's message about free pizza, and what spammers might type instead.",
+        "replies": [
+          {
+            "text": "Spam stops for good, problem solved",
+            "say": "Would spammers keep typing \"free\"? What might they switch to?"
+          },
+          {
+            "text": "Real messages get blocked, and spammers switch spellings",
+            "ok": true,
+            "say": "Exactly. A rule list can't keep up. So how does a real spam filter decide?"
+          },
+          {
+            "text": "It works if you add a few more banned words",
+            "say": "How many words would you need to cover every trick spammers invent tomorrow?"
+          }
+        ]
+      },
+      {
+        "ask": "So how does a spam filter know what junk looks like?",
+        "hint": "What happens each time someone clicks \"Report spam\"?",
+        "replies": [
+          {
+            "text": "A worker reads every email and decides",
+            "say": "Millions of emails, each decided in a split second. Could people really keep up?"
+          },
+          {
+            "text": "It downloads a list of spam words online",
+            "say": "Then a brand-new trick would slip through. How could it catch tricks nobody has listed?"
+          },
+          {
+            "text": "It found patterns in reported emails",
+            "ok": true,
+            "say": "Yes. It learned from examples, not a list of rules. That's what makes a tool AI."
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how can you tell if a tool uses AI?",
+      "ideas": [
+        {
+          "any": [
+            "learn",
+            "train",
+            "taught",
+            "teach"
+          ],
+          "nudge": "How did the AI tool get its skill?"
+        },
+        {
+          "any": [
+            "example",
+            "data",
+            "pattern",
+            "email",
+            "million"
+          ],
+          "nudge": "What did it learn from?"
+        },
+        {
+          "any": [
+            "rule",
+            "step",
+            "instruction",
+            "program",
+            "told",
+            "list"
+          ],
+          "nudge": "What does a tool without AI follow instead?"
+        }
+      ],
+      "good": "That's the test, in your own words."
+    },
+    "prompt": "I'm learning how to tell whether a tool uses AI. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

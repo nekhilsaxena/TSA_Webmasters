@@ -270,5 +270,107 @@
       "url": "https://www.npr.org/2023/03/22/1165448073/that-panicky-call-from-a-relative-it-could-be-a-thief-using-a-voice-clone-ftc-warns",
       "year": 2023
     }
-  ]
+  ],
+  "docent": {
+    "intro": "Some things here were never real. You'll learn how to check. Ready?",
+    "steps": [
+      {
+        "ask": "A viral photo looks totally real. Is looking real enough to trust it?",
+        "hint": "Can AI make a photo of something that never happened?",
+        "replies": [
+          {
+            "text": "Yes, a fake would have weird hands or melted text",
+            "say": "Those tells are fading as the tools improve. If a fake has no mistakes, what then?"
+          },
+          {
+            "text": "No, AI can make convincing fakes now",
+            "say": "Right, they're called deepfakes. So if staring harder doesn't work, where else could you look?",
+            "ok": true
+          },
+          {
+            "text": "Yes, if it's sharp and has lots of likes",
+            "say": "Could a fake be sharp and popular too? What do likes actually measure?"
+          }
+        ]
+      },
+      {
+        "ask": "Fact-checkers don't just study the picture. What do they do instead?",
+        "hint": "They open new tabs. What are they looking for there?",
+        "replies": [
+          {
+            "text": "Zoom in on every single pixel looking for hidden clues",
+            "say": "Most people do little better than a coin flip at spotting good fakes. What could you learn outside the picture?"
+          },
+          {
+            "text": "Message the account that posted it and just ask them",
+            "say": "Would a faker admit it? Who else could tell you about the post?"
+          },
+          {
+            "text": "See who posted it first and what trusted sources say",
+            "say": "Yes, that's lateral reading. Some files also carry content credentials. Does a missing label prove a fake?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "Your grandma gets a call in your voice saying you're in trouble and need money now. What should she do?",
+        "hint": "If the call might be fake, how could she reach the real you?",
+        "replies": [
+          {
+            "text": "Hang up and call you back on a number she knows",
+            "say": "Yes. And notice the rush. Why would a faker want her to act fast?",
+            "ok": true
+          },
+          {
+            "text": "Listen closely for a robotic sound in the voice",
+            "say": "A few seconds of your voice can be enough for a clone. Would she hear the difference?"
+          },
+          {
+            "text": "Send the money fast, just in case it's real",
+            "say": "And if it was a scammer? Weigh it: what does a quick check cost compared with that?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how can you tell if something online has been faked?",
+      "ideas": [
+        {
+          "any": [
+            "source",
+            "posted",
+            "first",
+            "origin",
+            "who",
+            "account"
+          ],
+          "nudge": "Who shared it first, and can you trust them?"
+        },
+        {
+          "any": [
+            "trusted",
+            "news",
+            "other",
+            "agree",
+            "check",
+            "search"
+          ],
+          "nudge": "What do other sources say about it?"
+        },
+        {
+          "any": [
+            "rush",
+            "fast",
+            "hurry",
+            "pressure",
+            "quick",
+            "urgent"
+          ],
+          "nudge": "How does the post want you to act, and how fast?"
+        }
+      ],
+      "good": "That's how fact-checkers do it, in your own words."
+    },
+    "prompt": "I'm learning how to check whether a photo, video or voice is fake. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

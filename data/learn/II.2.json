@@ -141,5 +141,107 @@
     { "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics", "publisher": "Bastani et al., PNAS", "url": "https://doi.org/10.1073/pnas.2422633122", "year": 2025 },
     { "title": "Making things hard on yourself, but in a good way: Creating desirable difficulties to enhance learning", "publisher": "Bjork and Bjork, UCLA Bjork Learning and Forgetting Lab", "url": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf", "year": 2011 },
     { "title": "Khanmigo for learners", "publisher": "Khan Academy", "url": "https://www.khanmigo.ai/learners" }
-  ]
+  ],
+  "docent": {
+    "intro": "I could just tell you when AI helps you learn. That would prove my point the wrong way.",
+    "steps": [
+      {
+        "ask": "What is homework actually practicing: the answers, or something else?",
+        "hint": "Think about the test. Do you get to bring your worksheet answers in with you?",
+        "replies": [
+          {
+            "text": "The answers, so you have the right ones to study",
+            "say": "If you copied every answer, would you be able to do a new problem on the test?"
+          },
+          {
+            "text": "The thinking you do to reach the answers",
+            "say": "Right. Like a workout, someone else lifting doesn't make you stronger. So what happens if a chatbot does the thinking?",
+            "ok": true
+          },
+          {
+            "text": "Following directions and turning things in on time",
+            "say": "That matters, but is that what the test checks? What will you need to do alone?"
+          }
+        ]
+      },
+      {
+        "ask": "Students practiced math with a chatbot that gave answers freely. How did they do on a test without it?",
+        "hint": "They did better in practice. Who did the practice thinking, though?",
+        "replies": [
+          {
+            "text": "Better than everyone, because they saw more answers",
+            "say": "Seeing answers feels like learning. But who solved the problems? What did the test take away?"
+          },
+          {
+            "text": "The same as everyone, since the chatbot was right",
+            "say": "The answers were right. What were the students missing when the chatbot left the room?"
+          },
+          {
+            "text": "Worse than students who never had AI",
+            "say": "Yes, about 17% worse. The group whose chatbot gave hints mostly avoided that. What made the difference?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "You're stuck on 3x + 7 = 22. Which request keeps the thinking yours?",
+        "hint": "Which one leaves a step for you to do?",
+        "replies": [
+          {
+            "text": "\"Give me a hint for the first step. Don't solve it.\"",
+            "say": "Good. Then try the next problem alone. If you can, the help was tutoring.",
+            "ok": true
+          },
+          {
+            "text": "\"Solve it, and explain every step along the way.\"",
+            "say": "Reading a worked solution feels like understanding. Could you do the next one with the chat closed?"
+          },
+          {
+            "text": "\"Just give me the final answer so I can check mine.\"",
+            "say": "Checking your own work is a tutor move. But do you have your own answer yet?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: when does AI help you learn, and when does it learn for you?",
+      "ideas": [
+        {
+          "any": [
+            "hint",
+            "feedback",
+            "guide",
+            "check",
+            "quiz",
+            "tutor"
+          ],
+          "nudge": "What kind of help leaves the work to you?"
+        },
+        {
+          "any": [
+            "answer",
+            "solve",
+            "solution",
+            "does it for",
+            "does the work"
+          ],
+          "nudge": "What kind of help takes the practice away?"
+        },
+        {
+          "any": [
+            "think",
+            "practice",
+            "learn",
+            "skill",
+            "test",
+            "yourself",
+            "on your own"
+          ],
+          "nudge": "Why does it matter who does the work?"
+        }
+      ],
+      "good": "Nice. You did the thinking on that one."
+    },
+    "prompt": "I'm learning how to use AI as a tutor instead of an answer key. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

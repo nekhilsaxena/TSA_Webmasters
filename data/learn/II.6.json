@@ -138,5 +138,108 @@
     { "title": "Does ChatGPT tell the truth?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
     { "title": "Google AI Essentials", "publisher": "Grow with Google", "url": "https://grow.google/ai-essentials/", "year": 2024 },
     { "title": "AI risk assessments", "publisher": "Common Sense Media", "url": "https://www.commonsensemedia.org/ai-ratings" }
-  ]
+  ],
+  "docent": {
+    "intro": "Chatbots are handy, but not for everything. Let's figure out where they fall short.",
+    "steps": [
+      {
+        "ask": "Why is a chatbot good at brainstorming 20 team names?",
+        "hint": "If one name is silly, what happens?",
+        "replies": [
+          {
+            "text": "It knows which name the team will like best",
+            "say": "Does it know your team? Who picks the winner in the end?"
+          },
+          {
+            "text": "Mistakes are cheap, and you judge what's good",
+            "say": "Right. A silly idea just gets skipped. So where would a mistake cost more?",
+            "ok": true
+          },
+          {
+            "text": "It checks each name against the internet first",
+            "say": "Does it need to check anything? Is there a wrong answer for a team name?"
+          }
+        ]
+      },
+      {
+        "ask": "Does school start late tomorrow because of snow? Why is a chatbot a poor tool for that?",
+        "hint": "When did it learn what it knows, and did it ever read your school's news?",
+        "replies": [
+          {
+            "text": "It does know, but it's too slow to answer",
+            "say": "Speed isn't the problem. Where would it have learned tomorrow's news about your school?"
+          },
+          {
+            "text": "It's fine if you ask it really clearly",
+            "say": "A clear prompt helps it aim. Can a prompt give it facts it never learned?"
+          },
+          {
+            "text": "It doesn't know fresh or local news",
+            "say": "Yes. It learned up to a knowledge cutoff, and never knew your school's calendar. What other kinds of answers are risky?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "Before asking a chatbot, which two questions tell you if it's the right tool?",
+        "hint": "Think about the cost of a mistake, and whether you'd catch it.",
+        "replies": [
+          {
+            "text": "What happens if it's wrong, and can I check it?",
+            "say": "Exactly. High stakes and no way to check means a teacher, a doctor or the school website instead.",
+            "ok": true
+          },
+          {
+            "text": "Is it free, and how fast can it answer me?",
+            "say": "Those matter for convenience. Would they protect you from a wrong answer about your health?"
+          },
+          {
+            "text": "Does it sound confident, and does it cite things?",
+            "say": "Chatbots can invent quotes with total confidence. Would sounding sure make it right?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: when is AI the wrong tool for the job?",
+      "ideas": [
+        {
+          "any": [
+            "brainstorm",
+            "explain",
+            "practice",
+            "idea",
+            "word"
+          ],
+          "nudge": "What jobs is a chatbot actually good at?"
+        },
+        {
+          "any": [
+            "fresh",
+            "new",
+            "local",
+            "today",
+            "current",
+            "recent",
+            "cutoff"
+          ],
+          "nudge": "What kinds of facts doesn't it know?"
+        },
+        {
+          "any": [
+            "stake",
+            "check",
+            "wrong",
+            "health",
+            "money",
+            "safe",
+            "risk"
+          ],
+          "nudge": "What should you ask before trusting it with a big decision?"
+        }
+      ],
+      "good": "Good judgment. That's the part no chatbot can do for you."
+    },
+    "prompt": "I'm learning when AI is the right tool and when it isn't. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

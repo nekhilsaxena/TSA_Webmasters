@@ -272,5 +272,108 @@
       "url": "https://arxiv.org/abs/1602.04938",
       "year": 2016
     }
-  ]
+  ],
+  "docent": {
+    "intro": "You broke a model on purpose. Let's work out why it broke.",
+    "steps": [
+      {
+        "ask": "Every fish is on blue paper. Birds are on gold or red. What clue does the model grab?",
+        "hint": "Which is easier to spot in a drawing: a fin, or the paper color?",
+        "replies": [
+          {
+            "text": "Fins and wings, like a person would",
+            "say": "Could it get every training drawing right without looking at fins? How?"
+          },
+          {
+            "text": "The blue paper",
+            "ok": true,
+            "say": "Right. It's the easiest clue that splits the examples. So what happens to a bird on blue paper?"
+          },
+          {
+            "text": "Whatever you meant it to learn",
+            "say": "It never heard what you meant. It only sees drawings. What splits them most easily?"
+          }
+        ]
+      },
+      {
+        "ask": "In 2018, face software was far less accurate for darker-skinned women. Where would you look first?",
+        "hint": "Whose faces did those systems mostly learn from?",
+        "replies": [
+          {
+            "text": "At the training data, for who was missing",
+            "ok": true,
+            "say": "Yes. They were underrepresented, and the model copied that gap. So how do you fix it?"
+          },
+          {
+            "text": "At the cameras, since lighting is hard",
+            "say": "Then why were the same systems almost perfect for lighter-skinned men?"
+          },
+          {
+            "text": "Nowhere, some errors are just random",
+            "say": "Random errors would spread out evenly. Why would they pile up on one group?"
+          }
+        ]
+      },
+      {
+        "ask": "How do you fix a model that learned a shortcut?",
+        "hint": "Could you put fish on every color of paper?",
+        "replies": [
+          {
+            "text": "Ask the model to try harder",
+            "say": "It learned exactly what the data showed. So what would you have to change?"
+          },
+          {
+            "text": "Check the overall score, and stop if it's high",
+            "say": "Could the overall score look fine while one group fails? How would you know?"
+          },
+          {
+            "text": "Balance the examples, then test each group",
+            "ok": true,
+            "say": "That's it. The data, not the code, decided what it learned. Fix the data, then test on cases it never saw."
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: what happens when you train a model on lopsided examples?",
+      "ideas": [
+        {
+          "any": [
+            "shortcut",
+            "clue",
+            "easiest",
+            "color",
+            "paper",
+            "pattern"
+          ],
+          "nudge": "What does the model latch onto when the examples are lopsided?"
+        },
+        {
+          "any": [
+            "data",
+            "example",
+            "missing",
+            "underrepresent",
+            "balanc",
+            "group"
+          ],
+          "nudge": "Where does the problem actually come from?"
+        },
+        {
+          "any": [
+            "fail",
+            "wrong",
+            "mistake",
+            "accura",
+            "error",
+            "worse",
+            "bad"
+          ],
+          "nudge": "What happens when it meets a case that breaks the pattern?"
+        }
+      ],
+      "good": "Right. The data decided, and now you can explain why."
+    },
+    "prompt": "I'm learning dataset bias and shortcut learning. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

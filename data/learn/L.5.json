@@ -287,5 +287,106 @@
       "url": "https://www.ted.com/talks/eli_pariser_beware_online_filter_bubbles",
       "year": 2011
     }
-  ]
+  ],
+  "docent": {
+    "intro": "Your feed guesses what you'll watch next. Let's work out how.",
+    "steps": [
+      {
+        "ask": "The app never asked what you like. What can it learn from instead?",
+        "hint": "Who else has been rating videos on the app?",
+        "replies": [
+          {
+            "text": "It reads your face through the camera",
+            "say": "It doesn't need to. What are you already giving it every time you rate a video?"
+          },
+          {
+            "text": "Ratings from people who rate like you",
+            "ok": true,
+            "say": "Right. That's collaborative filtering. If people who liked one video also liked another, what happens when you like the first?"
+          },
+          {
+            "text": "A worker watches your clicks and picks",
+            "say": "With so many users, could people pick for each one? What could do it automatically?"
+          }
+        ]
+      },
+      {
+        "ask": "A brand-new video has no ratings yet. How could the feed ever recommend it?",
+        "hint": "Besides ratings, what could it look at? Think about the video itself.",
+        "replies": [
+          {
+            "text": "It matches the video's topic tags",
+            "ok": true,
+            "say": "Yes, content-based filtering. But it only finds more of the same topic. What if the feed always takes its top pick?"
+          },
+          {
+            "text": "It can't, so new videos never show up",
+            "say": "Then nothing new would ever spread. What does every video come with, even before ratings?"
+          },
+          {
+            "text": "It shows it to everyone equally",
+            "say": "Then your feed wouldn't be about you at all. What does it know about the video itself?"
+          }
+        ]
+      },
+      {
+        "ask": "If the feed always plays its top pick, what happens to what you see?",
+        "hint": "You watch one kind of video. What does it show you next?",
+        "replies": [
+          {
+            "text": "You see a bigger mix over time",
+            "say": "Each pick is like the last one you watched. Does that widen your feed, or narrow it?"
+          },
+          {
+            "text": "Nothing changes, since picks are random",
+            "say": "It always takes its top match. Is that random?"
+          },
+          {
+            "text": "It narrows into a filter bubble",
+            "ok": true,
+            "say": "Exactly. Some variety on purpose, called exploration, breaks the bubble open."
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how does an app figure out what you'll watch next?",
+      "ideas": [
+        {
+          "any": [
+            "people",
+            "other",
+            "user",
+            "similar",
+            "everyone",
+            "student"
+          ],
+          "nudge": "Whose ratings does it learn from, besides yours?"
+        },
+        {
+          "any": [
+            "rate",
+            "rating",
+            "like",
+            "watch",
+            "click"
+          ],
+          "nudge": "What does it learn from about you?"
+        },
+        {
+          "any": [
+            "bubble",
+            "same",
+            "narrow",
+            "variety",
+            "explor",
+            "top"
+          ],
+          "nudge": "What happens if it always plays its top pick?"
+        }
+      ],
+      "good": "That's the feed, explained by you."
+    },
+    "prompt": "I'm learning how recommendation feeds and filter bubbles work. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }
