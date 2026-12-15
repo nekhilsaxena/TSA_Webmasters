@@ -38,6 +38,15 @@ function route(from, to) {
   // Drop waypoints that sit on top of each other (e.g. starting at a doorway)
   const clean = pts.filter((p, i) => i === 0 || p.distanceTo(pts[i - 1]) > 0.35 || i === pts.length - 1);
   if (clean.length > 2 && clean[clean.length - 1].distanceTo(clean[clean.length - 2]) < 0.35) clean.splice(clean.length - 2, 1);
+  // Drop hairpins: the door chain can run past a stop near the doorway and double back, which spins the camera.
+  // The dropped tip lies on the same line, so the shortcut stays on the walking line.
+  for (let i = 1; i < clean.length - 1; i++) {
+    const u = clean[i].clone().sub(clean[i - 1]).setY(0), v = clean[i + 1].clone().sub(clean[i]).setY(0);
+    if (u.lengthSq() > 1e-6 && v.lengthSq() > 1e-6 && u.normalize().dot(v.normalize()) < -0.9) { clean.splice(i, 1); i = Math.max(0, i - 2); }
+  }
+  // Stops stand 0.6 to 1.1 m off the walking line: join it on a slant instead of a short side step and a sharp turn
+  if (clean.length > 2 && clean[1].distanceTo(clean[0]) < 1.5) clean.splice(1, 1);
+  if (clean.length > 2 && clean[clean.length - 2].distanceTo(clean[clean.length - 1]) < 1.5) clean.splice(clean.length - 2, 1);
   if (clean.length === 2) {
     // Two points: bend gently through a midpoint so the move reads as a walk, not a slide
     const [a, b] = clean;
@@ -49,6 +58,55 @@ function route(from, to) {
     clean.splice(1, 0, mid);
   }
   return clean;
+}
+
+/* ---------- Path curve: clamped cubic B-spline (C2, so heading and turn rate never snap) ---------- */
+function bspline(pts, rMax) {
+  const ctl = [pts[0], pts[0], pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], p = pts[i], b = pts[i + 1];
+    const r = Math.min(rMax, 0.5 * Math.min(a.distanceTo(p), p.distanceTo(b)));
+    ctl.push(p.clone().addScaledVector(a.clone().sub(p).normalize(), r), p, p.clone().addScaledVector(b.clone().sub(p).normalize(), r));
+  }
+  const last = pts[pts.length - 1];
+  ctl.push(last, last, last);
+  const path = new THREE.CurvePath();
+  const mix = (...wp) => { const v = new THREE.Vector3(); for (let k = 0; k < wp.length; k += 2) v.addScaledVector(wp[k], wp[k + 1]); return v; };
+  for (let i = 0; i + 3 < ctl.length; i++) {
+    const [p0, p1, p2, p3] = ctl.slice(i, i + 4);
+    const b0 = mix(p0, 1 / 6, p1, 4 / 6, p2, 1 / 6), b3 = mix(p1, 1 / 6, p2, 4 / 6, p3, 1 / 6);
+    if (b0.distanceTo(b3) < 1e-5) continue; // the tripled ends give zero-length pieces
+    path.add(new THREE.CubicBezierCurve3(b0, mix(p1, 2 / 3, p2, 1 / 3), mix(p1, 1 / 3, p2, 2 / 3), b3));
+  }
+  return path;
+}
+// True when the original route is itself on blocked ground next to this point (tour routes may cross spots the
+// walk map blocks, so only reject what the smoothing made worse).
+function nearRouteBlocked(pts, x, z) {
+  let bd = Infinity, bx = x, bz = z;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
+    const t = l2 > 1e-9 ? THREE.MathUtils.clamp(((x - a.x) * dx + (z - a.z) * dz) / l2, 0, 1) : 0;
+    const px = a.x + dx * t, pz = a.z + dz * t, d = Math.hypot(px - x, pz - z);
+    if (d < bd) { bd = d; bx = px; bz = pz; }
+  }
+  return !free(bx, bz);
+}
+function smoothCurve(pts, ground) {
+  for (let r = 2; r > 0.1; r /= 2) {
+    const c = bspline(pts, r), len = c.getLength();
+    if (!(len > 1e-4)) break;
+    let ok = true, y0 = floorAt(pts[0].x, pts[0].z);
+    for (let s = 0, n = Math.ceil(len / 0.1); s <= n && ok; s++) {
+      const q = c.getPointAt(s / n);
+      if (!free(q.x, q.z) && !nearRouteBlocked(pts, q.x, q.z)) ok = false;
+      const y = floorAt(q.x, q.z);
+      if (ground && y0 != null && y != null && Math.abs(y - y0) > 0.3) ok = false; // never step off a stair
+      y0 = y;
+    }
+    if (ok) return c;
+  }
+  return new THREE.CatmullRomCurve3(pts, false, 'centripetal');
 }
 
 /* ---------- The tour graph ---------- */
@@ -122,7 +180,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       if (isCalm()) { blink(() => { pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); }).then(resolve); return; }
       // Already (almost) there: only turn the head. A zero-length curve makes getPointAt divide by zero.
       const pts = pos.distanceTo(toPos) < 0.05 ? null : (path || route(pos, toPos));
-      const curve = pts && pts.length >= 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal') : null;
+      const curve = pts && pts.length >= 2 ? smoothCurve(pts, ground) : null;
       const len = curve ? curve.getLength() : 0;
       if (curve && !(len > 1e-4)) {
         pos.copy(toPos); yaw = a.yaw; pitch = a.pitch; tween?.resolve?.(); tween = null; apply(); resolve(); return;
@@ -204,11 +262,17 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     let p = tw.fromPitch + (tw.toPitch - tw.fromPitch) * e;
     if (tw.len > 3) {
       // Long moves face the way they travel, then settle on the stop's view
-      tw.curve.getTangentAt(Math.min(1, e + 0.04), tmpT);
+      // Face a point 1.5 m ahead: it averages the heading over each bend instead of tracking every turn
+      tw.curve.getPointAt(Math.min(1, e + 1.5 / tw.len), tmpT).sub(outPos);
+      if (tmpT.x * tmpT.x + tmpT.z * tmpT.z < 0.01) tw.curve.getTangentAt(e, tmpT);
       const ty = Math.atan2(-tmpT.x, -tmpT.z);
       const a = smooth(0, 0.35, e), b = smooth(0.55, 1, e);
-      const y1 = tw.fromYaw + wrapAngle(ty - tw.fromYaw) * a;
-      y = y1 + wrapAngle(tw.toYaw - y1) * b;
+      // Keep each turn continuous with last frame's: a plain wrap flips to the other way round at 180 degrees
+      const keep = (d, prev) => (prev == null ? d : d + 2 * Math.PI * Math.round((prev - d) / (2 * Math.PI)));
+      const da = tw.da = keep(wrapAngle(ty - tw.fromYaw), tw.da);
+      const y1 = tw.fromYaw + da * a;
+      const db = tw.db = keep(wrapAngle(tw.toYaw - y1), tw.db);
+      y = y1 + db * b;
       const p1 = tw.fromPitch + (-0.04 - tw.fromPitch) * a;
       p = p1 + (tw.toPitch - p1) * b;
     }
