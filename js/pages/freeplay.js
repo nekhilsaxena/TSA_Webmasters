@@ -72,7 +72,7 @@ function hall() {
     h('div', { class: 'fp-top' },
       h('div', {},
         h('h1', { class: 'fp-title' }, 'Freeplay'),
-        h('p', { class: 'fp-sub' }, 'Questions from all 18 rooms.')),
+        h('p', { class: 'fp-sub' }, 'Questions from every exhibit, the Lab included.')),
       h('dl', { class: 'fp-stats' },
         stat('Practice XP today', `${P.practiceToday().used} of ${P.PRACTICE_CAP}`), stat('Mastery', pctText(M.average(M.ROOMS))))),
     h('div', { class: 'fp-cabs' }, cabinets),
