@@ -10,7 +10,7 @@
     "options": [
       "Only the animal's face, like an expert would",
       "Whatever pattern best splits the examples, even the background",
-      "The words written in each photo's file name",
+      "The words written in each photo's file name, since those name the animal",
       "Nothing. It guesses at random"
     ],
     "answer": 1

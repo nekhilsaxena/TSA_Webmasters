@@ -7,9 +7,9 @@
     "q": "A video app has never asked what you like. How does it guess what to show you next?",
     "options": [
       "It reads your mind through the camera",
-      "It finds people who rated videos like you did, and shows what they liked",
+      "It finds people who rated things like you did and shows what they liked",
       "It shows the same videos to everyone",
-      "A person at the company picks for you"
+      "A person at the company watches what you click and picks videos for you"
     ],
     "answer": 1
   },

@@ -6,10 +6,10 @@
   "predict": {
     "q": "ChatGPT's terms let a 15-year-old use it. What else do they require?",
     "options": [
-      "Nothing else",
+      "Nothing else, because the age is the only rule",
       "Permission from a parent or legal guardian",
-      "A school email address",
-      "A paid plan"
+      "A school email address that a teacher has approved",
+      "A paid plan, since free accounts are for adults"
     ],
     "answer": 1
   },
@@ -70,9 +70,9 @@
     "q": "A friend says AI tools never learn from what you type into them. Based on the gallery, what's true?",
     "options": [
       "Your friend is right: none of them keep your chats",
-      "Several tools can train on personal accounts' chats by default unless you turn a setting off",
+      "Some tools train on personal chats by default unless you opt out",
       "Only paid plans ever train on chats",
-      "Only tools made for schools train on chats"
+      "Only tools made for schools train on chats, and only with a teacher's okay"
     ],
     "answer": 1,
     "why": "ChatGPT, Grammarly and GitHub Copilot, for example, have training settings that are on by default for personal accounts. Find the setting and switch it off, or use a temporary chat. Khan Academy says student content isn't used to train its models."

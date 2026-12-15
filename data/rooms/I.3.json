@@ -9,9 +9,9 @@
     "q": "An artificial neuron gets three yes-or-no clues about an animal. What does it do with them?",
     "options": [
       "Looks the animal up in a picture library",
-      "Multiplies each clue by a weight, adds them up, and checks if the total is big enough",
-      "Sends the clues to a person who decides",
-      "Says yes whenever all three clues are there"
+      "Weighs each clue, adds them, and checks if the sum is big enough",
+      "Sends the clues to a person who decides, then copies their answer",
+      "Says yes whenever all three clues are there, and no otherwise"
     ],
     "answer": 1
   },
@@ -96,7 +96,7 @@
   "check": {
     "q": "During training, a neuron keeps calling dogs \"cat.\" What does training change to fix it?",
     "options": [
-      "The photos of the dogs",
+      "The photos of the dogs it saw",
       "The weights and the bias",
       "The word \"Cat\" on the label",
       "The number of animals in the world"

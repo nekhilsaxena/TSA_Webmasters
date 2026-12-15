@@ -87,10 +87,10 @@
   "check": {
     "q": "You need the date of this year's science fair. What's the best tool?",
     "options": [
-      "A chatbot",
+      "A chatbot, since it has read lots of school websites",
       "The school website or your teacher",
-      "An AI image generator",
-      "Your best guess"
+      "An AI image generator that reads posters",
+      "Your best guess from last year's date"
     ],
     "answer": 1,
     "why": "Your school sets the date. A chatbot might give one from another school or another year."

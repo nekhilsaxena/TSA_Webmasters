@@ -6,10 +6,10 @@
   "predict": {
     "q": "You show a model 20 pictures of your thumbs up and 20 of thumbs down. How long will training take on a school laptop?",
     "options": [
-      "Hours. Training always needs a supercomputer",
-      "Under a second, because it reuses a model that already learned to see",
+      "Hours. Training a model always needs a supercomputer or a big server",
+      "Under a second, since it reuses a model that already learned to see",
       "It can't learn from only 40 pictures",
-      "Exactly as long as it took you to take the pictures"
+      "Exactly as long as it took you to take all forty pictures"
     ],
     "answer": 1
   },

@@ -6,7 +6,7 @@
   "predict": {
     "q": "In a study, high school students practiced math with a chatbot that gave answers freely. How did they do on a test without it?",
     "options": [
-      "Much better than everyone else",
+      "Much better than everyone else, since they saw more answers",
       "Worse than students who practiced without AI",
       "Exactly the same as everyone else",
       "They didn't need to take the test"
@@ -132,7 +132,7 @@
   "check": {
     "q": "Which request turns a chatbot into a tutor instead of an answer key?",
     "options": [
-      "\"What's the answer to number 4?\"",
+      "\"Explain number 4 fully and then just give me the final answer.\"",
       "\"Give me a hint for the first step, and don't solve it for me.\"",
       "\"Do all ten problems.\"",
       "\"Write the answers so my teacher can't tell.\""
