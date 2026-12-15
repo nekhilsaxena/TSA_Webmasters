@@ -1,17 +1,19 @@
-// Learn step: one idea three ways (Read, Watch, Comic) as an accessible tablist over an ivory marble leaf.
+// Learn step: one idea four ways (Read, Watch, Comic, Ask) as an accessible tablist over an ivory marble leaf.
 // renderLesson(el, lesson, { wing, calm }) builds it into el and returns { select, pause, destroy }.
 // Each tab renders the first time it opens.
 // Opening a tab dispatches `glassbox:learn` { room, format }. The last-used tab is remembered.
 import { h } from '../shell.js';
-import { renderArticle } from './article.js?v=20261201-2'; // ?v= matches LEARN_V in panel.js
-import { renderVideo } from './video.js?v=20261201-2';
-import { renderComic } from './comic.js?v=20261201-2';
+import { renderArticle } from './article.js?v=20261215-1'; // ?v= matches LEARN_V in panel.js
+import { renderVideo } from './video.js?v=20261215-1';
+import { renderComic } from './comic.js?v=20261215-1';
+import { renderDocent } from './docent.js?v=20261215-1';
 
 const TAB_KEY = 'glassbox.learnTab';
 
 const ICONS = {
   read: '<svg viewBox="0 0 24 24"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/></svg>',
   watch: '<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" class="lx-fill"/></svg>',
+  ask: '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H10l-4 4v-4H4z"/><path d="M10.5 8.5a1.6 1.6 0 1 1 2.2 1.5c-.5.2-.7.6-.7 1.1" /><circle cx="12" cy="12.9" r=".5" class="lx-fill"/></svg>',
   comic: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg>',
 };
 
@@ -19,11 +21,12 @@ const FORMATS = [
   { id: 'read', label: 'Read', key: 'article', meta: (x) => (x.minutes ? `${x.minutes} min` : ''), render: renderArticle },
   { id: 'watch', label: 'Watch', key: 'video', meta: (x) => (x.minutes ? `${x.minutes} min` : ''), render: renderVideo },
   { id: 'comic', label: 'Comic', key: 'comic', meta: (x) => (x.panels?.length ? `${x.panels.length} panels` : ''), render: renderComic },
+  { id: 'ask', label: 'Ask', key: 'docent', meta: () => 'Tutor', render: renderDocent },
 ];
 
 function loadCSS() {
   if (document.querySelector('link[data-learn-css]')) return;
-  const href = new URL('../../css/learn.css?v=20261201-2', import.meta.url).href;
+  const href = new URL('../../css/learn.css?v=20261215-1', import.meta.url).href;
   document.head.append(h('link', { rel: 'stylesheet', href, 'data-learn-css': '' }));
 }
 

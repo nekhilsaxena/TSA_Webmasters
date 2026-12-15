@@ -336,5 +336,103 @@
       "url": "https://jalammar.github.io/illustrated-gpt2/",
       "year": 2019
     }
-  ]
+  ],
+  "docent": {
+    "intro": "I won't tell you how a chatbot writes. You'll figure it out. Ready?",
+    "steps": [
+      {
+        "ask": "When a chatbot answers you, does it know its whole reply before the first word appears?",
+        "hint": "Watch a reply appear on screen. Does it show up all at once, or a piece at a time?",
+        "replies": [
+          {
+            "text": "Yes, it plans the full answer and then types it out",
+            "say": "If it planned it all first, why would it ever change direction halfway through a sentence? Look again."
+          },
+          {
+            "text": "No, it picks one small piece at a time",
+            "ok": true,
+            "say": "Right. Each piece is called a token. So how does it choose which token comes next?"
+          },
+          {
+            "text": "It copies a matching answer from a website",
+            "say": "Then you'd get the same answer every time you asked. Do you?"
+          }
+        ]
+      },
+      {
+        "ask": "After \"The museum was quiet until the\", which word should come next: alarm, doors or pancake?",
+        "hint": "Which of those words have you seen after a sentence like that before?",
+        "replies": [
+          {
+            "text": "Alarm, because it's the most likely",
+            "ok": true,
+            "say": "Good. The model scores every token and turns the scores into chances. Does the most likely word always win?"
+          },
+          {
+            "text": "Pancake, because chatbots are random",
+            "say": "Random, but not evenly random. Would a model trained on real writing give pancake the same chance as alarm?"
+          },
+          {
+            "text": "It looks the sentence up in a database",
+            "say": "There's no list of every sentence ever. It has to judge what fits. How might it judge?"
+          }
+        ]
+      },
+      {
+        "ask": "If the top word always won, every reply to the same question would be identical. What setting stops that?",
+        "hint": "It's the knob you turned in the exhibit.",
+        "replies": [
+          {
+            "text": "Temperature",
+            "ok": true,
+            "say": "Yes. Low temperature sticks to the top pick. High temperature gives unlikely words a chance."
+          },
+          {
+            "text": "The internet speed",
+            "say": "Speed changes how fast it arrives, not which word gets picked. Think about the exhibit's slider."
+          },
+          {
+            "text": "The length of the prompt",
+            "say": "A longer prompt changes the chances, but something else decides how adventurous each pick is."
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Now explain it to a friend in one or two sentences: how does a chatbot write a reply?",
+      "ideas": [
+        {
+          "any": [
+            "token",
+            "word",
+            "piece"
+          ],
+          "nudge": "What does it pick, each time it adds to the reply?"
+        },
+        {
+          "any": [
+            "likely",
+            "chance",
+            "probab",
+            "score",
+            "predict"
+          ],
+          "nudge": "How does it decide between possible next words?"
+        },
+        {
+          "any": [
+            "time",
+            "repeat",
+            "again",
+            "after",
+            "next",
+            "each"
+          ],
+          "nudge": "Does it do this once, or over and over?"
+        }
+      ],
+      "good": "That's it, and it's in your words, not mine."
+    },
+    "prompt": "I'm learning how chatbots generate text. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

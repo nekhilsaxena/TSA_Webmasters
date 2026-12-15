@@ -322,3 +322,25 @@
 
 /* ---------- The Learn step's own intro inside the panel ---------- */
 .gbp-learn .gbp-prompt { margin-top: var(--s-2); }
+
+/* ---------- Ask: the docent, a scripted Socratic tutor (js/learn/docent.js) ---------- */
+.lx-dc { display: grid; gap: var(--s-4); }
+.lx-dc__note { font-size: var(--t-sm); font-style: italic; color: var(--ink-soft); padding-left: var(--s-3); border-left: 2px solid var(--gold); }
+.lx-dc__log { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; max-height: 24rem; overflow-y: auto; }
+.lx-dc__row { display: flex; }
+.lx-dc__row p { max-width: 88%; margin: 0; }
+.lx-dc__row--you { justify-content: flex-end; }
+.lx-dc__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.lx-dc__chip {
+  padding: var(--s-2) var(--s-3); min-height: 2.75rem; text-align: left;
+  font: inherit; font-family: var(--font-sign); font-size: var(--t-sm); line-height: 1.4;
+  color: var(--ink); background: rgba(255, 255, 255, 0.55); border: 1px solid var(--wing); border-radius: 14px; cursor: pointer;
+}
+.lx-dc__chip:hover { background: var(--marble); box-shadow: inset 0 0 0 1px var(--wing); }
+.lx-dc__chip--quiet { border-style: dashed; border-color: var(--rule-strong); color: var(--ink-soft); }
+.lx-dc__form { display: grid; gap: var(--s-2); justify-items: start; }
+.lx-dc__input { width: 100%; font: inherit; font-size: var(--t-sm); padding: var(--s-2) var(--s-3); color: var(--ink); background: rgba(255, 255, 255, 0.7); border: 1px solid var(--rule-strong); border-radius: 3px; }
+.lx-dc__done { display: grid; gap: var(--s-3); }
+.lx-dc__card { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-4); background: rgba(255, 255, 255, 0.5); border: 1px solid var(--gold); border-radius: 3px; }
+.lx-dc__card-head { font-family: var(--font-carve); font-weight: 700; }
+.lx-dc__prompt { font-family: var(--font-sign); font-size: var(--t-sm); line-height: 1.5; padding: var(--s-3); background: var(--marble); border-left: 3px solid var(--wing); }
