@@ -126,7 +126,8 @@ function nextQuestion() {
   if (g.mode === 'review') { const q = M.reviewQueue(3); return generate(q[Math.floor(Math.random() * q.length)]); }
   if (bank.length && Math.random() < 0.2) {
     const b = bank[Math.floor(Math.random() * bank.length)];
-    const order = b.options.map((_, i) => i).sort(() => Math.random() - 0.5);
+    const order = b.options.map((_, i) => i);
+    for (let j = order.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [order[j], order[k]] = [order[k], order[j]]; }
     return { ...b, options: order.map((i) => b.options[i]), answer: order.indexOf(b.answer), why: b.why || `The answer: ${b.options[b.answer]}.` };
   }
   return generate(M.ROOMS[Math.floor(Math.random() * M.ROOMS.length)]);

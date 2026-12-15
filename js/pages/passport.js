@@ -2,6 +2,7 @@
 import { h, getJSON, toast, observeReveals, exhibits } from '../shell.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
+import { progressBoard } from './progress-board.js';
 
 const main = document.getElementById('main');
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -33,6 +34,7 @@ function render() {
   const keep = document.activeElement?.id;
   main.replaceChildren(
     h('section', { class: 'wrap pp-top' }, intro(), rankPanel()),
+    progressBoard(museum),
     h('section', { class: 'wrap pp-section', 'aria-labelledby': 'pp-tickets' },
       h('h2', { class: 'subhead', id: 'pp-tickets' }, 'Your tickets'),
       h('div', { class: 'pp-tickets' }, museum.wings.map(ticket))),

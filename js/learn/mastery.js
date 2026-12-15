@@ -11,7 +11,7 @@ const GAPS = [3, 6, 12, 24, 48]; // answers until a room in each box is due agai
 const ALPHA = 0.3;               // weight of the newest answer in the running average
 
 // A fresh record: no answers yet, no rooms, no XP.
-const empty = () => ({ n: 0, rooms: {}, xp: 0, best: 0, daily: {} });
+const empty = () => ({ n: 0, rooms: {}, xp: 0, best: 0, daily: {}, days: {} });
 let memory = null;
 
 // Read the record, or use the memory copy when storage is blocked.
@@ -41,6 +41,10 @@ export function record(roomId, correct) {
   r.due = s.n + GAPS[r.box];
   r.at = Date.now();
   s.rooms[roomId] = r;
+  // One [right, seen] pair per local day, for the progress chart.
+  const day = new Date().toLocaleDateString('en-CA');
+  const d = (s.days ||= {})[day] || [0, 0];
+  s.days[day] = [d[0] + (correct ? 1 : 0), d[1] + 1];
   save(s);
   return r.score;
 }
@@ -88,6 +92,8 @@ export function setBest(streak) {
   if (streak > (s.best || 0)) { s.best = streak; save(s); return true; }
   return false;
 }
+/** { 'YYYY-MM-DD': [right, seen] } for every day with an answer. */
+export const days = () => load().days || {};
 export const daily = (date) => load().daily?.[date] ?? null;
 export function setDaily(date, score) {
   const s = load();
