@@ -246,3 +246,16 @@
 .desk-signoff__line { border-bottom: 1px solid var(--ink); }
 .desk-record { border-top: 3px double var(--gold-ink); }
 .desk-record dt { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; }
+
+/* Why it's built this way */
+.desk-map td:last-child { white-space: normal; }
+.desk-cites { display: grid; gap: var(--s-2); padding: 0; list-style: none; font-size: var(--t-sm); color: var(--ink-soft); max-width: var(--measure); }
+.desk-cites li { padding-left: 2em; text-indent: -2em; overflow-wrap: anywhere; }
+
+/* Work log */
+.desk-log { display: grid; gap: var(--s-4); padding: 0; margin-top: var(--s-4); list-style: none; }
+.desk-log__day { padding: var(--s-4) var(--s-5); background: var(--paper-lift); border-radius: var(--r-paper); box-shadow: var(--shadow-plinth); }
+.desk-log__date { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); font-family: var(--font-sign); font-weight: 700; }
+.desk-log__count { font-weight: 500; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.desk-log__work { margin-top: var(--s-2); padding-left: 1.2em; display: grid; gap: var(--s-1); font-size: var(--t-sm); }
+.desk-log__more summary { margin-top: var(--s-2); font-family: var(--font-sign); font-size: var(--t-sm); color: var(--gold-ink); cursor: pointer; }

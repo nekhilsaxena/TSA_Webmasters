@@ -124,3 +124,23 @@ function ref(s, alsoIn, context) {
 }
 
 const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/* ---------- Work log: one entry per working day, from data/worklog.json ---------- */
+const longDate = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+const SHOWN = 5; // tasks listed per day before the rest fold away
+
+getJSON('data/worklog.json').then((log) => {
+  const total = log.reduce((a, d) => a + d.commits, 0);
+  document.getElementById('worklog-list').replaceChildren(
+    h('p', { class: 'desk-prose' }, `${log.length} working days and ${total} saved changes, oldest first. The full history is in the project's git log.`),
+    h('ol', { class: 'desk-log', role: 'list' }, log.map((d) => h('li', { class: 'desk-log__day' },
+      h('p', { class: 'desk-log__date' }, longDate.format(new Date(`${d.date}T12:00:00`)),
+        h('span', { class: 'desk-log__count' }, `${d.commits} ${d.commits === 1 ? 'change' : 'changes'}`)),
+      h('ul', { class: 'desk-log__work' }, d.work.slice(0, SHOWN).map((w) => h('li', {}, w))),
+      d.work.length > SHOWN ? h('details', { class: 'desk-log__more' },
+        h('summary', {}, `${d.work.length - SHOWN} more`),
+        h('ul', { class: 'desk-log__work' }, d.work.slice(SHOWN).map((w) => h('li', {}, w)))) : null))));
+}).catch((err) => {
+  console.error(err);
+  document.getElementById('worklog-list').replaceChildren(h('p', { class: 'notice' }, "The work log didn't load. Reload the page to try again."));
+});
