@@ -1,7 +1,8 @@
 {
   "id": "L.1",
   "wing": 4,
-  "title": "Teach a camera",
+  "title": "Teach a camera",
+  "render": "img/rooms/L.1.webp",
   "hook": "Can you teach a computer to tell two things apart in a minute?",
   "predict": {
     "q": "You show a model 20 pictures of your thumbs up and 20 of thumbs down. How long will training take on a school laptop?",

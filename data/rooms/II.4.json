@@ -1,7 +1,8 @@
 {
   "id": "II.4",
   "wing": 2,
-  "title": "Notes to quiz",
+  "title": "Notes to quiz",
+  "render": "img/rooms/II.4.webp",
   "hook": "Can AI turn your notes into practice?",
   "predict": {
     "q": "You have a test next week. Which way of studying helps you remember more?",

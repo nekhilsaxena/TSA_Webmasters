@@ -1,7 +1,8 @@
 {
   "id": "III.5",
   "wing": 3,
-  "title": "The cost of a prompt",
+  "title": "The cost of a prompt",
+  "render": "img/rooms/III.5.webp",
   "hook": "What does one question to a chatbot cost?",
   "predict": {
     "q": "Which usually uses more energy: one chatbot text answer, or one AI-generated image?",

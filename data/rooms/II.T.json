@@ -1,7 +1,8 @@
 {
   "id": "II.T",
   "wing": 2,
-  "title": "The tool gallery",
+  "title": "The tool gallery",
+  "render": "img/rooms/II.T.webp",
   "hook": "Which AI tool fits which school job, and what does each one cost you?",
   "predict": {
     "q": "ChatGPT's terms let a 15-year-old use it. What else do they require?",

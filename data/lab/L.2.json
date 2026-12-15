@@ -1,7 +1,8 @@
 {
   "id": "L.2",
   "wing": 4,
-  "title": "Break it on purpose",
+  "title": "Break it on purpose",
+  "render": "img/rooms/L.2.webp",
   "hook": "What happens when you train a model on lopsided examples?",
   "predict": {
     "q": "Every fish you draw is on blue paper. Birds go on gold or red. Then you draw a bird on blue paper. What will the model say?",

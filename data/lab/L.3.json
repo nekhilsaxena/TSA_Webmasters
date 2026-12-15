@@ -1,7 +1,8 @@
 {
   "id": "L.3",
   "wing": 4,
-  "title": "Ghostwriter",
+  "title": "Ghostwriter",
+  "render": "img/rooms/L.3.webp",
   "hook": "Can a model learn to write like you from one paragraph?",
   "predict": {
     "q": "You train a next-word model on one short fable. What will its writing look like?",

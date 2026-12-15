@@ -363,11 +363,30 @@
   },
   {
     "date": "2026-12-15",
-    "commits": 3,
+    "commits": 22,
     "work": [
       "Fix the Vault link, show room sources, list the Tool Gallery and Lab everywhere, shuffle answers",
       "XP pays for learning: daily Freeplay cap, escape rooms gated, checked save codes",
-      "Add a My progress dashboard to the passport"
+      "Add a My progress dashboard to the passport",
+      "Visitor Desk: why it's built this way, AI4K12 map and a work log",
+      "Stop the longest option from giving answers away",
+      "Add a guided judge tour",
+      "Add Ask, an offline Socratic tutor tab, to the Learn step",
+      "Prompt Lab: show a weak and a strong prompt side by side",
+      "House rules: set the light, write the rules, cite the chat",
+      "Docent scripts for every lesson",
+      "Add a make-and-reflect capstone to each wing",
+      "CLAUDE.md: list the capstone and docent files",
+      "Daily spaced review with a due count in the header",
+      "Study earned cards as flashcards on the passport",
+      "Hall of Failures in the 3D museum, plus four 2025 cases",
+      "Grow the practice bank from 90 to 234 questions",
+      "Three-tap onboarding that plans a path",
+      "Field trips: team quest, student exhibits, readings, class report",
+      "CLAUDE.md: list the Tier 3 files",
+      "Videos: captions on by default and a path to the full transcript",
+      "Lab: give L.2 and L.3 their own videos",
+      "Works offline, installs like an app, and the 3D loads lighter"
     ]
   }
 ]

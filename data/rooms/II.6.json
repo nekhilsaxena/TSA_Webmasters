@@ -1,7 +1,8 @@
 {
   "id": "II.6",
   "wing": 2,
-  "title": "The right tool",
+  "title": "The right tool",
+  "render": "img/rooms/II.6.webp",
   "hook": "When is AI the wrong tool for the job?",
   "predict": {
     "q": "Which of these is a chatbot weakest at?",

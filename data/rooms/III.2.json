@@ -1,7 +1,8 @@
 {
   "id": "III.2",
   "wing": 3,
-  "title": "Whose data",
+  "title": "Whose data",
+  "render": "img/rooms/III.2.webp",
   "hook": "Whose work taught the model?",
   "predict": {
     "q": "A large chatbot model learns from text. Roughly how long would it take one person to read all of it?",

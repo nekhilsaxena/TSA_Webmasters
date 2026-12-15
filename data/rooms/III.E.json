@@ -2,7 +2,8 @@
   "id": "III.E",
   "wing": 3,
   "type": "escape",
-  "title": "The Hearing",
+  "title": "The Hearing",
+  "render": "img/rooms/III.E.webp",
   "hook": "An AI decision is on trial. You hold the evidence.",
   "wallText": [
     "Maria, an 8th grader, got a zero because an AI detector scored her history essay \"98% AI-written.\" She says she wrote every word. (Maria is made up. Cases like hers are real.)",

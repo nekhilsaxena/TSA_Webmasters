@@ -1,7 +1,8 @@
 {
   "id": "L.4",
   "wing": 4,
-  "title": "One neuron, learning",
+  "title": "One neuron, learning",
+  "render": "img/rooms/L.4.webp",
   "hook": "How does a model fix its own mistakes?",
   "predict": {
     "q": "A neuron draws a line to split two colors and gets some points wrong. How does it get better?",

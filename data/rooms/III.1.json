@@ -1,7 +1,8 @@
 {
   "id": "III.1",
   "wing": 3,
-  "title": "The line",
+  "title": "The line",
+  "render": "img/rooms/III.1.webp",
   "hook": "Where is the line between help and cheating?",
   "predict": {
     "q": "A website says it can tell whether an essay was written by AI. How reliable are tools like this?",

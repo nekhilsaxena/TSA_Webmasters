@@ -1,7 +1,8 @@
 {
   "id": "II.1",
   "wing": 2,
-  "title": "Prompt workshop",
+  "title": "Prompt workshop",
+  "render": "img/rooms/II.1.webp",
   "hook": "What makes a prompt good?",
   "predict": {
     "q": "Which prompt will most likely get useful study help?",

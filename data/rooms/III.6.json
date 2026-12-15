@@ -1,7 +1,8 @@
 {
   "id": "III.6",
   "wing": 3,
-  "title": "House rules",
+  "title": "House rules",
+  "render": "img/rooms/III.6.webp",
   "hook": "What rules should your class set for AI?",
   "predict": {
     "q": "What makes a class AI rule easy to follow?",
