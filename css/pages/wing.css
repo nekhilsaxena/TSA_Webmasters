@@ -256,3 +256,14 @@
 @media (max-width: 720px), (pointer: coarse) {
   .wing-hero__crumb { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--s-4); }
 }
+
+/* ---------- Wing capstone (js/pages/capstone.js) ---------- */
+.cap { display: grid; gap: var(--s-4); }
+.cap-form { display: grid; gap: var(--s-4); max-width: 46rem; }
+.cap-field { display: grid; gap: var(--s-2); }
+.cap-field label { font-family: var(--font-sign); font-weight: 600; }
+.cap-field__row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.cap-field__row > input, .cap-field__row > textarea { flex: 1 1 16rem; min-width: 0; }
+.cap-field__row > select { flex: 0 1 18rem; min-width: 0; }
+.cap-saved { max-width: 46rem; }
+.cap-saved__text { margin: var(--s-2) 0 0; padding: var(--s-3) var(--s-4); border-left: 3px solid var(--wing); font-family: var(--font-wall); line-height: 1.6; }

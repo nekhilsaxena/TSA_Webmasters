@@ -114,3 +114,10 @@
     break-inside: avoid; page-break-inside: avoid;
   }
 }
+
+/* Capstones printed under the certificate */
+.cert-caps { display: grid; gap: var(--s-3); margin-top: var(--s-6); max-width: 52rem; }
+.cert-caps__item { padding: var(--s-3) var(--s-4); border-left: 3px solid var(--wing); }
+.cert-caps__item h3 { font-family: var(--font-carve); font-size: var(--t-base); }
+.cert-caps__item p { margin-top: var(--s-2); line-height: 1.6; }
+@media print { .cert-caps { break-before: page; margin: 0; } }
