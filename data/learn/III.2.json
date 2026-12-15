@@ -269,5 +269,107 @@
       "publisher": "U.S. Copyright Office",
       "url": "https://www.copyright.gov/fair-use/"
     }
-  ]
+  ],
+  "docent": {
+    "intro": "Every chatbot learned from someone's words. Let's work out whose. Ready?",
+    "steps": [
+      {
+        "ask": "Where did a chatbot get all the words it learned from?",
+        "hint": "Before a chatbot could write, it had to read something. Who wrote that something?",
+        "replies": [
+          {
+            "text": "Its programmers typed it all in by hand",
+            "say": "Fifteen trillion tokens, typed by one team? Where else could that much text come from?"
+          },
+          {
+            "text": "It invents language from scratch on its own",
+            "say": "If it never read anything, how would it know which words go together?"
+          },
+          {
+            "text": "Text people wrote: websites, books, news and code",
+            "say": "Right. A web crawler collected most of it. Did those writers know their words would teach a model?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "Most of those writers never knew. Why are some of them upset?",
+        "hint": "If someone used your writing to build a product, what would you want first?",
+        "replies": [
+          {
+            "text": "The models refuse to use their work in answers",
+            "say": "Is the complaint about being left out, or about how their work got used? Think about permission."
+          },
+          {
+            "text": "Nobody asked them or paid them for their work",
+            "say": "Yes. Some have taken AI companies to court. What do the companies say back?",
+            "ok": true
+          },
+          {
+            "text": "Training deleted their books from the internet",
+            "say": "Their books are still online. So what did training take from them, if not the books themselves?"
+          }
+        ]
+      },
+      {
+        "ask": "AI companies say training is fair use. Why might they argue that?",
+        "hint": "Does a trained model keep copies of the books, or something else?",
+        "replies": [
+          {
+            "text": "The model learns patterns instead of storing the works",
+            "say": "That's their argument. Writers say their work built tools that now compete with them. Weigh both: who gains, and who loses?",
+            "ok": true
+          },
+          {
+            "text": "Anything posted online is free to use for any purpose",
+            "say": "Copyright law says creators control copying. Does posting something online hand over that control?"
+          },
+          {
+            "text": "Judges have already settled it in their favor",
+            "say": "A 2025 ruling split: bought books were fair use, pirated ones weren't. Have all judges agreed yet?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: whose work taught the model?",
+      "ideas": [
+        {
+          "any": [
+            "writer",
+            "author",
+            "people",
+            "artist",
+            "creator",
+            "person"
+          ],
+          "nudge": "Who wrote all that text in the first place?"
+        },
+        {
+          "any": [
+            "trillion",
+            "book",
+            "website",
+            "internet",
+            "text",
+            "data"
+          ],
+          "nudge": "What did the model read, and how much of it?"
+        },
+        {
+          "any": [
+            "ask",
+            "paid",
+            "pay",
+            "permission",
+            "court",
+            "copyright"
+          ],
+          "nudge": "What are writers and AI companies still arguing about?"
+        }
+      ],
+      "good": "Both sides, in your own words. Nicely weighed."
+    },
+    "prompt": "I'm learning whose work trains AI models and why people argue about it. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. Help me weigh both sides. At the end, ask me to explain it in my own words."
+  }
 }

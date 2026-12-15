@@ -6,7 +6,7 @@
 import { h, getJSON, isCalm, toast, exhibits } from './shell.js';
 import * as P from './progress.js';
 
-const LEARN_V = '20261201-2'; // cache key for js/learn/ (see the Learn step below)
+const LEARN_V = '20261215-1'; // cache key for js/learn/ (see the Learn step below)
 
 let panel = null;       // the panel element (one per page)
 let mode = 'overlay';

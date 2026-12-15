@@ -1,6 +1,7 @@
 // Wing page: wing intro on its color, then the wing drawn as a corridor of rooms ending at the escape room.
 import { h, getJSON, observeReveals } from '../shell.js';
 import * as P from '../progress.js';
+import { capstoneSection } from './capstone.js';
 
 const main = document.getElementById('main');
 // The wing number from ?w=. The page checks it before it draws anything.
@@ -37,7 +38,7 @@ function notFound(message) {
 }
 
 function render(museum, wing) {
-  main.replaceChildren(hero(wing), plan(museum, wing));
+  main.replaceChildren(...[hero(wing), plan(museum, wing), capstoneSection(wing)].filter(Boolean));
   observeReveals(main);
 }
 

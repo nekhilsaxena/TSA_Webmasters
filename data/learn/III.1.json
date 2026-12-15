@@ -283,5 +283,107 @@
       "url": "https://www.abc.net.au/news/2025-12-22/ai-detectors-incorrectly-brand-high-school-students-ai-cheats/106138394",
       "year": 2025
     }
-  ]
+  ],
+  "docent": {
+    "intro": "No lecture on cheating here. You'll find the line yourself. Ready?",
+    "steps": [
+      {
+        "ask": "Is using a chatbot for schoolwork cheating?",
+        "hint": "Picture two uses: a chatbot quizzing you on a chapter, and one writing your paragraph. Are those the same?",
+        "replies": [
+          {
+            "text": "Yes, any use of AI at all is cheating",
+            "say": "So a chatbot quizzing you on a chapter is cheating too? Who decides what each assignment allows?"
+          },
+          {
+            "text": "It depends on the assignment and the teacher's rule",
+            "say": "Right. Your teacher's rule sets the line. But how could you tell, on your own, whether AI did the thinking?",
+            "ok": true
+          },
+          {
+            "text": "No, it's fine as long as nobody notices",
+            "say": "If nobody notices, did you still learn what the assignment was meant to teach? What happens on the exam?"
+          }
+        ]
+      },
+      {
+        "ask": "You used a chatbot on an essay. What quick test shows whether it helped you learn or did the work?",
+        "hint": "Imagine the chatbot is closed and your teacher asks about one paragraph. What happens?",
+        "replies": [
+          {
+            "text": "Close the chatbot and try to explain every idea yourself",
+            "say": "Yes. If you can explain it all, it helped you learn. Now, what if a teacher runs your essay through an AI detector?",
+            "ok": true
+          },
+          {
+            "text": "Run it through an AI detector and check the score",
+            "say": "A detector gives a score, not proof. Does a score tell you whether you understood the ideas?"
+          },
+          {
+            "text": "Change enough of the words so it sounds like you",
+            "say": "New words, same ideas you didn't come up with. Could you defend them without the chatbot open?"
+          }
+        ]
+      },
+      {
+        "ask": "A detector flags your own essay as AI-written. What's your best protection?",
+        "hint": "What could show how your work grew from first notes to final draft?",
+        "replies": [
+          {
+            "text": "Nothing. Detectors are always right, so the flag decides it",
+            "say": "OpenAI shut its own detector down for being wrong too often. So what could you show instead?"
+          },
+          {
+            "text": "Insist you're a good student and hope they believe you",
+            "say": "Your word against a score is a tough spot. What record of your work could back you up?"
+          },
+          {
+            "text": "Drafts, notes, version history and a line on how you used AI",
+            "say": "Exactly. A record of your thinking, plus being open about AI, protects you. Weigh it: what would you lose without that record?",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: where is the line between help and cheating?",
+      "ideas": [
+        {
+          "any": [
+            "rule",
+            "teacher",
+            "allow",
+            "assignment",
+            "polic",
+            "permi"
+          ],
+          "nudge": "Who decides where the line is for each assignment?"
+        },
+        {
+          "any": [
+            "explain",
+            "understand",
+            "learn",
+            "without",
+            "yoursel",
+            "thinking"
+          ],
+          "nudge": "How could you test whether the thinking is really yours?"
+        },
+        {
+          "any": [
+            "say",
+            "tell",
+            "disclos",
+            "honest",
+            "open",
+            "admit"
+          ],
+          "nudge": "If AI is allowed, what should you let your teacher know?"
+        }
+      ],
+      "good": "That's the line, and you drew it in your own words."
+    },
+    "prompt": "I'm learning where the line is between getting help from AI and cheating. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. Use real school situations. At the end, ask me to explain it in my own words."
+  }
 }

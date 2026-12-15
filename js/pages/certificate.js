@@ -2,6 +2,7 @@
 // If the visitor hasn't finished all 18 rooms (and isn't using the Curator Key), it lists what's left.
 import { h, getJSON } from '../shell.js';
 import * as P from '../progress.js';
+import { capstoneText } from './capstone.js';
 
 const NAME_KEY = 'glassbox.name';
 const main = document.getElementById('main');
@@ -38,7 +39,7 @@ async function init() {
   const museum = await getJSON('data/museum.json');
   const left = P.ALL_ROOMS.filter((id) => !P.isDone(id));
   if (left.length && !P.isCurator()) return waiting(museum, left);
-  certificate();
+  certificate(museum);
 }
 
 /* ---------- Not finished yet ---------- */
@@ -83,7 +84,7 @@ function readName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch
 function saveName(v) { try { localStorage.setItem(NAME_KEY, v); } catch {} }
 
 // The certificate itself, with its ID in the address so a saved link prints the same page.
-function certificate() {
+function certificate(museum) {
   const s = P.state();
   const rank = P.rank();
   const id = certId(s);
@@ -137,7 +138,21 @@ function certificate() {
         h('div', { class: 'cert__foot' },
           h('div', { class: 'cert__sign' }, h('span', { class: 'cert__line' }), h('span', {}, 'The Curator, Glassbox')),
           seal,
-          h('div', { class: 'cert__sign cert__sign--id' }, h('span', { class: 'cert__id' }, id), h('span', {}, 'Certificate ID')))))));
+          h('div', { class: 'cert__sign cert__sign--id' }, h('span', { class: 'cert__id' }, id), h('span', {}, 'Certificate ID'))))),
+    capstones(museum)));
+}
+
+// The wing capstones the visitor saved, printed under the certificate.
+function capstones(museum) {
+  const done = museum.wings.map((w) => ({ w, text: capstoneText(w) })).filter((x) => x.text);
+  return h('section', { class: 'cert-caps', 'aria-labelledby': 'cert-caps-title' },
+    h('h2', { class: 'subhead', id: 'cert-caps-title' }, 'Capstone projects'),
+    done.length
+      ? done.map(({ w, text }) => h('div', { class: 'cert-caps__item', 'data-wing': w.n },
+        h('h3', {}, `Wing ${w.numeral}: ${w.capstone.title}`), h('p', {}, text)))
+      : h('p', {}, 'None saved yet. Each wing page has one at the bottom.'),
+    museum.wings.filter((w) => !capstoneText(w)).length && done.length
+      ? h('p', { class: 'small' }, 'More capstones are waiting at the bottom of each wing page.') : null);
 }
 
 const fact = (k, v) => h('div', {}, h('dt', {}, k), h('dd', {}, v));

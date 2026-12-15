@@ -45,6 +45,34 @@
         "id": "I.E",
         "title": "The Server Room",
         "hook": "Three puzzles stand between you and the first latch."
+      },
+      "capstone": {
+        "title": "Capstone: fool your own model",
+        "task": "Train the camera in the Lab, then try to fool it. Write down what you taught it, what fooled it and why you think it failed.",
+        "link": {
+          "href": "room.html?id=L.1",
+          "label": "Open L.1, Teach a camera"
+        },
+        "fields": [
+          {
+            "id": "taught",
+            "label": "What I taught it",
+            "type": "text",
+            "placeholder": "Thumbs up versus thumbs down"
+          },
+          {
+            "id": "fooled",
+            "label": "What fooled it",
+            "type": "textarea",
+            "placeholder": "A thumbs up in a dark room, a sideways thumb…"
+          },
+          {
+            "id": "why",
+            "label": "Why I think it failed",
+            "type": "textarea",
+            "placeholder": "All my examples had bright light, so…"
+          }
+        ]
       }
     },
     {
@@ -90,6 +118,35 @@
         "id": "II.E",
         "title": "The Library After Hours",
         "hook": "The reading room is locked. Study your way out."
+      },
+      "capstone": {
+        "title": "Capstone: plan your study week",
+        "task": "Plan three steps to study for a real test coming up. Give each step a light: red, yellow or green.",
+        "levels": [
+          "Red: no AI",
+          "Yellow: AI to plan or get feedback",
+          "Green: AI welcome, say how"
+        ],
+        "fields": [
+          {
+            "id": "s1",
+            "label": "Step 1",
+            "type": "step",
+            "placeholder": "Reread my notes on chapter 4"
+          },
+          {
+            "id": "s2",
+            "label": "Step 2",
+            "type": "step",
+            "placeholder": "Ask a chatbot to quiz me on my notes"
+          },
+          {
+            "id": "s3",
+            "label": "Step 3",
+            "type": "step",
+            "placeholder": "Do the practice test with the book closed"
+          }
+        ]
       }
     },
     {
@@ -135,6 +192,36 @@
         "id": "III.E",
         "title": "The Hearing",
         "hook": "An AI decision is on trial. You hold the evidence."
+      },
+      "capstone": {
+        "title": "Capstone: your class AI policy",
+        "task": "Write the AI policy you would want in one of your real classes. Name the class, and keep each part short.",
+        "fields": [
+          {
+            "id": "cls",
+            "label": "The class",
+            "type": "text",
+            "placeholder": "10th grade English"
+          },
+          {
+            "id": "green",
+            "label": "AI is welcome for",
+            "type": "textarea",
+            "placeholder": "Brainstorming and feedback on drafts, if you say how you used it"
+          },
+          {
+            "id": "red",
+            "label": "AI is off-limits for",
+            "type": "textarea",
+            "placeholder": "In-class essays and reflections"
+          },
+          {
+            "id": "share",
+            "label": "Never share",
+            "type": "text",
+            "placeholder": "Classmates' names or photos"
+          }
+        ]
       }
     }
   ],

@@ -286,5 +286,106 @@
       "url": "https://www.3blue1brown.com/lessons/mini-llm",
       "year": 2024
     }
-  ]
+  ],
+  "docent": {
+    "intro": "A model that writes like you, from one paragraph. Let's see what it really learned.",
+    "steps": [
+      {
+        "ask": "When the Ghostwriter reads your text, what does it learn?",
+        "hint": "After the word \"the\", what does it keep track of?",
+        "replies": [
+          {
+            "text": "The meaning of every word",
+            "say": "Does it have any idea what a library is? What could it get from word order alone?"
+          },
+          {
+            "text": "Grammar rules for your sentences",
+            "say": "It has no grammar rules at all. So how does its writing still look like sentences?"
+          },
+          {
+            "text": "Which word follows each word, and how often",
+            "ok": true,
+            "say": "Right. That table of counts is the whole model. So how does it write?"
+          }
+        ]
+      },
+      {
+        "ask": "It just wrote \"the\". How does it pick the next word?",
+        "hint": "Look at the table. After \"the\", which words showed up, and how often?",
+        "replies": [
+          {
+            "text": "It picks from the counts, as chances",
+            "ok": true,
+            "say": "Yes, then it does it again with the word it just picked. So why does looking back further change things?"
+          },
+          {
+            "text": "It picks any word from your text at random",
+            "say": "Then \"the\" could be followed by \"the\". Why does its writing mostly make sense?"
+          },
+          {
+            "text": "It copies your next sentence",
+            "say": "Then it would only ever repeat you. Why did it stitch pieces together in new ways?"
+          }
+        ]
+      },
+      {
+        "ask": "Looking back two words instead of one, the writing copies more of your text. Why?",
+        "hint": "In a short paragraph, how many times does each two-word pair show up?",
+        "replies": [
+          {
+            "text": "It memorized your text on purpose",
+            "say": "It has no purpose, just counts. How many choices does it have after a pair it saw once?"
+          },
+          {
+            "text": "Most pairs appear once, so there's one choice",
+            "ok": true,
+            "say": "Exactly. More text would give it choices again. Chatbots do the same next-word job with a neural network and far more text."
+          },
+          {
+            "text": "Two words are too few to write anything brand new",
+            "say": "Two words gave smoother writing, not worse. So why does it end up repeating the original?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how can a model learn to write like you from one paragraph?",
+      "ideas": [
+        {
+          "any": [
+            "count",
+            "table",
+            "tally",
+            "follow",
+            "after",
+            "pair"
+          ],
+          "nudge": "What does it keep track of while reading your text?"
+        },
+        {
+          "any": [
+            "next",
+            "pick",
+            "choose",
+            "chance",
+            "likely",
+            "probab"
+          ],
+          "nudge": "How does it decide on each word it writes?"
+        },
+        {
+          "any": [
+            "again",
+            "repeat",
+            "each",
+            "over",
+            "loop"
+          ],
+          "nudge": "Does it write the whole thing at once?"
+        }
+      ],
+      "good": "That's the whole Ghostwriter, explained by you."
+    },
+    "prompt": "I'm learning how a next-word language model works. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

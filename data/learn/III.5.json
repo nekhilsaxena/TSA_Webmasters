@@ -266,5 +266,106 @@
       "url": "https://www.iea.org/reports/energy-and-ai",
       "year": 2025
     }
-  ]
+  ],
+  "docent": {
+    "intro": "Prompts feel free. Let's find out what they really cost. Ready?",
+    "steps": [
+      {
+        "ask": "When you hit send on a prompt, where does the work actually happen?",
+        "hint": "Could your phone hold a model that does trillions of math steps per answer?",
+        "replies": [
+          {
+            "text": "Inside the chip in your own phone",
+            "say": "The model is huge. Where might machines big enough to run it live?"
+          },
+          {
+            "text": "Nowhere, it just pulls up a stored answer",
+            "say": "It writes a new answer each time. What does writing it take?"
+          },
+          {
+            "text": "In a data center full of computers",
+            "say": "Right. GPUs there run the model, and that math turns electricity into heat. What does that cost?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "Which uses more energy: one text answer or one AI-made image?",
+        "hint": "Which seems like more work to make: a few lines of words, or a whole picture?",
+        "replies": [
+          {
+            "text": "The image, by a lot",
+            "say": "Yes, over ten times a text prompt in one study. Still, one text prompt is tiny. So why care?",
+            "ok": true
+          },
+          {
+            "text": "The text, since it has more words",
+            "say": "An image has a whole picture to work out. Which sounds like more math?"
+          },
+          {
+            "text": "They use exactly the same amount",
+            "say": "Does making a picture take the same work as writing a sentence? Try the sliders again."
+          }
+        ]
+      },
+      {
+        "ask": "One text prompt uses about as much energy as a few seconds of TV. Why does it still matter?",
+        "hint": "How many prompts do people send each day?",
+        "replies": [
+          {
+            "text": "It doesn't, because prompts use no energy",
+            "say": "Every prompt runs on real machines using electricity and water. What happens when you multiply a tiny amount?"
+          },
+          {
+            "text": "Billions a day add up",
+            "say": "Exactly. Small times billions. And these numbers are estimates, since models and answers vary. Where would you draw your own line?",
+            "ok": true
+          },
+          {
+            "text": "Only images matter, text is free",
+            "say": "Text is small, not free. What if billions of small prompts land every day?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: what does one question to a chatbot cost?",
+      "ideas": [
+        {
+          "any": [
+            "energy",
+            "electric",
+            "power",
+            "watt",
+            "water"
+          ],
+          "nudge": "What does a data center use up to answer you?"
+        },
+        {
+          "any": [
+            "small",
+            "tiny",
+            "little",
+            "image",
+            "picture",
+            "second"
+          ],
+          "nudge": "How big is the cost of one text prompt, compared with an image?"
+        },
+        {
+          "any": [
+            "billion",
+            "million",
+            "add",
+            "lot",
+            "many",
+            "everyone"
+          ],
+          "nudge": "What changes when everyone sends prompts every day?"
+        }
+      ],
+      "good": "Small times billions. You've got it, in your own words."
+    },
+    "prompt": "I'm learning how much energy and water AI prompts use. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

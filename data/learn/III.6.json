@@ -263,5 +263,107 @@
       "publisher": "TeachAI",
       "url": "https://www.teachai.org/toolkit"
     }
-  ]
+  ],
+  "docent": {
+    "intro": "You get to write the rules. Let's work out what makes one good. Ready?",
+    "steps": [
+      {
+        "ask": "Your class rule says \"Use AI responsibly.\" Is that enough?",
+        "hint": "Picture eleven at night with an essay due. Would that rule tell you what to do?",
+        "replies": [
+          {
+            "text": "No, nobody knows what it means in the moment",
+            "say": "Right. Clear rules name real actions. So should every class have the same rule?",
+            "ok": true
+          },
+          {
+            "text": "Yes, everyone knows what responsible means",
+            "say": "Does everyone agree? Would two students read it the same way on a deadline?"
+          },
+          {
+            "text": "Yes, because longer rules just confuse people",
+            "say": "Short is good. But short and vague? What would a student still have to guess?"
+          }
+        ]
+      },
+      {
+        "ask": "Should a chemistry class and a creative writing class have the same AI rule?",
+        "hint": "What skill is each class trying to teach?",
+        "replies": [
+          {
+            "text": "Yes, one rule for the whole school is fairer",
+            "say": "If drafting is the skill a writing class teaches, what happens when AI drafts? Is that true in chemistry?"
+          },
+          {
+            "text": "No, each fits what that class is teaching",
+            "say": "Yes. Some schools even label each assignment with an AI level. What parts must every rule cover?",
+            "ok": true
+          },
+          {
+            "text": "No, so just ban AI everywhere to be safe",
+            "say": "Weigh it: what would a chemistry class lose if AI couldn't even check graph labels?"
+          }
+        ]
+      },
+      {
+        "ask": "A clear rule answers four questions. When AI helps and when it's off-limits are two. What are the other two?",
+        "hint": "Think about honesty after you use it, and safety before you paste something in.",
+        "replies": [
+          {
+            "text": "Which app is best and how much it costs",
+            "say": "That's shopping advice. What would a teacher need to know about your work afterward?"
+          },
+          {
+            "text": "How long to use it and what time of day",
+            "say": "Timing rarely matters. What about telling people you used it, or what you type in?"
+          },
+          {
+            "text": "How to say you used it and what never to share",
+            "say": "Exactly. A short disclosure turns a gray area into an open one, and some things never belong in a chatbot.",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: what makes a good class rule for AI?",
+      "ideas": [
+        {
+          "any": [
+            "allow",
+            "help",
+            "off-limit",
+            "ban",
+            "permi",
+            "brainstorm"
+          ],
+          "nudge": "Does your rule say when AI is allowed and when it isn't?"
+        },
+        {
+          "any": [
+            "disclos",
+            "say",
+            "tell",
+            "show",
+            "cite",
+            "honest"
+          ],
+          "nudge": "How would someone show they used AI?"
+        },
+        {
+          "any": [
+            "share",
+            "private",
+            "personal",
+            "specific",
+            "clear",
+            "paste"
+          ],
+          "nudge": "What else does a rule need, so nobody is left guessing?"
+        }
+      ],
+      "good": "Clear enough for a new student. Nice work."
+    },
+    "prompt": "I'm learning how to write clear class rules for AI. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

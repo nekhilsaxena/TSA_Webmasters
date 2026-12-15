@@ -280,5 +280,107 @@
       "url": "https://arxiv.org/abs/1704.04861",
       "year": 2017
     }
-  ]
+  ],
+  "docent": {
+    "intro": "You trained a camera in about a second. Let's figure out how that's possible.",
+    "steps": [
+      {
+        "ask": "Teaching a computer to see from scratch takes millions of photos. How did this station skip that?",
+        "hint": "Did this station start with an empty model, or one that had already learned something?",
+        "replies": [
+          {
+            "text": "It reused a model that already sees",
+            "ok": true,
+            "say": "Right. MobileNet turns any picture into numbers called features. That's transfer learning. So what's left for you to teach?"
+          },
+          {
+            "text": "The laptop is secretly a supercomputer",
+            "say": "A school laptop did it in about a second. Is that raw power, or reused work?"
+          },
+          {
+            "text": "It uploaded your photos to a big server",
+            "say": "Nothing here is uploaded. It all ran in your browser. So where did the seeing skill come from?"
+          }
+        ]
+      },
+      {
+        "ask": "You show it a new picture. How does the model pick a label?",
+        "hint": "Think about your saved examples. Which ones would look most like the new picture?",
+        "replies": [
+          {
+            "text": "It follows rules you wrote for each class",
+            "say": "You never wrote a rule. You just held the record button. What did it save?"
+          },
+          {
+            "text": "It reads the label from the picture",
+            "say": "A new picture has no label yet. What could it compare it with?"
+          },
+          {
+            "text": "The closest saved examples vote on it",
+            "ok": true,
+            "say": "Yes. That's k-nearest neighbors, and the bars are the votes. So what does it know about places you never showed it?"
+          }
+        ]
+      },
+      {
+        "ask": "Your model works in your bedroom but fails in the classroom. Why?",
+        "hint": "Besides your hand, what did every one of your examples have in common?",
+        "replies": [
+          {
+            "text": "It needs a few more presses of train",
+            "say": "Training again on the same examples teaches the same thing. What's missing from them?"
+          },
+          {
+            "text": "It learned your bedroom as much as your hand",
+            "ok": true,
+            "say": "Exactly. It only knows what you showed it. New places, light and people need new examples."
+          },
+          {
+            "text": "Models never work in a new place",
+            "say": "They can, with the right examples. What would you add?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how can you teach a computer to tell two things apart in a minute?",
+      "ideas": [
+        {
+          "any": [
+            "already",
+            "reuse",
+            "borrow",
+            "pretrain",
+            "transfer",
+            "mobilenet"
+          ],
+          "nudge": "Did you start from zero, or from a model that had already learned something?"
+        },
+        {
+          "any": [
+            "example",
+            "picture",
+            "photo",
+            "frame",
+            "show"
+          ],
+          "nudge": "What did you give it for each label?"
+        },
+        {
+          "any": [
+            "closest",
+            "nearest",
+            "neighbor",
+            "similar",
+            "compar",
+            "vote",
+            "match"
+          ],
+          "nudge": "How does it decide which label a new picture gets?"
+        }
+      ],
+      "good": "That's transfer learning, in your words."
+    },
+    "prompt": "I'm learning transfer learning and k-nearest neighbors. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

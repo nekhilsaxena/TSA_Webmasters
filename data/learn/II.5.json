@@ -144,5 +144,105 @@
     { "title": "Teaching CS50 with AI: Leveraging generative artificial intelligence in computer science education", "publisher": "Liu et al., SIGCSE", "url": "https://cs.harvard.edu/malan/publications/V1fp0567-liu.pdf", "year": 2024 },
     { "title": "CS50 Duck", "publisher": "CS50, Harvard University", "url": "https://cs50.ai/" },
     { "title": "How to create a minimal, reproducible example", "publisher": "Stack Overflow Help Center", "url": "https://stackoverflow.com/help/minimal-reproducible-example" }
-  ]
+  ],
+  "docent": {
+    "intro": "Your code crashed. I could fix it, but then you'd learn nothing. Let's talk.",
+    "steps": [
+      {
+        "ask": "AI can spot a bug in seconds. If it also writes the fix, what do you lose?",
+        "hint": "Next week, the same mistake shows up again. Who knows how to fix it?",
+        "replies": [
+          {
+            "text": "Nothing. The program runs, so the job is done",
+            "say": "It runs today. When the same bug shows up next week, will you know what to do?"
+          },
+          {
+            "text": "The lesson. The AI learns it, not me",
+            "say": "Right. Fixing bugs is how coding skill gets built. So what should you ask for instead?",
+            "ok": true
+          },
+          {
+            "text": "Only time, since I still have to paste it in",
+            "say": "Pasting is quick. What about understanding why it broke?"
+          }
+        ]
+      },
+      {
+        "ask": "Which message helps any helper, human or AI, find your bug fastest?",
+        "hint": "What would you need to know if a friend asked you for help?",
+        "replies": [
+          {
+            "text": "\"My code doesn't work, can you fix it?\"",
+            "say": "What would a helper have to go on there? What's missing?"
+          },
+          {
+            "text": "The exact error, what you expected and what you tried",
+            "say": "Yes. Paste only the lines where it breaks. Then what should you ask for: the fix, or something else?",
+            "ok": true
+          },
+          {
+            "text": "Your whole project, so they can see every single line of it",
+            "say": "Would a helper want to search hundreds of lines? Where does the bug actually show up?"
+          }
+        ]
+      },
+      {
+        "ask": "You asked for a hint, but the AI gives you a fully fixed program. What's your move?",
+        "hint": "Which choice leaves the fix for you to write?",
+        "replies": [
+          {
+            "text": "Paste it in, since you did ask for help",
+            "say": "You asked for a hint for a reason. Could you explain this bug to your teacher?"
+          },
+          {
+            "text": "Ask it to add comments so you understand what it changed",
+            "say": "Comments explain its code. Would you have written the fix yourself?"
+          },
+          {
+            "text": "Ask it to explain the bug, then write the fix yourself",
+            "say": "Exactly. If you can explain the bug in your own words, the code is yours. Test it with an empty list too.",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how do you get coding help without losing the lesson?",
+      "ideas": [
+        {
+          "any": [
+            "error",
+            "expect",
+            "tried",
+            "detail",
+            "message"
+          ],
+          "nudge": "What should you tell the AI about the bug?"
+        },
+        {
+          "any": [
+            "hint",
+            "explain",
+            "guide",
+            "not the fix",
+            "no code"
+          ],
+          "nudge": "What should you ask for instead of finished code?"
+        },
+        {
+          "any": [
+            "myself",
+            "yourself",
+            "my own",
+            "your own",
+            "write",
+            "fix it"
+          ],
+          "nudge": "Who should write the fix?"
+        }
+      ],
+      "good": "The duck would be proud. That's all you."
+    },
+    "prompt": "I'm learning how to get help debugging code without having AI write the fix for me. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

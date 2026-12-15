@@ -262,5 +262,107 @@
       "publisher": "OpenAI",
       "url": "https://openai.com/policies/terms-of-use/"
     }
-  ]
+  ],
+  "docent": {
+    "intro": "Every chat leaves something behind. Let's find out what. Ready?",
+    "steps": [
+      {
+        "ask": "When you close a chatbot tab, what happens to what you typed?",
+        "hint": "Your message had to reach the company's computers to get an answer. Does it have to leave them?",
+        "replies": [
+          {
+            "text": "It's usually saved with your account",
+            "say": "Right. That saved trail is your data shadow. What might the company do with saved chats?",
+            "ok": true
+          },
+          {
+            "text": "It disappears, like a private window",
+            "say": "Your message traveled to the company's computers. Does closing a tab on your end erase their copy?"
+          },
+          {
+            "text": "It's gone once you delete it from the sidebar",
+            "say": "Deleting it from your list is one step. Does that always erase every copy right away?"
+          }
+        ]
+      },
+      {
+        "ask": "In 2025, researchers read six big chatbot makers' privacy policies. What did all six do by default?",
+        "hint": "Companies want better models. What could they learn from millions of real chats?",
+        "replies": [
+          {
+            "text": "Delete every chat after one day",
+            "say": "Some kept chats with no end date. If they deleted them fast, what would they lose?"
+          },
+          {
+            "text": "Only share chats with your teacher",
+            "say": "Your teacher isn't part of it. Who at the company might see chats, and why?"
+          },
+          {
+            "text": "Use your chats to train models",
+            "say": "Yes. Some let you opt out, but you have to find the setting. So what's worth typing, and what isn't?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "You want help with a birthday message for a friend. What should you give the chatbot?",
+        "hint": "Would you write it on a postcard anyone could read along the way?",
+        "replies": [
+          {
+            "text": "Their full name, address and birthday",
+            "say": "Does the message need their address to sound good? And did your friend agree to share it?"
+          },
+          {
+            "text": "What your friend likes, with a first name or none",
+            "say": "Exactly. Give it what shapes the answer, and nothing more. Same help, less data.",
+            "ok": true
+          },
+          {
+            "text": "Their private messages, so it gets the tone right",
+            "say": "Those messages are your friend's, and they never agreed. What could go wrong? Could you describe the tone instead?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: what do you leave behind when you use AI?",
+      "ideas": [
+        {
+          "any": [
+            "save",
+            "stor",
+            "kept",
+            "keep",
+            "record",
+            "trail"
+          ],
+          "nudge": "What happens to your chat after you hit send?"
+        },
+        {
+          "any": [
+            "train",
+            "reuse",
+            "used",
+            "read",
+            "staff",
+            "compan"
+          ],
+          "nudge": "Once a chat is saved, who might use it, and for what?"
+        },
+        {
+          "any": [
+            "postcard",
+            "private",
+            "personal",
+            "share",
+            "careful",
+            "address"
+          ],
+          "nudge": "So what should you keep out of a chat?"
+        }
+      ],
+      "good": "That's your data shadow, explained in your own words."
+    },
+    "prompt": "I'm learning what happens to the things I type into AI. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

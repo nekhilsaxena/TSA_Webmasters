@@ -15,143 +15,246 @@
   },
   "wallText": [
     "Good AI rules are short and specific. They say <strong>when AI helps</strong>, <strong>when it's off-limits</strong>, <strong>how to say you used it</strong> and <strong>what never to share</strong>.",
+    "Many schools mark each assignment with a light: <strong>red</strong> means no AI, <strong>yellow</strong> means AI for planning or feedback while you do the work, and <strong>green</strong> means AI is welcome if you say how you used it.",
+    "When you use AI, write a short note saying what you asked and what you did yourself, and cite the chat the way you'd cite any source.",
     "Rules can differ by class. A science class and a creative writing class might need different ones.",
     "UNESCO has asked schools to check AI tools before students use them and to keep people at the center of learning."
   ],
   "widget": {
-    "type": "builder",
+    "type": "aiuse",
     "config": {
-      "task": "Write four AI rules for your class, specific enough that a new student would know what to do.",
-      "fields": [
+      "sort": {
+        "task": "Many teachers mark each assignment with a light. Sort these by the light most classes would give them.",
+        "bins": [
+          {
+            "id": "red",
+            "label": "Red: no AI"
+          },
+          {
+            "id": "yellow",
+            "label": "Yellow: AI to plan or get feedback, you do the work"
+          },
+          {
+            "id": "green",
+            "label": "Green: AI welcome, say how you used it"
+          }
+        ],
+        "cards": [
+          {
+            "id": "quiz",
+            "text": "An in-class quiz on the causes of World War I",
+            "bin": "red",
+            "why": "A quiz checks what you know right now. If AI answers, the grade says nothing about you."
+          },
+          {
+            "id": "reflect",
+            "text": "A reflection on what you learned this semester",
+            "bin": "red",
+            "why": "Only you know what you learned. A chatbot can only guess."
+          },
+          {
+            "id": "final",
+            "text": "The final draft of a persuasive essay",
+            "bin": "red",
+            "why": "The writing itself is the skill being graded, so the words have to be yours."
+          },
+          {
+            "id": "topics",
+            "text": "Brainstorming topics for a science fair project",
+            "bin": "yellow",
+            "why": "AI can widen your list of ideas, but you choose the topic and do the project."
+          },
+          {
+            "id": "feedback",
+            "text": "Getting feedback on the second draft of a history essay",
+            "bin": "yellow",
+            "why": "Feedback helps you revise. You decide what to change and you write the changes."
+          },
+          {
+            "id": "outline",
+            "text": "Planning the outline for a group presentation",
+            "bin": "yellow",
+            "why": "AI can suggest a structure. The group still researches and presents the content."
+          },
+          {
+            "id": "cards",
+            "text": "Making flashcards from your own biology notes",
+            "bin": "green",
+            "why": "This is studying, not graded work. Check the cards against your notes."
+          },
+          {
+            "id": "media",
+            "text": "A media project testing what an image generator gets wrong",
+            "bin": "green",
+            "why": "The assignment is about AI itself, so using it is the point. Say which tool you tested."
+          }
+        ]
+      },
+      "rules": {
+        "task": "Write four AI rules for your class, specific enough that a new student would know what to do.",
+        "fields": [
+          {
+            "id": "allowed",
+            "label": "AI is allowed for...",
+            "type": "textarea",
+            "placeholder": "Brainstorming ideas, explaining..."
+          },
+          {
+            "id": "notallowed",
+            "label": "AI is not allowed for...",
+            "type": "textarea",
+            "placeholder": "Tests, writing..."
+          },
+          {
+            "id": "credit",
+            "label": "When you use AI, you show it by...",
+            "type": "textarea",
+            "placeholder": "Adding a note that says..."
+          },
+          {
+            "id": "privacy",
+            "label": "Never share with AI...",
+            "type": "textarea",
+            "placeholder": "Your full name, ..."
+          }
+        ],
+        "rules": [
+          {
+            "field": "allowed",
+            "test": "includesAny",
+            "value": [
+              "brainstorm",
+              "idea",
+              "feedback",
+              "explain",
+              "explanation",
+              "practice",
+              "quiz",
+              "quizzes",
+              "study",
+              "outline",
+              "hint",
+              "review",
+              "summary",
+              "summarize"
+            ],
+            "pass": "You named real ways AI can help with learning.",
+            "hint": "Name specific uses, like brainstorming, explaining a topic or making practice quizzes."
+          },
+          {
+            "field": "allowed",
+            "test": "includesAny",
+            "value": [
+              "check",
+              "verify",
+              "double-check",
+              "fact-check",
+              "source",
+              "make sure",
+              "confirm"
+            ],
+            "pass": "You reminded everyone to check AI's work.",
+            "hint": "AI can be wrong. Add a reminder to check what it says against a trusted source."
+          },
+          {
+            "field": "notallowed",
+            "test": "includesAny",
+            "value": [
+              "test",
+              "exam",
+              "quiz",
+              "quizzes",
+              "final",
+              "essay",
+              "reflection",
+              "homework",
+              "assignment",
+              "answer",
+              "copy",
+              "write",
+              "writing"
+            ],
+            "pass": "You said when AI is off-limits.",
+            "hint": "Name times AI isn't allowed, like during tests or for writing work you turn in."
+          },
+          {
+            "field": "credit",
+            "test": "includesAny",
+            "value": [
+              "note",
+              "say",
+              "tell",
+              "cite",
+              "list",
+              "share",
+              "explain",
+              "disclose",
+              "mention",
+              "include",
+              "describe",
+              "label",
+              "credit",
+              "show"
+            ],
+            "pass": "You said how students show they used AI.",
+            "hint": "Say how to show AI use, like a note at the end that names the tool and what it did."
+          },
+          {
+            "field": "privacy",
+            "test": "includesAny",
+            "value": [
+              "name",
+              "address",
+              "password",
+              "phone",
+              "photo",
+              "picture",
+              "personal",
+              "private",
+              "location",
+              "birthday",
+              "number",
+              "face"
+            ],
+            "pass": "You protected private information.",
+            "hint": "List things never to share, like full names, addresses, passwords or photos of people."
+          }
+        ],
+        "passAt": 4,
+        "example": "Allowed: brainstorming ideas, explaining a hard topic another way and making practice quizzes, as long as you check facts against a trusted source. Not allowed: during tests, or writing any part of an essay you turn in. Show it: add a note at the end naming the tool and what you used it for. Never share: full names, addresses, passwords or photos of yourself or classmates."
+      },
+      "tools": [
         {
-          "id": "allowed",
-          "label": "AI is allowed for...",
-          "type": "textarea",
-          "placeholder": "Brainstorming ideas, explaining..."
+          "name": "ChatGPT",
+          "publisher": "OpenAI",
+          "url": "https://chatgpt.com"
         },
         {
-          "id": "notallowed",
-          "label": "AI is not allowed for...",
-          "type": "textarea",
-          "placeholder": "Tests, writing..."
+          "name": "Gemini",
+          "publisher": "Google",
+          "url": "https://gemini.google.com"
         },
         {
-          "id": "credit",
-          "label": "When you use AI, you show it by...",
-          "type": "textarea",
-          "placeholder": "Adding a note that says..."
+          "name": "Claude",
+          "publisher": "Anthropic",
+          "url": "https://claude.ai"
         },
         {
-          "id": "privacy",
-          "label": "Never share with AI...",
-          "type": "textarea",
-          "placeholder": "Your full name, ..."
+          "name": "Microsoft Copilot",
+          "publisher": "Microsoft",
+          "url": "https://copilot.microsoft.com"
+        },
+        {
+          "name": "Khanmigo",
+          "publisher": "Khan Academy",
+          "url": "https://www.khanmigo.ai"
+        },
+        {
+          "name": "Perplexity",
+          "publisher": "Perplexity AI",
+          "url": "https://www.perplexity.ai"
         }
-      ],
-      "rules": [
-        {
-          "field": "allowed",
-          "test": "includesAny",
-          "value": [
-            "brainstorm",
-            "idea",
-            "feedback",
-            "explain",
-            "explanation",
-            "practice",
-            "quiz",
-            "quizzes",
-            "study",
-            "outline",
-            "hint",
-            "review",
-            "summary",
-            "summarize"
-          ],
-          "pass": "You named real ways AI can help with learning.",
-          "hint": "Name specific uses, like brainstorming, explaining a topic or making practice quizzes."
-        },
-        {
-          "field": "allowed",
-          "test": "includesAny",
-          "value": [
-            "check",
-            "verify",
-            "double-check",
-            "fact-check",
-            "source",
-            "make sure",
-            "confirm"
-          ],
-          "pass": "You reminded everyone to check AI's work.",
-          "hint": "AI can be wrong. Add a reminder to check what it says against a trusted source."
-        },
-        {
-          "field": "notallowed",
-          "test": "includesAny",
-          "value": [
-            "test",
-            "exam",
-            "quiz",
-            "quizzes",
-            "final",
-            "essay",
-            "reflection",
-            "homework",
-            "assignment",
-            "answer",
-            "copy",
-            "write",
-            "writing"
-          ],
-          "pass": "You said when AI is off-limits.",
-          "hint": "Name times AI isn't allowed, like during tests or for writing work you turn in."
-        },
-        {
-          "field": "credit",
-          "test": "includesAny",
-          "value": [
-            "note",
-            "say",
-            "tell",
-            "cite",
-            "list",
-            "share",
-            "explain",
-            "disclose",
-            "mention",
-            "include",
-            "describe",
-            "label",
-            "credit",
-            "show"
-          ],
-          "pass": "You said how students show they used AI.",
-          "hint": "Say how to show AI use, like a note at the end that names the tool and what it did."
-        },
-        {
-          "field": "privacy",
-          "test": "includesAny",
-          "value": [
-            "name",
-            "address",
-            "password",
-            "phone",
-            "photo",
-            "picture",
-            "personal",
-            "private",
-            "location",
-            "birthday",
-            "number",
-            "face"
-          ],
-          "pass": "You protected private information.",
-          "hint": "List things never to share, like full names, addresses, passwords or photos of people."
-        }
-      ],
-      "passAt": 4,
-      "example": "Allowed: brainstorming ideas, explaining a hard topic another way and making practice quizzes, as long as you check facts against a trusted source. Not allowed: during tests, or writing any part of an essay you turn in. Show it: add a note at the end naming the tool and what you used it for. Never share: full names, addresses, passwords or photos of yourself or classmates."
+      ]
     }
   },
   "check": {
@@ -180,6 +283,30 @@
       "title": "AI Guidance for Schools Toolkit",
       "publisher": "TeachAI",
       "url": "https://www.teachai.org/toolkit"
+    },
+    {
+      "title": "Indicating Generative AI Assignment Permissions with the Traffic Light Model",
+      "publisher": "University of Wisconsin-Green Bay, Center for the Advancement of Teaching and Learning",
+      "url": "https://blog.uwgb.edu/catl/?p=6552",
+      "year": 2024
+    },
+    {
+      "title": "The AI Assessment Scale Revisited: A Framework for Educational Assessment",
+      "publisher": "Perkins, Roe and Furze, arXiv",
+      "url": "https://arxiv.org/abs/2412.09029",
+      "year": 2024
+    },
+    {
+      "title": "How do I cite generative AI in MLA style?",
+      "publisher": "MLA Style Center",
+      "url": "https://style.mla.org/citing-generative-ai/",
+      "year": 2023
+    },
+    {
+      "title": "How to cite ChatGPT",
+      "publisher": "APA Style blog",
+      "url": "https://apastyle.apa.org/blog/how-to-cite-chatgpt",
+      "year": 2023
     }
   ]
 }

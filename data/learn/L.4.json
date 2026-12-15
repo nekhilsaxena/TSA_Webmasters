@@ -274,5 +274,111 @@
       "url": "https://doi.org/10.1037/h0042519",
       "year": 1958
     }
-  ]
+  ],
+  "docent": {
+    "intro": "This neuron fixes its own mistakes. Let's figure out how.",
+    "steps": [
+      {
+        "ask": "The neuron's line splits purple from gold. What decides where that line sits?",
+        "hint": "Which numbers does the neuron multiply and add?",
+        "replies": [
+          {
+            "text": "A person drags it into place",
+            "say": "At this station, you only place the points. So who moves the line?"
+          },
+          {
+            "text": "Its two weights and its bias",
+            "ok": true,
+            "say": "Right. Change those numbers and the line moves. But how does it know it's wrong?"
+          },
+          {
+            "text": "Wherever most of the points are",
+            "say": "The line splits two colors. Which numbers could tilt it and slide it?"
+          }
+        ]
+      },
+      {
+        "ask": "How does the neuron measure how wrong it is?",
+        "hint": "Is being confident and wrong worse than being unsure?",
+        "replies": [
+          {
+            "text": "It counts the wrong points, nothing more",
+            "say": "Then sure-and-wrong would cost the same as unsure-and-wrong. Should it?"
+          },
+          {
+            "text": "It waits for you to mark its mistakes",
+            "say": "Nobody marks them. What single score could the neuron work out for itself?"
+          },
+          {
+            "text": "It works out one score, the loss",
+            "ok": true,
+            "say": "Yes. Being confident and wrong costs a lot. So how does it shrink the loss?"
+          }
+        ]
+      },
+      {
+        "ask": "You're on hilly ground in thick fog, trying to reach the lowest valley. What do you do?",
+        "hint": "You can't see far. What can you feel under your feet?",
+        "replies": [
+          {
+            "text": "Take a small step downhill, then check again",
+            "ok": true,
+            "say": "That's gradient descent. The learning rate sets the step size. Too big, and you jump right over the valley."
+          },
+          {
+            "text": "Jump to a random spot and hope",
+            "say": "You might land higher than you started. Is there a clue right under your feet?"
+          },
+          {
+            "text": "Take one giant leap in any direction",
+            "say": "What happens if your leap carries you right over the valley? Think of the loss bouncing."
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how does a model fix its own mistakes?",
+      "ideas": [
+        {
+          "any": [
+            "loss",
+            "mistake",
+            "wrong",
+            "error",
+            "measur",
+            "score"
+          ],
+          "nudge": "How does it know how wrong it is?"
+        },
+        {
+          "any": [
+            "nudge",
+            "adjust",
+            "change",
+            "step",
+            "tweak",
+            "move",
+            "shift"
+          ],
+          "nudge": "What does it do to its weights after measuring?"
+        },
+        {
+          "any": [
+            "downhill",
+            "slope",
+            "gradient",
+            "shrink",
+            "smaller",
+            "lower",
+            "reduc",
+            "again",
+            "repeat"
+          ],
+          "nudge": "Which way does it nudge them, and how many times?"
+        }
+      ],
+      "good": "That's gradient descent, in your words."
+    },
+    "prompt": "I'm learning how gradient descent trains a neuron. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

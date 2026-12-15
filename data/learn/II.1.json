@@ -151,5 +151,107 @@
     { "title": "Prompt engineering", "publisher": "OpenAI API documentation", "url": "https://platform.openai.com/docs/guides/prompt-engineering" },
     { "title": "Prompt engineering overview", "publisher": "Anthropic documentation", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" },
     { "title": "How to create effective AI prompts for your learning journey", "publisher": "Khan Academy Blog", "url": "https://blog.khanacademy.org/how-to-create-effective-ai-prompts-khanmigo-kl/" }
-  ]
+  ],
+  "docent": {
+    "intro": "I won't hand you the perfect prompt. Let's find out what makes one work.",
+    "steps": [
+      {
+        "ask": "You type \"water cycle\" into a chatbot. What does it know about you before it answers?",
+        "hint": "Did you tell it your grade, your class or why you're asking?",
+        "replies": [
+          {
+            "text": "Enough to guess my grade from my question",
+            "say": "Could two words tell it whether you're in 7th grade or college? What would it have to guess?"
+          },
+          {
+            "text": "It looks up my school records first",
+            "say": "Did you give it your name or school? Where would those records come from?"
+          },
+          {
+            "text": "Nothing, except what I just typed",
+            "say": "Right. So a short prompt gets an answer for nobody in particular. What could you add to aim it at you?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "A strong prompt answers four questions. Who are you, and what do you need. What are the other two?",
+        "hint": "Think about the extras that change the answer, and the form you want it in.",
+        "replies": [
+          {
+            "text": "Which details matter, and what shape the answer takes",
+            "say": "Yes. Shape means five steps, a table or three questions. Now, what if the answer still misses?",
+            "ok": true
+          },
+          {
+            "text": "How polite you are, and how long you've been stuck",
+            "say": "Would \"please\" change whether the answer fits your quiz? What would actually change the answer itself?"
+          },
+          {
+            "text": "Your full name, and which school you go to",
+            "say": "Would those help it explain the water cycle better? And is that something a stranger should read?"
+          }
+        ]
+      },
+      {
+        "ask": "The answer comes back too hard to follow. What's your next move?",
+        "hint": "Is your first prompt the final word, or the start of a conversation?",
+        "replies": [
+          {
+            "text": "Ask the exact same question again until it changes",
+            "say": "If you ask the same thing, what new information does it have to do better?"
+          },
+          {
+            "text": "Give up, because it can't explain this topic",
+            "say": "It explained the topic. It just aimed at the wrong reader. Who could you tell it the answer is for?"
+          },
+          {
+            "text": "Say why it missed, like \"again, for a 7th grader\"",
+            "say": "Exactly. Each follow-up adds context your first prompt left out, and the answers get closer.",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: what makes a prompt good?",
+      "ideas": [
+        {
+          "any": [
+            "context",
+            "who",
+            "grade",
+            "detail",
+            "about you",
+            "yourself"
+          ],
+          "nudge": "What does the chatbot need to know about you and your task?"
+        },
+        {
+          "any": [
+            "shape",
+            "format",
+            "list",
+            "step",
+            "form",
+            "length"
+          ],
+          "nudge": "How should the answer be laid out?"
+        },
+        {
+          "any": [
+            "follow",
+            "again",
+            "ask",
+            "fix",
+            "draft",
+            "conversation"
+          ],
+          "nudge": "What do you do if the first answer misses?"
+        }
+      ],
+      "good": "That's a prompt-writing guide in your own words."
+    },
+    "prompt": "I'm learning how to write good prompts for a chatbot. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

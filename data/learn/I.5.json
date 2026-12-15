@@ -108,5 +108,108 @@
     { "title": "What a machine learning tool that turns Obama white can (and can't) tell us about AI bias", "publisher": "The Verge", "url": "https://www.theverge.com/21298762/face-depixelizer-ai-machine-learning-tool-pulse-stylegan-obama-bias", "year": 2020 },
     { "title": "Washington state judge blocks use of AI-enhanced video as evidence in possible first-of-its-kind ruling", "publisher": "NBC News", "url": "https://www.nbcnews.com/news/us-news/washington-state-judge-blocks-use-ai-enhanced-video-evidence-rcna141932", "year": 2024 },
     { "title": "RePaint: Inpainting using Denoising Diffusion Probabilistic Models", "publisher": "Lugmayr et al., CVPR", "url": "https://arxiv.org/abs/2201.09865", "year": 2022 }
-  ]
+  ],
+  "docent": {
+    "intro": "When AI fixes a photo, where do the new pixels come from? Let's find out.",
+    "steps": [
+      {
+        "ask": "An app fills a torn corner of an old photo. Is it recovering the missing piece?",
+        "hint": "Is the missing piece still anywhere in the file?",
+        "replies": [
+          {
+            "text": "Yes, the old pixels are hidden in the file",
+            "say": "If the piece was torn away, where would a hidden copy come from?"
+          },
+          {
+            "text": "No, it paints what usually goes there",
+            "ok": true,
+            "say": "Right. That's inpainting, learned from millions of other pictures. Is every gap equally easy to guess?"
+          },
+          {
+            "text": "Yes, it zooms in until the detail shows",
+            "say": "Can zooming show detail the photo never kept? What is it working with?"
+          }
+        ]
+      },
+      {
+        "ask": "Which gap is easier to fill well: a scratch across blue sky, or a missing face?",
+        "hint": "What usually sits next to a patch of sky? How many faces could fit a gap?",
+        "replies": [
+          {
+            "text": "The face, since AI has seen lots of faces",
+            "say": "It has seen many faces. So how does it know which one belongs here?"
+          },
+          {
+            "text": "Both are the same, since it's all pixels",
+            "say": "Sky next to sky is almost always more sky. Is a face that predictable?"
+          },
+          {
+            "text": "The sky, since sky is next to sky",
+            "ok": true,
+            "say": "Yes. Many faces could fit, so the AI has to pick one. What does that make the face?"
+          }
+        ]
+      },
+      {
+        "ask": "The filled-in face looks just as sharp as the rest. Does sharp mean real?",
+        "hint": "Remember the blurry photo of Barack Obama that a tool tried to sharpen.",
+        "replies": [
+          {
+            "text": "No, a sharp guess is still a guess",
+            "ok": true,
+            "say": "Exactly. The bigger the gap, the more it invents. So people need to know which parts are guesses."
+          },
+          {
+            "text": "Yes, mistakes only show up as blur",
+            "say": "The Obama photo came out crisp, and wrong. So what does crisp really tell you?"
+          },
+          {
+            "text": "Yes, if the AI is good enough",
+            "say": "Even a great painter can't know what was in a gap. What is the AI filling it with?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: when AI fills in a missing piece, what is it doing?",
+      "ideas": [
+        {
+          "any": [
+            "guess",
+            "predict",
+            "likely",
+            "usual",
+            "invent",
+            "made",
+            "make"
+          ],
+          "nudge": "Is it finding the real piece, or something else?"
+        },
+        {
+          "any": [
+            "pattern",
+            "learn",
+            "other",
+            "million",
+            "train",
+            "seen"
+          ],
+          "nudge": "Where does it get its idea of what goes there?"
+        },
+        {
+          "any": [
+            "bigger",
+            "big",
+            "size",
+            "larger",
+            "more",
+            "face"
+          ],
+          "nudge": "Does the size of the gap change how much it makes up?"
+        }
+      ],
+      "good": "That's it. Fill in, not find, in your words."
+    },
+    "prompt": "I'm learning how AI fills in missing parts of photos. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

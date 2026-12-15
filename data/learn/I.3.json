@@ -104,5 +104,105 @@
     { "title": "The perceptron: A probabilistic model for information storage and organization in the brain", "publisher": "Frank Rosenblatt, Psychological Review", "url": "https://doi.org/10.1037/h0042519", "year": 1958 },
     { "title": "Neural networks", "publisher": "3Blue1Brown", "url": "https://www.3blue1brown.com/topics/neural-networks" },
     { "title": "Machine Learning Crash Course: Neural networks", "publisher": "Google for Developers", "url": "https://developers.google.com/machine-learning/crash-course/neural-networks" }
-  ]
+  ],
+  "docent": {
+    "intro": "One neuron, one small job. Let's work out what it is together.",
+    "steps": [
+      {
+        "ask": "A neuron gets clues about an animal: fur, whiskers, barks. Do all the clues count the same?",
+        "hint": "Does barking make an animal more or less likely to be a cat?",
+        "replies": [
+          {
+            "text": "No, it only listens to the first clue",
+            "say": "Then whiskers and barking would never matter. Why give it three clues at all?"
+          },
+          {
+            "text": "Yes, each clue adds one point",
+            "say": "Then a furry, whiskered dog that barks would score high. Should barking push toward cat?"
+          },
+          {
+            "text": "No, each clue has its own weight",
+            "ok": true,
+            "say": "Right. Positive weights push toward yes, negative toward no. Then what does it do with them?"
+          }
+        ]
+      },
+      {
+        "ask": "It multiplies each clue by its weight. What happens next?",
+        "hint": "You have several numbers. What's the simplest way to turn them into one?",
+        "replies": [
+          {
+            "text": "It adds them up, plus a bias, and checks the total",
+            "ok": true,
+            "say": "Yes. Above zero, it fires. So who picks the weights in the first place?"
+          },
+          {
+            "text": "It keeps the biggest one and drops the rest",
+            "say": "Then one strong clue would drown out all the others. Is that weighing the evidence?"
+          },
+          {
+            "text": "It asks a person which answer is right",
+            "say": "Big models have billions of neurons. Could people answer for each one?"
+          }
+        ]
+      },
+      {
+        "ask": "The neuron keeps calling dogs \"cat.\" What does training change to fix it?",
+        "hint": "Which numbers did you move with the sliders in the exhibit?",
+        "replies": [
+          {
+            "text": "The photos of the dogs it saw",
+            "say": "The dogs are what they are. What inside the neuron could change instead?"
+          },
+          {
+            "text": "The weights and the bias",
+            "ok": true,
+            "say": "That's learning. Wrong answers nudge the weights, and after many examples they hold what it learned."
+          },
+          {
+            "text": "The label, so it says dog instead",
+            "say": "Renaming the answer doesn't change how it decides. Which numbers control the decision?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: what is one artificial neuron really doing?",
+      "ideas": [
+        {
+          "any": [
+            "weigh",
+            "weight",
+            "count",
+            "matter",
+            "importan"
+          ],
+          "nudge": "Does every input count the same?"
+        },
+        {
+          "any": [
+            "add",
+            "sum",
+            "total",
+            "combin",
+            "plus"
+          ],
+          "nudge": "How does it turn many inputs into one number?"
+        },
+        {
+          "any": [
+            "fire",
+            "threshold",
+            "above",
+            "zero",
+            "yes",
+            "decid"
+          ],
+          "nudge": "What does it do once it has the total?"
+        }
+      ],
+      "good": "That's a neuron, explained by you."
+    },
+    "prompt": "I'm learning how one artificial neuron works. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

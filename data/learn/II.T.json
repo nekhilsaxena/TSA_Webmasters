@@ -143,5 +143,108 @@
     { "title": "Product Improvement and Training setting", "publisher": "Grammarly Support", "url": "https://support.grammarly.com/hc/en-us/articles/25555503115277", "year": 2026 },
     { "title": "Copilot individual plans", "publisher": "GitHub Docs", "url": "https://docs.github.com/en/copilot/concepts/billing/individual-plans", "year": 2026 },
     { "title": "Terms of Service (effective January 1, 2027)", "publisher": "Perplexity AI", "url": "https://www.perplexity.ai/hub/legal/terms-of-service", "year": 2026 }
-  ]
+  ],
+  "docent": {
+    "intro": "So many AI tools. Let's work out how to pick one without guessing.",
+    "steps": [
+      {
+        "ask": "You want recent web pages for a report you can open and check. Does any AI tool do the job?",
+        "hint": "Is a tutor, a chatbot and an answer engine built for the same job?",
+        "replies": [
+          {
+            "text": "Yes, any chatbot is good at every school job",
+            "say": "Would a hint-giving tutor find your citations? What is each tool built for?"
+          },
+          {
+            "text": "No, pick the tool built for the job you need",
+            "say": "Right. An answer engine that links sources fits this one. Once you've picked one, what else should you check?",
+            "ok": true
+          },
+          {
+            "text": "Yes, as long as it runs on the newest model",
+            "say": "Two tools on the same kind of model can act very differently. What shapes how each one helps?"
+          }
+        ]
+      },
+      {
+        "ask": "ChatGPT's terms let a 15-year-old use it. Is there anything else you need?",
+        "hint": "What do the terms say about people under 18?",
+        "replies": [
+          {
+            "text": "A school email that a teacher has approved",
+            "say": "Is that in ChatGPT's terms, or is someone else's permission named there?"
+          },
+          {
+            "text": "A paid plan, since free plans are for adults",
+            "say": "Do the terms tie age to paying? Who do they say has to agree for teens?"
+          },
+          {
+            "text": "Permission from a parent or guardian",
+            "say": "Yes. Every tool sets an age, and your class has rules too. What's the last thing on the label to check?",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "A friend says AI tools never learn from what you type. Is that true?",
+        "hint": "Look for the training setting on a personal account.",
+        "replies": [
+          {
+            "text": "Some train on personal chats unless you switch it off",
+            "say": "Right. Find the setting before your first chat, or use a temporary chat, and keep private details out.",
+            "ok": true
+          },
+          {
+            "text": "True, because none of them keep your chats",
+            "say": "Then why would ChatGPT, Grammarly and Copilot have a training setting at all?"
+          },
+          {
+            "text": "True, unless you're paying for a plan",
+            "say": "Is the setting tied to paying, or is it on by default for personal accounts?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how do you pick the right AI tool for a school job?",
+      "ideas": [
+        {
+          "any": [
+            "job",
+            "task",
+            "built",
+            "fit",
+            "purpose",
+            "design"
+          ],
+          "nudge": "What should you decide first, before you pick a tool?"
+        },
+        {
+          "any": [
+            "age",
+            "terms",
+            "rule",
+            "parent",
+            "permission",
+            "teacher",
+            "syllabus"
+          ],
+          "nudge": "What rules decide whether you can use it?"
+        },
+        {
+          "any": [
+            "train",
+            "data",
+            "setting",
+            "privacy",
+            "private",
+            "opt"
+          ],
+          "nudge": "What happens to what you type into it?"
+        }
+      ],
+      "good": "That's a label worth reading. Well put."
+    },
+    "prompt": "I'm learning how to choose an AI tool for a school task. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }

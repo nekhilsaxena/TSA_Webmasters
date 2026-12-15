@@ -113,5 +113,107 @@
     { "title": "Why language models hallucinate", "publisher": "OpenAI", "url": "https://openai.com/index/why-language-models-hallucinate/", "year": 2025 },
     { "title": "Lawyers who cited fake cases invented by ChatGPT must pay", "publisher": "The Register", "url": "https://www.theregister.com/2023/06/22/lawyers_fake_cases/", "year": 2023 },
     { "title": "Mata v. Avianca, Inc.", "publisher": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Mata_v._Avianca,_Inc." }
-  ]
+  ],
+  "docent": {
+    "intro": "Chatbots sometimes make things up. Let's work out why, one question at a time.",
+    "steps": [
+      {
+        "ask": "When a chatbot answers a history question, does it look the fact up somewhere?",
+        "hint": "Think about how a chatbot writes: one word at a time, picking what?",
+        "replies": [
+          {
+            "text": "Yes, it checks a database of facts",
+            "say": "If it checked a database, how could it ever invent a fact?"
+          },
+          {
+            "text": "Yes, it copies the answer from one website",
+            "say": "Then its made-up facts would exist on that site. Do invented cases exist anywhere to copy?"
+          },
+          {
+            "text": "No, it writes what's likely to come next",
+            "ok": true,
+            "say": "Right. Likely and true usually line up. What happens when they don't?"
+          }
+        ]
+      },
+      {
+        "ask": "When the model doesn't know an answer, what does it write?",
+        "hint": "Does the model have a built-in fact checker?",
+        "replies": [
+          {
+            "text": "Something that sounds right, just as confidently",
+            "ok": true,
+            "say": "Yes. That's a hallucination. Which kinds of details are easiest for it to invent?"
+          },
+          {
+            "text": "It says \"I don't know\" every time",
+            "say": "If it always admitted that, would those two lawyers have been fined?"
+          },
+          {
+            "text": "A warning that its answer might be wrong or made up",
+            "say": "A lawyer asked if a case was real, and it said yes. Did it warn him?"
+          }
+        ]
+      },
+      {
+        "ask": "Why are sources, like a book title and page number, the riskiest thing a chatbot gives you?",
+        "hint": "Author, title, year, page. Is that a pattern the model knows well?",
+        "replies": [
+          {
+            "text": "They're too long for the model to remember",
+            "say": "Length isn't the problem. What makes a fake title look exactly like a real one?"
+          },
+          {
+            "text": "The pattern is easy to fill with fake details",
+            "ok": true,
+            "say": "Yes. Real and fake titles look alike. So check names, numbers, quotes and sources somewhere trusted."
+          },
+          {
+            "text": "Chatbots aren't allowed to give sources",
+            "say": "They give sources all the time. The question is whether those sources exist. How would you know?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: why do chatbots make things up?",
+      "ideas": [
+        {
+          "any": [
+            "likely",
+            "sound",
+            "predict",
+            "pattern",
+            "guess",
+            "probab"
+          ],
+          "nudge": "When it picks words, is it aiming for true, or for something else?"
+        },
+        {
+          "any": [
+            "check",
+            "fact",
+            "verif",
+            "database",
+            "look",
+            "know"
+          ],
+          "nudge": "Does it have a way to check whether something is true?"
+        },
+        {
+          "any": [
+            "confiden",
+            "sure",
+            "certain",
+            "convinc",
+            "real",
+            "same"
+          ],
+          "nudge": "How does a made-up fact sound, compared to a true one?"
+        }
+      ],
+      "good": "That's it. Now you know what to check."
+    },
+    "prompt": "I'm learning why chatbots make things up. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
 }
