@@ -20,6 +20,12 @@
   <header data-shell></header>
   <main id="main">
 
+    <!-- Shown only when printing the Resources and AI Reflection PDF -->
+    <div class="wrap desk-print-title">
+      <p class="desk-print-title__name">Glassbox: Resources and AI Reflection</p>
+      <p class="desk-prose">Permissions, our copyright checklist and how we used AI. Every source is listed on the Visitor Desk under Sources.</p>
+    </div>
+
     <section class="wrap desk-top">
       <div class="desk-top__intro">
         <h1 class="display">Visitor Desk</h1>
@@ -52,12 +58,11 @@
             </a>
           </li>
           <li>
-            <!-- Team: once docs/ai-reflection.pdf is in place, delete data-pending and the desk-pending span. -->
-            <a class="desk-form" href="docs/ai-reflection.pdf" data-pending>
+            <!-- Printed from this page: open desk.html?print=reflection and print to PDF. -->
+            <a class="desk-form" href="docs/ai-reflection.pdf" target="_blank" rel="noopener">
               <span class="desk-form__kind">PDF</span>
               <span class="desk-form__name">Resources and AI Reflection</span>
               <span class="desk-form__pages">Up to 4 pages</span>
-              <span class="desk-pending">Coming soon</span>
             </a>
           </li>
         </ul>
@@ -161,13 +166,19 @@
             <tr data-kind="tool">
               <th scope="row">Blender</th>
               <td>Making the 3D models</td>
-              <td>GNU GPL (covers the program, not our models)</td>
+              <td>GNU GPL (covers the program, not the models)</td>
               <td><a href="https://www.blender.org" target="_blank" rel="noopener">blender.org</a></td>
             </tr>
+            <tr data-kind="credit">
+              <th scope="row">3D models</th>
+              <td>Museum, rooms and objects</td>
+              <td>Original work, used with permission</td>
+              <td>Sriram Barla, a fellow TSA member</td>
+            </tr>
             <tr data-kind="ours">
-              <th scope="row">3D models and renders</th>
-              <td>Museum, rooms, objects, cards, map</td>
-              <td>Original work by the team, made in Blender</td>
+              <th scope="row">Renders, cards and map</th>
+              <td>Room images, exhibit cards, museum map</td>
+              <td>Original work, made in Blender</td>
               <td>Made by the team</td>
             </tr>
             <tr data-kind="ours">
@@ -200,22 +211,22 @@
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Fonts are licensed for this use.</p>
-                <p class="desk-check__how">All three are SIL Open Font License, from Google Fonts.</p></div>
+                <p class="desk-check__how">All six are SIL Open Font License, from Google Fonts or self-hosted.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Every fact has a source.</p>
-                <p class="desk-check__how">Each room lists its sources; all are under Sources above.</p></div>
+                <p class="desk-check__how">Each room lists its sources; all are on the Visitor Desk under Sources.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Code libraries are open source.</p>
-                <p class="desk-check__how">Three.js and supabase-js use the MIT License.</p></div>
+                <p class="desk-check__how">Three.js and supabase-js use the MIT License; TensorFlow.js and its models use Apache 2.0.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
-              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>The 3D models and renders are original.</p>
-                <p class="desk-check__how">Made by the team in Blender.</p></div>
+              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>The 3D models are credited.</p>
+                <p class="desk-check__how">Made by Sriram Barla, a fellow TSA member, and used with permission. Renders are by the team.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
@@ -237,6 +248,11 @@
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>The text was written for Glassbox.</p>
                 <p class="desk-check__how">Written by the team; AI help is recorded in the AI reflection.</p></div>
             </li>
+            <li>
+              <span class="desk-check__box" aria-hidden="true"></span>
+              <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>AI work was supervised.</p>
+                <p class="desk-check__how">Every agentic task ran under the team's watch, and the team reviewed every change.</p></div>
+            </li>
           </ul>
           <div class="desk-signoff">
             <p><span class="desk-signoff__line"></span><span>Checked by</span></p>
@@ -249,6 +265,7 @@
     <section class="wrap desk-section" id="ai" aria-labelledby="ai-h">
       <header class="desk-section__head">
         <h2 class="subhead" id="ai-h">AI reflection</h2>
+        <button class="btn btn--small desk-print" type="button" data-print="reflection">Print the reflection</button>
       </header>
       <div class="desk-section__body">
         <h3 class="desk-h3">How AI was used</h3>
@@ -256,9 +273,12 @@
         <dl class="desk-record">
           <div><dt>Code</dt><dd>Claude wrote most of the site's HTML, CSS and JavaScript.</dd></div>
           <div><dt>Rooms</dt><dd>Claude wrote the first drafts of the rooms: wall text, questions and exhibit content.</dd></div>
-          <div><dt>3D</dt><dd>Claude wrote the Blender scripts that build and light the 3D models and scenes, and the Three.js code for the walkable museum. The models and images are made in Blender.</dd></div>
+          <div><dt>3D</dt><dd>Claude wrote the Blender scripts that light and render the scenes, and the Three.js code for the walkable museum. The 3D models are by Sriram Barla.</dd></div>
           <div><dt>The team</dt><dd>Directed the work, then reviewed, tested and edited everything Claude produced before it went into the museum.</dd></div>
         </dl>
+        <h3 class="desk-h3">Agentic work, under our watch</h3>
+        <p class="desk-prose">Some of Claude's work was agentic: it carried out multi-step tasks in our codebase, such as editing files and running checks. Every one of those tasks ran under the team's strict watch. We set each task, read each change before keeping it, and tested it ourselves.</p>
+        <p class="desk-prose">We understand the code and how the codebase fits together. Any of us can explain what a file does, why it is built that way, and change it by hand.</p>
       </div>
     </section>
 

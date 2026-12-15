@@ -41,6 +41,7 @@
 .desk-h3 + * { margin-top: 0; }
 * + .desk-h3 { margin-top: var(--s-7); }
 .desk-prose { font-size: var(--t-base); line-height: var(--leading-wall); max-width: var(--measure); }
+.desk-prose + .desk-prose { margin-top: var(--s-3); }
 
 /* Required forms: two document tiles */
 .desk-forms { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }
@@ -187,14 +188,23 @@
   .desk-table th, .desk-table td { border: 0; padding: 0.1rem 0; }
 }
 
-/* Print: the checklist button prints only the checklist */
+/* The reflection PDF's title; hidden on screen */
+.desk-print-title { display: none; }
+
+/* Print: each print button prints only its part */
 @media print {
   header[data-shell], footer[data-shell], .gb-header, .gb-footer, .skip-link, .gb-toast, .desk-print, .desk-directory { display: none !important; }
   html, body { background: var(--paper-lift); }
   body { display: block; }
   .desk-section { display: block; padding-block: 0.25in; break-inside: avoid; border-top: 0; }
   .desk-section__head { position: static; margin-bottom: 0.15in; }
-  body[data-printing] main > section:not(#copyright) { display: none; }
+  body[data-printing="copyright"] main > section:not(#copyright) { display: none; }
+  /* The Resources and AI Reflection PDF: permissions, checklist and reflection */
+  body[data-printing="reflection"] main > section:not(#permissions, #copyright, #ai) { display: none; }
+  body[data-printing="reflection"] .desk-print-title { display: block; padding-top: 0.25in; }
+  .desk-print-title__name { font-family: var(--font-carve); font-size: var(--t-xl); font-weight: 600; letter-spacing: 0.04em; margin-bottom: var(--s-2); }
+  body[data-printing="reflection"] .desk-section { break-inside: auto; padding-block: 0.12in; }
+  html:has(body[data-printing="reflection"]) { font-size: 11px; }
   body[data-printing] #copyright .desk-section__note { display: none; }
   .desk-checklist { border: 1px solid var(--ink); }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
