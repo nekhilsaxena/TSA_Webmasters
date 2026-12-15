@@ -292,6 +292,8 @@ function mountShell() {
   let judging = /[?&]judge=/.test(location.search);
   try { judging ||= sessionStorage.getItem('glassbox.judge') != null || localStorage.getItem('glassbox.judge.backup') != null; } catch {}
   if (judging) import('./judge.js').catch((err) => console.error(err));
+  // Offline support (sw.js). Not on file:// pages, where service workers can't run.
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountShell);

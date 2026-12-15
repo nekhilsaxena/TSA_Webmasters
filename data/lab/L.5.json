@@ -1,7 +1,8 @@
 {
   "id": "L.5",
   "wing": 4,
-  "title": "The feed",
+  "title": "The feed",
+  "render": "img/rooms/L.5.webp",
   "hook": "How does an app figure out what you'll watch next?",
   "predict": {
     "q": "A video app has never asked what you like. How does it guess what to show you next?",

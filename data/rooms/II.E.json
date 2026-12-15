@@ -2,7 +2,8 @@
   "id": "II.E",
   "wing": 2,
   "type": "escape",
-  "title": "The Library After Hours",
+  "title": "The Library After Hours",
+  "render": "img/rooms/II.E.webp",
   "hook": "The reading room is locked. Study your way out.",
   "wallText": [
     "The doors are locked, and the night librarian bot only opens the reading room for real studiers.",

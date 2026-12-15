@@ -1,7 +1,8 @@
 {
   "id": "III.3",
   "wing": 3,
-  "title": "Data shadow",
+  "title": "Data shadow",
+  "render": "img/rooms/III.3.webp",
   "hook": "What do you leave behind when you use AI?",
   "predict": {
     "q": "What can happen to what you type into a free chatbot?",

@@ -1,7 +1,8 @@
 {
   "id": "III.4",
   "wing": 3,
-  "title": "The forgery wing",
+  "title": "The forgery wing",
+  "render": "img/rooms/III.4.webp",
   "hook": "Can you spot what's been faked?",
   "predict": {
     "q": "What's the most reliable way to tell if a viral photo is real?",

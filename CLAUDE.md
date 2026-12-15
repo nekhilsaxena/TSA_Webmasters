@@ -45,6 +45,7 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `js/pages/trip-student.js` | Student trip extras: readings, build an exhibit, class gallery (opens at the class goal) |
 | `js/museum/failures-case.js` | Hall of Failures board in the 3D Hall of Justice and its reading panel |
 | `js/learn/docent.js` | Ask tab: offline Socratic tutor from a lesson's `docent` field |
+| `sw.js`, `offline.json`, `manifest.webmanifest` | Offline support and install. After adding or removing site files, rebuild the offline list with `python tools/offline.py` |
 | `data/worklog.json` | Work log for the Visitor Desk; rebuild with `python tools/worklog.py` before submitting |
 | `data/museum.json` | Wings, room order, short titles and hooks for every room |
 | `data/rooms/<id>.json` | One room each: `I.1` to `III.6`, escapes `I.E`, `II.E`, `III.E` |

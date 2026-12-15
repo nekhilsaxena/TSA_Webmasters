@@ -1,7 +1,8 @@
 {
   "id": "II.3",
   "wing": 2,
-  "title": "Source or sorcery",
+  "title": "Source or sorcery",
+  "render": "img/rooms/II.3.webp",
   "hook": "Can you trust what an AI cites?",
   "predict": {
     "q": "In a 2023 study, researchers asked ChatGPT (GPT-3.5) for sources on many topics. How many of the sources it listed were made up?",

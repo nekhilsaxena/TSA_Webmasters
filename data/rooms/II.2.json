@@ -1,7 +1,8 @@
 {
   "id": "II.2",
   "wing": 2,
-  "title": "Tutor or answer key",
+  "title": "Tutor or answer key",
+  "render": "img/rooms/II.2.webp",
   "hook": "When does AI help you learn, and when does it learn for you?",
   "predict": {
     "q": "In a study, high school students practiced math with a chatbot that gave answers freely. How did they do on a test without it?",

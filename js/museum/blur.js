@@ -7,12 +7,20 @@
 // Motion blur: off in Calm mode, with reduced motion, and after 2s below ~40fps.
 // [perf] Low performance mode: no post chain at all (the composer is freed), 0.75x pixels (1x on small screens).
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+// [perf] The post-processing addons load only when the first post frame is wanted, so the museum's first
+// paint doesn't wait for them, and Low performance mode never downloads them. Until they arrive, frames go straight to the screen.
+let EffectComposer, RenderPass, ShaderPass, OutputPass, UnrealBloomPass, GTAOPass;
+let addons = null; // null: not asked yet; a promise while loading; true once loaded; false if they failed
+function loadAddons() {
+  addons = Promise.all([
+    import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/ShaderPass.js'), import('three/addons/postprocessing/OutputPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/GTAOPass.js'),
+  ]).then((m) => {
+    [{ EffectComposer }, { RenderPass }, { ShaderPass }, { OutputPass }, { UnrealBloomPass }, { GTAOPass }] = m;
+    addons = true;
+  }, (err) => { console.warn('Post effects off:', err); addons = false; });
+}
 import { get as getSetting } from '../settings.js';
 import { post, tier, perfMode } from './lighting.js';
 
@@ -119,6 +127,7 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
   function ensure() {
     if (composer) return true;
     if (disabled === 'post') return false;
+    if (addons !== true) { if (addons === null) loadAddons(); return false; }
     try {
       renderer.getSize(size);
       const pr = renderer.getPixelRatio();

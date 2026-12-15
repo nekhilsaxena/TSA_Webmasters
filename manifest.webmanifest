@@ -1,0 +1,16 @@
+{
+  "name": "Glassbox, a museum of how AI works",
+  "short_name": "Glassbox",
+  "description": "A walkable museum that opens the black box of AI, for high school students.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2E2018",
+  "theme_color": "#2E2018",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

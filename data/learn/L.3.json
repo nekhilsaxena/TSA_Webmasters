@@ -124,18 +124,17 @@
     ]
   },
   "video": {
-    "youtube": "LPZh9BOjkQs",
-    "title": "Large Language Models explained briefly",
-    "channel": "3Blue1Brown",
+    "youtube": "WyAtOqfCiBw",
+    "title": "A mathematical theory of communication | Computer Science | Khan Academy",
+    "channel": "Khan Academy Labs",
     "start": 0,
     "end": 0,
-    "minutes": 8,
+    "minutes": 4,
     "watchFor": [
-      "Why the same prompt can give a different answer each time",
-      "How long one person would need to read the text GPT-3 was trained on",
-      "What attention lets each word do"
+      "How the text gets more like English as the machine remembers more",
+      "Why the output looks right but still means nothing"
     ],
-    "summary": "Grant Sanderson explains that a large language model is a function that gives a probability to every possible next word, and a chatbot writes by repeatedly picking a word from those chances, so the same prompt can give different answers. The model learns by tuning hundreds of billions of numbers called parameters during pretraining on enormous amounts of text, then gets more training from people who flag unhelpful answers. Transformers read all the words at once and use attention, which lets each word's numbers change based on the words around it."
+    "summary": "This video shows how Claude Shannon made a machine write text that looks like English using Markov chains. It starts with random letters, then picks letters by how often they appear, then by which letter usually follows the one before, and each step looks more like the original. Shannon then does the same with whole words, picking each next word from the words that tend to follow it. The result has the shape of English but no meaning, because the machine only copies patterns of what follows what."
   },
   "comic": {
     "title": "Auto-reply",

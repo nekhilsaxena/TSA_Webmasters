@@ -1,7 +1,8 @@
 {
   "id": "II.5",
   "wing": 2,
-  "title": "Debug buddy",
+  "title": "Debug buddy",
+  "render": "img/rooms/II.5.webp",
   "hook": "How do you get coding help without losing the lesson?",
   "predict": {
     "q": "What helps someone, human or AI, help you fix a bug fastest?",
