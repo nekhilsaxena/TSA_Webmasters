@@ -11,6 +11,9 @@ document.querySelectorAll('[data-print]').forEach((btn) => btn.addEventListener(
   window.print();
 }));
 window.addEventListener('afterprint', () => { delete document.body.dataset.printing; });
+// desk.html?print=reflection holds the reflection print view, for making docs/ai-reflection.pdf in headless Chrome.
+const printParam = new URLSearchParams(location.search).get('print');
+if (printParam) document.body.dataset.printing = printParam;
 
 /* ---------- Sources ---------- */
 loadSources().catch((err) => {
