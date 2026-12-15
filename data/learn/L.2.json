@@ -110,17 +110,18 @@
     ]
   },
   "video": {
-    "youtube": "x2mRoFNm22g",
-    "title": "AI: Training Data & Bias",
-    "channel": "CodeAI",
+    "youtube": "UG_X_7g63rY",
+    "title": "How I'm fighting bias in algorithms | Joy Buolamwini",
+    "channel": "TED",
     "start": 0,
     "end": 0,
-    "minutes": 3,
+    "minutes": 9,
     "watchFor": [
-      "The two questions to ask about any set of training data",
-      "How a gap in the data turns into a biased prediction"
+      "Why the face software could not see Joy until she wore a white mask",
+      "How a training set that leaves people out spreads the same bias to other places",
+      "What a full-spectrum training set means"
     ],
-    "summary": "This short video from Code.org explains that a machine learning model learns only from its training data, so the data shapes every prediction it makes. Better data makes a better model. It asks two questions about any training set: is there enough of it, and does it represent all the situations and people the model will meet? Data that leaves people or cases out can lead to biased decisions."
+    "summary": "MIT researcher Joy Buolamwini describes how face detection software failed to find her face until she put on a white mask, because the faces it learned from did not include enough people with darker skin. She saw the same failure in another country, because developers reuse the same code and training sets, so one gap in the data spreads widely. She calls this the coded gaze and argues for training sets that cover the full range of people, testing systems for bias, and asking who builds the code and why."
   },
   "comic": {
     "title": "The puppy on the couch",
