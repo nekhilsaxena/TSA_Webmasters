@@ -5,9 +5,9 @@
 // Escape rooms run their puzzles and the three-digit lock as steps instead.
 import { h, getJSON, isCalm, toast, exhibits, roomPath } from './shell.js';
 import * as P from './progress.js';
-import { unfold, fold, sheen, turnPage, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
+import { unfold, fold, sheen, turnPage, settleIn, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
 
-const LEARN_V = '20261215-2'; // cache key for js/learn/ (see the Learn step below)
+const LEARN_V = '20261216-1'; // cache key for js/learn/ (see the Learn step below)
 
 let panel = null;       // the panel element (one per page)
 let mode = 'overlay';
@@ -182,13 +182,14 @@ function renderLocked(room, wing) {
 
 /* ---------- Room flow ---------- */
 
-/** The Lab upstairs and the Undercroft below behave like wings 4 and 5, with stations and no escape room. */
+/** The Lab upstairs behaves like a fourth wing with stations and no escape room; the Workshop beside it is a fifth, the Undercroft below a sixth. */
 function wingFor(museum, n) {
-  if (n === 4 && museum.lab) return { n: 4, numeral: museum.lab.numeral || 'IV', name: museum.lab.name, rooms: museum.lab.stations, lab: true, ticket: 'Lab ticket' };
-  if (n === 5 && museum.undercroft) return { n: 5, numeral: museum.undercroft.numeral || 'V', name: museum.undercroft.name, rooms: museum.undercroft.stations, lab: true, ticket: 'Undercroft ticket' };
+  if (n === 4 && museum.lab) return { n: 4, numeral: museum.lab.numeral || 'IV', name: museum.lab.name, rooms: museum.lab.stations, lab: true };
+  if (n === 5 && museum.workshop) return { ...museum.workshop, upper: true }; // named like the Lab: no escape room or latch
+  if (n === 6 && museum.undercroft) return { n: 6, numeral: museum.undercroft.numeral || 'VI', name: museum.undercroft.name, rooms: museum.undercroft.stations, lab: true, ticket: 'Undercroft ticket' };
   return museum.wings.find((w) => w.n === n) || museum.wings[0];
 }
-const wingLabel = (wing) => (wing.lab ? wing.name : `Wing ${wing.numeral}: ${wing.name}`);
+const wingLabel = (wing) => (wing.lab || wing.upper ? wing.name : `Wing ${wing.numeral}: ${wing.name}`);
 
 function render(museum, room, lesson) {
   const wing = wingFor(museum, room.wing);
@@ -251,6 +252,8 @@ function stepper(steps) {
     s.el.hidden = i !== 0;
     return s.el;
   }));
+  // The first step's pieces are set down one after another as the vitrine opens (motion.js skips it in calm)
+  settleIn([...steps[0].el.children], mode === 'overlay' ? 380 : 120);
 
   const api = {
     done(step) { // a step index, or the step object itself (indices shift when Learn is present)
@@ -608,7 +611,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
 
   const done = P.punches(wing.n).length;
   const latch = P.latches().includes(wing.n);
-  const ticketName = wing.ticket || `Wing ${wing.numeral} ticket`;
+  const ticketName = wing.ticket || (wing.lab ? 'Lab ticket' : wing.upper ? 'Workshop ticket' : `Wing ${wing.numeral} ticket`);
   const ticket = h('div', { class: 'gbp-ticket', 'aria-label': ticketName },
     h('p', { class: 'gbp-ticket__head' }, ticketName),
     h('p', { class: 'gbp-ticket__count' }, `${done} of ${wing.rooms.length} ${wing.lab ? 'stations' : 'rooms'}`),
@@ -618,7 +621,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
       'data-new': r.id === room.id && !isCalm() ? true : false,
       title: `${r.id} ${r.title}`,
     }, r.id.split('.')[1]))),
-    h('p', { class: 'gbp-ticket__latch', 'data-open': latch }, latch ? 'Latch open' : 'Latch shut'));
+    wing.upper ? null : h('p', { class: 'gbp-ticket__latch', 'data-open': latch }, latch ? 'Latch open' : 'Latch shut'));
 
   const nextBtn = h('button', { class: 'gbp-btn gbp-btn--wing gbp-btn--big', type: 'button', onclick: () => goNext(next?.id) },
     next ? `Next exhibit: ${next.title}` : 'Back to the hall');

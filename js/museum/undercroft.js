@@ -1,13 +1,13 @@
 // V The Undercroft: a door in the rotunda drum, twenty worn steps down a passage cut through rock, then a dig
 // 5 m below ground. Strata walls, timber shoring, iron lanterns, a marble walk between excavated earth, and four
-// stations on iron-and-topaz pedestals (exhibits.js places them at SLOTS[5]). Built in wing 5's frame (layout.js).
+// stations on iron-and-turquoise pedestals (exhibits.js places them at SLOTS[6]). Built in wing 6's frame (layout.js).
 import * as THREE from 'three';
 import { FONT, mat } from './scene.js';
 import { HALL, FLOOR } from './layout.js';
 import { pools } from './halls.js';
 import { PI, noop, tex, rng, once, goldFill, MAT, bx, pl, batch, panel, giltFrame } from './craft.js';
 
-const U = HALL[5], S = U.stair, F = FLOOR[5];
+const U = HALL[6], S = U.stair, F = FLOOR[6];
 const RUN = (S.z0 - S.z1) / S.steps, RISE = U.rise / S.steps;
 const CEIL = { z: 0.4, y: 3.75, z1: S.z1, y1: F + 3.0 };               // the passage roof slopes with the stair
 const roofY = (z) => CEIL.y + ((z - CEIL.z) / (CEIL.z1 - CEIL.z)) * (CEIL.y1 - CEIL.y);
@@ -100,7 +100,7 @@ export function undercroft(hall, secret, museum) {
   B.flush(hall, { pick: [strataM(), roofM()] });
 
   /* ----- The dig: its own group, so it hides where it can't be seen (decor.js) ----- */
-  const dig = new THREE.Group(); dig.userData.deepHall = 5; hall.add(dig);
+  const dig = new THREE.Group(); dig.userData.deepHall = 6; hall.add(dig);
   const top = F + U.wallH, zc = (U.z0 + U.z1) / 2, len = U.z0 - U.z1;
   for (const s of [-1, 1]) {
     B.add(bx(0.3, U.wallH + 0.2, len, 1.8), strataM(), s * (U.hw + 0.15), F + U.wallH / 2, zc);
@@ -122,7 +122,7 @@ export function undercroft(hall, secret, museum) {
     B.add(bx(0.06, 0.06, len - 0.4), MAT.bronze(), s * 1.27, F + 0.03, zc);
     for (let z = U.z0 - 1.5; z > U.z1 + 0.5; z -= 1.5) B.add(bx(w, 0.008, 0.008), MAT.plaster(), s * (1.3 + w / 2), F + 0.07, z);
   }
-  for (const s of [-1, 1]) B.add(pl(0.07, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(5)), s * 0.5, F + 0.004, zc); // two topaz lines down the marble walk
+  for (const s of [-1, 1]) B.add(pl(0.07, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(6)), s * 0.5, F + 0.004, zc); // two turquoise lines down the marble walk
   for (const s of [-1, 1]) for (const z of [-14.2, -19.8, -25.4]) lantern(B, s * U.hw, F + 2.6, z, s);
 
   // The title on the far wall
@@ -130,7 +130,7 @@ export function undercroft(hall, secret, museum) {
   const sign = panel(4.2, 1.15, carved([[title, 92, 110], ['For expert geologists', 44, 196]], 1024, 280), 'uTitle');
   sign.position.set(0, F + 2.9, U.z1 + 0.01); dig.add(sign);
   giltFrame(B, 4.2, 1.15, 0, F + 2.9, U.z1 + 0.005, null, 0.08);
-  pools(dig, 5);
+  pools(dig, 6);
   B.flush(dig, { pick: [strataM()] });
   sign.raycast = noop;
   return hall;

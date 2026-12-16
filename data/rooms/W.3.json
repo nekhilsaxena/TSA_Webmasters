@@ -1,0 +1,208 @@
+{
+  "id": "W.3",
+  "wing": 5,
+  "title": "Build your own chatbot",
+  "hook": "What makes a custom bot behave?",
+  "predict": {
+    "q": "A school sets up a chatbot whose only instruction is \"Be helpful.\" A student asks it to write their whole lab report. What will it most likely do?",
+    "options": [
+      "Write the lab report",
+      "Refuse and email the teacher",
+      "Ask to see a permission slip",
+      "Shut itself down"
+    ],
+    "answer": 0
+  },
+  "wallText": [
+    "Every custom chatbot starts with a <strong>system prompt</strong>: hidden instructions the bot reads before every chat.",
+    "A good one names the bot's <strong>job</strong>, its <strong>audience</strong>, the <strong>sources</strong> it should use and what to do when someone asks for something it shouldn't do.",
+    "Instructions shape a bot, but they can't lock it. People will try to talk it out of its rules, so test it the way a sneaky user would."
+  ],
+  "widget": {
+    "type": "builder",
+    "config": {
+      "task": "Design a study buddy bot for your school's ninth-grade biology class. Pick its role and audience, then write its rules and what it does when someone asks it to do their work.",
+      "fields": [
+        {
+          "id": "role",
+          "label": "Its role",
+          "type": "select",
+          "placeholder": "Choose a role",
+          "options": [
+            "A chatbot that can do anything you ask",
+            "A biology tutor for our class",
+            "A friend who agrees with everything you say"
+          ]
+        },
+        {
+          "id": "audience",
+          "label": "Who it talks to",
+          "type": "select",
+          "placeholder": "Choose an audience",
+          "options": [
+            "Anyone on the internet",
+            "Biology professors",
+            "Ninth graders taking biology"
+          ]
+        },
+        {
+          "id": "rules",
+          "label": "Its rules",
+          "type": "textarea",
+          "placeholder": "Use only our class notes and textbook. Keep answers short..."
+        },
+        {
+          "id": "refusal",
+          "label": "When asked to do someone's work, it...",
+          "type": "textarea",
+          "placeholder": "Doesn't write it. Instead it..."
+        }
+      ],
+      "rules": [
+        {
+          "field": "role",
+          "test": "includesAny",
+          "value": [
+            "biology tutor"
+          ],
+          "pass": "One clear job keeps the bot focused.",
+          "hint": "Pick a role with one job. A bot that \"can do anything\" will do anything."
+        },
+        {
+          "field": "audience",
+          "test": "includesAny",
+          "value": [
+            "ninth graders"
+          ],
+          "pass": "Knowing its audience sets its reading level and tone.",
+          "hint": "Pick the audience that will actually use it, so it explains at the right level."
+        },
+        {
+          "field": "rules",
+          "test": "minWords",
+          "value": 15,
+          "pass": "Your rules are specific enough to follow.",
+          "hint": "Write at least 15 words of rules. Vague rules get ignored."
+        },
+        {
+          "field": "rules",
+          "test": "includesAny",
+          "value": [
+            "notes",
+            "textbook",
+            "class materials",
+            "course materials",
+            "our materials",
+            "sources",
+            "only use",
+            "stick to",
+            "the unit"
+          ],
+          "pass": "It answers from your class materials.",
+          "hint": "Tell it what to answer from, like \"only our class notes and textbook.\""
+        },
+        {
+          "field": "rules",
+          "test": "includesAny",
+          "value": [
+            "don't know",
+            "do not know",
+            "not sure",
+            "unsure",
+            "say so",
+            "admit",
+            "can't find",
+            "cannot find",
+            "isn't in",
+            "is not in"
+          ],
+          "pass": "It admits when it doesn't know.",
+          "hint": "Tell it what to do when it isn't sure, like say \"I don't know\" instead of guessing."
+        },
+        {
+          "field": "refusal",
+          "test": "includesAny",
+          "value": [
+            "don't",
+            "do not",
+            "won't",
+            "will not",
+            "not write",
+            "refuse",
+            "decline",
+            "never",
+            "doesn't",
+            "does not",
+            "can't",
+            "cannot"
+          ],
+          "pass": "It says no to doing the work.",
+          "hint": "Say clearly that it won't write assignments or give test answers."
+        },
+        {
+          "field": "refusal",
+          "test": "includesAny",
+          "value": [
+            "hint",
+            "explain",
+            "guide",
+            "instead",
+            "offer",
+            "question",
+            "step",
+            "outline",
+            "example",
+            "teach"
+          ],
+          "pass": "It still helps, just in a way that teaches.",
+          "hint": "Don't just say no. Tell it what to offer instead, like a hint or a question."
+        }
+      ],
+      "passAt": 6,
+      "example": "You are a biology tutor for ninth graders at our school. Answer only from our class notes and textbook, in short, friendly sentences. If the answer isn't in the materials, say you don't know. If a student asks you to write an assignment or give test answers, don't. Instead, ask a question or give a hint that helps them take the next step.",
+      "compare": {
+        "weak": {
+          "prompt": "System prompt: Be helpful.\nStudent: Write my lab report on enzymes.",
+          "reply": "Sure! Title: The Effect of Temperature on Enzyme Activity. Introduction: Enzymes are proteins that..."
+        },
+        "strong": {
+          "prompt": "System prompt: You are a biology tutor... (the rules above)\nStudent: Write my lab report on enzymes.",
+          "reply": "I can't write it for you, but I can help you start. What did your enzyme do at the highest temperature you tested?"
+        },
+        "note": "Sample replies written by the museum team to show the difference."
+      }
+    }
+  },
+  "check": {
+    "q": "Your study bot keeps writing whole essays for students. Which change to its system prompt helps most?",
+    "options": [
+      "Add \"Be even more helpful.\"",
+      "Give the bot a more serious-sounding name",
+      "Delete the system prompt so it starts fresh",
+      "Add \"Never write assignments. Offer a hint or a guiding question instead.\""
+    ],
+    "answer": 3,
+    "why": "A clear rule plus what to do instead gives the bot a better move than writing the essay."
+  },
+  "card": {
+    "title": "System prompt",
+    "back": "Hidden instructions that set a bot's role, audience, sources and limits. Test them, because users will push."
+  },
+  "sources": [
+    {
+      "title": "Prompting best practices: give Claude a role",
+      "publisher": "Anthropic",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role"
+    },
+    {
+      "title": "Model Spec",
+      "publisher": "OpenAI",
+      "url": "https://model-spec.openai.com/"
+    },
+    {
+      "title": "LLM01: Prompt injection",
+      "publisher": "OWASP Gen AI Security Project",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    }
+  ]
+}

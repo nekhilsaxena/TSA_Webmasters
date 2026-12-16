@@ -56,12 +56,12 @@ function render() {
 
 // Who you are: rooms finished, latches open, and whether the Curator Key is on.
 function intro() {
-  const done = P.ALL_ROOMS.filter(P.isDone).length;
+  const done = P.ALL_ROOMS.filter(P.isDone).length, built = P.punches(5).length;
   return h('div', { class: 'pp-intro' },
     h('h1', { class: 'headline' }, 'Your passport'),
-    h('p', { class: 'lede' }, done === 0
+    h('p', { class: 'lede' }, done + built === 0
       ? 'No rooms finished yet.'
-      : `${done} of 18 rooms finished and ${P.latches().length} of 3 latches open.`),
+      : `${done} of 18 rooms finished${built ? `, ${built} of 6 in the Workshop,` : ''} and ${P.latches().length} of 3 latches open.`),
     P.isCurator() ? h('p', { class: 'notice notice--lamp pp-curator' }, 'Curator Key is on. ', h('a', { href: 'passport.html?key=off' }, 'Turn it off')) : null);
 }
 
@@ -99,13 +99,14 @@ function ticket(wing) {
 
 /* ---------- Cards ---------- */
 
-// One row per wing, with the Tool Gallery in its wing, then a row for the Lab.
+// One row per wing, with the Tool Gallery in its wing, then rows for the Lab and the Workshop.
 function cardRows() {
   const all = exhibits(museum);
   return [
     ...museum.wings.map((w) => ({ n: w.n, label: `Wing ${w.numeral}`, items: all.filter((r) => r.wing === w.n) })),
     ...(museum.lab ? [{ n: 4, label: museum.lab.name, items: all.filter((r) => r.wing === 4) }] : []),
-    ...(museum.undercroft ? [{ n: 5, label: museum.undercroft.name, items: all.filter((r) => r.wing === 5) }] : []),
+    ...(museum.workshop ? [{ n: 5, label: museum.workshop.name, items: all.filter((r) => r.wing === 5) }] : []),
+    ...(museum.undercroft ? [{ n: 6, label: museum.undercroft.name, items: all.filter((r) => r.wing === 6) }] : []),
   ];
 }
 
@@ -128,7 +129,7 @@ function card(r) {
     h('div', { class: 'gcard__inner' },
       h('div', { class: 'gcard__face gcard__face--back', 'aria-hidden': 'true' }),
       h('div', { class: 'gcard__face gcard__face--front' },
-        h('div', { class: 'gcard__art', 'data-wing': r.wing, 'aria-hidden': 'true' },
+        h('div', { class: 'gcard__art', 'data-wing': r.wing, 'aria-hidden': 'true' }, // Lab cards are wing 4, Workshop 5, Undercroft 6
           h('span', { class: 'gcard__glyph' }, r.id)),
         h('p', { class: 'gcard__title pp-card__title' }, title))));
 }

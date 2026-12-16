@@ -92,13 +92,13 @@ function buildRotunda(scene, museum) {
     c.fillStyle = '#2A1B12'; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(201,162,58,0.7)'; c.lineWidth = 4; c.strokeRect(26, 26, w - 52, h - 52);
     c.fillStyle = goldFill(c, 50, 110); c.font = `800 56px ${FONT}`; c.fillText('Galleries', 80, 110);
-    const rows = [[1, 'Left', WINGS[1].title], [2, 'Ahead', WINGS[2].title], [3, 'Right', WINGS[3].title], [4, 'Up the stair behind you', WINGS[4].title], [5, 'Down the stair below this sign', museum?.undercroft?.name || WINGS[5].title]];
+    const rows = [[1, 'Left', WINGS[1].title], [2, 'Ahead', WINGS[2].title], [3, 'Right', WINGS[3].title], [4, 'Up the stair behind you', WINGS[4].title], [5, 'Upstairs, through the Lab', WINGS[5].title], [6, 'Down the stair below this sign', museum?.undercroft?.name || WINGS[6].title]];
     rows.forEach(([n, where, title], i) => {
-      const y = 180 + i * 78;
-      c.fillStyle = JEWEL[n]; c.fillRect(80, y - 46, 70, 64);
-      c.fillStyle = '#F3D98B'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(NUMERAL[n], 115, y - 2); c.textAlign = 'left';
+      const y = 172 + i * 63;
+      c.fillStyle = JEWEL[n]; c.fillRect(80, y - 44, 70, 56);
+      c.fillStyle = '#F3D98B'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(NUMERAL[n], 115, y - 4); c.textAlign = 'left';
       c.fillStyle = '#F1E3BE'; c.font = `700 40px ${FONT}`; c.fillText(title, 180, y - 4);
-      c.fillStyle = 'rgba(234,219,184,0.7)'; c.font = `500 28px ${FONT}`; c.fillText(where, 180, y + 30);
+      c.fillStyle = 'rgba(234,219,184,0.7)'; c.font = `500 26px ${FONT}`; c.fillText(where, 180, y + 24);
     });
   }, { text: true });
   // The directory hangs over the Undercroft door, clear of its arch
@@ -120,6 +120,20 @@ function buildRotunda(scene, museum) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 3.0), mat('niche', { map: niche, transparent: true, roughness: 0.9 }));
     m.position.set(Math.sin(th) * (R - 0.05), 2.9, Math.cos(th) * (R - 0.05)); m.rotation.y = th + PI; m.raycast = noop; g.add(m);
     urn(B, Math.sin(th) * (R - 0.75), Math.cos(th) * (R - 0.75));
+  }
+  // [auditorium] A marquee over the south-east niche: click it to go to the Auditorium (auditorium.html)
+  const marquee = tex(1024, 400, (c, w, h) => {
+    c.fillStyle = '#2A1B12'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(201,162,58,0.7)'; c.lineWidth = 4; c.strokeRect(22, 22, w - 44, h - 44);
+    c.fillStyle = '#F3D98B'; for (let x = 52; x < w - 40; x += 46) for (const y of [44, h - 44]) { c.beginPath(); c.arc(x, y, 8, 0, PI * 2); c.fill(); }
+    c.textAlign = 'center'; c.fillStyle = goldFill(c, 110, 230); c.font = `900 120px ${FONT}`; c.fillText('Auditorium', w / 2, 225);
+    c.fillStyle = '#EADBB8'; c.font = `500 44px ${FONT}`; c.fillText('Now showing: the Expedition', w / 2, 310);
+  }, { text: true });
+  {
+    const th = PI * 0.25, m = panel(2.6, 1.02, marquee, 'marquee');
+    m.position.set(Math.sin(th) * (R - 0.3), 5.1, Math.cos(th) * (R - 0.3)); m.rotation.y = th + PI; g.add(m);
+    giltFrame(B, 2.6, 1.02, 0, 5.1, 0, frame(Math.sin(th) * (R - 0.32), Math.cos(th) * (R - 0.32), th + PI), 0.08);
+    m.userData.action = { type: 'secret', tip: { chip: '', cls: 'box', title: 'The Auditorium', note: 'A guided film' }, click: () => { location.href = 'auditorium.html'; } };
   }
 
   // Colonnade: sixteen fluted columns with gaps on the four axes, under an inscribed entablature
@@ -291,15 +305,17 @@ export function announceBuilt(g) { for (const fn of builtFns) fn(g); }
    stair hall. The Undercroft's dig is underground: it shows only from the rotunda and from inside it, and
    from inside it no hall can be seen. Their vestibules, the stair hall, the Undercroft stair and the rotunda
    always stay, so nothing visible pops. */
-const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set() };
-const HIDE = { 1: [2, 4, 5], 3: [2, 4, 5], 2: [1, 3, 5], 4: [1, 3, 5], 5: [1, 2, 3, 4] };
+const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set() };
+// The Workshop (5) opens only off the Lab, so it shows from the stair hall and Lab and hides everywhere else
+const HIDE = { lobby: [5], 1: [2, 4, 5, 6], 3: [2, 4, 5, 6], 2: [1, 3, 5, 6], 4: [1, 3, 6], 5: [1, 2, 3, 6], 6: [1, 2, 3, 4, 5] };
 // [perf] Low performance mode draws only the area you stand in: every other hall interior hides
 // (the rotunda, the vestibules and the stair hall stay, so the way back is always there).
-const PERF_HIDE = { lobby: [1, 2, 3, 4, 5], 1: [2, 3, 4, 5], 2: [1, 3, 4, 5], 3: [1, 2, 4, 5], 4: [1, 2, 3, 5], 5: [1, 2, 3, 4] };
+const PERF_HIDE = { lobby: [1, 2, 3, 4, 5, 6], 1: [2, 3, 4, 5, 6], 2: [1, 3, 4, 5, 6], 3: [1, 2, 4, 5, 6], 4: [1, 2, 3, 5, 6], 5: [1, 2, 3, 4, 6], 6: [1, 2, 3, 4, 5] };
+const NEAR = { 4: [5], 5: [4] };   // areas that see into each other's exhibits (through the Workshop arch)
 let zoneNow = 'lobby', exhibitParts = null, exhibitList = null;
 function hallVisibility() {
   const hide = (perf ? PERF_HIDE : HIDE)[zoneNow] || [];
-  for (const n of [1, 2, 3, 4, 5]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
+  for (const n of [1, 2, 3, 4, 5, 6]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
 }
 function collectDeep(root) {
   root.traverse((o) => { if (o.userData.deepHall) deep[o.userData.deepHall].add(o); });
@@ -311,7 +327,7 @@ export function showZone(exhibits, zone) {
   exhibitParts ??= new Set(exhibits.flatMap((e) => e.meshes || [e.root]));
   exhibitList = exhibits;
   for (const e of exhibits) {
-    const on = perf ? zone === e.wing : zone == null || zone === 'lobby' || zone === e.wing; // [perf] only this area's exhibits
+    const on = perf ? zone === e.wing : (zone == null || zone === 'lobby' ? e.wing !== 5 : zone === e.wing || !!NEAR[zone]?.includes(e.wing)); // [perf] only this area's exhibits
     for (const m of e.meshes || [e.root]) m.visible = on;
   }
   zoneNow = zone ?? 'lobby';
@@ -339,7 +355,8 @@ function startWing() {
   const p = new URLSearchParams(location.search), v = p.get('open') || p.get('view') || '';
   const w = /^wing-(\d)$/.exec(v); if (w) return Number(w[1]);
   if (/^(L\.|lab|stairs)/i.test(v)) return 4;
-  if (/^(U\.|undercroft|descent)/i.test(v)) return 5;
+  if (/^(W\.|workshop|wing-5)/i.test(v)) return 5;
+  if (/^(U\.|undercroft|descent)/i.test(v)) return 6;
   const r = /^(I{1,3})\./.exec(v); if (r) return r[1].length;
   return 2;
 }
@@ -352,12 +369,12 @@ export function buildDecor(scene, museum, halls) {
   collectDeep(scene);                                   // hall floors from scene.js
   buildHallNow = (n) => {
     const g = buildHall(n, museum, halls, { secret });
-    if (n < 4) { g.userData.deepHall = n; deep[n].add(g); } else collectDeep(g);   // the stair hall stays; the Lab room can hide
+    if (n !== 4) { g.userData.deepHall = n; deep[n].add(g); } else collectDeep(g);   // the stair hall stays; the Lab room can hide
     hallVisibility();
     for (const fn of builtFns) fn(g);
   };
   const first = startWing();
-  pending = [1, 2, 3, 4, 5].filter((n) => n !== first);
+  pending = [1, 2, 3, 4, 5, 6].filter((n) => n !== first);
   buildHallNow(first);
   const next = () => { if (!pending.length) return; ensureHall(pending[0]); idle(next); };
   requestAnimationFrame(() => idle(next));              // after first paint

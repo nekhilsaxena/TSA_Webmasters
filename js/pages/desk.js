@@ -27,13 +27,15 @@ const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim
 // Every exhibit's sources in wing order, each one under the first room that cites it.
 async function loadSources() {
   const museum = await getJSON('data/museum.json');
-  // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II), the Lab stations upstairs and the Undercroft below.
+  // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II), the Lab stations and Workshop rooms upstairs, and the Undercroft below.
   const tool = museum.toolGallery;
   const floor = (f, n, where) => (f ? { n, numeral: f.numeral, name: f.name, rooms: f.stations, lab: true, where } : null);
-  const lab = floor(museum.lab, 4, 'upstairs'), under = floor(museum.undercroft, 5, 'below');
+  const lab = floor(museum.lab, 4, 'upstairs'), under = floor(museum.undercroft, 6, 'below');
   const groups = [
     ...museum.wings.map((w) => ({ ...w, list: [...w.rooms, ...(tool && tool.wing === w.n ? [tool] : []), w.escape] })),
-    ...[lab, under].filter(Boolean).map((f) => ({ ...f, list: f.rooms })),
+    ...(lab ? [{ ...lab, list: lab.rooms }] : []),
+    ...(museum.workshop ? [{ ...museum.workshop, lab: true, where: 'upstairs', list: museum.workshop.rooms }] : []),
+    ...(under ? [{ ...under, list: under.rooms }] : []),
   ];
   const rooms = groups.flatMap((w) => w.list.map((r) => ({ ...r, wing: w })));
   const pathFor = roomPath;

@@ -18,6 +18,7 @@ import { firstView } from './models/glb.js';
 import { buildStatues } from './statues.js';
 import { get as getSetting } from '../settings.js'; // [perf]
 import { play, EASE } from '../motion.js';
+import { startIntro, introSeen } from './flyover.js'; // [intro] the cinematic first landing
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -293,6 +294,7 @@ async function boot() {
   let lastZone = 'lobby';
   let zoneSeen = null, wasMoving = false; // [walk]
   let mapTick = 0;
+  let intro = null; // [intro] the title card's drone flight and captions (js/museum/flyover.js)
   let held = true; // no frames before the first view's models are in: the first frame compiles every shader, blocking their loading for seconds
   renderer.setAnimationLoop((now) => {
     if (document.hidden || held) return; // [perf] nothing at all while the tab is hidden
@@ -302,7 +304,9 @@ async function boot() {
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
     const calm = isCalm();
-    nav.update(now);
+    const flying = intro?.update(dt) === true; // [intro] the drone has the camera; nav holds still until it lands
+    if (!flying) nav.update(now);
+    const eye = flying ? camera.position : nav.pos;
     // [perf] A room panel covers the view and the camera has settled: keep showing the last frame
     const still = cameraStill();
     if (perf && openId && still && !needFrame) return;
@@ -331,13 +335,13 @@ async function boot() {
     animateExhibits(exhibits, t, dt, calm || perf); // [perf] no idle turntables in low performance mode
     box.update(dt, calm);
     if (++mapTick % 3 === 0) {
-      const z = zoneAt(nav.pos.x, nav.pos.z); // [walk] allocation-free zone check
+      const z = zoneAt(eye.x, eye.z); // [walk] allocation-free zone check
       // [walk] change zone only once two checks in a row agree, so a doorway never flickers between areas
       if (z && z !== lastZone && z === zoneSeen) { lastZone = z; hud.setZone(z); showZone(exhibits, z); } // draw only what this area can see
       zoneSeen = z;
       hud.setYou(nav.pos.x, nav.pos.z, nav.yaw);
     }
-    lighting.update(dt, nav.pos); // [lighting]
+    lighting.update(dt, eye); // [lighting]
     blur.render(); // [nav] sharp when still, motion blur while gliding
     if (window.__museum) window.__museum.frames++; // [perf] frames actually drawn, for measuring
   });
@@ -370,7 +374,14 @@ async function boot() {
   document.documentElement.dataset.museum = 'ready';
   useHDRI(renderer, scene); // the photographed rotunda light, after the first view (js/museum/env.js)
 
+  let started = false;
   const begin = () => {
+    if (started) return;
+    started = true;
+    // [intro] Stop the drone where it is and take the walk from there, so the glide in starts without a jump
+    const pose = intro?.end();
+    intro = null;
+    if (pose) nav.set(pose);
     // The title card draws back like a curtain from the right while its words lift away, as the camera walks in
     card.style.pointerEvents = 'none';
     play(card.firstElementChild, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-1.5rem)', opacity: 0 }], { duration: 520, easing: EASE.in, fill: 'forwards' });
@@ -394,6 +405,13 @@ async function boot() {
     enterBtn.disabled = false;
     enterBtn.focus({ preventScroll: true });
     enterBtn.addEventListener('click', begin, { once: true });
+    // [intro] First visit (or ?intro): the drone flight and captions behind the card. Judge tours and the glide debug skip it.
+    let judge = false;
+    try { judge = sessionStorage.getItem('glassbox.judge') != null; } catch {}
+    const replay = params.has('intro');
+    if (museum.intro?.length && (replay || !introSeen()) && !judge && !params.has('judge') && !params.has('glide')) {
+      intro = startIntro({ card, camera, canvas, captions: museum.intro, perf, start: (Number(params.get('intro')) || 1) - 1, onEnter: begin });
+    }
   }
 }
 

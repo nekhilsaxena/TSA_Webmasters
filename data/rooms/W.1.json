@@ -1,0 +1,124 @@
+{
+  "id": "W.1",
+  "wing": 5,
+  "title": "Prompt like a pro",
+  "hook": "How do you ask AI for exactly what you need?",
+  "predict": {
+    "q": "You type \"help me study\" into a chatbot. What will you most likely get?",
+    "options": [
+      "General study tips that might not fit your test at all",
+      "A plan made for your exact test, class and schedule",
+      "A refusal, because the request is too short",
+      "A long list of questions about you before any help"
+    ],
+    "answer": 0
+  },
+  "wallText": [
+    "A chatbot only knows what you type. A vague prompt gets a vague, middle-of-the-road answer.",
+    "Strong prompts name the <strong>task</strong>, give <strong>context</strong>, set a <strong>format</strong> and add <strong>limits</strong>. A role or an example helps even more.",
+    "Treat the first reply as a draft. Tell it what's off and ask again."
+  ],
+  "widget": {
+    "type": "builder",
+    "config": {
+      "task": "Your chemistry test is next Friday and you have 30 minutes a night. Write a prompt that gets a chatbot to make you a study plan.",
+      "fields": [
+        {
+          "id": "prompt",
+          "label": "Your prompt",
+          "type": "textarea",
+          "placeholder": "Make me a study plan for..."
+        }
+      ],
+      "rules": [
+        {
+          "field": "prompt",
+          "test": "minWords",
+          "value": 25,
+          "pass": "You gave it enough to work with.",
+          "hint": "Most strong prompts run 25 words or more. Add details."
+        },
+        {
+          "field": "prompt",
+          "test": "includesAny",
+          "value": ["make", "create", "plan", "build", "write", "give me", "list", "draft", "design", "put together"],
+          "pass": "You named the task with an action word.",
+          "hint": "Start with the job: \"Make,\" \"Create\" or \"Plan.\""
+        },
+        {
+          "field": "prompt",
+          "test": "includesAny",
+          "value": ["I'm", "I am", "I have", "my test", "my class", "grade", "I struggle", "I'm weak", "I keep", "because", "covers", "unit", "chapter"],
+          "pass": "You gave context about you and the test.",
+          "hint": "Add context: your class, what the test covers, or what you find hard."
+        },
+        {
+          "field": "prompt",
+          "test": "includesAny",
+          "value": ["table", "list", "bullet", "schedule", "day by day", "each day", "per day", "checklist", "calendar", "outline", "steps"],
+          "pass": "You asked for a format.",
+          "hint": "Say what shape you want: a table, a checklist, a day-by-day schedule."
+        },
+        {
+          "field": "prompt",
+          "test": "regex",
+          "value": "\\b([0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|thirty)\\s*(-\\s*)?(minutes?|mins?|hours?|days?|nights?|questions?|words?|pages?|items?|sessions?)\\b",
+          "pass": "You set a limit: time, length or number.",
+          "hint": "Add a limit, like \"30 minutes a night\" or \"5 days.\""
+        },
+        {
+          "field": "prompt",
+          "test": "includesAny",
+          "value": ["act as", "you are", "as a", "like a", "ask me", "questions first", "before you start", "before you begin", "quiz me", "check with me"],
+          "pass": "You gave it a role or invited it to ask you questions.",
+          "hint": "Give it a role (\"Act as a chemistry tutor\") or say \"Ask me questions first if anything's unclear.\""
+        }
+      ],
+      "passAt": 5,
+      "example": "Act as a chemistry tutor. Make a day-by-day study plan for my test next Friday on moles and balancing equations. I'm in 10th grade and I keep mixing up mole ratios. I have 30 minutes a night. Put it in a table with one goal and one practice activity per day. Ask me questions first if anything is unclear.",
+      "compare": {
+        "weak": {
+          "prompt": "Help me study for chemistry.",
+          "reply": "Here are some tips: review your notes, make flashcards, get plenty of sleep, and try practice problems. Good luck!"
+        },
+        "strong": {
+          "prompt": "Act as a chemistry tutor. Make a day-by-day plan for my test Friday on moles. I have 30 minutes a night. Put it in a table.",
+          "reply": "Mon: mole basics, 5 conversions.\nTue: mole ratios, 4 equations.\nWed: mixed practice.\nThu: timed quiz, fix mistakes.\nWhich of these feels hardest right now?"
+        },
+        "note": "Sample replies written by the museum team to show the difference."
+      }
+    }
+  },
+  "check": {
+    "q": "Which prompt will most likely get a useful study plan?",
+    "options": [
+      "\"Study plan. Chemistry. Hurry.\"",
+      "\"Can you help me with school stuff?\"",
+      "\"Make a 5-day plan for my chemistry test on moles. I have 30 minutes a night. Use a table.\"",
+      "\"You're the smartest AI ever. Do your best work.\""
+    ],
+    "answer": 2,
+    "why": "It names the task, the topic, a time limit and a format. Flattery and short commands add nothing the chatbot can use."
+  },
+  "card": {
+    "title": "Prompt recipe",
+    "back": "Task, context, format, limits. Then read the reply and ask a follow-up to fix what's off."
+  },
+  "sources": [
+    {
+      "title": "Prompt engineering",
+      "publisher": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    },
+    {
+      "title": "Prompt engineering overview",
+      "publisher": "Anthropic",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    },
+    {
+      "title": "Prompt design strategies",
+      "publisher": "Google",
+      "url": "https://aistudio.google.com/docs/prompting-strategies"
+    }
+  ]
+}

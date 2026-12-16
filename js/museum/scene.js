@@ -6,10 +6,10 @@ import { get as getSetting } from '../settings.js';
 
 export const C = {
   wall: '#F3F2EE', stone: '#E4E2DC', white: '#FFFFFF', ink: '#121212',
-  wing: { 1: '#1F7A55', 2: '#2F45B5', 3: '#C2412D', 4: '#5B2E86', 5: '#A8601F' },
+  wing: { 1: '#1F7A55', 2: '#2F45B5', 3: '#C2412D', 4: '#5B2E86', 5: '#8A4416', 6: '#1F7F80' },
   lamp: '#E8A317', brass: '#C9A23A',
 };
-export const NUMERAL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
+export const NUMERAL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI' };
 export const FONT = '"Libre Franklin", "Helvetica Neue", Arial, sans-serif';
 
 // The plan lives in layout.js; these names stay for older callers.
@@ -295,8 +295,8 @@ const frameOf = (n) => new THREE.Matrix4().makeRotationY(WINGS[n].ry).setPositio
 /** The drum's solid arcs, [start, length] in radians (0 = +z, going toward +x): the wall between the four axis
  *  portals and the Undercroft door on the north-east diagonal. decor.js dresses the same arcs. */
 export function drumArcs() {
-  const R = ROT.r, gap = Math.asin((DOOR_W + 0.35) / R), g5 = Math.asin((HALL[5].door.w + 0.3) / R), t5 = WINGS[5].ry + Math.PI;
-  const cuts = [[0, gap], [Math.PI / 2, gap], [t5, g5], [Math.PI, gap], [Math.PI * 1.5, gap]];
+  const R = ROT.r, gap = Math.asin((DOOR_W + 0.35) / R), g6 = Math.asin((HALL[6].door.w + 0.3) / R), t6 = WINGS[6].ry + Math.PI;
+  const cuts = [[0, gap], [Math.PI / 2, gap], [t6, g6], [Math.PI, gap], [Math.PI * 1.5, gap]];
   return cuts.map(([a, ga], k) => { const [b, gb] = cuts[(k + 1) % cuts.length]; const t0 = a + ga; return [t0, (k === cuts.length - 1 ? b + Math.PI * 2 : b) - gb - t0]; });
 }
 
@@ -309,7 +309,7 @@ export function buildBuilding(scene) {
   const floor = floorPiece(new THREE.CircleGeometry(R + 0.2, 72), new THREE.Matrix4());
   building.add(floor); pick.push(floor);
   const pw = DOOR_W + 0.35, gap = Math.asin(pw / R);
-  const U = HALL[5], pw5 = U.door.w + 0.3;
+  const U = HALL[6], pw6 = U.door.w + 0.3;
   for (const [t0, len] of drumArcs()) {
     const geo = new THREE.CylinderGeometry(R + 0.12, R + 0.12, H, Math.max(6, Math.round(len * 26)), 1, true, t0, len);
     const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * R * len) / 2, (uv.getY(i) * H) / 2);
@@ -317,8 +317,8 @@ export function buildBuilding(scene) {
     building.add(w); pick.push(w);
   }
   const portals = [1, 2, 3, 4].map((n) => ({ m: frameOf(n), n }));
-  const door5 = archWall(pw5, H, 0.7, U.door.w, U.door.h); door5.geometry.translate(0, 0, -0.18); door5.applyMatrix4(frameOf(5));
-  building.add(door5); pick.push(door5);
+  const door6 = archWall(pw6, H, 0.7, U.door.w, U.door.h); door6.geometry.translate(0, 0, -0.18); door6.applyMatrix4(frameOf(6));
+  building.add(door6); pick.push(door6);
   for (const { m, n } of portals) {
     const p = archWall(pw, H, 0.7); p.geometry.translate(0, 0, -0.18); p.applyMatrix4(m);
     building.add(p); pick.push(p);
@@ -335,21 +335,27 @@ export function buildBuilding(scene) {
   // Vestibules and hall floors, in each wing's frame
   const halls = {};
   {
-    // The Undercroft (halls.js builds its stair and walls): the threshold floor at ground level, and the dig 5 m down
-    const F = frameOf(5), g = new THREE.Group();
-    g.position.copy(WINGS[5].pos); g.rotation.y = WINGS[5].ry;
-    building.add(g); halls[5] = g;
+    // The Undercroft (undercroft.js builds its stair and walls): the threshold floor at ground level, and the dig 5 m down
+    const F = frameOf(6), g = new THREE.Group();
+    g.position.copy(WINGS[6].pos); g.rotation.y = WINGS[6].ry;
+    building.add(g); halls[6] = g;
     const piece = (w, z0, z1, y) => floorPiece(new THREE.PlaneGeometry(w, z0 - z1).translate(0, -(z0 + z1) / 2, 0), F, y);
-    const sill = piece(pw5 * 2, 0.6, U.stair.z0, -0.004), dig = piece(U.hw * 2, U.z0, U.z1, FLOOR[5]);
-    dig.userData.deepHall = 5;
+    const sill = piece(pw6 * 2, 0.6, U.stair.z0, -0.004), dig = piece(U.hw * 2, U.z0, U.z1, FLOOR[6]);
+    dig.userData.deepHall = 6;
     building.add(sill, dig); pick.push(sill, dig);
   }
-  for (const n of [1, 2, 3, 4]) {
+  for (const n of [1, 2, 3, 4, 5]) {
     const F = frameOf(n), Hh = HALL[n];
     const g = new THREE.Group();
     g.position.copy(WINGS[n].pos); g.rotation.y = WINGS[n].ry;
     building.add(g);
     halls[n] = g;
+    if (n === 5) {
+      // The Workshop upstairs, from the face of the Lab wall to its end wall (walls are in workshop-hall.js)
+      const wf = floorPiece(new THREE.PlaneGeometry(Hh.hw * 2, -Hh.z1 + 0.1).translate(0, -(Hh.z1 - 0.1) / 2, 0), F, FLOOR[5] - 0.004);
+      wf.userData.deepHall = 5; building.add(wf); pick.push(wf);
+      continue;
+    }
     if (n === 4) {
       // The stair hall at ground level, the landing and the Lab upstairs (stairs and walls are in halls.js)
       const piece = (w, z0, z1, y) => floorPiece(new THREE.PlaneGeometry(w, z0 - z1).translate(0, -(z0 + z1) / 2, 0), F, y);

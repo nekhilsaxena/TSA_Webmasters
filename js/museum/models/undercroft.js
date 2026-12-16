@@ -1,11 +1,11 @@
-// The Undercroft (wing 5): survey instruments for taking models apart, in iron, brass and glowing topaz.
+// The Undercroft (wing 6): survey instruments for taking models apart, in iron, brass and glowing turquoise.
 import { G, V, at, rot, MX, box, cyl, sph, torus, rod } from './kit.js';
 import { PM } from './pedestal.js';
 
 const base = (g, w = 0.62, d = 0.42) => g.add(at(box(w, 0.05, d, PM.walnutDark()), 0, 0.025, 0), at(box(w - 0.06, 0.012, d - 0.06, MX.brass()), 0, 0.056, 0));
 
 export const UNDER = {
-  /* Train a network: a brass lattice of nodes, 2 inputs, two hidden layers, one output, the wires glowing topaz. */
+  /* Train a network: a brass lattice of nodes, 2 inputs, two hidden layers, one output, the wires glowing turquoise. */
   'U.1'(n) {
     const g = G(); base(g);
     const layers = [2, 4, 4, 1], xs = [-0.24, -0.08, 0.08, 0.24];
@@ -68,4 +68,4 @@ export const UNDER = {
     return g;
   },
 };
-// shortcut: code models only; add rooms-5.glb (blender/models/rooms.py) for a Blender remaster later.
+// shortcut: code models only; add rooms-6.glb (blender/models/rooms.py) for a Blender remaster later.

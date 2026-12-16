@@ -1,6 +1,19 @@
 {
   "name": "Glassbox",
   "tagline": "A museum for opening the black box of AI.",
+  "intro": [
+    { "title": "A museum you can walk through", "text": "Glassbox opens the black box of AI. Every room is hands-on: guess, learn, try it, then check what you know.", "wing": null },
+    { "title": "Wing I: How It Works", "text": "Patterns, numbers and guesses. Watch a neuron fire and a chatbot pick its next word.", "wing": 1 },
+    { "title": "Wing II: Learning With It", "text": "A patient tutor, or a shortcut that skips the learning? Learn to tell the two apart.", "wing": 2 },
+    { "title": "Wing III: Living With It", "text": "Energy, fairness, fakes and your homework. See what AI costs, then decide where you stand.", "wing": 3 },
+    { "title": "The Lab, upstairs", "text": "Train real models in your browser. Teach a camera, coach a neuron. Nothing you show it leaves this device.", "wing": 4 },
+    {
+      "title": "The Workshop, next door",
+      "text": "Use AI well, then build your own: prompts, research, chatbots, data and tests.",
+      "wing": 5
+    },
+    { "title": "Find your way", "text": "Click the floor to walk. Click an exhibit to open it.", "wing": null }
+  ],
   "wings": [
     {
       "n": 1,
@@ -258,6 +271,44 @@
       }
     ]
   },
+  "workshop": {
+    "n": 5,
+    "numeral": "V",
+    "name": "The Workshop",
+    "intro": "Through the arch beside the Lab, you stop learning how AI works and start using it well. Ask sharper questions, check what it tells you, and build something of your own that is fair and safe to share.",
+    "rooms": [
+      {
+        "id": "W.1",
+        "title": "Prompt like a pro",
+        "hook": "How do you ask AI for exactly what you need?"
+      },
+      {
+        "id": "W.2",
+        "title": "Research with a copilot",
+        "hook": "How do you use AI to research without being fooled?"
+      },
+      {
+        "id": "W.3",
+        "title": "Build your own chatbot",
+        "hook": "What makes a custom bot behave?"
+      },
+      {
+        "id": "W.4",
+        "title": "Feed it good data",
+        "hook": "What makes a training set fair and useful?"
+      },
+      {
+        "id": "W.5",
+        "title": "Test before you trust",
+        "hook": "How do builders measure if a model works?"
+      },
+      {
+        "id": "W.6",
+        "title": "Ship it responsibly",
+        "hook": "What should you check before you launch an AI project?"
+      }
+    ]
+  },
   "toolGallery": {
     "id": "II.T",
     "wing": 2,
@@ -265,8 +316,8 @@
     "hook": "Which AI tool fits which school job, and what does each one cost you?"
   },
   "undercroft": {
-    "n": 5,
-    "numeral": "V",
+    "n": 6,
+    "numeral": "VI",
     "name": "The Undercroft",
     "intro": "Below the rotunda, the dig goes deeper: real networks you train and take apart, with the code and the math beside every picture. For expert geologists.",
     "stations": [

@@ -75,6 +75,7 @@ body.museum {
 .mu-map__area--w3 .mu-map__shape { fill: var(--wing-3); }
 .mu-map__area--w4 .mu-map__shape { fill: var(--wing-4); }
 .mu-map__area--w5 .mu-map__shape { fill: var(--wing-5); }
+.mu-map__area--w6 .mu-map__shape { fill: var(--wing-6); }
 .mu-map__lower { stroke-dasharray: 0.6 0.8; }
 .mu-map__upper { stroke-dasharray: 1.6 1; }
 .mu-map__step { stroke: var(--gold-line); stroke-width: 0.35; fill: none; pointer-events: none; }
@@ -135,6 +136,8 @@ body.museum {
 .mu-tabs button.w1[aria-pressed="true"] { background: var(--wing-1); color: var(--wing-ink); }
 .mu-tabs button.w2[aria-pressed="true"] { background: var(--wing-2); color: var(--wing-ink); }
 .mu-tabs button.w3[aria-pressed="true"] { background: var(--wing-3); color: var(--wing-ink); }
+.mu-tabs button.w5[aria-pressed="true"] { background: var(--wing-5); color: var(--wing-ink); }
+.mu-tabs button.w6[aria-pressed="true"] { background: var(--wing-6); color: var(--wing-ink); }
 .mu-tabs button[data-zone="lobby"][aria-pressed="true"] { background: var(--gold); color: var(--walnut-deep); }
 .mu-items { list-style: none; margin: 0; padding: var(--s-2); overflow-y: auto; }
 .mu-item {
@@ -159,7 +162,9 @@ body.museum {
 .mu-item--w1 .mu-chip, .mu-chip--w1 { background: var(--wing-1); }
 .mu-item--w2 .mu-chip, .mu-chip--w2 { background: var(--wing-2); }
 .mu-item--w3 .mu-chip, .mu-chip--w3 { background: var(--wing-3); }
+.mu-item--w4 .mu-chip, .mu-chip--w4 { background: var(--wing-4); }
 .mu-item--w5 .mu-chip, .mu-chip--w5 { background: var(--wing-5); }
+.mu-item--w6 .mu-chip, .mu-chip--w6 { background: var(--wing-6); }
 .mu-item--desk .mu-chip, .mu-chip--desk { background: var(--lamp); color: var(--walnut-deep); font-weight: 700; }
 .mu-item--back .mu-chip { background: transparent; border: 1px solid var(--rule-strong); }
 .mu-item--back .mu-chip::before { content: ""; width: 9px; height: 9px; border-left: 2px solid var(--gold-bright); border-bottom: 2px solid var(--gold-bright); transform: translateX(2px) rotate(45deg); }
@@ -338,6 +343,74 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
   display: inline-block; margin-top: var(--s-3);
   color: var(--wing-ink); font-size: var(--t-sm); font-weight: 500;
   text-underline-offset: 3px;
+}
+.mu-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.mu-card__skip {
+  min-height: 56px; padding: 0 var(--s-5);
+  border: 1px solid var(--gold-line); border-radius: 3px;
+  background: color-mix(in srgb, var(--walnut-deep) 55%, transparent); color: var(--wing-ink);
+  font: 500 var(--t-base)/1 var(--font-sign);
+  cursor: pointer;
+}
+.mu-card__skip:hover { border-color: var(--gold); color: var(--gold-bright); }
+.mu-card__skip[hidden], .mu-card__cap[hidden], .mu-card__chapters[hidden] { display: none; }
+
+/* ---------- Cinematic intro (js/museum/flyover.js): letterbox bars, the carved name, captions timed to the drone ---------- */
+.mu-card { --mu-lb: clamp(28px, 9vh, 96px); }
+.mu-card::before, .mu-card::after {
+  content: ""; position: fixed; left: 0; right: 0; height: var(--mu-lb); z-index: -1;
+  background: var(--walnut-deep); pointer-events: none;
+  transform: scaleY(0); transform-origin: top;
+  transition: transform calc(1100ms * var(--motion)) var(--ease-glide);
+}
+.mu-card::before { top: 0; }
+.mu-card::after { bottom: 0; transform-origin: bottom; }
+body[data-intro] .mu-card::before, body[data-intro] .mu-card::after { transform: none; }
+body[data-intro] .mu-card {
+  align-items: end;
+  background:
+    linear-gradient(0deg, color-mix(in srgb, var(--walnut-deep) 92%, transparent) 0%, color-mix(in srgb, var(--walnut-deep) 55%, transparent) 30%, transparent 62%),
+    linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 88%, transparent) 0%, color-mix(in srgb, var(--walnut-deep) 62%, transparent) 34%, transparent 64%);
+  transition: background calc(1400ms * var(--motion));
+}
+/* Without the flight the painting of the rotunda stays up while the captions step through */
+html[data-museum="ready"] body[data-intro="still"] .mu-still { opacity: 1; visibility: visible; }
+body[data-intro] .mu-card__inner { padding-bottom: calc(var(--mu-lb) * 0.35); }
+body[data-intro] .mu-card__wings { margin-bottom: var(--s-3); }
+body[data-intro] .mu-card__title { font-size: clamp(2.5rem, 1rem + 5vw, 5.5rem); }
+body[data-intro] .mu-card__line { margin: var(--s-2) 0 var(--s-4); font-size: var(--t-md); max-width: 32ch; }
+.mu-card__cap {
+  max-width: 36rem; margin-bottom: var(--s-4); padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  border-left: 4px solid var(--gold);
+}
+.mu-card__cap[data-wing] { border-left-color: var(--wing); box-shadow: inset 1px 0 0 var(--gold-line); }
+.mu-card__captitle {
+  margin: 0;
+  font: 600 var(--t-xl)/1.15 var(--font-carve); letter-spacing: var(--carve-track);
+  color: var(--gold-bright); text-shadow: var(--engrave-dark);
+}
+.mu-card__captext {
+  margin: var(--s-2) 0 0; max-width: 40ch;
+  font: 400 var(--t-md)/1.45 var(--font-wall); color: var(--walnut-ink);
+}
+.mu-card__chapters { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0 0 var(--s-4); padding: 0; list-style: none; }
+.mu-card__chapter {
+  display: grid; place-items: center; width: 48px; height: 28px; padding: 0;
+  border: 0; border-radius: 2px; background: none; cursor: pointer;
+}
+.mu-card__chapter span { position: relative; width: 100%; height: 5px; overflow: hidden; background: color-mix(in srgb, var(--gold) 38%, transparent); box-shadow: 0 1px 2px var(--walnut-deep); }
+.mu-card__chapter span::after {
+  content: ""; position: absolute; inset: 0; background: var(--gold-bright);
+  transform-origin: left; transform: scaleX(var(--p, 0));
+}
+.mu-card__chapter:hover span { background: color-mix(in srgb, var(--gold) 55%, transparent); }
+.mu-card__chapter.is-past span::after, body[data-intro="still"] .mu-card__chapter[aria-current] span::after { transform: none; }
+/* Phones: the words cover most of the view, so the wash covers it evenly */
+@media (max-width: 760px) {
+  body[data-intro] .mu-card {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--walnut-deep) 92%, transparent) 0%, color-mix(in srgb, var(--walnut-deep) 72%, transparent) 50%, color-mix(in srgb, var(--walnut-deep) 50%, transparent) 100%);
+  }
+  .mu-card__chapter { width: 40px; }
 }
 
 /* Focus that reads on walnut */

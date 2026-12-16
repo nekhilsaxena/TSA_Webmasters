@@ -9,7 +9,7 @@
 .fp-stats { display: flex; gap: var(--s-2); margin: 0; }
 .fp-stat { padding: var(--s-2) var(--s-4); border: 1.5px solid var(--ink); border-radius: var(--r-sign); min-width: 6.5rem; }
 .fp-stat dt { font-size: var(--t-xs); font-weight: 600; color: var(--ink-faint); }
-.fp-stat dd { margin: 0; font-weight: 800; font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+.fp-stat dd { margin: 0; font-weight: 800; font-size: var(--t-lg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Cabinets */
 .fp-cabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); }
@@ -125,7 +125,7 @@
   .fp-cabs { grid-template-columns: 1fr; }
   .fp-cab { min-height: 0; }
   .fp-stats { flex-wrap: wrap; }
-  .fp-stat { min-width: 0; flex: 1; }
+  .fp-stat { min-width: max-content; flex: 1; } /* never narrower than "0 of 100" */
 }
 
 /* ---------- Palace finish ---------- */

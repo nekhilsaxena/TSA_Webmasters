@@ -6,7 +6,8 @@ import { STOPS, zoneOf as layoutZone, waypoints } from './layout.js'; // positio
 import { floorAt, groundY, fieldAt, fieldNormal, free, nearestFree, findPath, rayToFloor, warmGrid } from './walkmap.js';
 
 const EYE = 1.62;
-const WALK = 2.0, STRAFE = 1.4, TURN = 1.6;   // m/s, m/s, rad/s
+const WALK = 4.0, STRAFE = 2.8, TURN = 1.6;   // m/s, m/s, rad/s: arrow-key walking (2x the old 2.0 / 1.4)
+const CLICK_WALK = 2.0;                       // m/s, slowest click-to-walk glide (kept at the old speed)
 const GLIDE_MAX = 11;                         // m/s, top cruise speed of a tour glide
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -119,16 +120,20 @@ function buildStops(exhibits, hero) {
   const names = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
   const numeral = { 1: 'I', 2: 'II', 3: 'III' };
   const order = ['entrance', 'rotunda'];
-  for (const n of [1, 2, 3, 4, 5]) {
-    if (n === 4) {
+  for (const n of [1, 2, 3, 4, 5, 6]) {
+    if (n === 5) {
+      // Through the arch in the Lab's side wall to the Workshop
+      add('workshop', 'The Workshop', STOPS.workshop(), { zone: 5 });
+      order.push('workshop');
+    } else if (n === 4) {
       // Up the grand stair to the Lab
       add('stairs', 'The grand stair', STOPS.stairs(), { zone: 4 });
       add('lab', 'The Lab', STOPS.lab(), { zone: 4 });
       order.push('stairs', 'lab');
-    } else if (n === 5) {
+    } else if (n === 6) {
       // Down the cut stair to the Undercroft
-      add('descent', 'The stair down', STOPS.descent(), { zone: 5 });
-      add('undercroft', 'The Undercroft', STOPS.undercroft(), { zone: 5 });
+      add('descent', 'The stair down', STOPS.descent(), { zone: 6 });
+      add('undercroft', 'The Undercroft', STOPS.undercroft(), { zone: 6 });
       order.push('descent', 'undercroft');
     } else {
       add(`wing-${n}`, `Wing ${numeral[n]}: ${names[n]}`, SPOTS.wing(n), { zone: n });
@@ -195,7 +200,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       if (ground && curve) {
         // A walk: ease in over ~0.25 s, stroll, ease out over ~0.4 s (the same feel as walking with keys)
         const ta = 0.25, td = 0.4;
-        let v = THREE.MathUtils.clamp(len / 4, WALK, 4.2);
+        let v = THREE.MathUtils.clamp(len / 4, CLICK_WALK, 4.2);
         if (len < v * (ta + td) / 2) v = (2 * len) / (ta + td);
         prof = { v, ta, td, T: len / v + (ta + td) / 2 };
         dur = prof.T * 1000;
@@ -493,7 +498,8 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     if (stops.has(id)) return id;
     if (id === 'lobby' || id === 'blackbox') return 'rotunda';
     if (/^(?:door-|wing-)?4$/.test(id)) return 'lab';
-    if (/^(?:door-|wing-)?5$/.test(id)) return 'undercroft';
+    if (/^(?:door-|wing-)?5$/.test(id)) return 'workshop';
+    if (/^(?:door-|wing-)?6$/.test(id)) return 'undercroft';
     const m = /^(?:door-|wing-)?([123])$/.exec(id);
     if (m) return `wing-${m[1]}`;
     return null;

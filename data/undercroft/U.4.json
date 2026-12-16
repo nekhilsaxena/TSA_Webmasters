@@ -1,0 +1,221 @@
+{
+  "id": "U.4",
+  "wing": 6,
+  "title": "The agent loop",
+  "hook": "What stops an AI agent from making things up?",
+  "predict": {
+    "q": "An agent searches the web, then writes an answer. Where can a made-up fact sneak in?",
+    "options": [
+      "Only in the search results",
+      "In the writing step, when the model adds something no tool returned",
+      "Nowhere: agents only repeat their sources",
+      "Only when the internet is slow"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "An <strong>agent</strong> runs a loop: plan the steps, call tools, write, and check before it answers.",
+    "The writer is a language model, so it can still state something no tool returned. A checker compares every claim with the tool results.",
+    "Switch the checker off and the loop still runs. It just ships whatever was written."
+  ],
+  "widget": {
+    "type": "agentloop",
+    "config": {
+      "station": "U.4",
+      "task": "Run a job with the checker on, then switch it off and run again.",
+      "jobs": [
+        {
+          "goal": "How far did the Wright brothers first fly?",
+          "plan": [
+            "Search for the first powered flight",
+            "Read the result",
+            "Write a short answer",
+            "Check each claim against the result"
+          ],
+          "tools": [
+            {
+              "call": "search(\"Wright brothers first flight\")",
+              "result": "On December 17, 1903, near Kitty Hawk, North Carolina, Orville Wright flew the Wright Flyer for 12 seconds and covered 120 feet."
+            }
+          ],
+          "claims": [
+            {
+              "text": "The first flight was on December 17, 1903.",
+              "keys": [
+                "December 17, 1903"
+              ]
+            },
+            {
+              "text": "Orville Wright was at the controls.",
+              "keys": [
+                "Orville"
+              ]
+            },
+            {
+              "text": "It lasted 12 seconds and covered 120 feet.",
+              "keys": [
+                "12 seconds",
+                "120 feet"
+              ]
+            }
+          ],
+          "invented": [
+            {
+              "text": "About a thousand people watched it take off.",
+              "keys": [
+                "thousand people"
+              ]
+            },
+            {
+              "text": "It climbed to a height of 300 feet.",
+              "keys": [
+                "300 feet"
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "How tall is Mount Everest?",
+          "plan": [
+            "Search for the latest official height",
+            "Convert it to feet",
+            "Write a short answer",
+            "Check each claim against the results"
+          ],
+          "tools": [
+            {
+              "call": "search(\"Mount Everest official height\")",
+              "result": "In 2020, China and Nepal jointly announced a height of 8,848.86 meters for Mount Everest."
+            },
+            {
+              "call": "convert(\"8848.86 m\", \"ft\")",
+              "result": "8,848.86 meters is about 29,032 feet."
+            }
+          ],
+          "claims": [
+            {
+              "text": "Mount Everest is 8,848.86 meters tall.",
+              "keys": [
+                "8,848.86"
+              ]
+            },
+            {
+              "text": "That is about 29,032 feet.",
+              "keys": [
+                "29,032"
+              ]
+            },
+            {
+              "text": "China and Nepal announced the height together in 2020.",
+              "keys": [
+                "China",
+                "Nepal",
+                "2020"
+              ]
+            }
+          ],
+          "invented": [
+            {
+              "text": "It grows about 10 centimeters every year.",
+              "keys": [
+                "10 centimeters"
+              ]
+            },
+            {
+              "text": "It was first measured from space in 1950.",
+              "keys": [
+                "1950"
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "Who walked on the Moon in 1969?",
+          "plan": [
+            "Search for the Apollo 11 crew",
+            "Read the result",
+            "Write a short answer",
+            "Check each claim against the result"
+          ],
+          "tools": [
+            {
+              "call": "search(\"Apollo 11 crew\")",
+              "result": "Apollo 11 landed on the Moon on July 20, 1969. Neil Armstrong and Buzz Aldrin walked on the surface while Michael Collins stayed in orbit."
+            }
+          ],
+          "claims": [
+            {
+              "text": "Apollo 11 landed on July 20, 1969.",
+              "keys": [
+                "July 20, 1969"
+              ]
+            },
+            {
+              "text": "Neil Armstrong and Buzz Aldrin walked on the Moon.",
+              "keys": [
+                "Armstrong",
+                "Aldrin"
+              ]
+            },
+            {
+              "text": "Michael Collins stayed in orbit.",
+              "keys": [
+                "Collins",
+                "orbit"
+              ]
+            }
+          ],
+          "invented": [
+            {
+              "text": "They stayed on the surface for three days.",
+              "keys": [
+                "three days"
+              ]
+            },
+            {
+              "text": "The first steps were broadcast in color.",
+              "keys": [
+                "in color"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "check": {
+    "q": "With the checker switched off, a made-up claim shipped. What would have caught it?",
+    "options": [
+      "A faster writer",
+      "Comparing every claim with what the tools actually returned",
+      "Asking the writer to be more confident",
+      "Calling more tools after shipping"
+    ],
+    "answer": 1,
+    "why": "The checker caught claims with details no tool returned. Without it, the loop ships whatever the writer produced."
+  },
+  "card": {
+    "title": "Agent loop",
+    "back": "Plan, use tools, write, check. The check step is what keeps a fluent but made-up claim from shipping."
+  },
+  "sources": [
+    {
+      "title": "ReAct: Synergizing reasoning and acting in language models",
+      "publisher": "S. Yao et al., ICLR",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "year": 2023
+    },
+    {
+      "title": "Building effective agents",
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "year": 2024
+    },
+    {
+      "title": "Survey of hallucination in natural language generation",
+      "publisher": "Z. Ji et al., ACM Computing Surveys",
+      "url": "https://doi.org/10.1145/3571730",
+      "year": 2023
+    }
+  ]
+}
