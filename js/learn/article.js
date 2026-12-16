@@ -198,6 +198,10 @@ function figure(f) {
             h('p', { class: 'lx-chat__who' }, 'Chatbot'),
             h('p', { class: 'lx-chat__bubble lx-chat__bubble--bot', html: f.response || '' }))),
         f.note ? h('p', { class: 'lx-chat__note', html: f.note }) : null);
+    case 'code': // the Undercroft's lessons: a few real lines, printed as text (never as HTML)
+      return h('figure', { class: 'lx-fig lx-code' }, cap(f.label),
+        h('pre', { class: 'lx-code__src', tabindex: '0', 'aria-label': `${f.lang || 'Code'} example` }, h('code', {}, (f.lines || []).join('\n'))),
+        f.note ? h('p', { class: 'lx-chat__note', html: f.note }) : null);
     default:
       return null;
   }

@@ -1,0 +1,374 @@
+{
+  "id": "U.4",
+  "article": {
+    "title": "How an agent checks its own work",
+    "minutes": 4,
+    "sections": [
+      {
+        "heading": "A model in a loop",
+        "body": [
+          "A chatbot answers from what it learned in training. An agent can do more: it plans steps, calls tools like a search or a calculator, reads what they return and then writes.",
+          "The loop is what makes it an agent. It can go round again if a step fails or something is missing.",
+          "A research agent might search twice, compare the results and convert a unit before it writes a word."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Plan the steps",
+            "Call tools",
+            "Write an answer",
+            "Check every claim",
+            "Ship, or send it back"
+          ]
+        }
+      },
+      {
+        "heading": "Where made-up facts sneak in",
+        "body": [
+          "The tools return real results. The writer is still a language model, so it can add a smooth sentence no tool ever said: a crowd that never gathered, a height nobody measured.",
+          "Tools alone don't stop this. The made-up claim reads just as well as the true ones."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "How far did the Wright brothers first fly?",
+          "response": "On December 17, 1903, Orville Wright flew 120 feet in 12 seconds. About a thousand people watched it take off.",
+          "note": "The search result says nothing about a crowd. That last sentence was invented."
+        }
+      },
+      {
+        "heading": "The checker",
+        "body": [
+          "A checker compares each claim with what the tools returned. A claim is supported only if its key details appear in a result. Anything unsupported goes back to the writer instead of out to you.",
+          "At the station, this check is a few lines of code. Real agents use stricter checks, like asking another model or quoting the exact source, but the idea is the same."
+        ],
+        "figure": {
+          "type": "code",
+          "lang": "JavaScript",
+          "label": "The station's checker",
+          "lines": [
+            "function checkClaims(claims, toolResults) {",
+            "  const source = toolResults.join(' ').toLowerCase();",
+            "  return claims.map((c) => ({",
+            "    ...c,",
+            "    supported: c.keys.every((k) => source.includes(k.toLowerCase())),",
+            "  }));",
+            "}"
+          ],
+          "note": "Matching words is a simple test. It can miss a claim that is reworded."
+        }
+      },
+      {
+        "heading": "Switch it off",
+        "body": [
+          "With the checker off, the loop still runs and the answer still looks finished. It just ships whatever was written, true or not.",
+          "That's why the check step matters most when an agent works on its own, with no person reading every line.",
+          "At the station, run the same job both ways and compare what ships."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Fluent is not the same as supported."
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "agent",
+        "def": "A language model running in a loop: it plans, uses tools, writes and checks before it answers."
+      },
+      {
+        "term": "tool",
+        "def": "Something an agent can call to get real information or do real work, like a search, a calculator or a database."
+      },
+      {
+        "term": "checker",
+        "def": "The step that compares each claim with the tool results before the answer ships."
+      },
+      {
+        "term": "supported",
+        "def": "Backed by something a tool actually returned."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Reason, then act",
+        "body": [
+          "In 2022, researchers described ReAct, a way for a model to alternate between writing down its reasoning and taking an action, like a search. Each result goes back into the next round of reasoning.",
+          "Grounding each step in a real result cut down made-up facts compared with reasoning alone, but it didn't remove them. Checking the final answer is still a separate job.",
+          "It was tested on question answering, fact checking and simple text-based games."
+        ]
+      },
+      {
+        "heading": "Why simple checks miss things",
+        "body": [
+          "The station's checker matches key words. A claim that changes a number slightly, or says the same thing in new words, can slip past or be wrongly rejected. Stronger checkers ask a second model to judge each claim against the source, or make the writer quote the exact text it relied on.",
+          "And a checker is only as good as its sources: if the search returns a wrong fact, a supported claim can still be false."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "F8NKVhkZZWI",
+    "title": "What are AI Agents?",
+    "channel": "IBM Technology",
+    "start": 0,
+    "end": 0,
+    "minutes": 12,
+    "watchFor": [
+      "How a compound AI system adds tools around a model",
+      "The difference between fixed control logic and letting the model plan",
+      "The three things an agent can do: reason, act and remember"
+    ],
+    "summary": "This video explains the move from single models to compound AI systems, where a model works together with other parts like a database search or a calculator. In most of these systems a person writes the control logic. An AI agent instead puts a language model in charge of that logic: it reasons about how to solve the problem, acts by calling tools, and can use memory of earlier steps. It walks through the ReAct approach, where the model plans, acts, looks at the result and adjusts, and explains that this suits complex tasks while fixed logic works better for narrow ones."
+  },
+  "comic": {
+    "title": "The crowd that wasn't there",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "I need facts about the Wright brothers' first flight for my report."
+          },
+          {
+            "who": "bot",
+            "text": "Searching. Then I'll write it up and check it."
+          }
+        ],
+        "caption": "Maya is using a research agent for history homework."
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "bot",
+            "text": "Draft: 120 feet, 12 seconds, and a thousand people watched."
+          },
+          {
+            "who": "maya",
+            "text": "A thousand people? Out on the beach at Kitty Hawk?"
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "worried",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "bot",
+            "text": "Checking each claim. The crowd isn't in any search result. Removing it."
+          },
+          {
+            "who": "maya",
+            "text": "So you wrote something you never found?"
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "The writer made it up. The checker caught it."
+          },
+          {
+            "who": "teacher",
+            "text": "And with no checker, that sentence goes straight into your report."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "It sounded totally real."
+          },
+          {
+            "who": "maya",
+            "text": "That's the problem. Fluent isn't the same as supported."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "ReAct: Synergizing reasoning and acting in language models",
+      "publisher": "S. Yao et al., ICLR",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "year": 2023
+    },
+    {
+      "title": "Building effective agents",
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "year": 2024
+    },
+    {
+      "title": "Survey of hallucination in natural language generation",
+      "publisher": "Z. Ji et al., ACM Computing Surveys",
+      "url": "https://doi.org/10.1145/3571730",
+      "year": 2023
+    }
+  ],
+  "docent": {
+    "intro": "An agent found real facts, then added one of its own. Let's see how that's caught.",
+    "steps": [
+      {
+        "ask": "The search result is correct. How can a made-up claim still end up in the answer?",
+        "hint": "Which step writes the sentences?",
+        "replies": [
+          {
+            "text": "The search engine lied",
+            "say": "The result here is accurate. Which step turns it into sentences?"
+          },
+          {
+            "text": "The writer is a language model and can add things",
+            "ok": true,
+            "say": "Right. It writes fluent text, true or not. What can catch that?"
+          },
+          {
+            "text": "The plan was wrong",
+            "say": "The plan was fine. Where do new sentences come from?"
+          }
+        ]
+      },
+      {
+        "ask": "How does the checker decide whether a claim can ship?",
+        "hint": "What does it compare each claim with?",
+        "replies": [
+          {
+            "text": "It asks whether the claim sounds right",
+            "say": "The made-up claim sounds fine too. What could it compare against?"
+          },
+          {
+            "text": "It looks for the claim's key details in the tool results",
+            "ok": true,
+            "say": "Yes. No support, no ship. So what happens when it's switched off?"
+          },
+          {
+            "text": "It counts the words",
+            "say": "Length says nothing about truth. What did the tools actually return?"
+          }
+        ]
+      },
+      {
+        "ask": "You switch the checker off and run the job. What ships?",
+        "hint": "Does the loop stop without a check?",
+        "replies": [
+          {
+            "text": "Nothing: the loop breaks",
+            "say": "The loop still runs. What does it do with the draft?"
+          },
+          {
+            "text": "Only true claims, because tools were used",
+            "say": "The writer can still add a claim no tool said. Who removes it now?"
+          },
+          {
+            "text": "Whatever the writer wrote, true or not",
+            "ok": true,
+            "say": "Exactly. The answer still looks finished, which is why the check matters."
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: what stops an AI agent from making things up?",
+      "ideas": [
+        {
+          "any": [
+            "tool",
+            "search",
+            "result",
+            "source",
+            "found"
+          ],
+          "nudge": "Where does an agent get its facts from?"
+        },
+        {
+          "any": [
+            "writer",
+            "model",
+            "made up",
+            "make up",
+            "invent",
+            "add"
+          ],
+          "nudge": "Where can a made-up claim sneak in?"
+        },
+        {
+          "any": [
+            "check",
+            "compare",
+            "support",
+            "verify",
+            "catch"
+          ],
+          "nudge": "What step stops it from shipping?"
+        }
+      ],
+      "good": "That's the agent loop, in your words."
+    },
+    "prompt": "I'm learning how an AI agent's loop (plan, use tools, write, check) can stop a made-up claim from reaching the answer. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
+}

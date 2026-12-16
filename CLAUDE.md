@@ -302,6 +302,7 @@ Each room panel runs **Guess → Learn → Try it → Check → Reward**. The Gu
   | `flow` | `{ nodes: ["Input", "Model", "Output"] }` | A process from start to end |
   | `callout` | `{ text }` | One key idea |
   | `example` | `{ prompt, response, note }` | A chat exchange, as chat bubbles |
+  | `code` | `{ lang, label, lines: [], note }` | A few real lines of code (Undercroft lessons), printed as text |
 
 - **Video:** it must be a real, verified YouTube video. Check it with `curl -s "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=ID&format=json"`, which must return its title and channel. Use a trusted educational channel with content suitable for grades 9–12, ideally under 10 minutes, or set `start`/`end` to the relevant part. It is embedded with `youtube-nocookie.com` and loads only after a click.
 - **Comic:**

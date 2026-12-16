@@ -235,6 +235,12 @@
 .lx-chat__dot { fill: var(--wing); }
 .lx-chat__note { font-family: var(--font-wall); font-style: italic; font-size: var(--t-sm); color: var(--ink-soft); padding-left: var(--s-3); border-left: 2px solid var(--gold); line-height: 1.55; }
 
+/* Code: a few real lines on walnut, like an engraved plate (the Undercroft's lessons) */
+.lx-code { display: grid; gap: var(--s-3); }
+.lx-code .lx-fig__cap { margin: 0; }
+.lx-code__src { margin: 0; padding: var(--s-4); overflow-x: auto; max-width: 100%; font: var(--t-sm)/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--walnut-ink); background: var(--walnut); border: 1px solid var(--gold-line); border-left: 3px solid var(--wing-text, var(--gold)); border-radius: 2px; white-space: pre; tab-size: 2; }
+.lx-code__src:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
 /* Go deeper */
 .lx-deeper { margin-top: var(--s-6); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
 .lx-deeper summary {
