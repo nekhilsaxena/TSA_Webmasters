@@ -47,7 +47,8 @@ export function buildSky(S) {
     new THREE.MeshBasicMaterial({ map: chartTex, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
   chart.position.copy(SANCTUM); chart.visible = false; g.add(chart);
   const mark = flame(C.giltHi, 2.2); mark.visible = false; g.add(mark);
-  const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.giltHi, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false }));
+  const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.giltHi.clone().multiplyScalar(4), transparent: true, opacity: 1, // overbright: WebGL lines are 1px, so the bloom gives them their glow
+     blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false }));
   lines.visible = false; lines.frustumCulled = false; g.add(lines);
   let pairs = [], reveal = 0;
 
@@ -143,12 +144,12 @@ export function buildSky(S) {
         for (const w of near(t, 3)) pairs.push([t, candles[candleOf.get(w.w)]]);
       });
       lines.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pairs.length * 6), 3));
-      reveal = 0; lines.visible = true; lines.material.opacity = 0.8;
+      reveal = 0; lines.visible = true; lines.material.opacity = 1;
       tw.add(instant ? 0 : 9, (q) => { reveal = Math.max(0, (q - 0.5) / 0.5); });
     },
     mirrors(c, instant) {
       const tiles = S.temple.tiles; mark.visible = false;
-      tw.add(instant ? 0 : 3, (q) => { chart.material.opacity = 0.95 - 0.7 * ease(q); lines.material.opacity = 0.8 * (1 - q); dim = 1 - 0.6 * ease(q); });
+      tw.add(instant ? 0 : 3, (q) => { chart.material.opacity = 0.95 - 0.7 * ease(q); lines.material.opacity = 1 - q; dim = 1 - 0.6 * ease(q); });
       tiles.forEach((t, i) => {
         t.m.material = [mirror, mirror, mirror, mirror, t.face, mirror]; t.face.emissiveIntensity = 0.15;
         // a dive from the sky that pulls out level at the camera, then a turn into its place on the arc
