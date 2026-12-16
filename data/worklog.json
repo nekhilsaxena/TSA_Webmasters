@@ -363,7 +363,7 @@
   },
   {
     "date": "2026-12-15",
-    "commits": 33,
+    "commits": 35,
     "work": [
       "Fix the Vault link, show room sources, list the Tool Gallery and Lab everywhere, shuffle answers",
       "XP pays for learning: daily Freeplay cap, escape rooms gated, checked save codes",
@@ -397,7 +397,9 @@
       "Work log: rebuild for the overhaul branches",
       "Blender models: the Black Box and the hall pedestals",
       "Work log: rebuild with the Blender models",
-      "Light the museum with a photographed rotunda"
+      "Light the museum with a photographed rotunda",
+      "Work log: rebuild with the rotunda light",
+      "Wing statues: an allegory for each wing, flanking its portal"
     ]
   }
 ]
