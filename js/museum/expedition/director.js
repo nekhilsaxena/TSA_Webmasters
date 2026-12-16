@@ -10,7 +10,7 @@ import { createShots, toWorld } from './shots.js';
 import { createFx, COLORS } from './fx.js';
 import { createProps } from './props.js';
 import { createScore } from './score.js';
-import { runBeat } from './beats.js';
+import { runBeat, chances } from './beats.js';
 
 const KIND = /^(why|how|what|who|when|where)$/;
 const YESNO = /^(is|are|can|do|does|did|should|will|would|could|was|were|has|have)$/;
@@ -131,6 +131,7 @@ function direct({ nav, camera, scene, renderer, canvas, frameFns }, data, map) {
       if (c.fx === 'land') return land(instant);
       const fn = fx.run[c.fx] || ensureProps().run[c.fx];
       fn?.(cue, instant);
+      if (c.fx === 'idols') { const k = candidates(); props.setIdols(chances(k.words, k.logits, 1)); }
     }
   }
   function startBeat(c) {
@@ -141,17 +142,16 @@ function direct({ nav, camera, scene, renderer, canvas, frameFns }, data, map) {
       setQuestion: (t) => { question.text = t; fx.redraw(); },
       every: (fn) => { ticker = { fn, t0: ct, len: c.len || 8 }; },
     };
-    if (c.beat === 'lever' && props) props.setIdols([]);
     beat = runBeat(c.beat, bctx);
     if (c.wait) { waiting = true; beat.done.then(() => { waiting = false; }); }
   }
   function land(instant) {
     fx.run.land(); props?.run.land();
     shots.drift(false);
-    const vault = nav.stop('vault');
-    nav.jumpTo(vault ? 'vault' : 'rotunda');
-    if (!vault) {
-      // The Vault is not dug yet on this build: land in the rotunda and say so
+    const below = nav.stop('undercroft');
+    nav.jumpTo(below ? 'undercroft' : 'rotunda');
+    if (!below) {
+      // The Undercroft is not dug yet on this build: land in the rotunda and say so
       const last = chapters[chapters.length - 1];
       last.card.lines = ['Every answer', 'can be checked.'];
       last.captions = last.captions.map((c, k) => (k === last.captions.length - 1 ? { ...c, text: 'Back where you began. The Black Box still waits to be opened.' } : c));
@@ -181,7 +181,7 @@ function direct({ nav, camera, scene, renderer, canvas, frameFns }, data, map) {
     if (shot && i > 0) shots.run(shot, { instant: true });
     const lit = [...before].reverse().find((c) => c.light != null);
     light = lightTo = lit ? lit.light : 1; lightT = 1;
-    if (i > ch) begin(i); else { exitStage(false); running = null; start(ctxRef).then((d) => d.seek(i)); }
+    if (i > ch) begin(i); else { exitStage(false); running = null; start(ctxRef).then((d) => { if (i > 0) d.seek(i); }); } // going back: a fresh run, fast-forwarded
   }
   const skip = () => (held ? advance() : seek(ch + 1));
   function advance() {

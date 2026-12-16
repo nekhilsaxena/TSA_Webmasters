@@ -351,7 +351,7 @@ async function boot() {
 
   /* ---------- [expedition] The guided film, loaded only when it starts ---------- */
   const frameFns = new Set();
-  const startExpedition = () => { if (openId || 'film' in document.body.dataset) return; hud.hideBoxCard(); import('./expedition/director.js').then((m) => m.start({ nav, camera, scene, renderer, canvas, frameFns })).catch((err) => console.error(err)); };
+  const startExpedition = () => { if (openId || 'film' in document.body.dataset) return; hud.hideBoxCard(); import('./expedition/director.js').then((m) => m.start({ nav, camera, scene, renderer, canvas, frameFns })).then((film) => { window.__museum.film = film; const n = Number(params.get('expedition')); if (n > 1) film.seek(n - 1); }).catch((err) => console.error(err)); };
   window.addEventListener('glassbox:expedition-start', startExpedition);
 
   /* ---------- Start ---------- */

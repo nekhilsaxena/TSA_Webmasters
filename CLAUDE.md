@@ -38,7 +38,7 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `js/progress.js` | All saved progress, ranks, save codes, Curator Key |
 | `js/room.js` | Room and escape room template; loads `js/widgets/<type>.js` |
 | `js/supabase.js` | The only file that talks to the backend |
-| `js/judge.js` | Judge tour (`?judge=1`): sample progress, 11 stops, restores the visitor's own progress at the end |
+| `js/judge.js` | Judge tour (`?judge=1`): sample progress, 12 stops, restores the visitor's own progress at the end |
 | `js/pages/progress-board.js` | "My progress" dashboard on the passport |
 | `js/pages/capstone.js` | Wing capstones (config in `museum.json` wings[].capstone), saved as notebook notes, shown on the certificate |
 | `js/pages/arcade.js` | Relic rush, Freeplay's arcade mode (`freeplay.html?mode=relic`); best score in `glassbox.relic` |

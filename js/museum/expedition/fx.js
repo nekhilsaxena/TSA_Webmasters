@@ -81,11 +81,12 @@ export function createFx(scene, camera, { calm, question, C }) {
   /* ---------- The tablet ---------- */
   const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 640;
   const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, emissive: C.gold, emissiveIntensity: 0 });
-  const side = new THREE.MeshStandardMaterial({ color: C.deep, roughness: 0.85 });
+  // The tablet ignores the museum's exposure, so it stays readable while the palace is dark
+  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: new THREE.Color(1.8, 1.8, 1.8) });
+  const side = new THREE.MeshBasicMaterial({ color: C.deep.clone().multiplyScalar(0.55), toneMapped: false });
   const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.56, 0.07), [side, side, side, side, face, side]);
   tablet.visible = false; group.add(tablet);
-  let carved = 0, cracks = [], mode = 'carry', atPos = new THREE.Vector3(), bob = 0;
+  let carved = 0, cracks = [], mode = 'carry', atPos = new THREE.Vector3(), bob = 0, held = false;
   function wrap(g, text, w) {
     const words = text.split(/\s+/), lines = [];
     let line = '';
@@ -116,7 +117,8 @@ export function createFx(scene, camera, { calm, question, C }) {
     tex.needsUpdate = true;
   }
   const total = () => question.text.length;
-  const tmp = new THREE.Vector3(), fwd = new THREE.Vector3(), down = new THREE.Vector3();
+  drawTablet(); // blank stone until the carving starts
+  const tmp = new THREE.Vector3(), fwd = new THREE.Vector3(), down = new THREE.Vector3(), right = new THREE.Vector3();
 
   /* ---------- Doors, beam and crack ---------- */
   const wood = new THREE.MeshStandardMaterial({ color: C.walnut, roughness: 0.6, metalness: 0.1 });
@@ -149,7 +151,7 @@ export function createFx(scene, camera, { calm, question, C }) {
 
   const run = {
     tablet(c) {
-      mode = c.mode; tablet.visible = true;
+      mode = c.mode; tablet.visible = true; held = !c.center; tablet.scale.setScalar(held ? 0.6 : 1);
       if (c.mode === 'at') { atPos.copy(c.at); tablet.position.set(0, -99, 0); }
     },
     carve(c, instant) {
@@ -184,7 +186,7 @@ export function createFx(scene, camera, { calm, question, C }) {
     group, tablet, run, emit,
     useScore(s) { score = s; },
     setCracks(lines) { cracks = lines; drawTablet(); },
-    setGlow(color, k) { face.emissive.copy(color); face.emissiveIntensity = k; },
+    setGlow(color, k) { face.color.setRGB(1, 1, 1).lerp(color, k * 0.6).multiplyScalar(1.8); },
     get carving() { return carved < total(); },
     redraw() { carved = Math.min(carved, total()); drawTablet(); },
     hideTablet() { tablet.visible = false; },
@@ -195,7 +197,8 @@ export function createFx(scene, camera, { calm, question, C }) {
           camera.getWorldDirection(fwd);
           down.set(0, 1, 0).applyQuaternion(camera.quaternion);
           bob += dt;
-          tmp.copy(camera.position).addScaledVector(fwd, 1.15).addScaledVector(down, -0.3 + (calm() ? 0 : Math.sin(bob * 1.6) * 0.012));
+          right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+          tmp.copy(camera.position).addScaledVector(fwd, 1.45).addScaledVector(right, held ? 0.62 : 0).addScaledVector(down, (held ? -0.36 : -0.12) + (calm() ? 0 : Math.sin(bob * 1.6) * 0.012));
           tablet.position.copy(tmp); tablet.quaternion.copy(camera.quaternion);
         } else if (!tablet.position.equals(atPos)) { tablet.position.copy(atPos); tablet.lookAt(camera.position.x, atPos.y, camera.position.z); }
       }

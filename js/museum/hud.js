@@ -44,6 +44,9 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     toast(on ? 'Low performance mode on.' : 'Low performance mode off.');
   };
   perfBtn.addEventListener('click', () => turnPerf(!S.get('performance')));
+  // [expedition] the guided film (main.js loads it on this event)
+  const filmBtn = h('button', { class: 'mu-tool', type: 'button', onclick: () => window.dispatchEvent(new CustomEvent('glassbox:expedition-start')) }, h('span', {}, 'Take the expedition'));
+  perfBtn.after(filmBtn);
 
   const PERF_HINT_KEY = 'glassbox.perfHint';
   let perfHint = null;

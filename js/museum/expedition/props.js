@@ -1,4 +1,4 @@
-// The Expedition's stagecraft, part two: the token tiles, the star map on Wing I's vault, the mirrors
+// The Expedition's stagecraft, part two: the token tiles, the star map on Wing I's ceiling, the mirrors
 // and their beams, the stone rings of the descent, the golden idols, the floor plates and the stone sphere.
 // Everything in the Wing I hall sits in a group set to that hall's frame, so its numbers are hall metres.
 import * as THREE from 'three';
@@ -6,7 +6,7 @@ import { WINGS } from '../layout.js';
 import { createTweens, ease } from './fx.js';
 
 const hex = (c) => `#${c.getHexString()}`;
-const MAP = { w: 12, d: 6, y: 7.25, z: -16 };             // the star chart on the vault (hall metres)
+const MAP = { w: 12, d: 6, y: 7.25, z: -16 };             // the star chart on the ceiling (hall metres)
 const chartToHall = (u, v) => new THREE.Vector3((u / 100 - 0.5) * MAP.w, MAP.y, MAP.z - MAP.d / 2 + (v / 50) * MAP.d);
 
 export function createProps(scene, camera, { calm, tokens, map, C, fx }) {
@@ -18,7 +18,7 @@ export function createProps(scene, camera, { calm, tokens, map, C, fx }) {
   const glowBasic = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 
   /* ---------- Token tiles ---------- */
-  const tileGeo = new THREE.BoxGeometry(0.26, 0.16, 0.04);
+  const tileGeo = new THREE.BoxGeometry(0.4, 0.25, 0.05);
   const edge = new THREE.MeshStandardMaterial({ color: C.deep, roughness: 0.8 });
   const mirror = new THREE.MeshStandardMaterial({ color: C.bright, roughness: 0.12, metalness: 1 });
   const tiles = tokens.map((tk, i) => {
@@ -92,7 +92,7 @@ export function createProps(scene, camera, { calm, tokens, map, C, fx }) {
     b.position.copy(a).addScaledVector(d, 0.5); b.quaternion.setFromUnitVectors(up, d.normalize());
     b.scale.set(0.006 + 0.03 * k, len, 0.006 + 0.03 * k); b.material.opacity = 0.15 + 0.8 * k; b.visible = true;
   }
-  const rowPos = (i) => new THREE.Vector3(tiles.length < 2 ? 0 : -3 + (6 * i) / (tiles.length - 1), 2.1 + (i % 2) * 0.25, -15);
+  const rowPos = (i) => new THREE.Vector3(tiles.length < 2 ? 0 : -3 + (6 * i) / (tiles.length - 1), 2.0 + (i % 2) * 0.3, -13);
   function weights(a) {
     const w = tiles.map((t, j) => (j === a ? 0.6 : Math.exp(-Math.hypot(t.star.u - tiles[a].star.u, t.star.v - tiles[a].star.v) / 14) + (Math.abs(j - a) === 1 ? 0.25 : 0)));
     const s = w.reduce((x, y) => x + y, 0) || 1;
@@ -110,11 +110,11 @@ export function createProps(scene, camera, { calm, tokens, map, C, fx }) {
 
   /* ---------- Descent rings, idols, plates, sphere ---------- */
   const rings = Array.from({ length: 6 }, (_, k) => {
-    const r = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.16, 10, 56).rotateX(Math.PI / 2), glowBasic(C.wings[k % 5], 0.85));
-    r.visible = false; r.position.set(0, -1, -19); hall.add(r); return { r, y: -1, on: false };
+    const r = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.09, 10, 56).rotateX(Math.PI / 2), glowBasic(C.wings[k % 5], 0.85));
+    r.visible = false; r.position.set(0, 0, -24); hall.add(r); return { r, y: 0, on: false };
   });
   let ringsOn = false;
-  const idolMat = new THREE.MeshStandardMaterial({ color: C.gold, metalness: 1, roughness: 0.28, emissive: C.gold, emissiveIntensity: 0.15 });
+  const idolMat = new THREE.MeshStandardMaterial({ color: C.gold, metalness: 0.6, roughness: 0.3, emissive: C.gold, emissiveIntensity: 0.7 });
   const baseMat = new THREE.MeshStandardMaterial({ color: C.walnut, roughness: 0.6 });
   const idols = [0, 1, 2, 3, 4].map((k) => {
     const x = -2.4 + k * 1.2;
@@ -169,7 +169,7 @@ export function createProps(scene, camera, { calm, tokens, map, C, fx }) {
       tiles.forEach((t, i) => move(t, camera.position.clone().add(new THREE.Vector3(0, -0.3, 0)), instant ? 0 : 1.6 + i * 0.04, { arc: 0.4 }));
       tw.add(instant ? 0 : 2.4, (p) => { if (p >= 1) tiles.forEach((t) => { t.m.visible = false; }); });
     },
-    rings(c, instant) { ringsOn = true; rings.forEach((r, k) => { r.r.visible = true; r.y = calm() || instant ? 1 + k * 1.3 : -1 - k * 3; r.r.position.y = r.y; }); },
+    rings(c, instant) { ringsOn = true; rings.forEach((r, k) => { r.r.visible = true; r.y = calm() || instant ? 0.4 + k * 0.8 : k; r.r.position.y = r.y; r.r.material.opacity = 0.85; }); },
     layer(c) { fx.setGlow(C.wings[(c.n - 1) % 5], 0.7); rings[(c.n - 1) % 6].r.scale.setScalar(1.08); },
     ringsOut(c, instant) { tw.add(instant ? 0 : 2, (p) => rings.forEach((r) => { r.r.material.opacity = 0.85 * (1 - p); if (p >= 1) r.r.visible = false; })); ringsOn = false; fx.setGlow(C.gold, 0.25); },
     idols(c, instant) {
@@ -226,7 +226,8 @@ export function createProps(scene, camera, { calm, tokens, map, C, fx }) {
         d.body.scale.y = d.h;
         if (d.base.position.y > 0) { d.body.position.y = d.base.position.y + 0.3 + d.h / 2; d.label.position.set(d.base.position.x, d.body.position.y + d.h / 2 + 0.35, -30); }
       }
-      if (ringsOn && !calm()) for (const r of rings) { r.y += dt * 1.1; if (r.y > 9) r.y -= 18; r.r.position.y = r.y; }
+      // chambers rise out of the floor past the sinking tablet, so the eye reads a descent
+      if (ringsOn && !calm()) for (const r of rings) { r.y += dt * 0.9; if (r.y > 5) r.y -= 6; r.r.position.y = Math.max(0, r.y); r.r.material.opacity = 0.85 * Math.max(0, Math.min(1, r.y / 0.4, (5 - r.y) / 1.2)); }
     },
     finish() { tw.finish(); always.finish(); },
     dispose() {
