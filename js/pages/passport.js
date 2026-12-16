@@ -1,5 +1,5 @@
 // Passport: wing tickets, rank, card collection, notebook, certificate, save codes, start over.
-import { h, getJSON, toast, observeReveals, exhibits } from '../shell.js';
+import { h, getJSON, toast, observeReveals, exhibits, roomPath } from '../shell.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
 import { flashcardButton } from './flashcards.js';
@@ -26,7 +26,7 @@ async function init() {
   window.addEventListener('glassbox:profile', render); // a changed onboarding path
   // Fill earned cards with their real titles once the room files arrive
   const earned = P.cards();
-  const results = await Promise.allSettled(earned.map((id) => getJSON(`data/${id.startsWith('L.') ? 'lab' : 'rooms'}/${id}.json`)));
+  const results = await Promise.allSettled(earned.map((id) => getJSON(roomPath(id))));
   results.forEach((r, i) => { if (r.status === 'fulfilled') roomFiles.set(earned[i], r.value); });
   if (roomFiles.size) render();
 }
@@ -105,6 +105,7 @@ function cardRows() {
   return [
     ...museum.wings.map((w) => ({ n: w.n, label: `Wing ${w.numeral}`, items: all.filter((r) => r.wing === w.n) })),
     ...(museum.lab ? [{ n: 4, label: museum.lab.name, items: all.filter((r) => r.wing === 4) }] : []),
+    ...(museum.undercroft ? [{ n: 5, label: museum.undercroft.name, items: all.filter((r) => r.wing === 5) }] : []),
   ];
 }
 
@@ -127,7 +128,7 @@ function card(r) {
     h('div', { class: 'gcard__inner' },
       h('div', { class: 'gcard__face gcard__face--back', 'aria-hidden': 'true' }),
       h('div', { class: 'gcard__face gcard__face--front' },
-        h('div', { class: 'gcard__art', 'data-wing': r.id.startsWith('L.') ? 4 : r.id.split('.')[0].length, 'aria-hidden': 'true' }, // Lab cards are wing 4
+        h('div', { class: 'gcard__art', 'data-wing': r.wing, 'aria-hidden': 'true' },
           h('span', { class: 'gcard__glyph' }, r.id)),
         h('p', { class: 'gcard__title pp-card__title' }, title))));
 }

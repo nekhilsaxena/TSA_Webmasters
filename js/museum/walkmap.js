@@ -8,11 +8,11 @@ import { ROT, VEST, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS, STATUES } from './
 
 export const BODY = 0.3;                 // the visitor's radius (m)
 const PI = Math.PI;
-const H4 = HALL[4], H1 = HALL[1];
+const H4 = HALL[4], H1 = HALL[1], H5 = HALL[5];
 
 /* ---------- Frames: world <-> wing coordinates (wings turn by quarter turns, so this stays cheap) ---------- */
 const FR = { 0: { px: 0, pz: 0, c: 1, s: 0, ry: 0 } };
-for (const n of [1, 2, 3, 4]) {
+for (const n of [1, 2, 3, 4, 5]) {
   const ry = WINGS[n].ry;
   FR[n] = { px: WINGS[n].pos.x, pz: WINGS[n].pos.z, c: Math.cos(ry), s: Math.sin(ry), ry };
 }
@@ -27,6 +27,9 @@ const stairY = (lx, lz) => clamp01((H4.foot - lz) / (H4.foot - H4.top)) * H4.ris
 /** Wing I's stair down to the server vault (eleven steps, then the vault landing). */
 const V0 = H1.z1 - 0.24, VL = V0 - 0.4 * (Math.round(H1.stair.depth / 0.25) - 1);
 const vaultY = (lx, lz) => -clamp01((V0 - lz) / (V0 - VL)) * H1.stair.depth;
+/** The Undercroft stair: 0 at its head, FLOOR[5] at its foot. */
+const S5 = H5.stair;
+const underY = (lx, lz) => -clamp01((S5.z0 - lz) / (S5.z0 - S5.z1)) * H5.rise;
 
 /* ---------- Regions (centre-allowed areas) ---------- */
 const REG = [];
@@ -41,6 +44,10 @@ rect(4, 3.3, 6.2, -13.5, -1.1); rect(4, -6.2, -3.3, -13.5, -1.1); // aisles besi
 rect(4, -6.2, 6.2, -16.7, -14.15, F4);                   // the landing
 rect(4, -1.9, 1.9, -17.9, -16.4, F4);                    // the Lab arch
 rect(4, -H4.lab.hw + 0.3, H4.lab.hw - 0.3, H4.lab.z1 + 0.3, H4.lab.z0 - 0.3, F4); // the Lab
+// The Undercroft before the rotunda disc, so its doorway wins where they overlap
+rect(5, -H5.door.w + 0.35, H5.door.w - 0.35, -0.9, 1.5);           // through the door in the drum
+rect(5, -S5.hw + 0.3, S5.hw - 0.3, S5.z1 - 0.6, -0.9, underY);      // down the stair
+rect(5, -H5.hw + 0.35, H5.hw - 0.35, H5.z1 + 0.35, H5.z0 - 0.35, FLOOR[5]); // the dig
 disc(0, 0, 0, ROT.r - 0.3);                              // the rotunda
 for (const n of [1, 2, 3]) {
   rect(n, -2.1, 2.1, -0.9, 1.5);                         // rotunda portal
@@ -64,12 +71,13 @@ function box(n, lx, lz, hx, hz, rot = 0) {
 // Rotunda: the Black Box, sixteen columns, two urns, the desk, the jambs of the four portals
 circle(0, 0, 0, 1.55);
 for (let i = 0; i < ROT.nCol; i++) { const a = ((i + 0.5) / ROT.nCol) * PI * 2; circle(0, Math.sin(a) * ROT.colR, Math.cos(a) * ROT.colR, 0.5); }
-for (const th of [PI / 4, -PI / 4]) circle(0, Math.sin(th) * (ROT.r - 0.75), Math.cos(th) * (ROT.r - 0.75), 0.45);
+for (const th of [PI / 4, -PI / 4]) circle(0, Math.sin(th) * (ROT.r - 0.75), Math.cos(th) * (ROT.r - 0.75), 0.45); // the urns (SE, SW)
 box(0, DESK.x, DESK.z, 1.42, 0.46, DESK.ry);
 for (const n of [1, 2, 3, 4]) for (const s of [-1, 1]) box(n, s * 2.58, 0.25, 0.2, 0.45);
+for (const s of [-1, 1]) box(5, s * (H5.door.w + 0.18), 0.25, 0.2, 0.45); // the Undercroft door's jambs
 for (const n of [1, 2, 3]) for (const s of STATUES) circle(n, s.x, s.z, 0.62); // the wing statues (js/museum/statues.js)
 // Pedestals and their sign stands
-for (const n of [1, 2, 3, 4]) {
+for (const n of [1, 2, 3, 4, 5]) {
   SLOTS[n].forEach((sl, i) => {
     if (n === 2 && i === 6) { box(n, sl.x + Math.sin(sl.ry) * 0.3, sl.z + Math.cos(sl.ry) * 0.3, 0.95, 0.35, sl.ry); return; } // Tool Gallery cabinet
     circle(n, sl.x, sl.z, 0.62);
@@ -123,6 +131,8 @@ export function groundY(x, z) {
   }
   toLocal(FR[1], x, z);
   if (L.z < H1.z1 && Math.abs(L.x) < H1.stair.hw + 0.5) return vaultY(L.x, L.z);
+  toLocal(FR[5], x, z);
+  if (L.z < 0 && Math.abs(L.x) < H5.hw + 0.5) return L.z < S5.z1 ? FLOOR[5] : Math.abs(L.x) < S5.hw + 0.5 ? underY(L.x, L.z) : 0;
   return 0;
 }
 // Obstacles bucketed on a coarse 4 m grid, so a query only looks at the few nearby
@@ -181,13 +191,14 @@ export function fieldNormal(x, z, out) {
   return true;
 }
 
-/** Which area a point is in: 'lobby', 1, 2, 3, 4 or null. Same rules as layout.js zoneOf, without allocating. */
+/** Which area a point is in: 'lobby', 1, 2, 3, 4, 5 or null. Same rules as layout.js zoneOf, without allocating. */
 const LZ = { x: 0, z: 0 };
 export function zoneAt(x, z) {
   if (Math.hypot(x, z) <= ROT.r + 0.35) return 'lobby';
-  for (const n of [1, 2, 3, 4]) {
+  for (const n of [1, 2, 3, 4, 5]) {
     const l = toLocal(FR[n], x, z, LZ), H = HALL[n];
     if (l.z > 1.2) continue;
+    if (n === 5) { if ((Math.abs(l.x) <= H.stair.hw + 0.2 && l.z >= H.stair.z1 - 0.5) || (Math.abs(l.x) <= H.hw && l.z >= H.z1)) return 5; continue; }
     if (n === 4) { if ((Math.abs(l.x) <= H.hw && l.z >= H.landing) || (Math.abs(l.x) <= H.lab.hw && l.z >= H.lab.z1)) return 4; continue; }
     if (Math.abs(l.x) <= VEST.hw + 0.1 && l.z >= VEST.z1 - 0.1) return n;
     if (n === 2 && Math.hypot(l.x, l.z - H.c) <= H.R + 0.2) return n;

@@ -3,11 +3,13 @@
 //   II  Grand Reading Room: a domed rotunda of books, galleries, green reading lamps
 //   III Hall of Justice: a basilica with a colonnade, coffers, garnet drapery and an apse
 //   IV  The Lab: a grand stair hall climbing to a Victorian laboratory under a skylight
+//   V   The Undercroft: a cut stair down to a dig through rock strata (undercroft.js)
 // Static parts are merged per material; there are no new lights.
 import * as THREE from 'three';
 import { FONT, mat, archWall } from './scene.js';
 import { HALL, DOOR, SLOTS, FLOOR, LAB_WINDOW } from './layout.js';
 import { failuresBoard } from './failures-case.js';
+import { undercroft } from './undercroft.js';
 import {
   PI, JEWEL, JEWEL_HI, GOLD, noop, tex, rng, goldFill, cofferTex, booksTex, MAT, bx, pl, uvScale, frame, batch, giltFrame, column,
   ringRect, rope, stanchion, readingLamp, urn, signStand, lightMats, panel, insideOf, polar, gearGeo, damask,
@@ -38,7 +40,7 @@ function chandelier(B, x, top, y, z) {
   }
 }
 /** Light pools under each station, and stands for their signs where no wall is behind them. */
-function pools(hall, n, { stands = true, skip = [] } = {}) {
+export function pools(hall, n, { stands = true, skip = [] } = {}) {
   const LM = lightMats(), L = batch(), B = batch();
   SLOTS[n].forEach((s, i) => {
     if (skip.includes(i)) return;
@@ -464,10 +466,10 @@ export function buildHall(n, museum, halls, { secret }) {
   const g = new THREE.Group();
   g.userData.interior = n;
   halls[n].add(g);
-  ({ 1: machines, 2: reading, 3: justice, 4: lab })[n](g, secret, museum);
+  ({ 1: machines, 2: reading, 3: justice, 4: lab, 5: undercroft })[n](g, secret, museum);
   return g;
 }
-/** Build all four themed rooms into their wing groups. */
+/** Build all four themed rooms and the Undercroft into their wing groups. */
 export function buildHalls(scene, museum, halls, { secret }) {
-  for (const n of [1, 2, 3, 4]) buildHall(n, museum, halls, { secret });
+  for (const n of [1, 2, 3, 4, 5]) buildHall(n, museum, halls, { secret });
 }
