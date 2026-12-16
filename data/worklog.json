@@ -363,7 +363,7 @@
   },
   {
     "date": "2026-12-15",
-    "commits": 35,
+    "commits": 41,
     "work": [
       "Fix the Vault link, show room sources, list the Tool Gallery and Lab everywhere, shuffle answers",
       "XP pays for learning: daily Freeplay cap, escape rooms gated, checked save codes",
@@ -399,7 +399,13 @@
       "Work log: rebuild with the Blender models",
       "Light the museum with a photographed rotunda",
       "Work log: rebuild with the rotunda light",
-      "Wing statues: an allegory for each wing, flanking its portal"
+      "Wing statues: an allegory for each wing, flanking its portal",
+      "Work log: rebuild with the wing statues",
+      "Room objects: Blender remasters for every wing and the Lab",
+      "Escape pieces and the Tool Gallery cabinet: Blender remasters",
+      "Panel: don't mount a widget or lesson after the panel has closed",
+      "First view: the Blender Black Box and statues are in place when the still fades",
+      "Room models: keep the code's normals, softer grain, faster bakes"
     ]
   }
 ]
