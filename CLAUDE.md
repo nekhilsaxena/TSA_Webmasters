@@ -41,6 +41,7 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `js/judge.js` | Judge tour (`?judge=1`): sample progress, 11 stops, restores the visitor's own progress at the end |
 | `js/pages/progress-board.js` | "My progress" dashboard on the passport |
 | `js/pages/capstone.js` | Wing capstones (config in `museum.json` wings[].capstone), saved as notebook notes, shown on the certificate |
+| `js/pages/arcade.js` | Relic rush, Freeplay's arcade mode (`freeplay.html?mode=relic`); best score in `glassbox.relic` |
 | `js/onboarding.js` | Three-tap first-visit questions (`glassbox.profile`) and the path they build |
 | `js/pages/flashcards.js` | Study earned cards as flashcards on the passport |
 | `js/pages/trip-student.js` | Student trip extras: readings, build an exhibit, class gallery (opens at the class goal) |

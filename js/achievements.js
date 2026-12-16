@@ -73,6 +73,7 @@ export const DEFS = [
   { id: 'temperature-tamer', title: 'Temperature tamer', icon: 'thermo', what: 'Finish I.4, the temperature room, and get its last question right.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['I.4']?.done && c.s.rooms['I.4']?.check ? 1 : 0) },
   { id: 'on-a-roll', title: 'On a roll', icon: 'flame', what: 'Answer 10 Freeplay questions in a row.', unit: 'in a row', need: [10, 15, 20, R('Director')], metric: () => M.best() },
   { id: 'unbroken', title: 'Unbroken', icon: 'loop', what: 'Stretch a Freeplay streak to 25.', unit: 'in a row', need: [25, 35, 50, 75], metric: () => M.best() },
+  { id: 'relic-hunter', title: 'Relic hunter', icon: 'star', what: 'Score points in one game of Relic rush.', unit: 'points', need: [200, 500, 900, 1400], metric: () => { try { return JSON.parse(localStorage.getItem('glassbox.relic'))?.best || 0; } catch { return 0; } } },
   { id: 'daily-regular', title: 'Daily regular', icon: 'calendar', what: 'Play the daily challenge three days running.', unit: 'days in a row', need: [3, 9, 18, 30], metric: (c) => longestRun(Object.keys(c.daily)) },
   { id: 'escape-artist', title: 'Escape artist', icon: 'key', what: 'Break out of an escape room.', unit: 'escape rooms', need: [1, 2, 3, R('Director')], metric: (c) => c.s.latches.length },
   { id: 'the-opener', title: 'The opener', icon: 'latch', what: 'Open all three latches on the Black Box.', unit: 'latches', need: [3, ...TOP], metric: (c) => c.s.latches.length },
