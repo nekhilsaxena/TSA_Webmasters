@@ -1,0 +1,74 @@
+{
+  "id": "W.1",
+  "wing": 5,
+  "title": "Prompt like a pro",
+  "hook": "How do you ask AI for exactly what you need?",
+  "predict": {
+    "q": "How do you ask AI for exactly what you need?",
+    "options": [
+      "Trust the first answer",
+      "Check, test and give clear instructions"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "This room is a placeholder until its full content lands.",
+    "Sort the cards to finish it."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "Sort each prompt by whether it gives the AI enough to work with.",
+      "bins": [
+        {
+          "id": "clear",
+          "label": "Gives enough"
+        },
+        {
+          "id": "vague",
+          "label": "Too vague"
+        }
+      ],
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Summarize this article in 3 bullet points for a 9th grader",
+          "bin": "clear",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c2",
+          "text": "Make it better",
+          "bin": "vague",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c3",
+          "text": "Write a 100-word intro about volcanoes in a friendly tone",
+          "bin": "clear",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c4",
+          "text": "Tell me stuff",
+          "bin": "vague",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        }
+      ]
+    }
+  },
+  "check": {
+    "q": "What do good AI builders do?",
+    "options": [
+      "Trust the output",
+      "Check and test it"
+    ],
+    "answer": 1,
+    "why": "Builders check and test before they trust."
+  },
+  "card": {
+    "title": "Prompt like a pro",
+    "back": "How do you ask AI for exactly what you need?"
+  },
+  "sources": []
+}

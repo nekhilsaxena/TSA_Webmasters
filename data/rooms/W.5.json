@@ -1,0 +1,74 @@
+{
+  "id": "W.5",
+  "wing": 5,
+  "title": "Test before you trust",
+  "hook": "How do builders measure if a model works?",
+  "predict": {
+    "q": "How do builders measure if a model works?",
+    "options": [
+      "Trust the first answer",
+      "Check, test and give clear instructions"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "This room is a placeholder until its full content lands.",
+    "Sort the cards to finish it."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "Sort each test by whether it shows if a model really works.",
+      "bins": [
+        {
+          "id": "real",
+          "label": "A real test"
+        },
+        {
+          "id": "fake",
+          "label": "Fools you"
+        }
+      ],
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Test on examples the model never saw in training",
+          "bin": "real",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c2",
+          "text": "Test on the same examples it learned from",
+          "bin": "fake",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c3",
+          "text": "Check how often it is wrong for each group of users",
+          "bin": "real",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c4",
+          "text": "Try it once and call it done",
+          "bin": "fake",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        }
+      ]
+    }
+  },
+  "check": {
+    "q": "What do good AI builders do?",
+    "options": [
+      "Trust the output",
+      "Check and test it"
+    ],
+    "answer": 1,
+    "why": "Builders check and test before they trust."
+  },
+  "card": {
+    "title": "Test before you trust",
+    "back": "How do builders measure if a model works?"
+  },
+  "sources": []
+}

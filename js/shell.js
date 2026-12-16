@@ -49,8 +49,8 @@ export function getJSON(path) {
   return jsonCache.get(path);
 }
 
-/** Every exhibit in visiting order: each wing's rooms (plus the Tool Gallery in its wing), its escape room, then the Lab (wing 4).
-    Each item: { id, title, hook, wing, kind: 'room' | 'escape' | 'gallery' | 'lab' }. */
+/** Every exhibit in visiting order: each wing's rooms (plus the Tool Gallery in its wing), its escape room, then the Lab (wing 4)
+    and the Workshop (wing 5). Each item: { id, title, hook, wing, kind: 'room' | 'escape' | 'gallery' | 'lab' | 'workshop' }. */
 export function exhibits(museum) {
   const tool = museum.toolGallery;
   return [
@@ -60,6 +60,7 @@ export function exhibits(museum) {
       { ...w.escape, wing: w.n, kind: 'escape' },
     ]),
     ...(museum.lab?.stations || []).map((s) => ({ ...s, wing: 4, kind: 'lab' })),
+    ...(museum.workshop?.rooms || []).map((r) => ({ ...r, wing: 5, kind: 'workshop' })),
   ];
 }
 

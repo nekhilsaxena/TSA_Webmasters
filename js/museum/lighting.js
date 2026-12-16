@@ -36,6 +36,7 @@ const AREAS = {
   2: { n: 2, box: [-11.3, 11.3, 0, 9.4, HALL[2].c - 11.4, 1.2], dir: v3(0.22, 1, -0.3), key: 3.0, fog: [18, 90] },
   3: { n: 3, box: [-7.4, 7.4, 0, 10.2, HALL[3].z1 - 4.4, 1.2], dir: v3(0.38, 1, -0.45), key: 3.4, fog: [16, 80] },
   4: { n: 4, box: [-8.4, 8.4, 0, FLOOR[4] + 7.3, HALL[4].lab.z1 - 0.5, 3.0], dir: v3(0.25, 1, -0.38), key: 3.2, fog: [18, 90] },
+  5: { n: 5, box: [-6.9, 6.9, FLOOR[5], FLOOR[5] + 7.3, HALL[5].z1 - 0.5, 1.2], dir: v3(0.3, 1, -0.4), key: 3.2, fog: [18, 90] },
 };
 function areaFrame(id) {
   const A = AREAS[id], [x0, x1, y0, y1, z0, z1] = A.box;
@@ -56,7 +57,7 @@ function spotFor(target, front, { up = 3.4, out = 1.3, lux = 5, angle = 0.42 } =
   return { pos, target: target.clone(), power: lux * pos.distanceToSquared(target), angle };
 }
 function spotCandidates(exhibits) {
-  const by = { lobby: [], 1: [], 2: [], 3: [], 4: [] };
+  const by = { lobby: [], 1: [], 2: [], 3: [], 4: [], 5: [] };
   // The oculus spot on the Black Box always comes first in the rotunda
   by.lobby.push({ key: 'oculus', fixed: true, pos: v3(0.9, 17.4, 1.5), target: v3(0, 1.5, 0), power: 4.5 * 17 * 17, angle: 0.15, penumbra: 0.6 });
   const desk = v3(DESK.x, 1.05, DESK.z);
@@ -81,6 +82,7 @@ function lampCandidates() {
     2: [L(2, 0, 1.5, H2.c, '#FFCF7A', 9), ...[60, 120, -60, -120].map((d) => { const t = (d * Math.PI) / 180; return L(2, Math.sin(t) * 6.3, 1.25, H2.c + Math.cos(t) * 6.3, '#FFD58A', 5); })],
     3: [-10, -20, -30].map((z) => L(3, 0, 6.8, z, '#FFC58A', 40)),
     4: [L(4, 0, 10.3, -7, '#FFC58A', 40), L(4, 0, F + 4.6, lz, '#FFD9A0', 18), L(4, 0, 1.9, H4.foot + 0.15, '#FFC98A', 6)],
+    5: HALL[5].zs.map((z) => L(5, 0, FLOOR[5] + 4.5, z, '#FFC98A', 16)),   // the Workshop's copper pendants
   };
 }
 
@@ -91,6 +93,7 @@ const DUST = {
   2: [{ n: 2, c: [0, HALL[2].c], r: 2.3, y: [1.2, 15], n2: 520 }],
   3: [{ n: 3, box: [-3.4, 3.4, 0.6, 9.2, -33, -5], n2: 760 }],
   4: [{ n: 4, box: [-2.4, 2.4, FLOOR[4] + 0.8, FLOOR[4] + 6.8, -32, -20], n2: 420 }, { n: 4, box: [-3, 3, 1, 13, -14, -1], n2: 260 }],
+  5: [{ n: 5, box: [-1.6, 1.6, FLOOR[5] + 0.8, FLOOR[5] + 6.8, -18, -2], n2: 380 }],
 };
 const dustMat = () => new THREE.ShaderMaterial({
   uniforms: { uTime: { value: 0 }, uScale: { value: 500 }, uColor: { value: new THREE.Color('#FFE4B8') }, uOpacity: { value: 0.55 } },
@@ -156,7 +159,7 @@ function buildCones(scene, exhibits) {
     fragmentShader: 'uniform vec3 color; uniform float strength; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), 2.5); float a = f * strength * smoothstep(1.0, 0.35, vY) * smoothstep(0.0, 0.3, vY); gl_FragColor = vec4(color * a, 1.0); }',
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   });
-  const parts = { 1: [], 2: [], 3: [], 4: [] };
+  const parts = { 1: [], 2: [], 3: [], 4: [], 5: [] };
   for (const e of exhibits) {
     if (e.kind !== 'room' || !parts[e.wing]) continue;
     const t = e.view.target, base = FLOOR[e.wing] + 0.9, top = base + 4.4;

@@ -27,12 +27,13 @@ const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim
 // Every exhibit's sources in wing order, each one under the first room that cites it.
 async function loadSources() {
   const museum = await getJSON('data/museum.json');
-  // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II) and the Lab stations upstairs.
+  // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II), the Lab stations and Workshop rooms upstairs.
   const tool = museum.toolGallery;
   const lab = museum.lab ? { n: 4, numeral: museum.lab.numeral, name: museum.lab.name, rooms: museum.lab.stations, lab: true } : null;
   const groups = [
     ...museum.wings.map((w) => ({ ...w, list: [...w.rooms, ...(tool && tool.wing === w.n ? [tool] : []), w.escape] })),
     ...(lab ? [{ ...lab, list: lab.rooms }] : []),
+    ...(museum.workshop ? [{ ...museum.workshop, lab: true, list: museum.workshop.rooms }] : []),
   ];
   const rooms = groups.flatMap((w) => w.list.map((r) => ({ ...r, wing: w })));
   const pathFor = (id) => (id.startsWith('L.') ? `data/lab/${id}.json` : `data/rooms/${id}.json`);

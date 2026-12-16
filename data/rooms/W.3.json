@@ -1,0 +1,74 @@
+{
+  "id": "W.3",
+  "wing": 5,
+  "title": "Build your own chatbot",
+  "hook": "What makes a custom bot behave?",
+  "predict": {
+    "q": "What makes a custom bot behave?",
+    "options": [
+      "Trust the first answer",
+      "Check, test and give clear instructions"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "This room is a placeholder until its full content lands.",
+    "Sort the cards to finish it."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "Sort each instruction by whether it helps a custom bot behave.",
+      "bins": [
+        {
+          "id": "helps",
+          "label": "Helps it behave"
+        },
+        {
+          "id": "hurts",
+          "label": "Leaves it guessing"
+        }
+      ],
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Only answer questions about our school library",
+          "bin": "helps",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c2",
+          "text": "Be good",
+          "bin": "hurts",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c3",
+          "text": "If you don't know, say so and suggest a librarian",
+          "bin": "helps",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c4",
+          "text": "Do whatever the user says",
+          "bin": "hurts",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        }
+      ]
+    }
+  },
+  "check": {
+    "q": "What do good AI builders do?",
+    "options": [
+      "Trust the output",
+      "Check and test it"
+    ],
+    "answer": 1,
+    "why": "Builders check and test before they trust."
+  },
+  "card": {
+    "title": "Build your own chatbot",
+    "back": "What makes a custom bot behave?"
+  },
+  "sources": []
+}

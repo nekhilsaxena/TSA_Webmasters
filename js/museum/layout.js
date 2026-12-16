@@ -1,5 +1,6 @@
 // The museum plan in one place: a domed rotunda at the centre, three themed halls on a cross, each
 // reached through a short vaulted vestibule, and a grand stair hall to the south that climbs to the Lab.
+// Upstairs, a grand arch in the Lab's side wall opens into the Workshop (wing 5).
 // scene.js, halls.js and decor.js build from it, exhibits.js places objects at its slots, and nav.js
 // reads its stops and the waypoints between areas.
 //
@@ -19,6 +20,8 @@ export const WINGS = {
   2: { pos: new THREE.Vector3(0, 0, -ROT.r), ry: 0, type: 'reading', title: 'Grand Reading Room' },
   3: { pos: new THREE.Vector3(ROT.r, 0, 0), ry: -PI / 2, type: 'justice', title: 'Hall of Justice' },
   4: { pos: new THREE.Vector3(0, 0, ROT.r), ry: PI, type: 'lab', title: 'The Lab' },
+  // The Workshop: its frame starts on the Lab's side wall (Lab x = 8, z = -24.75) and runs away from the Lab
+  5: { pos: new THREE.Vector3(-8, 0, ROT.r + 24.75), ry: PI / 2, type: 'workshop', title: 'The Workshop' },
 };
 /** Hall shapes, in wing coordinates. */
 export const HALL = {
@@ -26,9 +29,10 @@ export const HALL = {
   2: { R: 11, c: -15.5, wallH: 9, galleries: [3.0, 6.0], deskR: [1.25, 1.9], spokes: [60, 120, -60, -120], spokeR: [4.0, 8.6] },
   3: { hw: 7, nave: 4, z0: VEST.z1, z1: -34.5, colZ: [-7.5, -12.5, -17.5, -22.5, -27.5, -32.5], entH: 6.0, clereH: 10, apseR: 4 },
   4: { hw: 6.5, foot: -1.2, top: -13.8, rise: 5.4, steps: 30, stairHW: 3.0, landing: -17.0, ceil: 15, arch: { w: 2.2, spring: 3.2 },
-    lab: { hw: 8, z0: -17.3, z1: -35.3, wallH: 7 } },
+    lab: { hw: 8, z0: -17.3, z1: -35.3, wallH: 7, door: { z: -24.75, hw: 2.6 } } },  // door: the Workshop arch in the Lab's +x wall
+  5: { hw: 6.5, z0: -0.24, z1: -20.3, wallH: 7, arch: { w: 1.9, spring: 3.0 }, zs: [-5, -10.5, -16], px: 3.4 },
 };
-export const FLOOR = { 1: 0, 2: 0, 3: 0, 4: HALL[4].rise };   // floor height of each wing's main room
+export const FLOOR = { 1: 0, 2: 0, 3: 0, 4: HALL[4].rise, 5: HALL[4].rise };   // floor height of each wing's main room
 const TOOL_GALLERY = { fy: 1.25 };                               // the II.T cabinet's focus height
 export const DESK = { x: 3.9, z: 3.9, ry: -PI * 0.75 };     // visitor desk, inside the colonnade, facing the centre
 
@@ -80,6 +84,13 @@ function slotsFor(n) {
     return [[-4.4, -21.5], [4.4, -21.5], [-4.4, -28], [4.4, -28]].map(([x, z]) => roomSlot(n, x, z, x < 0 ? PI / 2 : -PI / 2, v3(0, 0, 1)))
       .concat([roomSlot(n, 0, L.z1 + 2.6, 0, v3(1, 0, 0), { lean: 1.3, db: 4.3 })]); // the tall feed machine needs a longer view
   }
+  if (n === 5) {
+    // Three stations down each side of the Workshop, facing the centre aisle
+    return [0, 1, 2, 3, 4, 5].map((i) => {
+      const side = i % 2 === 0 ? -1 : 1;
+      return roomSlot(n, side * H.px, H.zs[Math.floor(i / 2)], side < 0 ? PI / 2 : -PI / 2, v3(0, 0, 1));
+    });
+  }
   const zs = n === 1 ? [-12.5, -20.5, -28.5] : [-10, -20, -30];
   const px = n === 1 ? 2.3 : H.nave;
   return [0, 1, 2, 3, 4, 5].map((i) => {
@@ -106,14 +117,14 @@ function escapeFor(n) {
   const z = HALL[3].z1 - 3.6;   // against the apse wall
   return piece(0, 0, z, { x: 0, y: 3.05, z: z + 0.3, w: 2.1, h: 0.82 }, 1.3, [0, 1.95, z + 6.4], [0, 1.75, z + 10.5]);
 }
-export const SLOTS = { 1: slotsFor(1), 2: slotsFor(2), 3: slotsFor(3), 4: slotsFor(4) };
+export const SLOTS = { 1: slotsFor(1), 2: slotsFor(2), 3: slotsFor(3), 4: slotsFor(4), 5: slotsFor(5) };
 export const ESCAPES = { 1: escapeFor(1), 2: escapeFor(2), 3: escapeFor(3) };
-/** Slot for an exhibit id: I.1-III.6 and II.T by order in their wing, L.1-L.5 in the Lab. */
+/** Slot for an exhibit id: I.1-III.6 and II.T by order in their wing, L.1-L.5 in the Lab, W.1-W.6 in the Workshop. */
 export function slotFor(n, i) { return SLOTS[n][i]; }
 
 /* ---------- Camera stops ---------- */
 const WING_LOOK = { 1: v3(0, 3.2, -36), 2: v3(0, 3.4, HALL[2].c - 9), 3: v3(0, 2.8, -36) };
-const S4 = HALL[4];
+const S4 = HALL[4], H5 = HALL[5];
 export const STOPS = {
   entrance: () => ({ pos: v3(0, 1.7, 7.6), target: v3(0, 2.2, -ROT.r) }),
   rotunda: () => ({ pos: v3(0.7, 2.05, 4.4), target: v3(0.35, 1.45, 0) }),   // matches HERO in blackbox.js
@@ -122,14 +133,17 @@ export const STOPS = {
   door: (n) => ({ pos: hallToWorld(n, 0, EYE, 3.4), target: hallToWorld(n, 0, 2.6, -8) }),
   stairs: () => ({ pos: hallToWorld(4, 0, EYE, -0.5), target: hallToWorld(4, 0, 8.6, S4.landing) }),
   lab: () => ({ pos: hallToWorld(4, 0, S4.rise + EYE, -15.4), target: hallToWorld(4, 0, S4.rise + 1.6, -33) }),
+  workshop: () => ({ pos: hallToWorld(5, 0, FLOOR[5] + EYE, -1.3), target: hallToWorld(5, 0, FLOOR[5] + 1.7, H5.z1) }),
 };
 /** Where the window at the head of the Lab stairs is (a secret clickable). */
 export const LAB_WINDOW = { x: 0, y: S4.rise + S4.arch.spring + S4.arch.w + 2.3, z: S4.landing + 0.05, r: 1.15 };
 
 /* ---------- Zones and routes ---------- */
-/** Which area a point is in: 'lobby' (the rotunda), 1, 2, 3, 4 (stairs and Lab) or null. */
+/** Which area a point is in: 'lobby' (the rotunda), 1, 2, 3, 4 (stairs and Lab), 5 (the Workshop) or null. */
 export function zoneOf(p) {
   if (Math.hypot(p.x, p.z) <= ROT.r + 0.35) return 'lobby';
+  const w = worldToHall(5, p);
+  if (w.z < -0.12 && w.z >= H5.z1 && Math.abs(w.x) <= H5.hw) return 5;
   for (const n of [1, 2, 3, 4]) {
     const l = worldToHall(n, p), H = HALL[n];
     if (l.z > 1.2) continue;
@@ -150,6 +164,7 @@ const SPINE = {
   1: [v3(0, EYE, -5.4), v3(0, EYE, -34.6)],
   3: [v3(0, EYE, -5.4), v3(0, EYE, -31)],
   4: [v3(0, EYE, -0.9), v3(0, EYE, S4.foot), v3(0, S4.rise + EYE, S4.top), v3(0, S4.rise + EYE, -15.4), v3(0, S4.rise + EYE, -31)],
+  5: [v3(0, FLOOR[5] + EYE, -1.3), v3(0, FLOOR[5] + EYE, H5.z1 + 3)],
 };
 const RING_R = 3.0;
 function projectPolyline(pts, p) {
@@ -210,26 +225,38 @@ function rotundaLeg(a, b, pts) {
   }
   if (gb) pts.push(gb);
 }
+/** The way through the Workshop arch: just inside the Workshop, then just inside the Lab. */
+const archHop = () => [hallToWorld(5, 0, FLOOR[5] + EYE, -1.3), hallToWorld(5, 0, FLOOR[5] + EYE, 1.6)];
 /** Waypoints from one camera position to another that keep clear of walls, columns, plinths and stairs. */
 export function waypoints(from, to) {
-  const za = zoneOf(from) ?? 'lobby', zb = zoneOf(to) ?? 'lobby';
+  let za = zoneOf(from) ?? 'lobby', zb = zoneOf(to) ?? 'lobby';
   const pts = [from.clone()];
+  if (za === 5 && zb === 5) { pts.push(...spineBetween(5, from, to), to.clone()); return pts; }
+  // The Workshop opens off the Lab: hop through its arch, then route as from (or to) the Lab
+  let a = from, b = to, tail = [];
+  const [inside, outside] = archHop();
+  if (za === 5) { pts.push(...spineBetween(5, from, inside), inside, outside); a = outside; za = 4; }
+  if (zb === 5) { tail = [outside, inside, ...spineBetween(5, inside, to)]; b = outside; zb = 4; }
+  route(a, b, za, zb, pts);
+  if (tail.length) pts.push(b.clone(), ...tail);
+  pts.push(to.clone());
+  return pts;
+}
+function route(from, to, za, zb, pts) {
   if (za === zb) {
     if (za === 'lobby') rotundaLeg(from, to, pts);
     else pts.push(...spineBetween(za, from, to));
-  } else {
-    let last = from;
-    if (za !== 'lobby') {
-      const ch = doorChain(za);
-      pts.push(...spineBetween(za, from, ch[0]), ...ch.slice(0, -1));
-      last = ch[ch.length - 2];
-    }
-    if (zb !== 'lobby') {
-      const ch = doorChain(zb).reverse();
-      rotundaLeg(last, ch[1], pts);
-      pts.push(...ch.slice(1), ...spineBetween(zb, ch[ch.length - 1], to));
-    } else rotundaLeg(last, to, pts);
+    return;
   }
-  pts.push(to.clone());
-  return pts;
+  let last = from;
+  if (za !== 'lobby') {
+    const ch = doorChain(za);
+    pts.push(...spineBetween(za, from, ch[0]), ...ch.slice(0, -1));
+    last = ch[ch.length - 2];
+  }
+  if (zb !== 'lobby') {
+    const ch = doorChain(zb).reverse();
+    rotundaLeg(last, ch[1], pts);
+    pts.push(...ch.slice(1), ...spineBetween(zb, ch[ch.length - 1], to));
+  } else rotundaLeg(last, to, pts);
 }

@@ -7,6 +7,7 @@ export const ROOM_IDS = {
   2: ['II.1', 'II.2', 'II.3', 'II.4', 'II.5', 'II.6'],
   3: ['III.1', 'III.2', 'III.3', 'III.4', 'III.5', 'III.6'],
   4: ['L.1', 'L.2', 'L.3', 'L.4', 'L.5'], // The Lab (bonus floor; not needed for the certificate)
+  5: ['W.1', 'W.2', 'W.3', 'W.4', 'W.5', 'W.6'], // The Workshop, beside the Lab (bonus too)
 };
 export const ESCAPE_IDS = { 1: 'I.E', 2: 'II.E', 3: 'III.E' };
 export const ALL_ROOMS = [...ROOM_IDS[1], ...ROOM_IDS[2], ...ROOM_IDS[3]];
@@ -191,7 +192,7 @@ async function pipe(bytes, stream) {
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
 
-const KNOWN = new Set([...ALL_ROOMS, ...ROOM_IDS[4], ...Object.values(ESCAPE_IDS), 'II.T']);
+const KNOWN = new Set([...ALL_ROOMS, ...ROOM_IDS[4], ...ROOM_IDS[5], ...Object.values(ESCAPE_IDS), 'II.T']);
 // FNV-1a over the code's body. Not a lock, but a typo or a hand-edited XP number no longer loads.
 const fnv = (str) => { let x = 0x811c9dc5; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 0x01000193) >>> 0; return x.toString(36); };
 const payload = (d) => JSON.stringify([d.r, d.c, d.x, d.l, d.n]);

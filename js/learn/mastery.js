@@ -7,6 +7,7 @@ export const ROOMS = [
   'II.1', 'II.2', 'II.3', 'II.4', 'II.5', 'II.6',
   'III.1', 'III.2', 'III.3', 'III.4', 'III.5', 'III.6',
   'II.T', 'L.1', 'L.2', 'L.3', 'L.4', 'L.5', // no generators: Freeplay draws these from the written bank
+  'W.1', 'W.2', 'W.3', 'W.4', 'W.5', 'W.6',
 ];
 const GAPS = [3, 6, 12, 24, 48]; // answers until a room in each box is due again
 const DAY_GAPS = [1, 2, 4, 8, 16]; // days until a room in each box is due for the daily review

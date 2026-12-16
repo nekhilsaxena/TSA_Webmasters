@@ -3,7 +3,7 @@ import { THREE, C, WING, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, t
 import { mat, canvasTexture } from '../scene.js';
 
 // Same jewels and gilt as the halls (craft.js on feat/halls): emerald, sapphire, garnet, amethyst
-export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86' };
+export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86', 5: '#7A3E12' };
 const GOLD = '#C9A23A';
 
 let marbleCache = null;
@@ -42,6 +42,7 @@ export const PM = {
   iron: () => mat('p-iron', { color: '#2C3431', metalness: 0.6, roughness: 0.45 }),                            // the hall's cast-iron columns
   leather: (n) => mat('p-leather' + n, { color: JEWEL[n], roughness: 0.68 }),
   jewel: (n) => mat('p-jewel' + n, { color: JEWEL[n], metalness: 0.45, roughness: 0.22, envMapIntensity: 1.4 }),
+  copper: () => mat('p-copper', { color: '#B0643A', metalness: 0.9, roughness: 0.3 }),                          // the Workshop's copper
   amethystGlass: () => mat('p-amglass', { color: '#5B2E86', emissive: '#3A1A5C', emissiveIntensity: 0.35, metalness: 0.2, roughness: 0.06, envMapIntensity: 2 }),
 };
 
@@ -49,12 +50,14 @@ export const PM = {
    I   Hall of Machines: cream stone in a dark-green cast-iron frame, brass bands and rivets, iron corner columns
    II  Reading Room: walnut like the shelves, sapphire leather inlay framed in brass, drawer pulls
    III Hall of Justice: white colonnade marble, garnet inlay framed in gold, gilt rosettes
-   IV  The Lab: dark wood and brass, amethyst glass panels, glowing glass corner tubes */
+   IV  The Lab: dark wood and brass, amethyst glass panels, glowing glass corner tubes
+   V   The Workshop: ivory marble on a walnut plinth, topaz leather panels in gilt frames, copper rivets */
 const STYLES = {
   1: () => ({ base: PM.iron(), step: PM.cream(), band: PM.iron(), body: PM.cream(), panel: PM.cream(), frame: PM.gold(), cornice: PM.iron(), lip: PM.iron(), cap: PM.cream(), columns: true, rivets: PM.gold() }),
   2: () => ({ base: PM.walnutDark(), step: PM.walnut(), band: PM.gold(), body: PM.walnut(), panel: PM.leather(2), frame: PM.gold(), cornice: PM.walnut(), lip: PM.walnutDark(), cap: PM.walnut(), knobs: PM.gold(), inlay: PM.leather(2) }),
   3: () => ({ base: PM.marble(), step: PM.marble(), band: PM.jewel(3), body: PM.marble(), panel: PM.jewel(3), frame: PM.gold(), cornice: PM.marble(), lip: PM.gold(), cap: PM.marble(), rosettes: PM.gold() }),
   4: () => ({ base: PM.walnutDark(), step: PM.walnutDark(), band: PM.gold(), body: PM.walnutDark(), panel: PM.amethystGlass(), frame: PM.gold(), cornice: PM.walnutDark(), lip: PM.gold(), cap: PM.walnutDark(), tubes: true }),
+  5: () => ({ base: PM.walnutDark(), step: PM.walnut(), band: PM.copper(), body: PM.marble(), panel: PM.leather(5), frame: PM.gold(), cornice: PM.walnut(), lip: PM.copper(), cap: PM.marble(), rivets: PM.copper() }),
 };
 const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
 /** Pedestal in wing n's hall materials: stepped base, shaft with framed panels, cornice top. y = 0 to h. */
@@ -98,7 +101,7 @@ export function pedestal(n = 1, h = 1.0) {
 /** The turntable the object rides on, in the hall's materials (y = 0 to 0.022). */
 export function turntable(n = 1) {
   const g = G();
-  const disc = { 1: PM.iron(), 2: PM.walnut(), 3: PM.marble(), 4: PM.walnutDark() }[n] || PM.disc();
+  const disc = { 1: PM.iron(), 2: PM.walnut(), 3: PM.marble(), 4: PM.walnutDark(), 5: PM.walnut() }[n] || PM.disc();
   g.add(at(cyl(0.44, 0.44, 0.022, disc, 48), 0, 0.011, 0));
   g.add(at(rot(torus(0.44, 0.008, PM.gold(), 6, 48), PI / 2, 0, 0), 0, 0.016, 0));
   if (n === 1) for (let i = 0; i < 32; i++) { // gear teeth around the iron disc
@@ -108,6 +111,7 @@ export function turntable(n = 1) {
   if (n === 2) g.add(at(cyl(0.38, 0.38, 0.004, PM.leather(2), 40), 0, 0.023, 0));
   if (n === 3) g.add(at(rot(torus(0.36, 0.01, PM.jewel(3), 6, 40), PI / 2, 0, 0), 0, 0.022, 0));
   if (n === 4) g.add(at(rot(torus(0.36, 0.01, PM.amethystGlass(), 6, 40), PI / 2, 0, 0), 0, 0.022, 0));
+  if (n === 5) g.add(at(rot(torus(0.36, 0.01, PM.copper(), 6, 40), PI / 2, 0, 0), 0, 0.022, 0));
   return mergeStatic(g);
 }
 

@@ -1,0 +1,74 @@
+{
+  "id": "W.2",
+  "wing": 5,
+  "title": "Research with a copilot",
+  "hook": "How do you use AI to research without being fooled?",
+  "predict": {
+    "q": "How do you use AI to research without being fooled?",
+    "options": [
+      "Trust the first answer",
+      "Check, test and give clear instructions"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "This room is a placeholder until its full content lands.",
+    "Sort the cards to finish it."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "Sort each research habit by whether it keeps you from being fooled.",
+      "bins": [
+        {
+          "id": "safe",
+          "label": "Keeps you safe"
+        },
+        {
+          "id": "risky",
+          "label": "Gets you fooled"
+        }
+      ],
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Open the source the AI cites and read it",
+          "bin": "safe",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c2",
+          "text": "Copy a quote without checking who said it",
+          "bin": "risky",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c3",
+          "text": "Compare the answer with a second source",
+          "bin": "safe",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c4",
+          "text": "Trust a statistic because it sounds exact",
+          "bin": "risky",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        }
+      ]
+    }
+  },
+  "check": {
+    "q": "What do good AI builders do?",
+    "options": [
+      "Trust the output",
+      "Check and test it"
+    ],
+    "answer": 1,
+    "why": "Builders check and test before they trust."
+  },
+  "card": {
+    "title": "Research with a copilot",
+    "back": "How do you use AI to research without being fooled?"
+  },
+  "sources": []
+}

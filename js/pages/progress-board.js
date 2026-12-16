@@ -175,7 +175,7 @@ function masteryGrid(museum) {
   return h('div', { class: 'pb-tile' },
     h('p', { class: 'pb-tile__label' }, 'Mastery by room'),
     h('p', { class: 'small' }, 'From your last answers in each room. Darker is stronger.'),
-    h('div', { class: 'pb-grid' }, museum.wings.map((w) => h('div', { class: 'pb-grid__row', 'data-wing': w.n },
+    h('div', { class: 'pb-grid' }, [...museum.wings, ...(museum.workshop ? [museum.workshop] : [])].map((w) => h('div', { class: 'pb-grid__row', 'data-wing': w.n },
       h('span', { class: 'pb-grid__wing' }, w.numeral),
       w.rooms.map((r) => {
         const m = S.mastery(r.id);

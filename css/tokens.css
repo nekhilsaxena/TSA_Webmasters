@@ -192,3 +192,9 @@ html[data-calm] { --motion: 0; }
 @media (prefers-reduced-motion: reduce) {
   :root { --motion: 0; }
 }
+
+/* feat/workshop-wing */
+:root {
+  --wing-5: #8A4416;       /* The Workshop (upstairs, beside the Lab): topaz copper. 6.0:1 with --wing-ink, 4.8:1 on --paper */
+}
+[data-wing="5"] { --wing: var(--wing-5); --wing-text: var(--wing-5); }

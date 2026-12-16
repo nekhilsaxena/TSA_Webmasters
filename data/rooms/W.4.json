@@ -1,0 +1,74 @@
+{
+  "id": "W.4",
+  "wing": 5,
+  "title": "Feed it good data",
+  "hook": "What makes a training set fair and useful?",
+  "predict": {
+    "q": "What makes a training set fair and useful?",
+    "options": [
+      "Trust the first answer",
+      "Check, test and give clear instructions"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "This room is a placeholder until its full content lands.",
+    "Sort the cards to finish it."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "Sort each training set by whether it is fair and useful.",
+      "bins": [
+        {
+          "id": "good",
+          "label": "Fair and useful"
+        },
+        {
+          "id": "bad",
+          "label": "Lopsided or messy"
+        }
+      ],
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Photos of dogs from many breeds, angles and lighting",
+          "bin": "good",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c2",
+          "text": "Voice clips recorded by only one speaker",
+          "bin": "bad",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c3",
+          "text": "Labels checked by two different people",
+          "bin": "good",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c4",
+          "text": "Reviews copied twice so one product looks popular",
+          "bin": "bad",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        }
+      ]
+    }
+  },
+  "check": {
+    "q": "What do good AI builders do?",
+    "options": [
+      "Trust the output",
+      "Check and test it"
+    ],
+    "answer": 1,
+    "why": "Builders check and test before they trust."
+  },
+  "card": {
+    "title": "Feed it good data",
+    "back": "What makes a training set fair and useful?"
+  },
+  "sources": []
+}

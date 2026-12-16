@@ -74,6 +74,7 @@ body.museum {
 .mu-map__area--w2 .mu-map__shape { fill: var(--wing-2); }
 .mu-map__area--w3 .mu-map__shape { fill: var(--wing-3); }
 .mu-map__area--w4 .mu-map__shape { fill: var(--wing-4); }
+.mu-map__area--w5 .mu-map__shape { fill: var(--wing-5); }
 .mu-map__upper { stroke-dasharray: 1.6 1; }
 .mu-map__step { stroke: var(--gold-line); stroke-width: 0.35; fill: none; pointer-events: none; }
 .mu-map__desk { fill: var(--walnut-deep); stroke: var(--gold); stroke-width: 0.4; pointer-events: none; }
@@ -133,6 +134,7 @@ body.museum {
 .mu-tabs button.w1[aria-pressed="true"] { background: var(--wing-1); color: var(--wing-ink); }
 .mu-tabs button.w2[aria-pressed="true"] { background: var(--wing-2); color: var(--wing-ink); }
 .mu-tabs button.w3[aria-pressed="true"] { background: var(--wing-3); color: var(--wing-ink); }
+.mu-tabs button.w5[aria-pressed="true"] { background: var(--wing-5); color: var(--wing-ink); }
 .mu-tabs button[data-zone="lobby"][aria-pressed="true"] { background: var(--gold); color: var(--walnut-deep); }
 .mu-items { list-style: none; margin: 0; padding: var(--s-2); overflow-y: auto; }
 .mu-item {
@@ -157,6 +159,8 @@ body.museum {
 .mu-item--w1 .mu-chip, .mu-chip--w1 { background: var(--wing-1); }
 .mu-item--w2 .mu-chip, .mu-chip--w2 { background: var(--wing-2); }
 .mu-item--w3 .mu-chip, .mu-chip--w3 { background: var(--wing-3); }
+.mu-item--w4 .mu-chip, .mu-chip--w4 { background: var(--wing-4); }
+.mu-item--w5 .mu-chip, .mu-chip--w5 { background: var(--wing-5); }
 .mu-item--desk .mu-chip, .mu-chip--desk { background: var(--lamp); color: var(--walnut-deep); font-weight: 700; }
 .mu-item--back .mu-chip { background: transparent; border: 1px solid var(--rule-strong); }
 .mu-item--back .mu-chip::before { content: ""; width: 9px; height: 9px; border-left: 2px solid var(--gold-bright); border-bottom: 2px solid var(--gold-bright); transform: translateX(2px) rotate(45deg); }

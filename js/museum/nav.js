@@ -119,8 +119,12 @@ function buildStops(exhibits, hero) {
   const names = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
   const numeral = { 1: 'I', 2: 'II', 3: 'III' };
   const order = ['entrance', 'rotunda'];
-  for (const n of [1, 2, 3, 4]) {
-    if (n === 4) {
+  for (const n of [1, 2, 3, 4, 5]) {
+    if (n === 5) {
+      // Through the arch in the Lab's side wall to the Workshop
+      add('workshop', 'The Workshop', STOPS.workshop(), { zone: 5 });
+      order.push('workshop');
+    } else if (n === 4) {
       // Up the grand stair to the Lab
       add('stairs', 'The grand stair', STOPS.stairs(), { zone: 4 });
       add('lab', 'The Lab', STOPS.lab(), { zone: 4 });
@@ -488,6 +492,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     if (stops.has(id)) return id;
     if (id === 'lobby' || id === 'blackbox') return 'rotunda';
     if (/^(?:door-|wing-)?4$/.test(id)) return 'lab';
+    if (/^(?:door-|wing-)?5$/.test(id)) return 'workshop';
     const m = /^(?:door-|wing-)?([123])$/.exec(id);
     if (m) return `wing-${m[1]}`;
     return null;

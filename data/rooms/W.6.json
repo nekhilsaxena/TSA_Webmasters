@@ -1,0 +1,74 @@
+{
+  "id": "W.6",
+  "wing": 5,
+  "title": "Ship it responsibly",
+  "hook": "What should you check before you launch an AI project?",
+  "predict": {
+    "q": "What should you check before you launch an AI project?",
+    "options": [
+      "Trust the first answer",
+      "Check, test and give clear instructions"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "This room is a placeholder until its full content lands.",
+    "Sort the cards to finish it."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "Sort each launch step by whether it is responsible.",
+      "bins": [
+        {
+          "id": "do",
+          "label": "Do it before launch"
+        },
+        {
+          "id": "skip",
+          "label": "A risky shortcut"
+        }
+      ],
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Tell users they are talking to an AI",
+          "bin": "do",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c2",
+          "text": "Collect personal data you don't need",
+          "bin": "skip",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c3",
+          "text": "Give people a way to report problems",
+          "bin": "do",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        },
+        {
+          "id": "c4",
+          "text": "Launch without testing who it might harm",
+          "bin": "skip",
+          "why": "Placeholder: the full explanation comes with this room's content."
+        }
+      ]
+    }
+  },
+  "check": {
+    "q": "What do good AI builders do?",
+    "options": [
+      "Trust the output",
+      "Check and test it"
+    ],
+    "answer": 1,
+    "why": "Builders check and test before they trust."
+  },
+  "card": {
+    "title": "Ship it responsibly",
+    "back": "What should you check before you launch an AI project?"
+  },
+  "sources": []
+}
