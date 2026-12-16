@@ -56,12 +56,12 @@ function render() {
 
 // Who you are: rooms finished, latches open, and whether the Curator Key is on.
 function intro() {
-  const done = P.ALL_ROOMS.filter(P.isDone).length;
+  const done = P.ALL_ROOMS.filter(P.isDone).length, built = P.punches(5).length;
   return h('div', { class: 'pp-intro' },
     h('h1', { class: 'headline' }, 'Your passport'),
-    h('p', { class: 'lede' }, done === 0
+    h('p', { class: 'lede' }, done + built === 0
       ? 'No rooms finished yet.'
-      : `${done} of 18 rooms finished and ${P.latches().length} of 3 latches open.`),
+      : `${done} of 18 rooms finished${built ? `, ${built} of 6 in the Workshop,` : ''} and ${P.latches().length} of 3 latches open.`),
     P.isCurator() ? h('p', { class: 'notice notice--lamp pp-curator' }, 'Curator Key is on. ', h('a', { href: 'passport.html?key=off' }, 'Turn it off')) : null);
 }
 

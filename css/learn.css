@@ -39,7 +39,7 @@
 .lx-tab__icon svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 .lx-tab__icon .lx-fill { fill: currentColor; stroke: none; }
 .lx-tab__meta { font-weight: 400; font-size: var(--t-xs); opacity: 0.8; white-space: nowrap; }
-@container lx (max-width: 25rem) {
+@container lx (max-width: 34rem) { /* the tabs stack before "6 panels" gets clipped */
   .lx-tab { flex-direction: column; gap: 0; padding-inline: var(--s-1); }
   .lx-tab__icon { display: none; }
 }
@@ -321,7 +321,7 @@
   container: cxs / inline-size; display: grid; position: relative; margin-inline: auto;
   width: min(100%, calc((100dvh - 17rem) * 1.6)); min-width: min(100%, 18rem);
 }
-body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 14rem) * 1.6)); }
+body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); } /* room for the panel chrome and the controls under the stage */
 .cx-page {
   grid-area: 1 / 1; position: relative; min-width: 0; overflow: hidden;
   background: var(--cm-paper); border: 3px solid var(--cm-ink); border-radius: 3px;
