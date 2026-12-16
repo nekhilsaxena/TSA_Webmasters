@@ -112,6 +112,7 @@ export function buildSky(S) {
   const mirror = new THREE.MeshStandardMaterial({ color: C.giltHi, metalness: 1, roughness: 0.08 });
   const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
   const hall = buildMirrorHall(S, g, SANCTUM);
+  mirror.envMap = hall.env; mirror.envMapIntensity = 1.4; mirror.roughness = 0.04; // the tiles turned to mirrors reflect the hall too
   const beams = Array.from({ length: 1 }, () => { const b = new THREE.Mesh(beamGeo, glow(C.giltHi, 0)); b.visible = false; g.add(b); return b; });
   const glints = Array.from({ length: 15 }, () => { const s = flame(C.giltHi, 0.001); g.add(s); return s; });
   const upV = new THREE.Vector3(0, 1, 0);
