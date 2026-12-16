@@ -4,7 +4,7 @@ A static museum website about how AI works, for the TSA Webmaster event. The ful
 
 ## Rules
 
-- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. Outside code, loaded from CDNs with exact versions: `@supabase/supabase-js` (only in `js/supabase.js`), `three` (in `js/museum/` and `plaques.html`), and TensorFlow.js + MobileNet + knn-classifier (only in `js/widgets/trainer-lab.js`, loaded when a Lab station opens). Both are listed on the Visitor Desk, as the TSA rules require.
+- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. Outside code, loaded from CDNs with exact versions: `@supabase/supabase-js` (only in `js/supabase.js`), `three` (in `js/museum/` and `plaques.html`, plus its Draco decoder for the Blender models in `models/`), and TensorFlow.js + MobileNet + knn-classifier (only in `js/widgets/trainer-lab.js`, loaded when a Lab station opens). Both are listed on the Visitor Desk, as the TSA rules require.
 - The home page (`index.html`) is a walkable 3D museum (click to walk). Clicking an exhibit opens that room as a glass panel over the 3D view. The panel's expand button fills the window (Esc steps back); Lab stations open that way on screens 1024px and wider. `classic.html` is the same museum without 3D.
 - Rooms are data. A room is one JSON file in `data/rooms/`. Widgets read their content from the room file.
 - Everything except field trips works with no backend.
@@ -45,6 +45,8 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `js/onboarding.js` | Three-tap first-visit questions (`glassbox.profile`) and the path they build |
 | `js/pages/flashcards.js` | Study earned cards as flashcards on the passport |
 | `js/pages/trip-student.js` | Student trip extras: readings, build an exhibit, class gallery (opens at the class goal) |
+| `js/museum/models/glb.js` | Blender models (`models/<name>.glb`): `dress(name, slots)` swaps a code model's look for the Blender nodes; the code model stays the rig and the fallback (load failure, Low performance mode) |
+| `blender/models/` | Scripts that build the web models in Blender 5.3 (`D:/Blender/blender.exe -b --python blender/models/blackbox.py`, `pedestals.py`): bevelled parts, marble and walnut baked to textures, baked ambient occlusion, Draco + WebP export. 400 KB max per model |
 | `js/museum/failures-case.js` | Hall of Failures board in the 3D Hall of Justice and its reading panel |
 | `js/learn/docent.js` | Ask tab: offline Socratic tutor from a lesson's `docent` field |
 | `sw.js`, `offline.json`, `manifest.webmanifest` | Offline support and install. After adding or removing site files, rebuild the offline list with `python tools/offline.py` |

@@ -63,6 +63,7 @@
   "js/museum/main.js",
   "js/museum/models/escapes.js",
   "js/museum/models/gallery.js",
+  "js/museum/models/glb.js",
   "js/museum/models/kit.js",
   "js/museum/models/lab.js",
   "js/museum/models/pedestal.js",
@@ -214,13 +215,20 @@
   "img/rooms/L.3.webp",
   "img/rooms/L.4.webp",
   "img/rooms/L.5.webp",
-  "img/rooms/wall-colors.json"
+  "img/rooms/wall-colors.json",
+  "models/blackbox.glb",
+  "models/pedestal-1.glb",
+  "models/pedestal-2.glb",
+  "models/pedestal-3.glb",
+  "models/pedestal-4.glb"
  ],
  "remote": [
   "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js",
@@ -228,6 +236,8 @@
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/draco_decoder.wasm",
   "https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:ital,wght@0,300..900;1,400..700&display=swap"
  ]
 }

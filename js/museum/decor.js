@@ -282,6 +282,8 @@ const zoneFns = new Set(), builtFns = new Set();
 export function onZone(fn) { zoneFns.add(fn); }
 /** Called with each hall group built after first paint (lighting.js sets its shadow flags). */
 export function onBuilt(fn) { builtFns.add(fn); }
+/** Tell onBuilt listeners about a group that arrived late (a Blender model swapped in: js/museum/models/glb.js). */
+export function announceBuilt(g) { for (const fn of builtFns) fn(g); }
 
 /* ---------- Only draw what can be seen ----------
    Halls sit on a cross, so from inside a wing the two side wings' interiors (beyond their vestibules)

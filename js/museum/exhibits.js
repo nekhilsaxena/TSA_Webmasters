@@ -12,6 +12,7 @@ import { buildGalleryCabinet, CAB } from './models/gallery.js';
 import { pedestal, turntable, vitrine, plaque } from './models/pedestal.js';
 import { buildEscapeObject } from './models/escapes.js';
 import { mergeStatic } from './models/kit.js';
+import { dress } from './models/glb.js';
 
 const MODELS = { ...W1, ...W2, ...W3, ...LAB };
 
@@ -47,7 +48,9 @@ export function buildModel(id, n) {
 /** The hall-styled pedestal alone, y = 0 to PLINTH_H. Wing I iron and brass, II walnut desk, III marble and garnet,
  *  4 (The Lab) dark wood and brass with amethyst panels and glowing glass corner tubes. */
 export function buildPedestal(n) {
-  return pedestal(n, PLINTH_H);
+  const g = pedestal(n, PLINTH_H);
+  dress(`pedestal-${n}`, [{ node: 'pedestal', parent: g, hide: [...g.children] }]); // models/pedestal-<n>.glb
+  return g;
 }
 
 /**
