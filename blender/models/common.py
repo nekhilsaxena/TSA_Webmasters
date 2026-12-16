@@ -376,8 +376,8 @@ def ground():
 
 # ---------------------------------------------------------------- baking
 
-def _image(name, alpha=False):
-    img = bpy.data.images.new(name, BAKE, BAKE, alpha=alpha)
+def _image(name, size=BAKE, alpha=False):
+    img = bpy.data.images.new(name, size, size, alpha=alpha)
     img.colorspace_settings.name = 'sRGB'
     return img
 
@@ -416,8 +416,14 @@ def unwrap(o):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
-def bake(o, ao=True):
+def bake(o, ao=True, size=BAKE):
     """Bake marble colour (materials marked bake_color) and ambient occlusion for one node."""
+    # A material shared with another node would carry only the last node's bake: give this node its own copy
+    for i, m in enumerate(o.data.materials):
+        if m and m.users > 1:
+            c = m.copy()
+            c.name = f'{m.name}.{o.name}'
+            o.data.materials[i] = c
     unwrap(o)
     s = bpy.context.scene
     bpy.ops.object.select_all(action='DESELECT')
@@ -428,7 +434,7 @@ def bake(o, ao=True):
     for m in mats:
         if not m.get('bake_color'):
             continue
-        img = _image(f'{o.name}_{m.name}_color')
+        img = _image(f'{o.name}_{m.name}_color', size)
         others = [x for x in mats if x is not m]
         for x in others:  # every material needs a target; the bake writes the active one per face
             _target(x, img)
@@ -445,7 +451,7 @@ def bake(o, ao=True):
         img.pack()
     if not ao:
         return
-    img = _image(f'{o.name}_ao')
+    img = _image(f'{o.name}_ao', size)
     img.colorspace_settings.name = 'Non-Color'
     for m in mats:
         _target(m, img)

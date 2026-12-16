@@ -11,7 +11,7 @@ import { LAB } from './models/lab.js';
 import { buildGalleryCabinet, CAB } from './models/gallery.js';
 import { pedestal, turntable, vitrine, plaque } from './models/pedestal.js';
 import { buildEscapeObject } from './models/escapes.js';
-import { mergeStatic } from './models/kit.js';
+import { mergeStatic, isSolid } from './models/kit.js';
 import { dress } from './models/glb.js';
 
 const MODELS = { ...W1, ...W2, ...W3, ...LAB };
@@ -32,6 +32,7 @@ function badgeTexture() {
    front facing +z. Nothing here sets click actions or world positions. */
 export const PLINTH_W = 0.92, PLINTH_H = 1.0;
 const VITRINE = new Set(['I.4', 'I.6', 'II.3', 'II.4', 'III.5']);
+const ROOM_GLB = new Set([1, 2, 3, 4]); // wings whose objects have a Blender remaster, models/rooms-<n>.glb (blender/models/rooms.py)
 let shared = null;
 function parts() {
   if (shared) return shared;
@@ -65,6 +66,7 @@ export function buildStation(room, n) {
   root.add(buildPedestal(n), blobShadow(2.1, 2.1));
   const obj = G(); obj.position.y = PLINTH_H;
   const inner = buildModel(room.id, n); inner.position.y = 0.022;
+  if (ROOM_GLB.has(n)) dress(`rooms-${n}`, [{ node: room.id.replace('.', '_'), parent: inner, hide: inner.children.filter((m) => m.isMesh && isSolid(m.material)) }]);
   obj.add(turntable(n), inner);
   root.add(obj);
   const hgt = new THREE.Box3().setFromObject(inner).max.y;

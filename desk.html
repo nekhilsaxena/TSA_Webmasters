@@ -113,7 +113,7 @@
         <p>We measured a cold first visit on a Chromebook-like profile: a CPU four times slower than a laptop, 10 Mbps internet and an empty cache, median of five runs.</p>
         <ul>
           <li>The museum without 3D shows its first text in about 2.1 seconds and downloads about 250 KB.</li>
-          <li>The 3D museum now downloads 792 KB in 47 requests, down from 880 KB in 59. It uses the minified three.js build, and its lighting effects load only after the first frame, and not at all in Low performance mode. The Blender models add about 1.7 MB (Draco-compressed, with a 60 KB decoder): the Black Box and the statues in the first view load with the rotunda, the rest only once the museum is ready, and none in Low performance mode. The 1.6 MB light photo of a real domed rotunda also loads only once the museum is ready, and not in Low performance mode.</li>
+          <li>The 3D museum now downloads 792 KB in 47 requests, down from 880 KB in 59. It uses the minified three.js build, and its lighting effects load only after the first frame, and not at all in Low performance mode. The Blender models add about 3 MB (Draco-compressed, with a 60 KB decoder): the Black Box and the statues in the first view load with the rotunda, the rest only once the museum is ready, and none in Low performance mode. The 1.6 MB light photo of a real domed rotunda also loads only once the museum is ready, and not in Low performance mode.</li>
           <li>After one visit, the site works without Wi-Fi. A service worker saves every page, lesson and image, and the museum can be installed like an app.</li>
         </ul>
 
@@ -249,7 +249,7 @@
             </tr>
             <tr data-kind="ours">
               <th scope="row">Renders, cards, map and web models</th>
-              <td>Room images, exhibit cards, museum map, the Black Box, the exhibit pedestals and the wing statues (blender/models/)</td>
+              <td>Room images, exhibit cards, museum map, the Black Box, the exhibit pedestals, the wing statues and the remastered exhibit objects (blender/models/)</td>
               <td>Original work, made in Blender</td>
               <td>Made by the team</td>
             </tr>

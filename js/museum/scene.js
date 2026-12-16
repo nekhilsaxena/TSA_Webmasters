@@ -29,7 +29,9 @@ export function mat(key, opts) {
   if (!matCache.has(key)) {
     const Cls = opts.physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
     const o = { ...opts }; delete o.physical;
-    matCache.set(key, new Cls(o));
+    const m = new Cls(o);
+    m.name = key; // models/glb.js picks out a code model's solid parts by this name
+    matCache.set(key, m);
   }
   return matCache.get(key);
 }

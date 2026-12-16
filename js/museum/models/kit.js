@@ -41,6 +41,9 @@ export const MX = {
   felt: (n) => mat('x-felt' + n, { color: WING[n], roughness: 0.95 }),
 };
 
+/** A solid part: one a Blender model can stand in for (not glass, glow, halo or lamp, not a drawn texture). */
+export const isSolid = (m) => /^x-/.test(m?.name || '') && !/^x-(glass|drop|halo|glow|sglow|lamp)/.test(m.name);
+
 let woodCache = null;
 function woodTex() {
   if (woodCache) return woodCache;
