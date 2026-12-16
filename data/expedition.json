@@ -102,7 +102,7 @@
  "chapters": [
   {
    "id": "overture",
-   "label": "The overture",
+   "label": "The question in stone",
    "duration": 28,
    "card": {
     "lines": [
@@ -275,12 +275,12 @@
   },
   {
    "id": "threshold",
-   "label": "The threshold",
+   "label": "The torch road",
    "duration": 29,
    "card": {
     "lines": [
-     "Through the",
-     "great doors."
+     "Chapter two",
+     "The torch road"
     ],
     "at": 0.3,
     "hold": 3.6
@@ -439,12 +439,12 @@
   },
   {
    "id": "shattering",
-   "label": "The shattering",
+   "label": "The broken tablet",
    "duration": 30,
    "card": {
     "lines": [
-     "Your words become",
-     "pieces."
+     "Chapter three",
+     "The broken tablet"
     ],
     "at": 0.3,
     "hold": 3.6
@@ -532,13 +532,13 @@
      "shot": "glide",
      "to": [
       0,
-      4.4,
-      -44.2
+      3.0,
+      -41.6
      ],
      "target": [
       0,
-      1.2,
-      -48.4
+      3.0,
+      -47
      ],
      "duration": 5,
      "fov": 1
@@ -559,12 +559,12 @@
   },
   {
    "id": "starmap",
-   "label": "The star map",
+   "label": "A sky of words",
    "duration": 32,
    "card": {
     "lines": [
-     "Pieces find",
-     "their neighbours."
+     "Chapter four",
+     "A sky of words"
     ],
     "at": 0.3,
     "hold": 3.6
@@ -647,12 +647,12 @@
   },
   {
    "id": "mirrors",
-   "label": "The hall of mirrors",
+   "label": "The mirror hall",
    "duration": 32,
    "card": {
     "lines": [
-     "Every word looks",
-     "at every other."
+     "Chapter five",
+     "The mirror hall"
     ],
     "at": 0.3,
     "hold": 3.6
@@ -725,12 +725,12 @@
   },
   {
    "id": "descent",
-   "label": "The descent",
+   "label": "The long way down",
    "duration": 28,
    "card": {
     "lines": [
-     "Deeper, and",
-     "deeper."
+     "Chapter six",
+     "The long way down"
     ],
     "at": 0.3,
     "hold": 3.6
@@ -931,12 +931,12 @@
   },
   {
    "id": "idols",
-   "label": "The idols",
+   "label": "The golden idols",
    "duration": 30,
    "card": {
     "lines": [
-     "One word",
-     "is chosen."
+     "Chapter seven",
+     "The golden idols"
     ],
     "at": 0.3,
     "hold": 3.6
@@ -1009,15 +1009,15 @@
   },
   {
    "id": "trap",
-   "label": "The trap",
+   "label": "The rolling stone",
    "duration": 25,
    "card": {
     "lines": [
-     "Confident is",
-     "not correct."
+     "Chapter eight",
+     "The rolling stone"
     ],
-    "at": 19,
-    "hold": 3
+    "at": 0.3,
+    "hold": 3.2
    },
    "captions": [
     {
@@ -1256,15 +1256,15 @@
   },
   {
    "id": "curtain",
-   "label": "The curtain call",
+   "label": "The way home",
    "duration": 20,
    "card": {
     "lines": [
-     "Take it apart",
-     "in the Undercroft."
+     "Chapter nine",
+     "The way home"
     ],
-    "at": 13.5,
-    "hold": 4.5
+    "at": 5.2,
+    "hold": 3.6
    },
    "captions": [
     {

@@ -2,11 +2,12 @@
 // chamber with an oculus beam on an altar. Owns the stone tablet carved with the visitor's question
 // and the token tiles it shatters into. Sanctum centre: (0, 1.2, -50).
 import * as THREE from 'three';
-import { canvasTex, hex, glow, flame, ease, settle, wrap } from './kit.js';
+import { canvasTex, hex, glow, flame, ease, settle, wrap, rate } from './kit.js';
 import { wingKit, addWings, flyTile, updateWings } from './wings.js';
 
 export const SANCTUM = new THREE.Vector3(0, 1.2, -50);
 const Y = 1.2;
+const EYE_TILES = new THREE.Vector3(0, 3.0, -41.6); // where the camera watches the tiles hover after the shattering
 
 export function buildTemple(S) {
   const { scene, C, M, tw, calm, emit, camera, question } = S;
@@ -107,7 +108,6 @@ export function buildTemple(S) {
     if (t.stamped) { c.fillStyle = hex(C.gold.clone().multiplyScalar(0.7)); c.font = '600 30px "Libre Franklin", sans-serif'; c.fillText(String(t.id), 128, 120); }
     t.tex.needsUpdate = true;
   }
-  const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
 
   const run = {
     tablet(c, instant) {
@@ -149,11 +149,16 @@ export function buildTemple(S) {
         t.m.visible = true;
         t.m.position.copy(tablet.localToWorld(new THREE.Vector3(-0.42 + (0.84 * (i + 0.5)) / n, 0, 0.06))); t.m.scale.setScalar(0.5);
         t.m.quaternion.copy(tablet.quaternion);
-        const a = Math.PI * (0.18 + (0.64 * i) / Math.max(1, n - 1)), to = new THREE.Vector3(-Math.cos(a) * 2.1, Y + 0.03, SANCTUM.z + 1.4 + Math.sin(a) * 1.1);
-        // blown out of the stone, they catch the air, wheel once over the altar and come down to land
+        // blown out of the stone, they catch the air, wheel once over the altar and come to hover in
+        // rows in front of you, wings beating, every word turned your way (narrow screens: fewer per row, further off)
+        const narrow = camera.aspect < 1, cols = narrow ? 3 : 6, r = narrow ? 4.8 : 4.0, step = narrow ? 0.19 : 0.19;
+        const rows = Math.ceil(n / cols), row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
+        const ang = (col - (inRow - 1) / 2) * step, rr = r + (col % 2) * 0.3;
+        const to = new THREE.Vector3(EYE_TILES.x + Math.sin(ang) * rr, EYE_TILES.y + ((rows - 1) / 2 - row) * 0.72, EYE_TILES.z - Math.cos(ang) * rr);
         const out = t.m.position.clone().add(new THREE.Vector3((i / Math.max(1, n - 1) - 0.5) * 3.4, 0.8 + Math.random() * 0.7, 0.3 + Math.random() * 0.4));
-        const wheel = new THREE.Vector3(to.x * 2, Y + 1.6 + Math.random() * 0.6, SANCTUM.z + 1.2 + Math.random() * 0.6);
-        flyTile(S, t, to, instant ? 0 : 2.6 + i * 0.12, { via: [out, wheel], quat: flat, scale: 1, burst: true, floor: Y + 0.03 });
+        const wheel = new THREE.Vector3(to.x * 1.8, to.y + 1.3 + Math.random() * 0.5, to.z - 1.6 - Math.random());
+        const look = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(EYE_TILES, to, new THREE.Vector3(0, 1, 0)));
+        flyTile(S, t, to, instant ? 0 : 2.6 + i * 0.12, { via: [out, wheel], quat: look, scale: 1, burst: true, hover: true });
       });
       tablet.visible = false; mode = 'hide';
       if (!instant) emit('grit', tablet.position, 160);
@@ -181,10 +186,13 @@ export function buildTemple(S) {
         tr.flare *= Math.exp(-dt * 3.5); // the whoosh when it catches
         const fl = calm() ? 1 : (0.8 + 0.2 * Math.sin(t * 13 + tr.seed) * Math.sin(t * 7.1 + tr.seed * 2)) * (1 + 1.6 * tr.flare);
         tr.f.scale.setScalar(0.001 + 3 * tr.on * fl); tr.core.scale.setScalar(0.001 + 0.9 * tr.on * fl);
-        if (tr.on > 0.9 && Math.random() < dt * 3) emit('embers', tr.p, 1);
+        if (tr.on > 0.9 && Math.random() < dt * 7) emit('embers', tr.p, 1);
       }
       const lit = torches.filter((x) => x.on > 0.9).length / torches.length;
       torchLights.forEach((l, i) => { l.intensity = 16 * lit * (calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 9 + i)); });
+      // gold motes hang in the torchlight down the avenue, and in the sanctum's light
+      if (lit > 0.2) for (let k = rate(16 * lit, dt); k > 0; k--) emit('motes', new THREE.Vector3((Math.random() - 0.5) * 10, Y + 1 + Math.random() * 6, -10 - Math.random() * 27), 1, 0);
+      if (sanctumLight.intensity > 1) for (let k = rate(12, dt); k > 0; k--) { const a = Math.random() * 6.3, r = Math.random() * 7; emit('motes', new THREE.Vector3(Math.cos(a) * r, Y + 0.5 + Math.random() * 6, SANCTUM.z + Math.sin(a) * r), 1, 0); }
       if (beam.visible && !calm() && Math.random() < dt * 8) emit('dust', new THREE.Vector3((Math.random() - 0.5) * 1.6, Y + 2 + Math.random() * 8, SANCTUM.z + (Math.random() - 0.5) * 1.6), 1, 0.2);
       clock += dt; updateWings(tiles, dt, clock, calm());
       if (!tablet.visible) return;

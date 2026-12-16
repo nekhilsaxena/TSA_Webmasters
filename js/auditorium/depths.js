@@ -2,7 +2,7 @@
 // at the bottom (golden candidates for the next word, and a temperature lever), and the trap corridor
 // where a stone sphere chases the camera. Chamber floor: y = -62, centre (0, -62, -50).
 import * as THREE from 'three';
-import { canvasTex, hex, glow, flame, ease, easeIn, settle } from './kit.js';
+import { canvasTex, hex, glow, flame, ease, easeIn, settle, rate } from './kit.js';
 import { SANCTUM } from './temple.js';
 
 export const FLOOR = -62;
@@ -70,7 +70,7 @@ export function buildDepths(S) {
   // the corridor's torches throw real light, so the stone shows as it comes, and a cold glow at the far end backlights it
   const corridor = [-27.4, -11.4, 4.6].map((z, i) => { const l = new THREE.PointLight(C.lamp, 0, 16, 1.3); l.position.set(i % 2 ? 1.6 : -1.6, FLOOR + 4.2, z); g.add(l); return l; });
   const far = new THREE.PointLight(C.giltHi, 0, 30, 1.2); far.position.set(0, FLOOR + 4, CZ1 - 3); g.add(far);
-  let corridorOn = 0;
+  let corridorOn = 0, rolling = false;
   add(new THREE.BoxGeometry(6, 0.6, CZ1 - CZ0), M.stone, 0, FLOOR + 6.3, (CZ0 + CZ1) / 2);
   add(new THREE.BoxGeometry(5.4, 0.1, CZ1 - CZ0), M.stone, 0, FLOOR - 0.05, (CZ0 + CZ1) / 2);
   add(new THREE.BoxGeometry(0.6, 6, 4), M.stone, 5.6, FLOOR + 3, ALCOVE); // the alcove: a gap in the right wall
@@ -129,7 +129,7 @@ export function buildDepths(S) {
       const zAt = (t) => { let i = 1; while (i < keys.length - 1 && keys[i][0] < t) i++; const [t0, z0] = keys[i - 1], [t1, z1] = keys[i]; return z0 + (z1 - z0) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))); };
       tw.add(instant ? 0 : end, (p) => {
         const z = zAt(p * end);
-        sphere.position.z = z; sphere.rotation.x = (z - keys[0][1]) / 2.2;
+        sphere.position.z = z; sphere.rotation.x = (z - keys[0][1]) / 2.2; rolling = p < 1;
         if (!calm()) { sphere.position.x = Math.sin(z * 0.37) * 0.35; sphere.position.y = FLOOR + 2.2 + Math.abs(Math.sin(z * 0.9)) * 0.1; sphere.rotation.z = Math.sin(z * 0.37) * 0.08; } // not a perfect sphere on a perfect floor
         if (p < 1 && Math.random() < 0.4) emit('dust', new THREE.Vector3((Math.random() - 0.5) * 3, FLOOR + 0.2, z - 1.6), 4, 1);
       }, { always: true });
@@ -169,11 +169,16 @@ export function buildDepths(S) {
       arm.rotation.z += (leverAngle - arm.rotation.z) * Math.min(1, dt * 8);
       for (const d of idols) {
         if (!d.body.visible || d.taken) continue;
+        if (!calm()) d.body.rotation.y += dt * 0.35; // turning slowly on their bases, catching the light
         d.h += (d.want - d.h) * (calm() ? 1 : 1 - Math.exp(-dt * 5));
         d.body.scale.set(1, d.h, 1); d.body.position.y = d.base.position.y + 0.5;
         d.label.position.set(d.x, d.body.position.y + d.h + 0.45, d.z);
       }
       lantern.position.copy(camera.position).add(new THREE.Vector3(0.4, 0.3, 0));
+      const cy = camera.position.y;
+      if (speed.visible) for (let k = rate(30, dt); k > 0; k--) { const a = Math.random() * 6.3; emit('grit', new THREE.Vector3(Math.cos(a) * 2.8, cy + 2 + Math.random() * 6, SANCTUM.z + Math.sin(a) * 2.8), 1, 0.1); } // the shaft walls shed grit as you pass
+      if (chamberLight.intensity > 2 && cy < FLOOR + 12 && camera.position.z < C0.z + 14) for (let k = rate(14, dt); k > 0; k--) { const a = Math.random() * 6.3, r = Math.random() * 8; emit('motes', new THREE.Vector3(Math.cos(a) * r, FLOOR + 0.5 + Math.random() * 7, C0.z + Math.sin(a) * r), 1, 0); }
+      if (rolling) for (let k = rate(40, dt); k > 0; k--) emit('ash', new THREE.Vector3((Math.random() - 0.5) * 5, FLOOR + 5.9, sphere.position.z + (Math.random() - 0.3) * 14), 1, 0.3); // the ceiling shakes loose
       corridor.forEach((l, i) => { l.intensity = 24 * corridorOn * (calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 9 + i * 2) * Math.sin(t * 5.3 + i)); });
       far.intensity = 32 * corridorOn;
       if (speed.visible) {

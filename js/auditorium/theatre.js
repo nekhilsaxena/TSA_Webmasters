@@ -2,7 +2,7 @@
 // a gilded proscenium with a velvet curtain that gathers to the sides, and a painted backdrop that
 // flies up to show the world behind the stage. The stage front is at z = 0, its floor at y = 1.2.
 import * as THREE from 'three';
-import { canvasTex, hex, glow, flame, ease, settle } from './kit.js';
+import { canvasTex, hex, glow, flame, ease, settle, rate } from './kit.js';
 import { buildProps } from './theatre-props.js';
 
 export const STAGE_Y = 1.2;
@@ -51,14 +51,18 @@ export function buildTheatre(scene, { C, M, tw, calm, emit }) {
   add(new THREE.PlaneGeometry(23, 18).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ map: ceil, roughness: 0.7 }), 0, 14, 8.5);
 
   /* ---------- Chandelier ---------- */
+  // hung from a pivot in the ceiling, so it can sway; crystals twinkle one by one
+  const chandG = new THREE.Group(); chandG.position.set(0, 14, 8); g.add(chandG);
   const crystals = [];
-  for (const [r, y, n] of [[2.2, 11.4, 28], [1.5, 10.8, 20], [0.8, 10.2, 12]]) for (let i = 0; i < n; i++) crystals.push([Math.cos(i / n * Math.PI * 2) * r, y, 8 + Math.sin(i / n * Math.PI * 2) * r]);
+  for (const [r, y, n] of [[2.2, -2.6, 28], [1.5, -3.2, 20], [0.8, -3.8, 12]]) for (let i = 0; i < n; i++) crystals.push([Math.cos(i / n * Math.PI * 2) * r, y, Math.sin(i / n * Math.PI * 2) * r]);
   const cmat = new THREE.MeshBasicMaterial({ color: C.giltHi.clone().multiplyScalar(2), toneMapped: false });
   const chand = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.11, 0), cmat, crystals.length);
   crystals.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.rotation.set(0, 0, 0); o.updateMatrix(); chand.setMatrixAt(i, o.matrix); });
-  g.add(chand);
-  add(new THREE.TorusGeometry(2.2, 0.06, 8, 48).rotateX(Math.PI / 2), M.gold, 0, 11.4, 8);
-  add(new THREE.CylinderGeometry(0.03, 0.03, 2.6), M.gold, 0, 12.7, 8);
+  chandG.add(chand);
+  const twinkle = new Float32Array(crystals.length), tc = new THREE.Color();
+  crystals.forEach((_, i) => chand.setColorAt(i, tc.setScalar(1)));
+  chandG.add(add(new THREE.TorusGeometry(2.2, 0.06, 8, 48).rotateX(Math.PI / 2), M.gold, 0, -2.6, 0));
+  chandG.add(add(new THREE.CylinderGeometry(0.03, 0.03, 2.6), M.gold, 0, -1.3, 0));
   const houseLight = new THREE.PointLight(C.lamp, 60, 40, 1.6); houseLight.position.set(0, 10.5, 8); g.add(houseLight);
   const hemi = new THREE.HemisphereLight(C.giltHi, C.walnutDeep, 0.6); g.add(hemi);
 
@@ -84,7 +88,7 @@ export function buildTheatre(scene, { C, M, tw, calm, emit }) {
   shaft.position.set(0, 8, 2.2); shaft.lookAt(0, 2.4, -2.5); shaft.rotateX(Math.PI / 2); shaft.visible = false;
   const pedestal = add(new THREE.CylinderGeometry(0.55, 0.7, 1.1, 24), M.marble, 0, STAGE_Y + 0.55, -2.5);
 
-  const props = buildProps(g, { C, M, velvet, calm }, STAGE_Y);
+  const props = buildProps(g, { C, M, velvet, calm, emit }, STAGE_Y);
 
   /* ---------- Curtain: two velvet halves that gather to the sides ---------- */
   const W = 8.3, H = 9.4, SEG = 80;
@@ -149,6 +153,16 @@ export function buildTheatre(scene, { C, M, tw, calm, emit }) {
       const flick = calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 11);
       for (const f of foot) f.scale.setScalar((0.25 + 0.35 * Math.max(house, open)) * flick);
       drape(t); props.update(dt, t);
+      if (calm()) return;
+      chandG.rotation.set(0.012 * Math.sin(t * 0.37), 0, 0.015 * Math.sin(t * 0.29 + 1)); // a slow sway on its chain
+      for (let i = 0; i < twinkle.length; i++) { twinkle[i] = Math.max(0, twinkle[i] - dt * 3); if (Math.random() < dt * 0.25) twinkle[i] = 1; chand.setColorAt(i, tc.setScalar(1 + 1.8 * twinkle[i])); }
+      chand.instanceColor.needsUpdate = true;
+      // dust turning in the spotlight's cone, and in the house light
+      if (shaft.visible && shaft.material.opacity > 0.005) for (let k = rate(22, dt); k > 0; k--) {
+        const u = 0.25 + Math.random() * 0.75, a = Math.random() * 6.3, r = Math.random() * 1.25 * u;
+        emit('motes', new THREE.Vector3(Math.cos(a) * r, 13.5 + (2.4 - 13.5) * u + Math.sin(a) * r * 0.3, 7 + (-2.5 - 7) * u), 1, 0);
+      }
+      for (let k = rate(10 * house, dt); k > 0; k--) emit('motes', new THREE.Vector3((Math.random() - 0.5) * 18, 2 + Math.random() * 9, 2 + Math.random() * 14), 1, 0);
     },
     get open() { return open; },
   };

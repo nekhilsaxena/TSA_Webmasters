@@ -35,6 +35,17 @@ export function buildSky(S) {
     const n = flame(c, s); n.material.opacity = 0.22; n.position.set(x, y, z); g.add(n);
   }
 
+  // shooting stars: a bright head and a fading tail, now and then while the map is up
+  const meteors = [0, 1].map(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([...C.giltHi.clone().multiplyScalar(3).toArray(), 0, 0, 0]), 3));
+    const tail = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false }));
+    const head = flame(C.giltHi, 1.6); tail.visible = head.visible = false; tail.frustumCulled = false; g.add(tail, head);
+    return { tail, head, at: new THREE.Vector3(), v: new THREE.Vector3(), life: 0 };
+  });
+  let nextMeteor = 2;
+
   /* ---------- The chart on the dome ---------- */
   const chartTex = canvasTex(2048, 1024, (c, w, h) => {
     c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -171,6 +182,25 @@ export function buildSky(S) {
     update(dt, t) {
       stars.rotation.y += calm() ? 0 : dt * 0.004;
       dome.visible = S.camera.position.z < -20;
+      nextMeteor -= dt;
+      if (nextMeteor <= 0 && dome.visible && candlesOn && !calm()) {
+        nextMeteor = 1.8 + Math.random() * 3.5;
+        const m = meteors.find((x) => x.life <= 0);
+        if (m) {
+          const a = Math.PI * (1.15 + Math.random() * 0.7), side = Math.random() < 0.5 ? -1 : 1;
+          m.at.set(Math.cos(a) * 70, 55 + Math.random() * 25, SANCTUM.z + Math.sin(a) * 70);
+          m.v.set(side * (40 + Math.random() * 30), -(18 + Math.random() * 14), (Math.random() - 0.5) * 30); m.life = 0.9;
+        }
+      }
+      for (const m of meteors) {
+        m.tail.visible = m.head.visible = m.life > 0 && dome.visible;
+        if (m.life <= 0) continue;
+        m.life -= dt; m.at.addScaledVector(m.v, dt);
+        const fade = Math.min(1, m.life * 3, (0.9 - m.life) * 6);
+        const tp = m.tail.geometry.attributes.position;
+        tp.setXYZ(0, m.at.x, m.at.y, m.at.z); tp.setXYZ(1, m.at.x - m.v.x * 0.3, m.at.y - m.v.y * 0.3, m.at.z - m.v.z * 0.3); tp.needsUpdate = true;
+        m.tail.material.opacity = fade; m.head.position.copy(m.at); m.head.material.opacity = fade;
+      }
       if (candlesOn) {
         sky += dt; const still = calm();
         candles.forEach((k, i) => {

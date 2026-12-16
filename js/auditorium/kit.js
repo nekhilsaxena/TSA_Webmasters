@@ -13,6 +13,8 @@ export function palette() {
   };
 }
 export const hex = (c) => `#${c.getHexString()}`;
+/** How many to emit this frame for `rate` per second (random rounding, so low rates still happen). */
+export const rate = (perSec, dt) => Math.floor(perSec * dt + Math.random());
 export const ease = (p) => p * p * (3 - 2 * p);
 export const easeIn = (p) => p * p * p;
 export const easeOut = (p) => 1 - Math.pow(1 - p, 3);
@@ -71,10 +73,11 @@ export const mats = (C) => ({
 export const glow = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 export const flame = (c, s = 1) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); m.scale.setScalar(s); return m; };
 
-/** One Points system for every set: dust drifts, grit falls, sparks spit, embers rise. Calm: none. */
+/** One Points system for every set: dust drifts, grit falls, sparks spit, embers rise, motes hang and
+ *  wander in the light, ash sifts down, glints flash. Calm: none. */
 export function createParticles(scene, calm, C) {
-  const N = 1400;
-  const pos = new Float32Array(N * 3), col = new Float32Array(N * 4), vel = new Float32Array(N * 3), life = new Float32Array(N), max = new Float32Array(N), grav = new Float32Array(N);
+  const N = 3200;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 4), vel = new Float32Array(N * 3), life = new Float32Array(N), max = new Float32Array(N), grav = new Float32Array(N), wander = new Float32Array(N);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
@@ -84,11 +87,15 @@ export function createParticles(scene, calm, C) {
     dust: { c: C.deep.clone().multiplyScalar(0.5), spread: 2, v: 0.2, g: -0.15, life: 5, up: -0.2 },
     grit: { c: C.walnut.clone().lerp(C.deep, 0.4), spread: 0.6, v: 2, g: -9, life: 2, up: 0.5 },
     sparks: { c: C.bright.clone().multiplyScalar(1.6), spread: 0.1, v: 2.6, g: -4, life: 0.9, up: 0.7 },
-    embers: { c: C.lamp.clone().multiplyScalar(1.4), spread: 0.3, v: 0.25, g: 0.5, life: 3, up: 0.6 },
+    embers: { c: C.lamp.clone().multiplyScalar(1.4), spread: 0.3, v: 0.25, g: 0.5, life: 3, up: 0.6, wander: 0.6 },
+    motes: { c: C.giltHi.clone().multiplyScalar(1.1), spread: 1, v: 0.05, g: 0.01, life: 7, up: 0.3, wander: 0.25 },
+    ash: { c: C.deep.clone().multiplyScalar(0.55), spread: 1, v: 0.12, g: -0.22, life: 6, up: -0.4, wander: 0.4 },
+    glint: { c: C.giltHi.clone().multiplyScalar(2.2), spread: 0.05, v: 0.02, g: 0, life: 0.5, up: 0 },
   };
   let next = 0;
   return {
-    emit(kind, at, count = 30, spread) {
+    /** kind, where, how many, how wide; vel (optional) launches them all the same way. */
+    emit(kind, at, count = 30, spread, v3 = null) {
       if (calm()) return;
       const k = KINDS[kind], s = spread ?? k.spread;
       for (let n = 0; n < count; n++) {
@@ -96,6 +103,8 @@ export function createParticles(scene, calm, C) {
         pos[i * 3] = at.x + (Math.random() - 0.5) * s; pos[i * 3 + 1] = at.y + (Math.random() - 0.5) * s * 0.5; pos[i * 3 + 2] = at.z + (Math.random() - 0.5) * s;
         const a = Math.random() * Math.PI * 2, v = k.v * (0.4 + Math.random());
         vel[i * 3] = Math.cos(a) * v; vel[i * 3 + 1] = k.up * v; vel[i * 3 + 2] = Math.sin(a) * v;
+        if (v3) { vel[i * 3] += v3.x; vel[i * 3 + 1] += v3.y; vel[i * 3 + 2] += v3.z; }
+        wander[i] = k.wander || 0;
         col[i * 4] = k.c.r; col[i * 4 + 1] = k.c.g; col[i * 4 + 2] = k.c.b; col[i * 4 + 3] = 1;
         max[i] = life[i] = k.life * (0.6 + Math.random() * 0.7); grav[i] = k.g;
       }
@@ -105,6 +114,7 @@ export function createParticles(scene, calm, C) {
         if (life[i] <= 0) continue;
         life[i] -= dt;
         vel[i * 3 + 1] += grav[i] * dt;
+        if (wander[i]) { const w = wander[i] * dt; vel[i * 3] += (Math.random() - 0.5) * w; vel[i * 3 + 1] += (Math.random() - 0.5) * w * 0.5; vel[i * 3 + 2] += (Math.random() - 0.5) * w; } // air currents
         pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
         const f = floor(pos[i * 3], pos[i * 3 + 2]);
         if (pos[i * 3 + 1] < f) { pos[i * 3 + 1] = f; vel[i * 3 + 1] *= -0.25; vel[i * 3] *= 0.5; vel[i * 3 + 2] *= 0.5; }

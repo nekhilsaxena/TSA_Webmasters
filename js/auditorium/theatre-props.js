@@ -3,11 +3,12 @@
 // a globe, an armillary sphere, candelabra, a potted palm, a ghost light, a ladder, masking legs and
 // sandbags on fly lines. In the house: an orchestra pit with a grand piano, a harp, chairs and music
 // stands, busts on plinths, wall sconces and aisle lamps. A few of them move: flames, the turning globe
-// and armillary, the sandbags swaying on their lines.
+// and armillary, the sandbags swaying on their lines, banners rippling, moths round the ghost light,
+// and embers lifting off the candles.
 import * as THREE from 'three';
-import { canvasTex, hex, flame } from './kit.js';
+import { canvasTex, hex, flame, rate } from './kit.js';
 
-export function buildProps(g, { C, M, velvet, calm }, STAGE_Y) {
+export function buildProps(g, { C, M, velvet, calm, emit }, STAGE_Y) {
   const add = (geo, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
   const group = (x, y, z, ry = 0) => { const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
   const lacquer = new THREE.MeshStandardMaterial({ color: C.walnut, roughness: 0.15, metalness: 0.1 }); // polished walnut, so the case shows its shape
@@ -67,6 +68,8 @@ export function buildProps(g, { C, M, velvet, calm }, STAGE_Y) {
   add(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshBasicMaterial({ color: C.giltHi.clone().multiplyScalar(2.5), toneMapped: false }), 0, 1.95, 0, ghost);
   add(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: C.gold, wireframe: true }), 0, 1.95, 0, ghost);
   lit(0, 1.95, 0, 0.5, ghost);
+  const bulb = new THREE.Vector3(5.5, Y + 1.95, -0.6);
+  const moths = Array.from({ length: 5 }, () => { const m = flame(C.paper, 0.07); g.add(m); return { m, a: Math.random() * 6, r: 0.25 + Math.random() * 0.35, sp: 2 + Math.random() * 3, seed: Math.random() * 9 }; });
   // a ladder leaning on the back wall, masking legs, sandbags on their fly lines
   const ladder = group(-7.0, Y, -8.2, 0.3); ladder.rotation.x = -0.16;
   for (const x of [-0.3, 0.3]) add(new THREE.BoxGeometry(0.07, 5, 0.07), M.walnut, x, 2.5, 0, ladder);
@@ -119,6 +122,20 @@ export function buildProps(g, { C, M, velvet, calm }, STAGE_Y) {
   }
 
   /* ---------- The house ---------- */
+  // banners high on the side walls, rippling in the draught
+  const banners = [];
+  const bannerTex = canvasTex(128, 320, (c, w, h) => {
+    c.fillStyle = hex(C.wings[2].clone().multiplyScalar(0.8)); c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.lineTo(w, h); c.lineTo(w / 2, h - 40); c.lineTo(0, h); c.fill();
+    c.strokeStyle = hex(C.gold); c.lineWidth = 6; c.strokeRect(10, 10, w - 20, h - 70);
+    c.fillStyle = hex(C.gold); c.beginPath(); c.arc(w / 2, 120, 30, 0, Math.PI * 2); c.fill(); c.fillStyle = hex(C.wings[2].clone().multiplyScalar(0.8)); c.beginPath(); c.arc(w / 2, 120, 18, 0, Math.PI * 2); c.fill();
+  });
+  const bannerMat = new THREE.MeshStandardMaterial({ map: bannerTex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 });
+  for (const s of [-1, 1]) for (const z of [7.75, 13.5]) {
+    const geo = new THREE.PlaneGeometry(1.1, 2.8, 4, 12), m = add(geo, bannerMat, s * 10.7, 11.2, z);
+    m.rotation.y = -s * Math.PI / 2; add(new THREE.CylinderGeometry(0.035, 0.035, 1.4, 6), M.gold, s * 10.7, 12.62, z).rotation.x = Math.PI / 2;
+    banners.push({ geo, base: Float32Array.from(geo.attributes.position.array), seed: Math.random() * 9 });
+  }
+
   // busts on plinths at the corners of the stage
   for (const s of [-1, 1]) {
     const b = group(s * 9.7, 0.1, 1.4);
@@ -138,6 +155,17 @@ export function buildProps(g, { C, M, velvet, calm }, STAGE_Y) {
   return {
     update(dt, t) {
       if (calm()) return;
+      for (const b of banners) { // ripples grow toward the free hem
+        const p = b.geo.attributes.position;
+        for (let i = 0; i < p.count; i++) { const y = b.base[i * 3 + 1], x = b.base[i * 3], k = (1.4 - y) / 2.8; p.setZ(i, k * 0.12 * Math.sin(t * 1.6 + y * 2.2 + b.seed + x)); }
+        p.needsUpdate = true; b.geo.computeVertexNormals();
+      }
+      for (const m of moths) { // fluttering, erratic orbits round the bulb
+        m.a += dt * m.sp * (0.6 + 0.4 * Math.sin(t * 3 + m.seed));
+        m.m.position.set(bulb.x + Math.cos(m.a) * m.r, bulb.y + 0.15 * Math.sin(t * 4.7 + m.seed), bulb.z + Math.sin(m.a) * m.r * 0.8);
+        m.m.scale.setScalar(0.06 + 0.03 * Math.abs(Math.sin(t * 30 + m.seed)));
+      }
+      if (flames.length) for (let k = rate(5, dt); k > 0; k--) emit('embers', flames[(Math.random() * flames.length) | 0].f.getWorldPosition(new THREE.Vector3()), 1, 0.05);
       for (const f of flames) f.f.scale.setScalar(f.s * (0.85 + 0.15 * Math.sin(t * 12 + f.seed) * Math.sin(t * 7.7 + f.seed * 2)));
       ball.rotation.y += dt * 0.25;
       rings.forEach((m, i) => { m.rotation.y += dt * (0.2 + i * 0.12); m.rotation.x += dt * 0.05 * (i - 1); });
