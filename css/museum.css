@@ -271,6 +271,8 @@ body[data-open] .mu-tour { opacity: 0; visibility: hidden; }
   color: var(--wing-ink);
 }
 .mu-card[hidden] { display: none; }
+/* While the title card is up, the bar sits above its dark wash, so the name and the menu stay readable */
+body:has(.mu-card:not([hidden])) .mu-bar { z-index: 85; background: linear-gradient(180deg, rgba(28, 19, 13, 0.92), rgba(28, 19, 13, 0.7)); }
 .mu-card__inner { max-width: 44rem; padding-bottom: clamp(1rem, 6vh, 5rem); padding-left: clamp(0rem, 3vw, 3rem); }
 .mu-card__wings { display: flex; gap: 6px; margin-bottom: var(--s-5); }
 .mu-card__wings span { width: 56px; height: 10px; box-shadow: inset 0 0 0 1px var(--gold); }

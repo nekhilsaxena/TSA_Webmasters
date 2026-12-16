@@ -103,8 +103,22 @@
   /* Shape: carved stone is crisp; frames are mitred, not rounded */
   --r-sign: 2px;
   --r-paper: 3px;
-  --shadow-plinth: 0 1px 0 rgba(36, 24, 17, 0.12), 0 22px 34px -24px rgba(36, 24, 17, 0.6);
-  --shadow-lift: 0 2px 0 rgba(36, 24, 17, 0.14), 0 16px 24px -14px rgba(36, 24, 17, 0.55);
+  /* Light comes from above and a little left, as from the oculus: a tight contact shadow, a soft
+     ambient one, and a long key shadow. Lift raises the same object higher off the floor. */
+  --shadow-1: 0 1px 1px rgba(36, 24, 17, 0.2), 0 2px 4px -1px rgba(36, 24, 17, 0.16);
+  --shadow-2: 0 1px 1px rgba(36, 24, 17, 0.22), 0 4px 8px -3px rgba(36, 24, 17, 0.22), 0 14px 22px -12px rgba(36, 24, 17, 0.4), 0 32px 46px -30px rgba(36, 24, 17, 0.55);
+  --shadow-3: 0 2px 2px rgba(36, 24, 17, 0.2), 0 8px 14px -4px rgba(36, 24, 17, 0.24), 0 24px 34px -14px rgba(36, 24, 17, 0.45), 0 52px 70px -36px rgba(36, 24, 17, 0.6);
+  --shadow-plinth: var(--shadow-2);
+  --shadow-lift: var(--shadow-3);
+  /* Bevels: the lit top edge and the shaded bottom edge of a cut surface */
+  --bevel: inset 0 1px 0 rgba(255, 252, 244, 0.85), inset 0 -2px 3px -1px rgba(80, 62, 44, 0.2), inset 0 0 0 1px rgba(110, 92, 70, 0.1);
+  --bevel-dark: inset 0 1px 0 rgba(255, 225, 160, 0.2), inset 0 -3px 4px -2px rgba(0, 0, 0, 0.5);
+  /* Top light falling across a surface, and the shade gathering at its foot */
+  --light-top: linear-gradient(180deg, rgba(255, 252, 244, 0.6), rgba(255, 252, 244, 0) 34%, rgba(60, 44, 30, 0) 72%, rgba(60, 44, 30, 0.07));
+  --light-top-dark: linear-gradient(180deg, rgba(255, 230, 180, 0.1), rgba(255, 230, 180, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.22));
+  /* Letters cut into stone: lit lower lip, shaded upper lip */
+  --engrave: 0 1px 0 rgba(255, 252, 244, 0.8), 0 -1px 0 rgba(36, 24, 17, 0.2);
+  --engrave-dark: 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 230, 170, 0.12);
   /* a gilt frame: hairline gold, a dark reveal, a second gold line */
   --frame-gilt: inset 0 0 0 1px var(--gold-line), inset 0 0 0 4px var(--paper-lift), inset 0 0 0 5px rgba(195, 160, 80, 0.35);
 
