@@ -41,8 +41,19 @@ export const MX = {
   felt: (n) => mat('x-felt' + n, { color: WING[n], roughness: 0.95 }),
 };
 
-/** A solid part: one a Blender model can stand in for (not glass, glow, halo or lamp, not a drawn texture). */
-export const isSolid = (m) => /^x-/.test(m?.name || '') && !/^x-(glass|drop|halo|glow|sglow|lamp)/.test(m.name);
+/** A solid part: one a Blender model can stand in for (kit or palace material; not glass, glow, halo or lamp, not a drawn texture). */
+export const isSolid = (m) => /^[xp]-/.test(m?.name || '') && !/^(x-(glass|drop|halo|glow|sglow|lamp)|p-amglass)/.test(m.name);
+
+/** The solid meshes anywhere under root, leaving out the subtree `skip` (a part that moves). */
+export function solidParts(root, skip) {
+  const out = [];
+  root.traverse((o) => {
+    let p = o;
+    while (p && p !== skip) p = p.parent;
+    if (!p && o.isMesh && isSolid(o.material)) out.push(o);
+  });
+  return out;
+}
 
 let woodCache = null;
 function woodTex() {

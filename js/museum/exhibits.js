@@ -11,7 +11,7 @@ import { LAB } from './models/lab.js';
 import { buildGalleryCabinet, CAB } from './models/gallery.js';
 import { pedestal, turntable, vitrine, plaque } from './models/pedestal.js';
 import { buildEscapeObject } from './models/escapes.js';
-import { mergeStatic, isSolid } from './models/kit.js';
+import { mergeStatic, isSolid, solidParts } from './models/kit.js';
 import { dress } from './models/glb.js';
 
 const MODELS = { ...W1, ...W2, ...W3, ...LAB };
@@ -87,6 +87,7 @@ export function buildStation(room, n) {
 export function buildGallery(room = { id: 'II.T', title: 'The tool gallery', hook: '' }, n = 2) {
   const { badgeM } = parts();
   const { cabinet, tools } = buildGalleryCabinet(n);
+  dress('piece-II_T', [{ node: 'II_T', parent: cabinet, hide: solidParts(cabinet) }]); // models/piece-II_T.glb
   const root = G();
   root.add(cabinet, tools, at(blobShadow(2.4, 1.2), 0, 0, CAB.d / 2));
   const pl = plaque(room, n); pl.position.set(0, CAB.base / 2, CAB.d + 0.045); pl.scale.setScalar(0.85);
@@ -106,6 +107,8 @@ export function buildEscape(n) {
   const { badgeM } = parts();
   const root = buildEscapeObject(n);
   const u = root.userData;
+  const node = `${['', 'I', 'II', 'III'][n]}_E`;
+  dress(`piece-${node}`, [{ node, parent: root, hide: solidParts(root, u.moving) }]); // the moving part stays in code
   const badge = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), badgeM);
   badge.position.set(...u.badgeAt); badge.visible = false;
   root.add(badge);
