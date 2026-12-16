@@ -303,7 +303,7 @@ export function buildBlackBox(scene) {
       title: 'You opened the black box',
       text: 'No magic inside: just simple parts, tuned by data.',
       pips: [true, true, true],
-      actions: [{ label: 'Print my certificate', href: 'certificate.html' }, { label: 'See my passport', href: 'passport.html', ghost: true }, { label: 'Take the expedition', onClick: () => window.dispatchEvent(new CustomEvent('glassbox:expedition-start')) }],
+      actions: [{ label: 'Print my certificate', href: 'certificate.html' }, { label: 'See my passport', href: 'passport.html', ghost: true }, { label: 'See the film in the Auditorium', href: 'auditorium.html' }],
     });
   }
   function statusCard({ focus } = {}) {
@@ -315,7 +315,7 @@ export function buildBlackBox(scene) {
       title: 'The Black Box',
       text: `${open} of 3 latches open. Each wing's escape room opens one.`,
       pips: [1, 2, 3].map((n) => effective.includes(n)),
-      actions: [{ label: `Walk to the Wing ${NUMERAL[next]} escape room`, onClick: () => { ctx?.hud.hideBoxCard(); ctx?.goTo(ESCAPES[next]); } }, { label: 'Take the expedition', onClick: () => window.dispatchEvent(new CustomEvent('glassbox:expedition-start')) }],
+      actions: [{ label: `Walk to the Wing ${NUMERAL[next]} escape room`, onClick: () => { ctx?.hud.hideBoxCard(); ctx?.goTo(ESCAPES[next]); } }, { label: 'See the film in the Auditorium', href: 'auditorium.html' }],
     });
   }
   const leftText = (k) => (k === 0 ? 'All three are open.' : k === 1 ? 'One latch to go.' : 'Two latches to go.');

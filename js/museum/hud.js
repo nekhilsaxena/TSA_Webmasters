@@ -44,9 +44,10 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     toast(on ? 'Low performance mode on.' : 'Low performance mode off.');
   };
   perfBtn.addEventListener('click', () => turnPerf(!S.get('performance')));
-  // [expedition] the guided film (main.js loads it on this event)
-  const filmBtn = h('button', { class: 'mu-tool', type: 'button', onclick: () => window.dispatchEvent(new CustomEvent('glassbox:expedition-start')) }, h('span', {}, 'Take the expedition'));
-  perfBtn.after(filmBtn);
+  // The Auditorium: the guided film plays on its own page
+  const stage = s('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+  stage.append(s('path', { d: 'M1.5 2.5h13M2 2.5v11M14 2.5v11M2 2.5c1.5 3 3 4.5 4.2 5M14 2.5c-1.5 3-3 4.5-4.2 5M1.5 13.5h13', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round' }));
+  perfBtn.after(h('a', { class: 'mu-tool', href: 'auditorium.html', title: 'The Auditorium: a guided film' }, stage, h('span', {}, 'Auditorium')));
 
   const PERF_HINT_KEY = 'glassbox.perfHint';
   let perfHint = null;

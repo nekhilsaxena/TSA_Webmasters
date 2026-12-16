@@ -13,8 +13,8 @@ const KEYS = ['glassbox.v1', 'glassbox.mastery', 'glassbox.achievements'];
 const STOPS = [
   { url: 'index.html', title: 'The 3D museum', area: 'Start here',
     text: 'Click the floor to walk, or open the exhibit list. An exhibit opens as a glass panel over the hall. Without 3D, the same museum runs on the classic page.' },
-  { url: 'index.html?expedition=1', title: 'The Expedition', area: 'Fundamental AI concepts',
-    text: 'A guided film through the museum. Your own question is carved in stone and carried through tokens, meaning, attention, layers and prediction, then a timed check for a made-up claim. Esc leaves it.' },
+  { url: 'auditorium.html', title: 'The Auditorium', area: 'Fundamental AI concepts',
+    text: 'A guided film on a theatre stage. Your own question is carved in stone and carried through tokens, meaning, attention, layers and prediction, then a timed check for a made-up claim. Hover the bottom edge for player controls; Esc leaves.' },
   { url: 'room.html?id=I.4', title: 'A room: how chatbots write', area: 'Fundamental AI concepts',
     text: 'Every room runs Guess, Learn, Try it, Check and Reward. Learn has an article, a video and a comic. Sources are listed under the exhibit.' },
   { url: 'room.html?id=L.1', title: 'The Lab: teach a camera', area: 'Fundamental AI concepts, hands on',

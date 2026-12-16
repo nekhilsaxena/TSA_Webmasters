@@ -211,7 +211,6 @@ async function boot() {
   canvas.addEventListener('pointermove', (e) => { pointer = { x: e.clientX, y: e.clientY, type: e.pointerType }; needPick = true; });
   canvas.addEventListener('pointerleave', () => { pointer = null; needPick = true; });
   canvas.addEventListener('click', (e) => {
-    if ('film' in document.body.dataset) return; // [expedition] the film owns clicks
     if (nav.consumeDrag()) return;
     hud.dismissHint();
     const hit = pickAt(e.clientX, e.clientY); // [walk]
@@ -234,7 +233,6 @@ async function boot() {
 
   /* ---------- Keyboard ---------- */
   window.addEventListener('keydown', (e) => {
-    if ('film' in document.body.dataset) return; // [expedition] the film owns keys
     if (e.target.closest?.('input, textarea, select, [contenteditable], .gbp, [role="dialog"]')) return;
     if (openId || card && !card.hidden && !('started' in document.body.dataset)) return;
     if (e.altKey || e.ctrlKey || e.metaKey || !nav.handleKey(e)) return; // [walk] arrows and WASD walk, [ ] step the tour
@@ -308,7 +306,6 @@ async function boot() {
     const calm = isCalm();
     const flying = intro?.update(dt) === true; // [intro] the drone has the camera; nav holds still until it lands
     if (!flying) nav.update(now);
-    for (const fn of frameFns) fn(dt, t); // [expedition] camera shake and stagecraft, after nav poses the camera
     const eye = flying ? camera.position : nav.pos;
     // [perf] A room panel covers the view and the camera has settled: keep showing the last frame
     const still = cameraStill();
@@ -348,11 +345,6 @@ async function boot() {
     blur.render(); // [nav] sharp when still, motion blur while gliding
     if (window.__museum) window.__museum.frames++; // [perf] frames actually drawn, for measuring
   });
-
-  /* ---------- [expedition] The guided film, loaded only when it starts ---------- */
-  const frameFns = new Set();
-  const startExpedition = () => { if (openId || 'film' in document.body.dataset) return; hud.hideBoxCard(); import('./expedition/director.js').then((m) => m.start({ nav, camera, scene, renderer, canvas, frameFns })).then((film) => { window.__museum.film = film; const n = Number(params.get('expedition')); if (n > 1) film.seek(n - 1); }).catch((err) => console.error(err)); };
-  window.addEventListener('glassbox:expedition-start', startExpedition);
 
   /* ---------- Start ---------- */
   const view = params.get('view');
@@ -400,13 +392,12 @@ async function boot() {
     const z = zoneOf(spot.pos);
     if (z) hud.setZone(z, { force: true });
     if (params.get('open')) { openExhibit(params.get('open')); return; }
-    if (params.has('expedition')) { startExpedition(); return; } // [expedition]
     // [nav] debug: ?glide=<stop> starts a glide from ?view (or the entrance) and freezes it half way
     if (params.get('glide')) { if (!view) nav.jumpTo('entrance'); nav.freeze(Number(params.get('t')) || 0.5); nav.goTo(params.get('glide')); return; }
     nav.goTo(startId(), { duration: 2200 });
     import('../onboarding.js').then((o) => o.maybeAsk({ onDone: (ids) => activate(ids[0]) })).catch((err) => console.error(err));
   };
-  if (params.has('autostart') || params.has('view') || params.has('open') || params.has('expedition')) {
+  if (params.has('autostart') || params.has('view') || params.has('open')) {
     nav.jumpTo(startId()); // [nav]
     begin();
   } else {

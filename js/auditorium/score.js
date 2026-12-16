@@ -1,9 +1,10 @@
-// The Expedition's score: a small WebAudio synth, no audio files. A low drone under everything,
+// The Expedition's score in the Auditorium: a small WebAudio synth, no audio files. A low drone under everything,
 // drum hits, filtered-noise rumble, stone grinding, a rolling stone and a rising chase.
 // The context starts on the visitor's first click or key (browsers block sound before that).
-export function createScore({ muted = false } = {}) {
-  let ac = null, master = null, noiseBuf = null, drone = null;
-  let on = !muted;
+export function createScore({ muted = false, volume = 0.8 } = {}) {
+  let ac = null, master = null, noiseBuf = null, drone = null, muffler = null;
+  let on = !muted, vol = volume;
+  const level = () => (on ? 0.7 * vol : 0);
   const queue = [];
 
   function boot() {
@@ -12,9 +13,16 @@ export function createScore({ muted = false } = {}) {
     if (!AC) return;
     ac = new AC();
     master = ac.createGain();
-    master.gain.value = on ? 0.55 : 0;
+    master.gain.value = level();
     const comp = ac.createDynamicsCompressor();
-    master.connect(comp).connect(ac.destination);
+    // muffler: a low-pass the slow-motion beat closes, as if heard under water
+    muffler = ac.createBiquadFilter(); muffler.type = 'lowpass'; muffler.frequency.value = 20000;
+    // a short stone-hall echo under everything
+    const delay = ac.createDelay(1); delay.delayTime.value = 0.23;
+    const fb = ac.createGain(); fb.gain.value = 0.32;
+    const wet = ac.createGain(); wet.gain.value = 0.35;
+    master.connect(muffler).connect(comp).connect(ac.destination);
+    master.connect(delay).connect(fb).connect(delay); delay.connect(wet).connect(muffler);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -92,7 +100,10 @@ export function createScore({ muted = false } = {}) {
   return {
     cue,
     get on() { return on; },
-    setOn(v) { on = !!v; if (master) master.gain.setTargetAtTime(on ? 0.55 : 0, now(), 0.05); },
+    setOn(v) { on = !!v; if (master) master.gain.setTargetAtTime(level(), now(), 0.05); },
+    get volume() { return vol; },
+    setVolume(v) { vol = Math.max(0, Math.min(1, v)); if (master) master.gain.setTargetAtTime(level(), now(), 0.05); },
+    muffle(v) { if (muffler) muffler.frequency.setTargetAtTime(v ? 380 : 20000, now(), v ? 0.15 : 0.4); },
     start: wake,
     stop() {
       window.removeEventListener('pointerdown', wake, { capture: true });

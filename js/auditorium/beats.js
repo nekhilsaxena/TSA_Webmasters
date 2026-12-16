@@ -1,8 +1,8 @@
 // The Expedition's interactive beats: the question, tapping tiles, reading the star map, aiming the
 // beam, the temperature lever and the timed "spot the made-up claim". Each returns { done, stop }.
 // A wrong pick in the trap is a near miss, never a fail.
-import { h } from '../../shell.js';
-import { gild, crack, play, EASE } from '../../motion.js';
+import { h } from '../shell.js';
+import { gild, crack, play, EASE } from '../motion.js';
 
 const pct = (p) => `${Math.round(p * 100)}%`;
 /** Chances for the candidate first words at a temperature (softmax over hand-set scores). */
@@ -36,7 +36,7 @@ export function runBeat(name, ctx) {
       const tiles = ctx.props.tiles;
       el.append(h('p', { class: 'film-beat__label' }, 'Tap a tile to read its number'),
         chips(tiles.map((t) => t.text), 'Tokens', (i) => {
-          tiles.forEach((t, j) => { t.face.emissiveIntensity = j === i ? 0.5 : 0; });
+          tiles.forEach((t, j) => { t.face.emissiveIntensity = j === i ? 0.9 : 0.15; });
           ctx.score.cue('stamp');
           say(`"${tiles[i].text}" is token ${tiles[i].id}.`);
         }));
