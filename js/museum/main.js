@@ -13,6 +13,7 @@ import { createHUD } from './hud.js';
 import { buildDecor, showZone } from './decor.js';
 import { createProgressHud } from './progress-hud.js'; // [achievements] level bar, XP pop-ups, rank ceremony
 import { createLighting } from './lighting.js'; // [lighting]
+import { useHDRI } from './env.js';
 import { get as getSetting } from '../settings.js'; // [perf]
 import { play, EASE } from '../motion.js';
 
@@ -360,6 +361,7 @@ async function boot() {
   } catch { /* a warm-up is only an optimisation */ }
   progress('Ready', 1);
   document.documentElement.dataset.museum = 'ready';
+  useHDRI(renderer, scene); // the photographed rotunda light, after the first view (js/museum/env.js)
 
   const begin = () => {
     // The title card draws back like a curtain from the right while its words lift away, as the camera walks in

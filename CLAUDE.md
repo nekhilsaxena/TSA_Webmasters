@@ -46,6 +46,7 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `js/pages/flashcards.js` | Study earned cards as flashcards on the passport |
 | `js/pages/trip-student.js` | Student trip extras: readings, build an exhibit, class gallery (opens at the class goal) |
 | `js/museum/models/glb.js` | Blender models (`models/<name>.glb`): `dress(name, slots)` swaps a code model's look for the Blender nodes; the code model stays the rig and the fallback (load failure, Low performance mode) |
+| `js/museum/env.js` | Environment light: `models/sepulchral_chapel_rotunda_1k.hdr` (Poly Haven, CC0) replaces the built-in warm room once the museum is ready, warmed and capped below 45 degrees so floors don't mirror its doorway. Not in Low performance mode. Tone mapping stays Neutral (AgX washed out the gilt and jewel tones) |
 | `blender/models/` | Scripts that build the web models in Blender 5.3 (`D:/Blender/blender.exe -b --python blender/models/blackbox.py`, `pedestals.py`): bevelled parts, marble and walnut baked to textures, baked ambient occlusion, Draco + WebP export. 400 KB max per model |
 | `js/museum/failures-case.js` | Hall of Failures board in the 3D Hall of Justice and its reading panel |
 | `js/learn/docent.js` | Ask tab: offline Socratic tutor from a lesson's `docent` field |

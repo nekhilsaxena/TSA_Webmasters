@@ -54,6 +54,7 @@
   "js/museum/blur.js",
   "js/museum/craft.js",
   "js/museum/decor.js",
+  "js/museum/env.js",
   "js/museum/exhibits.js",
   "js/museum/failures-case.js",
   "js/museum/halls.js",
@@ -220,7 +221,8 @@
   "models/pedestal-1.glb",
   "models/pedestal-2.glb",
   "models/pedestal-3.glb",
-  "models/pedestal-4.glb"
+  "models/pedestal-4.glb",
+  "models/sepulchral_chapel_rotunda_1k.hdr"
  ],
  "remote": [
   "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -229,6 +231,7 @@
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/RGBELoader.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js",
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js",
