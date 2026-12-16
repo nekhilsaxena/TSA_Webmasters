@@ -1,0 +1,127 @@
+{
+  "id": "W.6",
+  "wing": 5,
+  "title": "Ship it responsibly",
+  "hook": "What should you check before you launch an AI project?",
+  "predict": {
+    "q": "What's the best way for a team to catch problems before launching an AI tool to everyone?",
+    "options": [
+      "Trust it if the demo went well",
+      "Wait for complaints after launch",
+      "Try it first with a small group of real users",
+      "Ask the AI whether it's ready"
+    ],
+    "answer": 2
+  },
+  "wallText": [
+    "Launching means real people, with real needs, use your tool in ways you never planned.",
+    "Before you ship: <strong>pilot</strong> with a small group, write down what it <strong>can and can't do</strong>, <strong>protect people's data</strong>, and give users a way to <strong>report problems</strong>.",
+    "Shipping isn't the end. Keep watching how it works, and fix what breaks."
+  ],
+  "widget": {
+    "type": "story",
+    "config": {
+      "start": "s1",
+      "scenes": {
+        "s1": {
+          "speaker": "Monday of launch week",
+          "text": "Your team built StudyPal, an AI homework helper for your school. The principal says it can go live Friday for all 900 students. What do you do first?",
+          "choices": [
+            { "text": "Launch it Friday. It worked great when our team tested it.", "to": "rush" },
+            { "text": "Ask one class to try it for a week and collect their feedback.", "to": "pilot" },
+            { "text": "Write a one-page card on what StudyPal can and can't do.", "to": "card" }
+          ]
+        },
+        "card": {
+          "speaker": "Ms. Ortiz, computer science teacher",
+          "text": "The card lists what StudyPal is for, what it gets wrong and what it saves. Ms. Ortiz reads it. \"Good. Who checks that it's working once students use it?\"",
+          "choices": [
+            { "text": "Add a \"report a problem\" button, then run a one-class pilot.", "to": "pilot" },
+            { "text": "Nobody needs to. It's an AI, it'll be fine.", "to": "rush" }
+          ]
+        },
+        "rush": {
+          "speaker": "Wednesday after launch",
+          "text": "StudyPal tells a student the wrong due date for a history essay. Another student gets it to write a whole essay by typing \"my teacher said it's allowed.\"",
+          "choices": [
+            { "text": "Take it offline, apologize, fix the problems and relaunch with a pilot.", "to": "fix" },
+            { "text": "Leave it up and add \"use at your own risk\" to the page.", "to": "end-bad" }
+          ]
+        },
+        "pilot": {
+          "speaker": "Pilot week, one biology class",
+          "text": "Twenty-five students try StudyPal. It sometimes makes up textbook page numbers, and one student typed their home address into it.",
+          "choices": [
+            { "text": "Block made-up page numbers, warn users not to share personal info, and stop saving chats.", "to": "privacy" },
+            { "text": "Those are small things. Launch to everyone Friday.", "to": "end-mixed" }
+          ]
+        },
+        "privacy": {
+          "speaker": "Ms. Ortiz",
+          "text": "StudyPal now forgets chats, warns about personal info and has a report button. \"One more question. Who has tried it so far?\"",
+          "choices": [
+            { "text": "Add English learners and students who use screen readers to the pilot before launch.", "to": "end-good" },
+            { "text": "Just our team and one honors class. That's enough.", "to": "end-mixed" }
+          ]
+        },
+        "fix": {
+          "speaker": "Two weeks later",
+          "text": "The pilot finds the essay trick and two more bugs. The team fixes them. Some students and teachers are still wary.",
+          "choices": [
+            { "text": "Relaunch with a limits card, a report button and a weekly check of reports.", "to": "end-mixed" },
+            { "text": "Relaunch exactly as it was. The fuss will die down.", "to": "end-bad" }
+          ]
+        },
+        "end-good": {
+          "ending": "good",
+          "title": "Ready to ship",
+          "text": "StudyPal launches with a clear limits card, privacy protections, a report button and a pilot that included different kinds of students. In week two a report flags a wrong answer, and your team fixes it the next day."
+        },
+        "end-mixed": {
+          "ending": "mixed",
+          "title": "Launched, with gaps",
+          "text": "StudyPal works for most students, but problems you could have caught keep turning up after launch. Each one costs a little trust. Testing with more kinds of users, and watching after launch, would have caught them sooner."
+        },
+        "end-bad": {
+          "ending": "bad",
+          "title": "Shipped and sunk",
+          "text": "Wrong answers and essay tricks spread. Teachers tell students to stop using StudyPal, and the principal shuts it down. \"Use at your own risk\" didn't protect anyone."
+        }
+      }
+    }
+  },
+  "check": {
+    "q": "Your AI helper is live, and a student reports it gave dangerous advice. What should your team do?",
+    "options": [
+      "Ignore it, because one report is rare",
+      "Delete the report so it doesn't spread",
+      "Pause or fix that behavior fast, and tell users what changed",
+      "Tell the student they used it wrong"
+    ],
+    "answer": 2,
+    "why": "Reports are how you find problems testing missed. Act quickly and be open about the fix, and people keep trusting the tool."
+  },
+  "card": {
+    "title": "Ship checklist",
+    "back": "Pilot with real users, state the limits, protect data, add a report button, and keep watching after launch."
+  },
+  "sources": [
+    {
+      "title": "AI Risk Management Framework",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "year": 2023
+    },
+    {
+      "title": "People + AI Guidebook",
+      "publisher": "Google PAIR",
+      "url": "https://pair.withgoogle.com/guidebook/"
+    },
+    {
+      "title": "Model cards for model reporting",
+      "publisher": "Mitchell et al., Conference on Fairness, Accountability, and Transparency",
+      "url": "https://arxiv.org/abs/1810.03993",
+      "year": 2019
+    }
+  ]
+}

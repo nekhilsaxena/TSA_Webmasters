@@ -1,0 +1,132 @@
+{
+  "id": "W.4",
+  "wing": 5,
+  "title": "Feed it good data",
+  "hook": "What makes a training set fair and useful?",
+  "predict": {
+    "q": "A team trained a model on photos of skin spots. In many photos of the dangerous ones, doctors had placed a ruler next to the spot. What could the model learn?",
+    "options": [
+      "That a ruler in the photo means danger",
+      "Nothing, because models ignore objects like rulers",
+      "To measure each spot to the millimeter",
+      "To reject any photo with a ruler in it"
+    ],
+    "answer": 0
+  },
+  "wallText": [
+    "A model learns whatever patterns are in its examples, including ones you never meant to teach.",
+    "Good data <strong>matches the real world</strong> where the model will work, has <strong>correct labels</strong>, is <strong>balanced</strong>, and keeps <strong>test examples separate</strong> from training.",
+    "Shortcuts sneak in easily. If every sick-leaf photo has a ruler in it, the model may learn rulers, not disease."
+  ],
+  "widget": {
+    "type": "sorter",
+    "config": {
+      "task": "Your class is training a model to spot sick leaves in the school garden. Sort each example: keep it, or fix or drop it.",
+      "bins": [
+        { "id": "keep", "label": "Keep it" },
+        { "id": "fix", "label": "Fix or drop it" }
+      ],
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A leaf with brown spots, labeled \"sick\" and checked by the biology teacher",
+          "bin": "keep",
+          "why": "A clear example with a checked label is exactly what the model needs."
+        },
+        {
+          "id": "c2",
+          "text": "A healthy green leaf, labeled \"sick\" by mistake",
+          "bin": "fix",
+          "why": "Mislabeled. The model learns from labels, so a wrong one teaches it the wrong thing. Fix the label."
+        },
+        {
+          "id": "c3",
+          "text": "Every sick leaf was shot in the greenhouse; every healthy leaf was shot outdoors",
+          "bin": "fix",
+          "why": "A shortcut. The model can learn \"greenhouse means sick\" instead of looking at the leaf. Shoot both kinds in both places."
+        },
+        {
+          "id": "c4",
+          "text": "Photos from three different gardens, in sun, shade and rain",
+          "bin": "keep",
+          "why": "Variety like the real garden helps the model work outside the photo shoot."
+        },
+        {
+          "id": "c5",
+          "text": "The same photo copied 40 times to make the set bigger",
+          "bin": "fix",
+          "why": "Copies add no new information and make the model overconfident about one leaf. Drop the duplicates."
+        },
+        {
+          "id": "c6",
+          "text": "A test photo that's also in the training set",
+          "bin": "fix",
+          "why": "Leaky. The model has already seen the answer, so its test score looks better than it really is. Keep test photos separate."
+        },
+        {
+          "id": "c7",
+          "text": "Tomato, bean and pepper leaves, the plants that grow in the school garden",
+          "bin": "keep",
+          "why": "The data matches where the model will be used."
+        },
+        {
+          "id": "c8",
+          "text": "Every sick leaf has a red ruler beside it for scale",
+          "bin": "fix",
+          "why": "Another shortcut. The model may learn \"red ruler means sick.\" Use the ruler in every photo or in none."
+        },
+        {
+          "id": "c9",
+          "text": "A leaf two students labeled differently, checked again by an expert",
+          "bin": "keep",
+          "why": "Tricky cases are valuable when someone settles the label carefully."
+        },
+        {
+          "id": "c10",
+          "text": "20 healthy leaves next to 2,000 sick ones",
+          "bin": "fix",
+          "why": "Unbalanced. A model can score well by calling almost everything sick. Collect more healthy leaves."
+        }
+      ]
+    }
+  },
+  "check": {
+    "q": "A model scores 99% on its test, but some test photos were also in its training set. What does that tell you?",
+    "options": [
+      "It's ready to launch",
+      "The test was too hard",
+      "The score is too high to trust; it may have memorized those photos",
+      "Nothing, as long as the labels are right"
+    ],
+    "answer": 2,
+    "why": "A test only means something if the model hasn't seen those examples. Overlap leaks the answers."
+  },
+  "card": {
+    "title": "Data decides",
+    "back": "A model learns every pattern in its examples, wanted or not. Check labels, balance, real-world variety and a clean test set."
+  },
+  "sources": [
+    {
+      "title": "Fairness: types of bias",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias"
+    },
+    {
+      "title": "Datasets: dividing the original dataset",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets"
+    },
+    {
+      "title": "Automated classification of skin lesions: from pixels to practice",
+      "publisher": "Narla et al., Journal of Investigative Dermatology",
+      "url": "https://doi.org/10.1016/j.jid.2018.06.175",
+      "year": 2018
+    },
+    {
+      "title": "Pervasive label errors in test sets destabilize machine learning benchmarks",
+      "publisher": "Northcutt, Athalye and Mueller, NeurIPS",
+      "url": "https://arxiv.org/abs/2103.14749",
+      "year": 2021
+    }
+  ]
+}
