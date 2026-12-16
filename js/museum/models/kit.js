@@ -31,8 +31,8 @@ export const MX = {
   matte: (hex, r = 0.7) => mat('x-m' + hex + r, { color: hex, roughness: r }),
   glass: () => mat('x-glass', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.16, envMapIntensity: 2.6, depthWrite: false, side: THREE.DoubleSide }),
   glassFront: () => mat('x-glassF', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.2, envMapIntensity: 2.6, depthWrite: false }),
-  // A tall pane in front of a coloured back panel: faint reflection, so the colour shows through instead of the room's light
-  glassCase: () => mat('x-glassC', { color: '#DDEFF3', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.12, envMapIntensity: 0.6, depthWrite: false }),
+  // A tall pane in front of a dark coloured panel: a slate tint (a pale one, spotlit, veils the colour grey) and a clear reflection
+  glassCase: () => mat('x-glassC', { color: '#3A4652', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.1, envMapIntensity: 2, depthWrite: false }),
   glassDrop: () => mat('x-drop', { color: '#4E9BE6', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.5, envMapIntensity: 2.6, depthWrite: false }),
   halo: (hex) => mat('x-halo' + hex, { color: hex, emissive: hex, emissiveIntensity: 1, transparent: true, opacity: 0.3, depthWrite: false }),
   glow: (n) => mat('x-glow' + n, { color: WING[n], emissive: WING[n], emissiveIntensity: 0.9, roughness: 0.35 }),
