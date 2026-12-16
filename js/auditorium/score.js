@@ -79,6 +79,7 @@ export function createScore({ muted = false, volume = 0.8 } = {}) {
       const chords = [[261.6, 329.6, 392, 523.3], [220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2], [196, 246.9, 293.7, 392]];
       chords[(Math.random() * 4) | 0].forEach((f, i) => setTimeout(() => { tone(f, 2.2, { type: 'triangle', peak: 0.16 }); tone(f * 2, 0.8, { peak: 0.04 }); }, i * 70));
     },
+    bell({ f = 440 } = {}) { tone(f, 2.4, { type: 'triangle', peak: 0.16, a: 0.003 }); tone(f * 2.76, 1.2, { peak: 0.05, a: 0.003 }); tone(f * 5.4, 0.5, { peak: 0.02 }); },
     harp() { [0, 2, 4, 7, 9, 12, 14, 16, 19, 21].forEach((n, i) => setTimeout(() => tone(392 * 2 ** (n / 12), 1.4, { type: 'triangle', peak: 0.1, a: 0.003 }), i * 45)); },
     chime() { [523.3, 784, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 2.6, { peak: 0.14, a: 0.02 }), i * 140)); },
     rumble({ len = 4 } = {}) { const n = noise(len, 'lowpass', 120, 0.9, 0.7, Math.min(2, len / 3)); n.f.frequency.linearRampToValueAtTime(260, n.t0 + len); },

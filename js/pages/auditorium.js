@@ -60,7 +60,7 @@ async function boot() {
       { label: 'Back to the museum', href: 'index.html' },
       { label: 'Watch again', onClick: () => director.replay() },
     ]) });
-  const touch = createTouch({ canvas, camera, overlay: root.querySelector('.au-overlay'), getSet: () => director.theatre, C });
+  const touch = createTouch({ canvas, camera, overlay: root.querySelector('.au-overlay'), getSets: () => director.touchable, C });
   window.__auditorium = { director, rig, scene, camera, renderer, prefs };
 
   /* ---------- Size, input, loop ---------- */

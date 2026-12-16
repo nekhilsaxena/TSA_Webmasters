@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { canvasTex, hex, glow, flame, ease, easeIn, settle, rate } from './kit.js';
 import { SANCTUM } from './temple.js';
+import { springs } from './touch.js';
 
 export const FLOOR = -62;
 const C0 = new THREE.Vector3(0, FLOOR, -50);
@@ -42,14 +43,25 @@ export function buildDepths(S) {
   const prof = [[0, 0], [0.34, 0], [0.34, 0.08], [0.2, 0.16], [0.16, 0.45], [0.26, 0.66], [0.24, 0.74], [0.1, 0.8], [0.15, 0.9], [0.13, 0.98], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y));
   const idolGeo = new THREE.LatheGeometry(prof, 24);
   const idolMat = new THREE.MeshStandardMaterial({ color: C.gold, metalness: 0.85, roughness: 0.25, emissive: C.gold, emissiveIntensity: 0.35 });
+  const ws = springs(), pickables = [];
+  let lastT = null;
   const idols = [0, 1, 2, 3, 4].map((k) => {
     const a = -0.9 + k * 0.45, x = Math.sin(a) * 6, z = C0.z - Math.cos(a) * 6;
+    const ig = new THREE.Group(); g.add(ig); // one pickable: plinth, figure and its word
     const base = add(new THREE.CylinderGeometry(0.5, 0.6, 1, 20), M.stone, x, FLOOR - 0.5, z);
     const body = add(idolGeo, idolMat, x, FLOOR, z);
     const lc = canvasTex(256, 128, () => {});
-    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: lc, transparent: true, depthWrite: false, toneMapped: false })); label.scale.set(1.3, 0.65, 1); g.add(label);
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: lc, transparent: true, depthWrite: false, toneMapped: false })); label.scale.set(1.3, 0.65, 1);
+    ig.add(base, body, label);
     base.visible = body.visible = label.visible = false;
-    return { base, body, label, lc, h: 0.2, want: 0.2, word: '', x, z, up: 0 };
+    const d = { base, body, label, lc, h: 0.2, want: 0.2, word: '', x, z, up: 0, rock: ws.add(body, 'z', { k: 26, c: 2.2 }), ring: 0 };
+    // a tap rocks it on its base and it rings like a bell, pitched by its height
+    pickables.push({ obj: ig, name: 'Tap the idol', poke() {
+      if (!body.visible || d.taken) return;
+      d.rock.kick(1.4 * (Math.random() < 0.5 ? -1 : 1)); d.ring = 1;
+      S.score.cue('bell', { f: 880 / (1 + d.h) }); emit('glint', body.position.clone().setY(body.position.y + d.h), 18, 0.4 * d.h);
+    } });
+    return d;
   });
   const lever = new THREE.Group(); lever.position.set(3.9, FLOOR, C0.z + 3.4); g.add(lever);
   const part = (parent, geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; parent.add(m); };
@@ -145,7 +157,7 @@ export function buildDepths(S) {
   };
 
   return {
-    run,
+    run, group: g, pickables,
     setIdols(cands) {
       cands.forEach((c, k) => {
         const d = idols[k]; d.want = 0.3 + 3.2 * c.p;
@@ -166,6 +178,9 @@ export function buildDepths(S) {
       emit('sparks', d.body.position.clone().setY(y0 + d.h), 60, 0.5);
     },
     update(dt, t) {
+      const rdt = Math.min(0.1, Math.max(0, t - (lastT ?? t))); lastT = t; // real time: a tapped idol answers while paused
+      if (!calm()) ws.update(rdt);
+      idolMat.emissiveIntensity = 0.35 + 0.6 * Math.max(...idols.map((d) => (d.ring = Math.max(0, d.ring - rdt * 1.5))));
       arm.rotation.z += (leverAngle - arm.rotation.z) * Math.min(1, dt * 8);
       for (const d of idols) {
         if (!d.body.visible || d.taken) continue;

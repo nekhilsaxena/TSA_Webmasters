@@ -16,15 +16,19 @@ export function buildTemple(S) {
 
   /* ---------- The avenue: paving, pillars with fire bowls, the wall and its doors ---------- */
   add(new THREE.PlaneGeometry(60, 30).rotateX(-Math.PI / 2), M.stone, 0, Y - 0.005, -23.5);
-  const torches = [];
+  const torches = [], pickables = [];
   for (let k = 0; k < 5; k++) for (const s of [-1, 1]) {
-    const z = -12 - k * 5;
-    add(new THREE.CylinderGeometry(0.42, 0.5, 6.2, 16), M.stone, s * 5, Y + 3.1, z);
-    add(new THREE.CylinderGeometry(0.75, 0.35, 0.5, 16), M.gold, s * 5, Y + 6.45, z);
+    const z = -12 - k * 5, tg = new THREE.Group(); g.add(tg); // one pickable: pillar, bowl and fire
+    tg.add(add(new THREE.CylinderGeometry(0.42, 0.5, 6.2, 16), M.stone, s * 5, Y + 3.1, z), add(new THREE.CylinderGeometry(0.75, 0.35, 0.5, 16), M.gold, s * 5, Y + 6.45, z));
     const f = flame(C.lamp, 0.001), core = flame(C.giltHi, 0.001);
-    f.position.set(s * 5, Y + 7.0, z); core.position.copy(f.position); g.add(f, core);
-    torches.push({ f, core, p: f.position, on: 0, flare: 0, seed: Math.random() * 9, order: k * 2 + (s > 0) });
+    f.position.set(s * 5, Y + 7.0, z); core.position.copy(f.position); tg.add(f, core);
+    const tr = { f, core, p: f.position, on: 0, flare: 0, seed: Math.random() * 9, order: k * 2 + (s > 0) };
+    torches.push(tr);
+    // a touch lights a cold torch, or stokes a lit one into a roar of sparks
+    pickables.push({ obj: tg, get name() { return tr.on > 0.9 ? 'Stoke the fire' : 'Light the torch'; },
+      poke() { tr.on = 1; tr.flare = 1.4; emit('sparks', tr.p, 40, 0.6); emit('embers', tr.p, 20, 0.4); S.score.cue('flare'); } });
   }
+  let lastT = null;
   const torchLights = [-14, -24].flatMap((z) => [-1, 1].map((s) => { const l = new THREE.PointLight(C.lamp, 0, 16, 1.4); l.position.set(s * 4.2, Y + 6.6, z); g.add(l); return l; }));
   for (const [x, w] of [[-8, 10], [8, 10]]) add(new THREE.BoxGeometry(w, 13, 2), M.stone, x, Y + 6.5, -37);
   add(new THREE.BoxGeometry(6, 3.8, 2), M.stone, 0, Y + 11.1, -37);
@@ -179,11 +183,12 @@ export function buildTemple(S) {
   };
 
   return {
-    run, tiles, tablet, lift, beam, altar,
+    run, tiles, tablet, lift, beam, altar, group: g, pickables,
     drawTile,
     update(dt, t) {
+      const rdt = Math.min(0.1, Math.max(0, t - (lastT ?? t))); lastT = t; // real time, so a touched torch answers while paused
       for (const tr of torches) {
-        tr.flare *= Math.exp(-dt * 3.5); // the whoosh when it catches
+        tr.flare *= Math.exp(-rdt * 3.5); // the whoosh when it catches
         const fl = calm() ? 1 : (0.8 + 0.2 * Math.sin(t * 13 + tr.seed) * Math.sin(t * 7.1 + tr.seed * 2)) * (1 + 1.6 * tr.flare);
         tr.f.scale.setScalar(0.001 + 3 * tr.on * fl); tr.core.scale.setScalar(0.001 + 0.9 * tr.on * fl);
         if (tr.on > 0.9 && Math.random() < dt * 7) emit('embers', tr.p, 1);

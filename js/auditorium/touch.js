@@ -1,4 +1,4 @@
-// Touching the theatre's props: point at one and it warms with gilt light and names what it will do;
+// Touching the props (the theatre's furniture, the temple's torches, the golden idols): point at one and it warms with gilt light and names what it will do;
 // click or tap and it answers (the globe spins, the piano plays, the sandbags swing). Props register
 // with { obj, name, poke }; the nearest one in front of anything solid wins. springs() gives the props
 // their physical answer: a kick that rings out and settles.
@@ -23,7 +23,7 @@ export function springs() {
   };
 }
 
-export function createTouch({ canvas, camera, overlay, getSet, C }) {
+export function createTouch({ canvas, camera, overlay, getSets, C }) {
   const ray = new THREE.Raycaster(); ray.params.Line.threshold = 0.04; ray.params.Points.threshold = 0.1; ray.camera = camera;
   const tip = document.createElement('p'); tip.className = 'au-tip'; tip.hidden = true; overlay.append(tip);
   const lit = new Map(); // material -> its gilded twin, for the one under the pointer
@@ -39,12 +39,12 @@ export function createTouch({ canvas, camera, overlay, getSet, C }) {
 
   const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   function pick(x, y) {
-    const set = getSet();
-    if (!set?.pickables || camera.position.z < -15 || camera.position.y < -5) return null; // only in the theatre
+    const sets = getSets();
+    if (!sets.length) return null;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
-    const owner = new Map(); set.pickables.forEach((p) => p.obj.traverse((o) => owner.set(o, p)));
-    for (const h of ray.intersectObject(set.group, true)) {
+    const owner = new Map(); sets.forEach((s) => s.pickables.forEach((p) => p.obj.traverse((o) => owner.set(o, p))));
+    for (const h of ray.intersectObjects(sets.map((s) => s.group), true)) {
       if (!shown(h.object)) continue;
       const p = owner.get(h.object);
       if (p) return p;
@@ -54,7 +54,7 @@ export function createTouch({ canvas, camera, overlay, getSet, C }) {
     return null;
   }
   function hover(p) {
-    if (p === hot) return;
+    if (p === hot) { if (p) tip.textContent = p.name; return; } // a name can change once touched (light the torch, then stoke it)
     swapped.forEach(([o, m]) => { o.material = m; }); swapped = [];
     hot = p; canvas.style.cursor = p ? 'pointer' : '';
     tip.hidden = !p;
@@ -77,7 +77,7 @@ export function createTouch({ canvas, camera, overlay, getSet, C }) {
     const p = pick(e.clientX, e.clientY);
     if (!p) return;
     if (e.pointerType !== 'mouse') { hover(p); place(e.clientX, e.clientY); setTimeout(() => { if (hot === p) hover(null); }, 1400); }
-    p.poke();
+    p.poke(); tip.textContent = p.name;
   });
 
   return {
