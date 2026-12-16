@@ -125,7 +125,7 @@
   .fp-cabs { grid-template-columns: 1fr; }
   .fp-cab { min-height: 0; }
   .fp-stats { flex-wrap: wrap; }
-  .fp-stat { min-width: 0; flex: 1; }
+  .fp-stat { min-width: max-content; flex: 1; } /* never narrower than "0 of 100" */
 }
 
 /* ---------- Palace finish ---------- */

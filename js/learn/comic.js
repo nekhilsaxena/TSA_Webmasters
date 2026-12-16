@@ -106,11 +106,16 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
   });
   stage.addEventListener('pointercancel', () => { sx = null; });
 
+  // In the expanded panel the stage and its controls fit one view: bring the stage to the top of it.
+  const frameUp = () => { if (document.body.hasAttribute('data-expanded') && stage.offsetParent) stage.scrollIntoView({ block: 'start' }); };
+  const onLearn = (e) => { if (e.detail?.format === 'comic') requestAnimationFrame(frameUp); };
+  window.addEventListener('glassbox:learn', onLearn);
+
   // When the stage changes size (the panel expands, the phone turns), set the words again.
   let lastW = 0;
   const ro = 'ResizeObserver' in window ? new ResizeObserver(() => {
     const w = frame.clientWidth;
-    if (page && w && Math.abs(w - lastW) > 1) { lastW = w; layoutWords(page, c); }
+    if (page && w && Math.abs(w - lastW) > 1) { lastW = w; layoutWords(page, c); frameUp(); }
   }) : null;
   ro?.observe(frame);
 
@@ -142,6 +147,6 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
 
   return {
     pause: () => { setAuto(false); stopDrift(); },
-    destroy: () => { setAuto(false); stopDrift(); ro?.disconnect(); },
+    destroy: () => { setAuto(false); stopDrift(); ro?.disconnect(); window.removeEventListener('glassbox:learn', onLearn); },
   };
 }
