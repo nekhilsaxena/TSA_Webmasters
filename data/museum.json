@@ -1,6 +1,14 @@
 {
   "name": "Glassbox",
   "tagline": "A museum for opening the black box of AI.",
+  "intro": [
+    { "title": "A museum you can walk through", "text": "Glassbox opens the black box of AI. Every room is hands-on: guess, learn, try it, then check what you know.", "wing": null },
+    { "title": "Wing I: How It Works", "text": "Patterns, numbers and guesses. Watch a neuron fire and a chatbot pick its next word.", "wing": 1 },
+    { "title": "Wing II: Learning With It", "text": "A patient tutor, or a shortcut that skips the learning? Learn to tell the two apart.", "wing": 2 },
+    { "title": "Wing III: Living With It", "text": "Energy, fairness, fakes and your homework. See what AI costs, then decide where you stand.", "wing": 3 },
+    { "title": "The Lab, upstairs", "text": "Train real models in your browser. Teach a camera, coach a neuron. Nothing you show it leaves this device.", "wing": 4 },
+    { "title": "Find your way", "text": "Click the floor to walk. Click an exhibit to open it.", "wing": null }
+  ],
   "wings": [
     {
       "n": 1,

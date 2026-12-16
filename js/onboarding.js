@@ -1,7 +1,9 @@
 // Onboarding: three taps on a first visit (what you use AI for, your goal, your time), saved in this browser.
 // The answers build "your path": a starting room picked by what you use AI for, then your goal's wing,
 // cut to fit your time. The passport's next-exhibit tile and focus area, and the lobby, follow it.
+// On a first visit a short welcome (museum.json "intro", as three cards) comes before the questions.
 import { h, getJSON } from './shell.js';
+import { turnPage } from './motion.js';
 import * as P from './progress.js';
 
 const KEY = 'glassbox.profile';
@@ -35,40 +37,61 @@ export function path(museum) {
 /** The first room on the path not finished yet, or null. */
 export const nextOnPath = (museum) => path(museum).find((id) => !P.isDone(id)) || null;
 
-/** Open the three questions. `onDone(path)` runs after the last tap (not after Skip). */
-export function ask(museum, { onDone } = {}) {
+/** The welcome as three cards: what Glassbox is, the three wings, then the Lab and how to get about. */
+function welcomeCards(intro = []) {
+  const wings = intro.filter((c) => c.wing >= 1 && c.wing <= 3);
+  return [intro.slice(0, 1), wings, intro.slice(1).filter((c) => !wings.includes(c))].filter((g) => g.length);
+}
+
+/** Open the three questions. `onDone(path)` runs after the last tap (not after Skip). `welcome`: the welcome cards first. */
+export function ask(museum, { onDone, welcome = false } = {}) {
   const answers = {};
+  const cards = welcome ? welcomeCards(museum.intro) : [];
+  const title = h('h2', { id: 'ob-title' }, cards.length ? 'What this place is' : 'Three quick questions');
   const body = h('div', { class: 'ob-body' });
   const dlg = h('dialog', { class: 'ob', 'aria-labelledby': 'ob-title' },
     h('p', { class: 'ob-kicker' }, 'Welcome to Glassbox'),
-    h('h2', { id: 'ob-title' }, 'Three quick questions'),
+    title,
     body,
     h('div', { class: 'btn-row' }, h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { if (!profile()) save({ skipped: true }); dlg.close(); } }, 'Skip')));
   dlg.addEventListener('close', () => dlg.remove());
   document.body.append(dlg);
   dlg.showModal();
-  step(0);
+  // Each step turns in like a page (js/motion.js); taps during the turn are ignored
+  let turning = false;
+  if (cards.length) card(0); else step(0);
 
+  function show(el) {
+    if (turning) return;
+    turning = true;
+    turnPage(body.firstElementChild, el, 1, () => body.replaceChildren(el))
+      .then(() => { turning = false; el.querySelector('button')?.focus(); });
+  }
+  function card(i) {
+    if (i >= cards.length) { title.textContent = 'Three quick questions'; return step(0); }
+    show(h('div', { class: 'ob-page ob-welcome' },
+      h('p', { class: 'ob-step' }, `${i + 1} of ${cards.length}`),
+      cards[i].map((c) => h('div', { class: 'ob-card', 'data-wing': c.wing || null }, h('h3', {}, c.title), h('p', {}, c.text))),
+      h('button', { class: 'btn btn--wing', type: 'button', onclick: () => card(i + 1) }, 'Next')));
+  }
   function step(i) {
     const q = QUESTIONS[i];
     if (!q) return finish();
-    body.replaceChildren(
+    show(h('div', { class: 'ob-page' },
       h('p', { class: 'ob-step' }, `${i + 1} of ${QUESTIONS.length}`),
       h('fieldset', { class: 'ob-q' }, h('legend', {}, q.ask),
         h('div', { class: 'ob-options' }, q.options.map(([id, label]) =>
-          h('button', { class: 'ob-option', type: 'button', onclick: () => { answers[q.id] = id; step(i + 1); } }, label)))));
-    body.querySelector('button').focus();
+          h('button', { class: 'ob-option', type: 'button', onclick: () => { if (turning) return; answers[q.id] = id; step(i + 1); } }, label))))));
   }
   function finish() {
     save({ ...answers, at: Date.now() });
     const ids = path(museum);
     const titles = new Map(museum.wings.flatMap((w) => w.rooms.map((r) => [r.id, r.title])));
-    body.replaceChildren(
+    show(h('div', { class: 'ob-page' },
       h('p', { class: 'ob-q' }, 'Your path'),
       h('ol', { class: 'ob-path' }, ids.map((id) => h('li', {}, h('span', { class: 'ob-path__id' }, id), titles.get(id)))),
       h('p', { class: 'small' }, 'You can go anywhere, any time. Your passport keeps this path. Change it from the passport.'),
-      h('button', { class: 'btn btn--wing', type: 'button', onclick: () => { dlg.close(); onDone?.(ids); } }, `Start with ${ids[0]}`));
-    body.querySelector('.btn').focus();
+      h('button', { class: 'btn btn--wing', type: 'button', onclick: () => { dlg.close(); onDone?.(ids); } }, `Start with ${ids[0]}`)));
   }
 }
 
@@ -78,5 +101,5 @@ export async function maybeAsk({ onDone } = {}) {
   if (/[?&](judge|view|open|glide|autostart)=?/.test(location.search)) return;
   try { if (sessionStorage.getItem('glassbox.judge') != null) return; } catch {}
   const museum = await getJSON('data/museum.json');
-  ask(museum, { onDone });
+  ask(museum, { onDone, welcome: true });
 }
