@@ -10,6 +10,7 @@ import { createPost } from '../auditorium/post.js';
 import { createScore } from '../auditorium/score.js';
 import { createPlayer } from '../auditorium/player.js';
 import { createDirector } from '../auditorium/director.js';
+import { createTouch } from '../auditorium/touch.js';
 import { SEAT } from '../auditorium/theatre.js';
 
 const root = document.querySelector('[data-film]');
@@ -59,6 +60,7 @@ async function boot() {
       { label: 'Back to the museum', href: 'index.html' },
       { label: 'Watch again', onClick: () => director.replay() },
     ]) });
+  const touch = createTouch({ canvas, camera, overlay: root.querySelector('.au-overlay'), getSet: () => director.theatre, C });
   window.__auditorium = { director, rig, scene, camera, renderer, prefs };
 
   /* ---------- Size, input, loop ---------- */
@@ -97,7 +99,7 @@ async function boot() {
   let errors = 0;
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
-    try { director.tick(dt, t); post.render(t); }
+    try { director.tick(dt, t); touch.update(dt); post.render(t); }
     catch (err) { if (errors++ < 3) console.error(err); }
   });
   root.querySelector('.au-loading').remove();

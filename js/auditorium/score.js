@@ -74,6 +74,12 @@ export function createScore({ muted = false, volume = 0.8 } = {}) {
     chisel() { noise(0.04, 'bandpass', 3800 + Math.random() * 1500, 6, 0.25, 0.002); },
     crack() { noise(0.35, 'highpass', 1600, 0.7, 0.8, 0.002); tone(140, 0.25, { type: 'square', peak: 0.2, to: 60 }); },
     flare() { noise(1.2, 'bandpass', 700, 0.6, 0.25, 0.08); },
+    knock() { tone(150 + Math.random() * 60, 0.14, { peak: 0.3, to: 80 }); noise(0.05, 'bandpass', 900, 2, 0.25, 0.002); },
+    piano() { // a rolled chord from one of four, as if someone tried the keys
+      const chords = [[261.6, 329.6, 392, 523.3], [220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2], [196, 246.9, 293.7, 392]];
+      chords[(Math.random() * 4) | 0].forEach((f, i) => setTimeout(() => { tone(f, 2.2, { type: 'triangle', peak: 0.16 }); tone(f * 2, 0.8, { peak: 0.04 }); }, i * 70));
+    },
+    harp() { [0, 2, 4, 7, 9, 12, 14, 16, 19, 21].forEach((n, i) => setTimeout(() => tone(392 * 2 ** (n / 12), 1.4, { type: 'triangle', peak: 0.1, a: 0.003 }), i * 45)); },
     chime() { [523.3, 784, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 2.6, { peak: 0.14, a: 0.02 }), i * 140)); },
     rumble({ len = 4 } = {}) { const n = noise(len, 'lowpass', 120, 0.9, 0.7, Math.min(2, len / 3)); n.f.frequency.linearRampToValueAtTime(260, n.t0 + len); },
     grind({ len = 3 } = {}) {

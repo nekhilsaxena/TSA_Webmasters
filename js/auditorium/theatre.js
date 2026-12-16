@@ -4,11 +4,12 @@
 import * as THREE from 'three';
 import { canvasTex, hex, glow, flame, ease, settle, rate } from './kit.js';
 import { buildProps } from './theatre-props.js';
+import { springs } from './touch.js';
 
 export const STAGE_Y = 1.2;
 export const SEAT = { pos: new THREE.Vector3(0, 3.7, 12.5), target: new THREE.Vector3(0, 4.4, -2) };
 
-export function buildTheatre(scene, { C, M, tw, calm, emit }) {
+export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
   const g = new THREE.Group(); g.name = 'theatre'; scene.add(g);
   const add = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
   const velvet = new THREE.MeshPhysicalMaterial({ color: C.wings[2], roughness: 0.85, sheen: 1, sheenColor: C.wings[2].clone().lerp(C.bright, 0.3), sheenRoughness: 0.4 });
@@ -88,7 +89,10 @@ export function buildTheatre(scene, { C, M, tw, calm, emit }) {
   shaft.position.set(0, 8, 2.2); shaft.lookAt(0, 2.4, -2.5); shaft.rotateX(Math.PI / 2); shaft.visible = false;
   const pedestal = add(new THREE.CylinderGeometry(0.55, 0.7, 1.1, 24), M.marble, 0, STAGE_Y + 0.55, -2.5);
 
-  const props = buildProps(g, { C, M, velvet, calm, emit }, STAGE_Y);
+  const props = buildProps(g, { C, M, velvet, calm, emit, cue: score.cue }, STAGE_Y);
+  let lastT = null;
+  const swing = springs(), chandSwing = swing.add(null, 'z', { k: 1.6, c: 0.3 }); // a long chain: a slow swing
+  props.pickables.push({ obj: chandG, name: 'Ring the chandelier', poke: () => { chandSwing.kick(0.12); twinkle.fill(1); score.cue('chime'); emit('glint', new THREE.Vector3(0, 11, 8), 30, 2); } });
 
   /* ---------- Curtain: two velvet halves that gather to the sides ---------- */
   const W = 8.3, H = 9.4, SEG = 80;
@@ -144,17 +148,19 @@ export function buildTheatre(scene, { C, M, tw, calm, emit }) {
   };
 
   return {
-    run, pedestal,
+    run, pedestal, group: g, pickables: props.pickables,
     tabletSpot: new THREE.Vector3(0, STAGE_Y + 1.42, -2.5),
     update(dt, t) {
+      const rdt = Math.min(0.1, Math.max(0, t - (lastT ?? t))); lastT = t; // real time: a touched prop answers even while the film is paused
       if (hT < 1) { hT = Math.min(1, hT + dt / hLen); house = houseFrom + (houseTo - houseFrom) * ease(hT); }
       houseLight.intensity = 60 * house; hemi.intensity = 0.05 + 0.55 * house;
       cmat.color.copy(C.giltHi).multiplyScalar(0.3 + 1.7 * house);
       const flick = calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 11);
       for (const f of foot) f.scale.setScalar((0.25 + 0.35 * Math.max(house, open)) * flick);
-      drape(t); props.update(dt, t);
+      drape(t); props.update(dt, t, rdt);
       if (calm()) return;
-      chandG.rotation.set(0.012 * Math.sin(t * 0.37), 0, 0.015 * Math.sin(t * 0.29 + 1)); // a slow sway on its chain
+      swing.update(rdt);
+      chandG.rotation.set(0.012 * Math.sin(t * 0.37), 0, 0.015 * Math.sin(t * 0.29 + 1) + chandSwing.x); // a slow sway on its chain
       for (let i = 0; i < twinkle.length; i++) { twinkle[i] = Math.max(0, twinkle[i] - dt * 3); if (Math.random() < dt * 0.25) twinkle[i] = 1; chand.setColorAt(i, tc.setScalar(1 + 1.8 * twinkle[i])); }
       chand.instanceColor.needsUpdate = true;
       // dust turning in the spotlight's cone, and in the house light

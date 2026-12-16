@@ -37,6 +37,11 @@ html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 1
   background: color-mix(in srgb, var(--walnut-deep) 72%, transparent); text-shadow: 0 1px 2px var(--walnut-deep); transition: bottom 0.3s var(--ease-settle); }
 .au-caption[hidden] { display: none; }
 
+/* ---------- The name of the prop under the pointer ---------- */
+.au-tip { position: absolute; margin: 0; translate: 0.9rem 0.9rem; padding: 2px var(--s-2); border-radius: var(--r-paper); pointer-events: none !important; white-space: nowrap;
+  font-family: var(--font-sign); font-size: var(--t-xs); color: var(--gold-bright); background: color-mix(in srgb, var(--walnut-deep) 88%, transparent); border: 1px solid var(--gold-line); }
+.au-tip[hidden] { display: none; }
+
 /* ---------- Beats and the status line ---------- */
 .au-beat { position: absolute; right: max(var(--s-4), 3vw); top: 50%; transform: translateY(-50%); width: min(24rem, 92vw); padding: var(--s-4); border-radius: var(--r-paper);
   background: color-mix(in srgb, var(--walnut-deep) 86%, transparent); border: 1px solid var(--gold-line); box-shadow: var(--shadow-3); }

@@ -51,6 +51,7 @@
   "js/auditorium/temple.js",
   "js/auditorium/theatre-props.js",
   "js/auditorium/theatre.js",
+  "js/auditorium/touch.js",
   "js/auditorium/wings.js",
   "js/judge.js",
   "js/learn/article.js",

@@ -183,5 +183,6 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     replay() { done = false; seek(0); },
     get held() { return held; }, get playing() { return playing; }, get chapter() { return i; }, get time() { return starts[i] + t; },
     get question() { return question.text; },
+    get theatre() { return S.theatre; }, // its props answer the mouse (touch.js)
   };
 }
