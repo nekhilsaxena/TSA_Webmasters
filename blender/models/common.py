@@ -116,6 +116,125 @@ def frame(name, w, h, bar, depth, at, mat, face='front', bevel=0.004):
     return parts
 
 
+def _smooth(o, mat, bevel=0.0):
+    o.data.materials.append(mat)
+    for f in o.data.polygons:
+        f.use_smooth = True
+    if bevel > 0:
+        m = o.modifiers.new('bevel', 'BEVEL')
+        m.width = bevel
+        m.segments = 2
+        m.limit_method = 'ANGLE'
+        m.harden_normals = True
+    return o
+
+
+def lathe(name, profile, at, mat, segs=48):
+    """A turned part: profile [(radius, height)] from bottom to top, spun about the three.js y axis at `at`."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    vs = [bm.verts.new((r, 0, y)) for r, y in profile]
+    for a, b in zip(vs, vs[1:]):
+        bm.edges.new((a, b))
+    bmesh.ops.spin(bm, geom=bm.verts[:] + bm.edges[:], cent=(0, 0, 0), axis=(0, 0, 1), angle=2 * math.pi, steps=segs, use_duplicate=False)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.translate(bm, vec=P(*at), verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    return _smooth(_obj(name, me), mat)
+
+
+def sphere(name, r, at, mat, scale=(1, 1, 1), segs=32):
+    """A sphere of radius r at three.js `at`, stretched by three.js scale (sx, sy, sz)."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=segs // 2, radius=r)
+    sx, sy, sz = scale
+    bmesh.ops.scale(bm, vec=(sx, sz, sy), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=P(*at), verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    return _smooth(_obj(name, me), mat)
+
+
+def torus(name, R, r, at, mat, tilt=(0.0, 0.0, 0.0), segs=96):
+    """A ring of radius R and tube radius r, lying flat (horizontal) at three.js `at`, then turned by
+    tilt = Blender (x, y, z) Euler radians about its own centre (x pi/2 stands it up facing the front)."""
+    from mathutils import Euler
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    minor = 12
+    rings = []
+    for i in range(segs):
+        a = 2 * math.pi * i / segs
+        ring = []
+        for j in range(minor):
+            b = 2 * math.pi * j / minor
+            rr = R + r * math.cos(b)
+            ring.append(bm.verts.new((rr * math.cos(a), rr * math.sin(a), r * math.sin(b))))
+        rings.append(ring)
+    for i in range(segs):
+        A, B = rings[i], rings[(i + 1) % segs]
+        for j in range(minor):
+            bm.faces.new((A[j], B[j], B[(j + 1) % minor], A[(j + 1) % minor]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Euler(tilt).to_matrix())
+    bmesh.ops.translate(bm, vec=P(*at), verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    return _smooth(_obj(name, me), mat)
+
+
+def rod(name, a, b, r, mat, verts=12):
+    """A thin cylinder from three.js point a to b (chains, axles, struts)."""
+    from mathutils import Vector
+    A, B = Vector(P(*a)), Vector(P(*b))
+    d = B - A
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r, radius2=r, depth=d.length)
+    q = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=q.to_matrix())
+    bmesh.ops.translate(bm, vec=(A + B) / 2, verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    return _smooth(_obj(name, me), mat)
+
+
+def prism(name, outline, depth, mat, bevel=0.0):
+    """An outline [(x, y)] in the three.js front plane, extruded `depth` along three.js z about z = 0."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    front = [bm.verts.new(P(x, y, depth / 2)) for x, y in outline]
+    back = [bm.verts.new(P(x, y, -depth / 2)) for x, y in outline]
+    bm.faces.new(front)
+    bm.faces.new(list(reversed(back)))
+    k = len(outline)
+    for i in range(k):
+        j = (i + 1) % k
+        bm.faces.new((front[i], back[i], back[j], front[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    o = _obj(name, me)
+    o.data.materials.append(mat)
+    if bevel > 0:
+        m = o.modifiers.new('bevel', 'BEVEL')
+        m.width = bevel
+        m.segments = 2
+        m.limit_method = 'ANGLE'
+    return o
+
+
+def place(objs, at=(0, 0, 0), tilt=(0.0, 0.0, 0.0)):
+    """Turn parts built about the origin by Blender Euler `tilt`, then move them to three.js `at`."""
+    for o in objs:
+        o.rotation_euler = tilt
+        o.location = P(*at)
+    return objs
+
+
 def on_four_sides(fn):
     """Call fn(side) for each side; fn builds in 'front' coordinates and gets the side's turn in radians."""
     out = []

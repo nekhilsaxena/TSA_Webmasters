@@ -12,6 +12,8 @@ export const EYE = 1.62;
 export const ROT = { r: 9, wallH: 8.6, colR: 7.4, nCol: 16, oculus: 1.4 };
 export const DOOR = { w: 2.4, h: 3.8 };                       // half width; the round arch springs at h
 export const VEST = { hw: 4, z0: 0.94, z1: -4.5, h: 8.6, spring: 4.6 }; // vestibule between rotunda and hall
+// The wing statues: a pair flanking each hall portal at the far end of its vestibule, turned a little toward the door
+export const STATUES = [{ x: -3.2, z: -3.85, ry: 0.3 }, { x: 3.2, z: -3.85, ry: -0.3 }]; // 1.25x the model: 3.1 m tall, 1.08 m plinth
 export const WINGS = {
   1: { pos: new THREE.Vector3(-ROT.r, 0, 0), ry: PI / 2, type: 'machines', title: 'Hall of Machines' },
   2: { pos: new THREE.Vector3(0, 0, -ROT.r), ry: 0, type: 'reading', title: 'Grand Reading Room' },

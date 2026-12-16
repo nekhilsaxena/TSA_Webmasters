@@ -77,6 +77,7 @@
   "js/museum/plaque-viewer.js",
   "js/museum/progress-hud.js",
   "js/museum/scene.js",
+  "js/museum/statues.js",
   "js/museum/walkmap.js",
   "js/onboarding.js",
   "js/pages/arcade.js",
@@ -222,7 +223,10 @@
   "models/pedestal-2.glb",
   "models/pedestal-3.glb",
   "models/pedestal-4.glb",
-  "models/sepulchral_chapel_rotunda_1k.hdr"
+  "models/sepulchral_chapel_rotunda_1k.hdr",
+  "models/statue-1.glb",
+  "models/statue-2.glb",
+  "models/statue-3.glb"
  ],
  "remote": [
   "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",

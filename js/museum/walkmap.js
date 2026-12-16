@@ -4,7 +4,7 @@
 // Regions say where the visitor's centre may be (already kept BODY away from walls), each with a floor
 // height. Obstacles (columns, plinths, pedestals, furniture) are subtracted. Levels never overlap in plan,
 // so the floor height is a function of x and z alone.
-import { ROT, VEST, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS } from './layout.js';
+import { ROT, VEST, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS, STATUES } from './layout.js';
 
 export const BODY = 0.3;                 // the visitor's radius (m)
 const PI = Math.PI;
@@ -67,6 +67,7 @@ for (let i = 0; i < ROT.nCol; i++) { const a = ((i + 0.5) / ROT.nCol) * PI * 2; 
 for (const th of [PI / 4, -PI / 4]) circle(0, Math.sin(th) * (ROT.r - 0.75), Math.cos(th) * (ROT.r - 0.75), 0.45);
 box(0, DESK.x, DESK.z, 1.42, 0.46, DESK.ry);
 for (const n of [1, 2, 3, 4]) for (const s of [-1, 1]) box(n, s * 2.58, 0.25, 0.2, 0.45);
+for (const n of [1, 2, 3]) for (const s of STATUES) circle(n, s.x, s.z, 0.62); // the wing statues (js/museum/statues.js)
 // Pedestals and their sign stands
 for (const n of [1, 2, 3, 4]) {
   SLOTS[n].forEach((sl, i) => {

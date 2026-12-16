@@ -14,6 +14,10 @@ const V = '20261215'; // cache key: bump when the models change
 let loader = null;
 const files = new Map();
 const dressed = []; // [{ copy, hide }], so Low performance mode can swap the code models back in
+const eagerOnes = []; // first-view models, which main.js waits for (briefly) before the museum is ready
+
+/** Resolves once the first view's models are dressed, or after `ms`, whichever comes first. */
+export const firstView = (ms) => Promise.race([Promise.all(eagerOnes), new Promise((r) => setTimeout(r, ms))]);
 // Models out of the first view wait until the museum is ready, so they don't slow its first appearance
 const ready = new Promise((resolve) => {
   const el = document.documentElement;
@@ -28,11 +32,20 @@ window.addEventListener('glassbox:settings', () => {
   for (const { copy, hide } of dressed) { copy.visible = !low; for (const o of hide) o.visible = low; }
 });
 
+function getLoader() {
+  if (!loader) {
+    const draco = new DRACOLoader().setDecoderPath(DRACO);
+    draco.preload(); // fetch and compile the decoder in its workers now, alongside the museum's build
+    loader = new GLTFLoader().setDRACOLoader(draco);
+  }
+  return loader;
+}
+if (!perfMode()) getLoader();
+
 /** The scene of models/<name>.glb, loaded once; null if it can't load. */
 export function loadGLB(name) {
   if (!files.has(name)) {
-    loader ??= new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(DRACO));
-    files.set(name, loader.loadAsync(`models/${name}.glb?v=${V}`).then((g) => g.scene, (err) => {
+    files.set(name, getLoader().loadAsync(`models/${name}.glb?v=${V}`).then((g) => g.scene, (err) => {
       console.warn(`Model ${name} didn't load; the built-in one stays.`, err);
       return null;
     }));
@@ -48,7 +61,13 @@ export function loadGLB(name) {
  * `eager`: load now, for a model in the first view; others wait until the museum is ready.
  * Resolves true once dressed, false if the code model stays.
  */
-export async function dress(name, slots, { action, tune = {}, eager = false } = {}) {
+export function dress(name, slots, opts = {}) {
+  const done = dressNow(name, slots, opts);
+  if (opts.eager) eagerOnes.push(done);
+  return done;
+}
+
+async function dressNow(name, slots, { action, tune = {}, eager = false } = {}) {
   if (perfMode()) return false;
   if (!eager) await ready;
   const scene = await loadGLB(name);

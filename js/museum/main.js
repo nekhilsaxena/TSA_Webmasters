@@ -14,6 +14,8 @@ import { buildDecor, showZone } from './decor.js';
 import { createProgressHud } from './progress-hud.js'; // [achievements] level bar, XP pop-ups, rank ceremony
 import { createLighting } from './lighting.js'; // [lighting]
 import { useHDRI } from './env.js';
+import { firstView } from './models/glb.js';
+import { buildStatues } from './statues.js';
 import { get as getSetting } from '../settings.js'; // [perf]
 import { play, EASE } from '../motion.js';
 
@@ -53,6 +55,7 @@ async function boot() {
   const exhibits = buildExhibits(scene, museum, halls);
   const byId = new Map(exhibits.map((e) => [e.id, e]));
   buildDecor(scene, museum, halls); // rotunda, vestibules and the four themed halls (decor.js, halls.js)
+  buildStatues(halls); // Blender statues flanking each hall portal
   const lighting = createLighting(renderer, scene, camera, { exhibits, isCalm }); // [lighting] key, shadows, spots, haze, dust
   showZone(exhibits, 'lobby'); // [perf] the first view's visibility (low performance mode hides the far halls' exhibits too)
   progress('Placing the exhibits', 0.8);
@@ -344,6 +347,7 @@ async function boot() {
   const startSpot = () => nav.stop(startId());
   window.__museum = { nav, exhibits, box, P, renderer, camera, scene }; // handy in the console ([walk] camera, scene for tests)
   Object.assign(window.__museum, { lighting, frames: 0 }); // [lighting], [perf] frames drawn
+  await firstView(4000); // the Blender Black Box and Wing II statues, so the still fades into what it shows (capped for slow devices)
   // [walk] Pre-warm while the title card shows: compile every shader and upload every texture once,
   // so walking into a wing (where showZone reveals its exhibits) never stalls on first sight.
   try {
