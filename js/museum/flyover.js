@@ -1,5 +1,5 @@
 // The cinematic first landing: a drone flight that loops through the museum behind the title card
-// (down from the oculus, along each wing, up the Lab stair, out over the rotunda), and the captions from
+// (down from the oculus, along each wing, up the Lab stair, through the Workshop and back, out over the rotunda), and the captions from
 // museum.json "intro" that tell a first-time visitor what Glassbox is, one per leg of the flight.
 // Calm mode, reduced motion and low performance mode get no flight: the still image stays and the
 // same captions step through on their own. main.js calls update() from its render loop instead of
@@ -51,7 +51,13 @@ function legs() {
     [
       [H(4, 0, 3.0, 2.5), H(4, 0, 6, -12)], [H(4, 0, 3.4, -1.5), H(4, 0, 9, -17)], [H(4, 0, 5.6, -7.5), H(4, 0, 11, -17)],
       [H(4, 0, 7.8, -13), H(4, 0, 8, -24)], [H(4, 0, 8.0, -18), H(4, 0, 7.4, -30)], [H(4, -2.4, 8.1, -23), H(4, 0, 7.2, -33)],
-      [H(4, 0, 8.3, -28.5), H(4, 5, 7, -27)], [H(4, 2.4, 8.1, -23), H(4, 0, 6.5, -12)], [H(4, 0.8, 7.9, -17.5), H(4, 0, 4, -6)],
+      [H(4, 0, 8.3, -28.5), H(4, 8, 7.4, -24.75)], [H(4, 3.4, 8.0, -24.75), H(4, 8, 7.4, -24.75)],
+    ],
+    // The Workshop: through the arch in the Lab's side wall (+z here is back toward the Lab), round the end bench, out and down the stair
+    [
+      [H(5, 0, 7.7, 1.2), H(5, 0, 7.4, -10)], [H(5, 0, 8.4, -6), H(5, 0, 7, -20)], [H(5, -2.2, 8.8, -14), H(5, 3, 7, -17)],
+      [H(5, 0, 9.0, -17), H(5, 4, 7.2, -8)], [H(5, 2.2, 8.8, -12), H(5, 0, 7.6, 0)], [H(5, 0, 7.7, -1.5), H(5, 0, 7.6, 6)],
+      [H(4, 2.4, 8.1, -23), H(4, 0, 6.5, -12)], [H(4, 0.8, 7.9, -17.5), H(4, 0, 4, -6)],
       [H(4, 0, 6.5, -11), H(4, 0, 2.5, 4)], [H(4, 0, 4.0, -3.5), v3(0, 2, 0)], [H(4, 0, 3.3, 1.5), v3(0, 2.5, 0)],
     ],
     [[R(215, 4.8, 4.5), v3(0, 1.5, 0)], [R(270, 5, 7), v3(0, 1.2, 0)], [R(330, 4, 10.5), R(150, 3, 1)], [R(30, 2.4, 13.2), R(210, 3, 1)]],

@@ -7,6 +7,11 @@
     { "title": "Wing II: Learning With It", "text": "A patient tutor, or a shortcut that skips the learning? Learn to tell the two apart.", "wing": 2 },
     { "title": "Wing III: Living With It", "text": "Energy, fairness, fakes and your homework. See what AI costs, then decide where you stand.", "wing": 3 },
     { "title": "The Lab, upstairs", "text": "Train real models in your browser. Teach a camera, coach a neuron. Nothing you show it leaves this device.", "wing": 4 },
+    {
+      "title": "The Workshop, next door",
+      "text": "Use AI well, then build your own: prompts, research, chatbots, data and tests.",
+      "wing": 5
+    },
     { "title": "Find your way", "text": "Click the floor to walk. Click an exhibit to open it.", "wing": null }
   ],
   "wings": [

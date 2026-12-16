@@ -615,6 +615,7 @@ a:hover { text-decoration-thickness: 2px; }
 .gcard__art[data-wing="2"] { background-image: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(221, 191, 116, 0.32) 12px 13px); }
 .gcard__art[data-wing="3"] { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(221, 191, 116, 0.28) 8px 9px); }
 .gcard__art[data-wing="4"] { background-image: linear-gradient(rgba(221, 191, 116, 0.26) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 191, 116, 0.26) 1px, transparent 1px); background-size: 12px 12px; }
+.gcard__art[data-wing="5"] { background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold-bright) 24%, transparent) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold-bright) 12%, transparent) 0 1px, transparent 1px 18px); } /* the Workshop: drafting hatch */
 .gcard__glyph {
   font-family: var(--font-carve);
   font-weight: 700;

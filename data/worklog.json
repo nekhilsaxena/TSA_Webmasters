@@ -363,7 +363,7 @@
   },
   {
     "date": "2026-12-15",
-    "commits": 35,
+    "commits": 44,
     "work": [
       "Fix the Vault link, show room sources, list the Tool Gallery and Lab everywhere, shuffle answers",
       "XP pays for learning: daily Freeplay cap, escape rooms gated, checked save codes",
@@ -399,7 +399,16 @@
       "Work log: rebuild with the Blender models",
       "Light the museum with a photographed rotunda",
       "Work log: rebuild with the rotunda light",
-      "Wing statues: an allegory for each wing, flanking its portal"
+      "Wing statues: an allegory for each wing, flanking its portal",
+      "Work log: rebuild with the wing statues",
+      "Room objects: Blender remasters for every wing and the Lab",
+      "Escape pieces and the Tool Gallery cabinet: Blender remasters",
+      "Walk twice as fast with the arrow keys",
+      "Cinematic intro: drone flyover behind the title card, captions, welcome cards",
+      "Add the Workshop wing content (W.1-W.6) and the confusion widget",
+      "The Workshop: a sixth-room wing upstairs, through an arch in the Lab",
+      "Comics: one big animated panel at a time, redrawn cast and scenes",
+      "UI pass: gilt frames, deeper marble and walnut, type floor, solid buttons"
     ]
   }
 ]
