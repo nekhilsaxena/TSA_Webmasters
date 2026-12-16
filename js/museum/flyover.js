@@ -9,7 +9,6 @@ import { hallToWorld as H } from './layout.js';
 import { h, isCalm } from '../shell.js';
 import { play, settleIn } from '../motion.js';
 
-const KEY = 'glassbox.introSeen';
 const V_MAX = 3.4, V_MIN = 1.7;    // metres a second: a slow, steady drone that eases off on turns
 const STILL_STEP = 7;               // seconds per caption without the flight
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -107,7 +106,6 @@ export function createFlyover(camera) {
   return { update, chapter, fraction, seek, legs: L.length };
 }
 
-export const introSeen = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 
 /**
  * Turn the title card into the cinematic intro. captions: museum.json "intro". perf: low performance mode.
@@ -187,7 +185,6 @@ export function startIntro({ card, camera, canvas, captions, perf, start = 0, on
   function end() {
     if (done) return null;
     done = true;
-    try { localStorage.setItem(KEY, '1'); } catch {}
     calmWatch.disconnect();
     window.removeEventListener('keydown', onKey, true);
     delete document.body.dataset.intro;

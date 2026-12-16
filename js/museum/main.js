@@ -18,7 +18,7 @@ import { firstView } from './models/glb.js';
 import { buildStatues } from './statues.js';
 import { get as getSetting } from '../settings.js'; // [perf]
 import { play, EASE } from '../motion.js';
-import { startIntro, introSeen } from './flyover.js'; // [intro] the cinematic first landing
+import { startIntro } from './flyover.js'; // [intro] the cinematic landing
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -405,11 +405,10 @@ async function boot() {
     enterBtn.disabled = false;
     enterBtn.focus({ preventScroll: true });
     enterBtn.addEventListener('click', begin, { once: true });
-    // [intro] First visit (or ?intro): the drone flight and captions behind the card. Judge tours and the glide debug skip it.
+    // [intro] Every plain visit to the front page: the drone flight and captions behind the card. Deep links, judge tours and the glide debug skip it.
     let judge = false;
     try { judge = sessionStorage.getItem('glassbox.judge') != null; } catch {}
-    const replay = params.has('intro');
-    if (museum.intro?.length && (replay || !introSeen()) && !judge && !params.has('judge') && !params.has('glide')) {
+    if (museum.intro?.length && !judge && !params.has('judge') && !params.has('glide')) {
       intro = startIntro({ card, camera, canvas, captions: museum.intro, perf, start: (Number(params.get('intro')) || 1) - 1, onEnter: begin });
     }
   }
