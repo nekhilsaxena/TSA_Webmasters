@@ -31,12 +31,16 @@ export const HALL = {
   2: { R: 11, c: -15.5, wallH: 9, galleries: [3.0, 6.0], deskR: [1.25, 1.9], spokes: [60, 120, -60, -120], spokeR: [4.0, 8.6] },
   3: { hw: 7, nave: 4, z0: VEST.z1, z1: -34.5, colZ: [-7.5, -12.5, -17.5, -22.5, -27.5, -32.5], entH: 6.0, clereH: 10, apseR: 4 },
   4: { hw: 6.5, foot: -1.2, top: -13.8, rise: 5.4, steps: 30, stairHW: 3.0, landing: -17.0, ceil: 15, arch: { w: 2.2, spring: 3.2 },
-    lab: { hw: 8, z0: -17.3, z1: -35.3, wallH: 7, door: { z: -24.75, hw: 2.6 } } },  // door: the Workshop arch in the Lab's +x wall
+    lab: { hw: 8, z0: -17.3, z1: -35.3, wallH: 7, door: { z: -24.75, hw: 2.6 },  // door: the Workshop arch in the Lab's +x wall
+      theatre: { d: 12, hw: 5, wallH: 6.5 } } },  // the Auditorium: through the same arch, mirrored, in the Lab's -x wall (theatre-hall.js)
   5: { hw: 6.5, z0: -0.24, z1: -20.3, wallH: 7, arch: { w: 1.9, spring: 3.0 }, zs: [-5, -10.5, -16], px: 3.4 },
   // The Undercroft: a door in the drum, twenty steps down a cut passage, then a dig 5 m below the rotunda.
   // Its plan keeps clear of the Reading Room and the Hall of Justice, so levels never overlap (walkmap.js).
   6: { door: { w: 1.2, h: 2.4 }, stair: { hw: 1.4, z0: -1, z1: -11, steps: 20, ceil: 3.2 }, hw: 5.5, z0: -11, z1: -27, wallH: 4.4, rise: 5 },
 };
+/** The Auditorium's furniture, in Lab coordinates (x along the room, toward the stage at x = -20): stage depth,
+ *  the seat rows' x, half the centre aisle and each seat block's length. Shared by theatre-hall.js and walkmap.js. */
+export const THEATRE = { stage: 3, rows: [-11.6, -13.1, -14.6], aisle: 0.9, seats: 3.4 };
 export const FLOOR = { 1: 0, 2: 0, 3: 0, 4: HALL[4].rise, 5: HALL[4].rise, 6: -HALL[6].rise };   // floor height of each wing's main room
 const TOOL_GALLERY = { fy: 1.25 };                               // the II.T cabinet's focus height
 export const DESK = { x: 3.9, z: 3.9, ry: -PI * 0.75 };     // visitor desk, inside the colonnade, facing the centre
@@ -140,6 +144,7 @@ export const STOPS = {
   stairs: () => ({ pos: hallToWorld(4, 0, EYE, -0.5), target: hallToWorld(4, 0, 8.6, S4.landing) }),
   lab: () => ({ pos: hallToWorld(4, 0, S4.rise + EYE, -15.4), target: hallToWorld(4, 0, S4.rise + 1.6, -33) }),
   workshop: () => ({ pos: hallToWorld(5, 0, FLOOR[5] + EYE, -1.3), target: hallToWorld(5, 0, FLOOR[5] + 1.7, H5.z1) }),
+  auditorium: () => { const [pos] = theatreHop(); return { pos, target: hallToWorld(4, -S4.lab.hw - S4.lab.theatre.d, S4.rise + 2.4, S4.lab.door.z) }; },
   descent: () => ({ pos: hallToWorld(6, 0, EYE, 0.9), target: hallToWorld(6, 0, -H6.rise + 0.6, -12) }),
   undercroft: () => ({ pos: hallToWorld(6, 0, -H6.rise + EYE, -12.2), target: hallToWorld(6, 0, -H6.rise + 1.4, -27) }),
 };
@@ -156,13 +161,20 @@ export function zoneOf(p) {
     const l = worldToHall(n, p), H = HALL[n];
     if (l.z > 1.2) continue;
     if (n === 6) { if ((Math.abs(l.x) <= H.stair.hw + 0.2 && l.z >= H.stair.z1 - 0.5) || (Math.abs(l.x) <= H.hw && l.z >= H.z1)) return 6; continue; }
-    if (n === 4) { if ((Math.abs(l.x) <= H.hw && l.z >= H.landing) || (Math.abs(l.x) <= H.lab.hw && l.z >= H.lab.z1)) return 4; continue; }
+    if (n === 4) { if ((Math.abs(l.x) <= H.hw && l.z >= H.landing) || (Math.abs(l.x) <= H.lab.hw && l.z >= H.lab.z1) || theatreHas(l)) return 4; continue; }
     if (Math.abs(l.x) <= VEST.hw + 0.1 && l.z >= VEST.z1 - 0.1) return n;
     if (n === 2 && Math.hypot(l.x, l.z - H.c) <= H.R + 0.2) return n;
     if (n !== 2 && Math.abs(l.x) <= H.hw && l.z >= H.z1 - 10) return n;
   }
   return null;
 }
+/** Whether a point in Lab coordinates is inside the Auditorium, the room off the Lab's -x wall (part of area 4). */
+export function theatreHas(l) {
+  const L = S4.lab, T = L.theatre;
+  return l.x < -L.hw - 0.05 && l.x > -L.hw - T.d - 0.5 && Math.abs(l.z - L.door.z) <= T.hw + 0.5;
+}
+/** The way through the Auditorium arch: just inside the Auditorium, then just inside the Lab. */
+const theatreHop = () => { const L = S4.lab, y = S4.rise + EYE; return [hallToWorld(4, -L.hw - 1.6, y, L.door.z), hallToWorld(4, -L.hw + 1.4, y, L.door.z)]; };
 /** Points a glide passes going from a wing's mouth out to the colonnade gap on its axis. */
 function doorChain(n) {
   const zs = n === 4 || n === 6 ? [-0.9, 0.6] : [-5.4, -2.2, 0.6];
@@ -247,6 +259,12 @@ export function waypoints(from, to) {
   const [inside, outside] = archHop();
   if (za === 5) { pts.push(...spineBetween(5, from, inside), inside, outside); a = outside; za = 4; }
   if (zb === 5) { tail = [outside, inside, ...spineBetween(5, inside, to)]; b = outside; zb = 4; }
+  // The Auditorium opens off the Lab too: hop through its arch unless both ends are inside it
+  const ta = theatreHas(worldToHall(4, a)), tb = theatreHas(worldToHall(4, b));
+  if (ta && tb) { if (tail.length) pts.push(b.clone(), ...tail); pts.push(to.clone()); return pts; }
+  const [tIn, tOut] = theatreHop();
+  if (ta) { pts.push(tIn, tOut); a = tOut; }
+  if (tb) { tail = [tOut, tIn, ...tail]; b = tOut; }
   route(a, b, za, zb, pts);
   if (tail.length) pts.push(b.clone(), ...tail);
   pts.push(to.clone());

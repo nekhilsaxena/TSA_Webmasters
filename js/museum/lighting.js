@@ -83,7 +83,7 @@ function lampCandidates() {
     1: [L(1, 0, 5.8, vz, '#FFC98A', 22), L(1, 0, -1.4, HALL[1].stair.z1 + 1.2, '#5BFFB0', 10)],
     2: [L(2, 0, 1.5, H2.c, '#FFCF7A', 9), ...[60, 120, -60, -120].map((d) => { const t = (d * Math.PI) / 180; return L(2, Math.sin(t) * 6.3, 1.25, H2.c + Math.cos(t) * 6.3, '#FFD58A', 5); })],
     3: [-10, -20, -30].map((z) => L(3, 0, 6.8, z, '#FFC58A', 40)),
-    4: [L(4, 0, 10.3, -7, '#FFC58A', 40), L(4, 0, F + 4.6, lz, '#FFD9A0', 18), L(4, 0, 1.9, H4.foot + 0.15, '#FFC98A', 6)],
+    4: [L(4, 0, 10.3, -7, '#FFC58A', 40), L(4, 0, F + 4.6, lz, '#FFD9A0', 18), L(4, 0, 1.9, H4.foot + 0.15, '#FFC98A', 6), L(4, -H4.lab.hw - 6, F + 4.6, H4.lab.door.z, '#FFC98A', 16)], // ... and the Auditorium
     5: HALL[5].zs.map((z) => L(5, 0, FLOOR[5] + 4.5, z, '#FFC98A', 16)),   // the Workshop's copper pendants
     6: [L(6, 0, FLOOR[6] + 3.4, -15.5, '#FFB870', 22), L(6, 0, FLOOR[6] + 3.4, -23.5, '#FFB870', 22), L(6, 0, -1.2, -5.5, '#FFB870', 8)], // the dig's lanterns
   };

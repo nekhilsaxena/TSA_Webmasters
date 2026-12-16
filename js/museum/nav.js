@@ -123,8 +123,10 @@ function buildStops(exhibits, hero) {
   for (const n of [1, 2, 3, 4, 5, 6]) {
     if (n === 5) {
       // Through the arch in the Lab's side wall to the Workshop
+      // The Auditorium first, through the Lab's other arch, then the Workshop
+      add('auditorium', 'The Auditorium', STOPS.auditorium(), { zone: 4 });
       add('workshop', 'The Workshop', STOPS.workshop(), { zone: 5 });
-      order.push('workshop');
+      order.push('auditorium', 'workshop');
     } else if (n === 4) {
       // Up the grand stair to the Lab
       add('stairs', 'The grand stair', STOPS.stairs(), { zone: 4 });
