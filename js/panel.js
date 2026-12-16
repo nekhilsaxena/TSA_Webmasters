@@ -28,6 +28,8 @@ export async function openRoom(id, opts = {}) {
   if (mode === 'overlay' && !panel.classList.contains('is-open')) {
     const active = document.activeElement;
     returnFocus = active && active !== document.body ? active : null;
+    // Lab stations are benches that need room: on wide screens they open filling the window
+    setWide(id.startsWith('L.') && matchMedia('(min-width: 1024px)').matches);
   }
   current = { id, cleanups: [] };
   panel.querySelector('.gbp-body').replaceChildren(h('p', { class: 'gbp-loading' }, 'Opening the room…'));
@@ -55,6 +57,7 @@ export function closeRoom() {
     if (current) return; // reopened while folding: show() has taken over
     delete panel.dataset.folding;
     panel.classList.remove('is-open');
+    setWide(false);
     panel.hidden = true;
     panel.getAnimations().forEach((a) => a.cancel());
     panel.style.transition = '';
@@ -74,8 +77,32 @@ window.addEventListener('glassbox:open', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !panel || mode === 'page' || !panel.classList.contains('is-open')) return;
   if (e.defaultPrevented || document.querySelector('dialog[open]')) return; // let widget dialogs close first
-  closeRoom();
+  if (panel.classList.contains('gbp--wide')) expand(false); // first Esc steps back to the side panel
+  else closeRoom();
 });
+
+/* ---------- Fill the window ---------- */
+const EXPAND_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const COLLAPSE_SVG = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+
+function setWide(on) {
+  panel.classList.toggle('gbp--wide', on);
+  document.body.toggleAttribute('data-expanded', on);
+  const btn = panel.querySelector('.gbp-expand');
+  btn.setAttribute('aria-pressed', String(on));
+  btn.setAttribute('aria-label', on ? 'Back to the side panel' : 'Fill the window');
+  btn.firstChild.innerHTML = on ? COLLAPSE_SVG : EXPAND_SVG;
+}
+
+// The vitrine's left wall slides out to the window edge; the exhibit inside re-lays itself out as it goes.
+function expand(on) {
+  if (mode !== 'overlay' || on === panel.classList.contains('gbp--wide')) return;
+  const from = panel.getBoundingClientRect().left;
+  setWide(on);
+  const to = panel.getBoundingClientRect().left;
+  play(panel, [{ left: `${from}px`, width: 'auto' }, { left: `${to}px`, width: 'auto' }], { duration: 560, easing: EASE.glide })
+    .then(() => { if (on) sheen(panel); });
+}
 
 /* ---------- Panel frame ---------- */
 
@@ -90,6 +117,8 @@ function ensurePanel(mountEl) {
       h('div', { class: 'gbp-plate__text' },
         h('h2', { class: 'gbp-title', id: 'gbp-title', tabindex: '-1' }),
         h('p', { class: 'gbp-wing' }))),
+    h('button', { class: 'gbp-expand', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Fill the window', onclick: () => expand(!panel.classList.contains('gbp--wide')) },
+      h('span', { class: 'gbp-close__icon', 'aria-hidden': 'true', html: EXPAND_SVG })),
     h('button', { class: 'gbp-close', type: 'button', 'aria-label': 'Close the room', onclick: () => backToHall() },
       h('span', { class: 'gbp-close__icon', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' }))),
   h('nav', { class: 'gbp-steps', 'aria-label': 'Steps in this room' }),

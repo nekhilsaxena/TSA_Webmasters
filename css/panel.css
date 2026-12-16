@@ -54,6 +54,9 @@
   transition: transform calc(480ms * var(--motion)) var(--ease-out);
 }
 .gbp--overlay.is-open { transform: none; }
+/* Filled the window (the expand button, or a Lab station on a wide screen): the glass blurs the whole hall */
+.gbp--overlay.gbp--wide { left: 0.75rem; width: auto; z-index: 90; }
+.gbp--wide .gbp-body > * { max-width: 78rem; margin-inline: auto; }
 
 /* Page: the same panel, centered (room.css sets the page behind it) */
 .gbp--page {
@@ -114,7 +117,15 @@
   cursor: pointer;
   transition: background calc(140ms * var(--motion));
 }
-.gbp-close:hover { background: var(--gold); color: var(--walnut-deep); border-color: var(--gold); }
+.gbp-close:hover, .gbp-expand:hover { background: var(--gold); color: var(--walnut-deep); border-color: var(--gold); }
+.gbp-expand {
+  flex: none; display: grid; place-items: center; margin-left: auto;
+  width: 2.75rem; height: 2.75rem;
+  border: 1px solid var(--gold-line); border-radius: 50%;
+  background: transparent; color: var(--gold-bright); cursor: pointer;
+}
+.gbp-expand svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gbp--page .gbp-expand { display: none; }
 .gbp-close__icon { display: grid; }
 .gbp-close svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
@@ -517,6 +528,7 @@
 
 /* ---------- Phones: a bottom sheet ---------- */
 @media (max-width: 720px) {
+  .gbp-expand { display: none; } /* the sheet is already full width */
   /* No backdrop blur over the live 3D view on phones (costly per frame); the sheet is near-opaque walnut */
   .gbp { --gbp-radius: 6px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--stone-veins), var(--grain); }
   .gbp--overlay {

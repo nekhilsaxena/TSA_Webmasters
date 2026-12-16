@@ -19,7 +19,7 @@
 .perceptron-lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
 .perceptron-fig { margin: 0; }
 .perceptron-board {
-  display: block; width: 100%; height: auto; aspect-ratio: 1;
+  display: block; width: 100%; max-width: 62svh; height: auto; aspect-ratio: 1; /* a square that never outgrows the window */
   border: 1px solid var(--gold); border-radius: 2px; cursor: crosshair; touch-action: manipulation;
   box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--gold-line);
 }
