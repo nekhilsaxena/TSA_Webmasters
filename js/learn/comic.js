@@ -107,7 +107,13 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
   stage.addEventListener('pointercancel', () => { sx = null; });
 
   // In the expanded panel the stage and its controls fit one view: bring the stage to the top of it.
-  const frameUp = () => { if (document.body.hasAttribute('data-expanded') && stage.offsetParent) stage.scrollIntoView({ block: 'start' }); };
+  // Wait for the step's entrance to settle first (finite animations only: the scenery drift never ends).
+  const shown = () => document.body.hasAttribute('data-expanded') && stage.offsetParent;
+  const frameUp = async () => {
+    if (!shown()) return;
+    await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})));
+    if (shown()) stage.scrollIntoView({ block: 'start' });
+  };
   const onLearn = (e) => { if (e.detail?.format === 'comic') requestAnimationFrame(frameUp); };
   window.addEventListener('glassbox:learn', onLearn);
 
