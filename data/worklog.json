@@ -363,7 +363,7 @@
   },
   {
     "date": "2026-12-15",
-    "commits": 44,
+    "commits": 45,
     "work": [
       "Fix the Vault link, show room sources, list the Tool Gallery and Lab everywhere, shuffle answers",
       "XP pays for learning: daily Freeplay cap, escape rooms gated, checked save codes",
@@ -408,7 +408,18 @@
       "Add the Workshop wing content (W.1-W.6) and the confusion widget",
       "The Workshop: a sixth-room wing upstairs, through an arch in the Lab",
       "Comics: one big animated panel at a time, redrawn cast and scenes",
-      "UI pass: gilt frames, deeper marble and walnut, type floor, solid buttons"
+      "UI pass: gilt frames, deeper marble and walnut, type floor, solid buttons",
+      "Integrate: Workshop card art, a Workshop leg in the drone flight, docs"
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "commits": 4,
+    "work": [
+      "Fix after the click-through: expanded comic fits with its controls, tabs stack before clipping, passport counts the Workshop",
+      "Expanded comic scrolls its stage into view; freeplay stat tiles keep their numbers inside",
+      "Expanded comic waits for the step's entrance before framing the stage",
+      "Expanded comic: wait only for the panel's own timed entrance, at most 1.5 s"
     ]
   }
 ]
