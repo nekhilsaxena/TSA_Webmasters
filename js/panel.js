@@ -5,7 +5,7 @@
 // Escape rooms run their puzzles and the three-digit lock as steps instead.
 import { h, getJSON, isCalm, toast, exhibits } from './shell.js';
 import * as P from './progress.js';
-import { unfold, fold, sheen, turnPage, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
+import { unfold, fold, sheen, turnPage, settleIn, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
 
 const LEARN_V = '20261215-2'; // cache key for js/learn/ (see the Learn step below)
 
@@ -250,6 +250,8 @@ function stepper(steps) {
     s.el.hidden = i !== 0;
     return s.el;
   }));
+  // The first step's pieces are set down one after another as the vitrine opens (motion.js skips it in calm)
+  settleIn([...steps[0].el.children], mode === 'overlay' ? 380 : 120);
 
   const api = {
     done(step) { // a step index, or the step object itself (indices shift when Learn is present)
