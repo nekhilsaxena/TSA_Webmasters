@@ -51,6 +51,7 @@ export async function openRoom(id, opts = {}) {
 export function closeRoom() {
   if (!panel || mode === 'page') return;
   const id = current?.id;
+  openToken++; // a room still loading won't render into the closed panel
   teardown();
   current = null;
   const done = () => {
