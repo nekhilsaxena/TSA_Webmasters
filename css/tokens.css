@@ -211,6 +211,17 @@
   --ease-unfold: cubic-bezier(0.65, 0, 0.18, 1.12); /* a hinge opening, a touch past and back */
   --sheen: linear-gradient(100deg, transparent 20%, rgba(255, 244, 214, 0.28) 45%, rgba(255, 250, 235, 0.55) 50%, rgba(255, 244, 214, 0.28) 55%, transparent 80%);
   --leaf: radial-gradient(circle at 30% 25%, #F6E3A8, var(--gold-bright) 35%, var(--gold) 65%, #8E6E2A);
+
+  /* feat/comics: the comic stage (js/learn/comic*.js) */
+  --cm-sky: #BFDCE8;
+  --cm-cloud: #F4F8F6;
+  --cm-leaf: #5E8C4E;
+  --cm-lamp: #FFE3A0;
+  --cm-rug: #9C4A3C;
+  --cm-marble: #E9E2D3;
+  --cm-gilt: #C9A24A;
+  --cm-gilt-deep: #8A6A24;
+  --cm-stage: #1E1510;    /* the dark mat behind the stage and filmstrip */
 }
 
 [data-wing="1"] { --wing: var(--wing-1); --wing-text: var(--wing-1); }
