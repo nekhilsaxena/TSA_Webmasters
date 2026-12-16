@@ -43,6 +43,7 @@
   "js/auditorium/depths.js",
   "js/auditorium/director.js",
   "js/auditorium/kit.js",
+  "js/auditorium/mirrors.js",
   "js/auditorium/player.js",
   "js/auditorium/post.js",
   "js/auditorium/rig.js",
