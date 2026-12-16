@@ -120,8 +120,12 @@ function buildStops(exhibits, hero) {
   const names = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
   const numeral = { 1: 'I', 2: 'II', 3: 'III' };
   const order = ['entrance', 'rotunda'];
-  for (const n of [1, 2, 3, 4, 5, 6]) {
-    if (n === 5) {
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
+    if (n === 7) {
+      // Through the north-west door to the Menagerie's glass cases (its game is menagerie.html)
+      add('menagerie', 'The Menagerie', STOPS.menagerie(), { zone: 7 });
+      order.push('menagerie');
+    } else if (n === 5) {
       // Through the arch in the Lab's side wall to the Workshop
       // The Auditorium first, through the Lab's other arch, then the Workshop
       add('auditorium', 'The Auditorium', STOPS.auditorium(), { zone: 4 });
@@ -502,6 +506,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     if (/^(?:door-|wing-)?4$/.test(id)) return 'lab';
     if (/^(?:door-|wing-)?5$/.test(id)) return 'workshop';
     if (/^(?:door-|wing-)?6$/.test(id)) return 'undercroft';
+    if (/^(?:door-|wing-)?7$/.test(id)) return 'menagerie';
     const m = /^(?:door-|wing-)?([123])$/.exec(id);
     if (m) return `wing-${m[1]}`;
     return null;

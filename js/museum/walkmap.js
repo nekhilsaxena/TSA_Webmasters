@@ -4,17 +4,17 @@
 // Regions say where the visitor's centre may be (already kept BODY away from walls), each with a floor
 // height. Obstacles (columns, plinths, pedestals, furniture) are subtracted. Levels never overlap in plan,
 // so the floor height is a function of x and z alone.
-import { ROT, VEST, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS, STATUES, THEATRE, theatreHas } from './layout.js';
+import { ROT, VEST, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS, STATUES, THEATRE, theatreHas, menagerieHas } from './layout.js';
 
 export const BODY = 0.3;                 // the visitor's radius (m)
 const PI = Math.PI;
-const H4 = HALL[4], H1 = HALL[1], H5 = HALL[5], H6 = HALL[6];
+const H4 = HALL[4], H1 = HALL[1], H5 = HALL[5], H6 = HALL[6], H7 = HALL[7];
 // The Auditorium off the Lab's -x wall, in Lab coordinates: the Lab wall at x = -x0, the stage wall at x = x1
 const TH = { x0: H4.lab.hw, x1: -H4.lab.hw - H4.lab.theatre.d, z: H4.lab.door.z, hw: H4.lab.theatre.hw };
 
 /* ---------- Frames: world <-> wing coordinates (wings turn by quarter turns, so this stays cheap) ---------- */
 const FR = { 0: { px: 0, pz: 0, c: 1, s: 0, ry: 0 } };
-for (const n of [1, 2, 3, 4, 5, 6]) {
+for (const n of [1, 2, 3, 4, 5, 6, 7]) {
   const ry = WINGS[n].ry;
   FR[n] = { px: WINGS[n].pos.x, pz: WINGS[n].pos.z, c: Math.cos(ry), s: Math.sin(ry), ry };
 }
@@ -54,6 +54,10 @@ rect(5, -H5.hw + 0.3, H5.hw - 0.3, H5.z1 + 0.3, -0.54, F4);               // the
 rect(6, -H6.door.w + 0.35, H6.door.w - 0.35, -0.9, 1.5);           // through the door in the drum
 rect(6, -S6.hw + 0.3, S6.hw - 0.3, S6.z1 - 0.6, -0.9, underY);      // down the stair
 rect(6, -H6.hw + 0.35, H6.hw - 0.35, H6.z1 + 0.35, H6.z0 - 0.35, FLOOR[6]); // the dig
+// The Menagerie, level with the rotunda: its door, the passage, the gallery (menagerie-hall.js)
+rect(7, -H7.door.w + 0.35, H7.door.w - 0.35, -0.9, 1.5);
+rect(7, -H7.pass.hw + 0.3, H7.pass.hw - 0.3, H7.z0 - 0.5, -0.6);
+rect(7, -H7.hw + 0.3, H7.hw - 0.3, H7.z1 + 0.3, H7.z0 - 0.35);
 disc(0, 0, 0, ROT.r - 0.3);                              // the rotunda
 for (const n of [1, 2, 3]) {
   rect(n, -2.1, 2.1, -0.9, 1.5);                         // rotunda portal
@@ -82,6 +86,12 @@ box(0, DESK.x, DESK.z, 1.42, 0.46, DESK.ry);
 for (const n of [1, 2, 3, 4]) for (const s of [-1, 1]) box(n, s * 2.58, 0.25, 0.2, 0.45);
 for (const s of [-1, 1]) box(6, s * (H6.door.w + 0.18), 0.25, 0.2, 0.45); // the Undercroft door's jambs
 for (const n of [1, 2, 3]) for (const s of STATUES) circle(n, s.x, s.z, 0.62); // the wing statues (js/museum/statues.js)
+// The Menagerie's glass cases down both walls, the great case at the end, potted palms in the corners
+for (const s of [-1, 1]) {
+  for (const z of H7.cases) box(7, s * H7.cx, z, 0.58, 0.95);
+  for (const z of [H7.z0 - 0.8, H7.z1 + 0.8]) circle(7, s * (H7.hw - 0.75), z, 0.42);
+}
+box(7, 0, H7.z1 + 0.85, 1.7, 0.62);
 // Pedestals and their sign stands
 for (const n of [1, 2, 3, 4, 5, 6]) {
   SLOTS[n].forEach((sl, i) => {
@@ -210,12 +220,13 @@ export function fieldNormal(x, z, out) {
   return true;
 }
 
-/** Which area a point is in: 'lobby', 1, 2, 3, 4, 5 or null. Same rules as layout.js zoneOf, without allocating. */
+/** Which area a point is in: 'lobby', 1 to 7 or null. Same rules as layout.js zoneOf, without allocating. */
 const LZ = { x: 0, z: 0 };
 export function zoneAt(x, z) {
   if (Math.hypot(x, z) <= ROT.r + 0.35) return 'lobby';
   const w = toLocal(FR[5], x, z, LZ);
   if (w.z < -0.12 && w.z >= H5.z1 && Math.abs(w.x) <= H5.hw) return 5;
+  if (menagerieHas(toLocal(FR[7], x, z, LZ))) return 7;
   for (const n of [1, 2, 3, 4, 6]) {
     const l = toLocal(FR[n], x, z, LZ), H = HALL[n];
     if (l.z > 1.2) continue;

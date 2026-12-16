@@ -129,7 +129,7 @@ const NAV = [
   ['settings', 'settings.html', 'Settings'],
 ];
 // Pages that count as "in the museum" for the nav highlight.
-const IN_MUSEUM = ['museum', 'lobby', 'classic', 'wing', 'room'];
+const IN_MUSEUM = ['museum', 'lobby', 'classic', 'wing', 'room', 'menagerie'];
 // The three wings of the ground floor. The Lab is upstairs, so it is not in the nav.
 const WINGS = [
   [1, 'I', 'How It Works'],

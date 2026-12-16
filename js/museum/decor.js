@@ -101,8 +101,8 @@ function buildRotunda(scene, museum) {
       c.fillStyle = 'rgba(234,219,184,0.7)'; c.font = `500 26px ${FONT}`; c.fillText(where, 180, y + 24);
     });
   }, { text: true });
-  // The directory hangs over the Undercroft door, clear of its arch
-  for (const [th, t, key, y] of [[-PI * 0.75, word, 'wordmark', 3.3], [PI * 0.75, dir, 'directory', 5.05]]) {
+  // The directory hangs over the Undercroft door and the wordmark over the Menagerie door, clear of their arches
+  for (const [th, t, key, y] of [[-PI * 0.75, word, 'wordmark', 5.45], [PI * 0.75, dir, 'directory', 5.05]]) {
     const m = panel(3.4, 1.86, t, key);
     m.position.set(Math.sin(th) * (R - 0.32), y, Math.cos(th) * (R - 0.32)); m.rotation.y = th + PI; g.add(m);
     const P = frame(Math.sin(th) * (R - 0.34), Math.cos(th) * (R - 0.34), th + PI);
@@ -305,17 +305,18 @@ export function announceBuilt(g) { for (const fn of builtFns) fn(g); }
    stair hall. The Undercroft's dig is underground: it shows only from the rotunda and from inside it, and
    from inside it no hall can be seen. Their vestibules, the stair hall, the Undercroft stair and the rotunda
    always stay, so nothing visible pops. */
-const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set() };
-// The Workshop (5) opens only off the Lab, so it shows from the stair hall and Lab and hides everywhere else
-const HIDE = { lobby: [5], 1: [2, 4, 5, 6], 3: [2, 4, 5, 6], 2: [1, 3, 5, 6], 4: [1, 3, 6], 5: [1, 2, 3, 6], 6: [1, 2, 3, 4, 5] };
+const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set(), 7: new Set() };
+// The Workshop (5) opens only off the Lab, so it shows from the stair hall and Lab and hides everywhere else.
+// The Menagerie (7) opens only off the rotunda, through a narrow door: it shows from the lobby and from inside.
+const HIDE = { lobby: [5], 1: [2, 4, 5, 6, 7], 3: [2, 4, 5, 6, 7], 2: [1, 3, 5, 6, 7], 4: [1, 3, 6, 7], 5: [1, 2, 3, 6, 7], 6: [1, 2, 3, 4, 5, 7], 7: [1, 2, 3, 4, 5, 6] };
 // [perf] Low performance mode draws only the area you stand in: every other hall interior hides
 // (the rotunda, the vestibules and the stair hall stay, so the way back is always there).
-const PERF_HIDE = { lobby: [1, 2, 3, 4, 5, 6], 1: [2, 3, 4, 5, 6], 2: [1, 3, 4, 5, 6], 3: [1, 2, 4, 5, 6], 4: [1, 2, 3, 5, 6], 5: [1, 2, 3, 4, 6], 6: [1, 2, 3, 4, 5] };
+const PERF_HIDE = { lobby: [1, 2, 3, 4, 5, 6, 7], 1: [2, 3, 4, 5, 6, 7], 2: [1, 3, 4, 5, 6, 7], 3: [1, 2, 4, 5, 6, 7], 4: [1, 2, 3, 5, 6, 7], 5: [1, 2, 3, 4, 6, 7], 6: [1, 2, 3, 4, 5, 7], 7: [1, 2, 3, 4, 5, 6] };
 const NEAR = { 4: [5], 5: [4] };   // areas that see into each other's exhibits (through the Workshop arch)
 let zoneNow = 'lobby', exhibitParts = null, exhibitList = null;
 function hallVisibility() {
   const hide = (perf ? PERF_HIDE : HIDE)[zoneNow] || [];
-  for (const n of [1, 2, 3, 4, 5, 6]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
 }
 function collectDeep(root) {
   root.traverse((o) => { if (o.userData.deepHall) deep[o.userData.deepHall].add(o); });
@@ -357,6 +358,7 @@ function startWing() {
   if (/^(L\.|lab|stairs|auditorium)/i.test(v)) return 4;
   if (/^(W\.|workshop|wing-5)/i.test(v)) return 5;
   if (/^(U\.|undercroft|descent)/i.test(v)) return 6;
+  if (/^menagerie/i.test(v)) return 7;
   const r = /^(I{1,3})\./.exec(v); if (r) return r[1].length;
   return 2;
 }
@@ -374,7 +376,7 @@ export function buildDecor(scene, museum, halls) {
     for (const fn of builtFns) fn(g);
   };
   const first = startWing();
-  pending = [1, 2, 3, 4, 5, 6].filter((n) => n !== first);
+  pending = [1, 2, 3, 4, 5, 6, 7].filter((n) => n !== first);
   buildHallNow(first);
   const next = () => { if (!pending.length) return; ensureHall(pending[0]); idle(next); };
   requestAnimationFrame(() => idle(next));              // after first paint

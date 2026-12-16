@@ -1,0 +1,137 @@
+// Self-check for the Menagerie engine. Run: node tools/menagerie-check.mjs
+// Plain asserts; proves the brains really learn, that narrow grounds really overfit, and that it is fast enough.
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'js', 'menagerie');
+const load = (f) => import(pathToFileURL(join(root, f)).href);
+const { rng, hashSeed } = await load('rng.js');
+const P = await load('parts.js');
+const B = await load('brain.js');
+const W = await load('world.js');
+const J = await load('jobs.js');
+const E = await load('evolve.js');
+
+const fmt = (x) => x.toFixed(2);
+const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+let checks = 0;
+const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
+
+// rng
+ok(rng(5)() === rng(5)() && rng(5)() !== rng(6)(), 'rng is seeded');
+ok(hashSeed('a', 1) === hashSeed('a', 1) && hashSeed('a', 1) !== hashSeed('a', 2), 'hashSeed is stable');
+
+// parts
+const body = { senses: ['nose', 'eyes'], neurons: 6, move: 'legs' };
+const full = { senses: ['nose', 'eyes', 'whiskers', 'antennae', 'memory'], neurons: 8, move: 'fins' };
+ok(P.inputCount(body) === 23 && P.inputCount(full) === 32, 'input counts');
+ok(P.inputLabels(full).length === P.inputCount(full) + 3, 'one label per first-layer row (memory last)');
+ok(P.energyCost({ senses: ['nose', 'eyes'], neurons: 4, move: 'legs' }) === 2.2, 'energy: 1 + parts + neurons');
+ok(!P.unlocked(2).includes('memory') && P.unlocked(3).includes('memory') && P.unlocked(6).includes('antennae'), 'unlocks');
+for (const id in P.PARTS) ok(P.PARTS[id].teach.split(' ').length <= 25, `teach is one short sentence: ${id}`);
+
+// brain: round trip, cuts, silencing, resize
+const b = B.brainFor(full, 42), st = B.newState(b), inp = new Float32Array(b.nIn).map((_, i) => Math.sin(i));
+b.cut1[5] = 1; b.off[2] = 1;
+const out1 = Array.from(B.think(b, inp, st));
+const b2 = B.fromJSON(JSON.parse(JSON.stringify(B.toJSON(b)))), out2 = Array.from(B.think(b2, inp, B.newState(b2)));
+ok(out1.every((v, i) => Math.abs(v - out2[i]) < 0.02), 'toJSON/fromJSON keeps behavior');
+ok(b2.cut1[5] === 1 && b2.off[2] === 1 && b2.q.length === 5 && b2.nMem === 3, 'round trip keeps cuts, silenced neurons, query, memory');
+ok(st.act.hid[2] === 0, 'a silenced neuron stays dark');
+const before = B.think(b, inp, B.newState(b))[0]; b.cut2[0] = 1;
+ok(B.think(b, inp, B.newState(b))[0] !== before, 'cutting a connection changes the output');
+ok(B.mutate(b, rng(1)).cut2[0] === 1, 'cut connections stay cut through mutation');
+const small = B.brainFor(body, 7), grown = B.resize(small, { ...body, senses: ['nose', 'eyes', 'whiskers'], neurons: 8 }, rng(2));
+ok(grown.nIn === 25 && grown.nHid === 8 && grown.w1[3 * 8 + 1] === small.w1[3 * 6 + 1], 'resize keeps the weights that still fit');
+
+// world: sensors really sense
+const req0 = { seed: 1, job: 'forage', good: ['redberry'], bad: ['blueberry'], site: J.GROUNDS.orchard, target: 0.5 };
+const world = W.createWorld(J.GROUNDS.orchard, req0, 9), agent = W.createAgent(body, B.brainFor(body, 1), world);
+const food = world.objects[0];
+Object.assign(agent, { x: food.x - 1.2, y: food.y, heading: 0 });
+P.sense(agent, world, agent.brain);
+ok(agent.inputs[1] > 0.99 && Math.abs(agent.inputs[0]) < 0.01, 'the nose points at the nearest food');
+ok(agent.inputs[3 + 8] > 0.8 && Math.abs(agent.inputs[3 + 9] - food.feat[0]) < 1e-6, 'the middle eye ray sees the food straight ahead, in its color');
+for (let i = 0; i < W.STEPS; i++) W.step(world, [agent]);
+ok(Math.abs(world.t - 20) < 1e-6 && agent.tally.energy > 0, 'an episode lasts 20 s and costs energy');
+
+// 1. Learning: a forager raised on the orchard gets clearly better than generation 0.
+const tr = E.createTrainer({ body, request: req0, grounds: ['orchard'], seed: 11 });
+for (let g = 0; g < 30; g++) await tr.generation();
+const h = tr.history, late = avg(h.slice(-3).map((e) => e.best));
+console.log(`forage learning: gen 0 best ${fmt(h[0].best)} mean ${fmt(h[0].mean)} -> gen 27-29 best ${fmt(late)} mean ${fmt(avg(h.slice(-3).map((e) => e.mean)))}`);
+ok(late > h[0].best + 0.2, 'evolution clearly improves the forager');
+const proof = tr.prove(6);
+console.log(`  proved on fresh orchards: ${fmt(proof.score)} (${J.report(req0, proof.tallies[0])})`);
+
+// 2. Overfitting: raised where every red food is good, then sent where red spikes are bad.
+const reqSpike = { ...req0, bad: ['blueberry', 'redspike'], site: { ...J.GROUNDS.orchard, name: 'The orchard with spikes', foods: { redberry: 12, blueberry: 7, redspike: 6 } } };
+const seeds = [101, 102, 103, 104, 105, 106];
+const train = seeds.map((s) => E.evaluate(tr.best.brain, body, reqSpike, 'orchard', s));
+const test = seeds.map((s) => E.evaluate(tr.best.brain, body, reqSpike, reqSpike.site, s));
+const spikes = avg(test.map((r) => r.tally.eaten.redspike));
+console.log(`overfitting: train ${fmt(avg(train.map((r) => r.score)))} vs site with red spikes ${fmt(avg(test.map((r) => r.score)))}, ${fmt(spikes)} spikes eaten per run`);
+console.log(`  report: ${J.report(reqSpike, test[0].tally)}`);
+ok(avg(test.map((r) => r.score)) < avg(train.map((r) => r.score)) - 0.1 && spikes > 0.5, 'narrow grounds give a creature that fails on the red spikes');
+
+// 3. Memory earns its unlock: a messenger sees the lamp only while it waits at the start, so without a
+//    memory loop it can only guess a door; with one it remembers. Same body otherwise, same seeds.
+const reqMsg = { seed: 4, job: 'messenger', good: [], bad: [], site: J.GROUNDS.orchard, target: 0.56 };
+const msg = { with: [], without: [] };
+for (const seed of [1, 2, 3]) for (const [key, senses] of [['with', ['eyes', 'memory']], ['without', ['eyes']]]) {
+  const t = E.createTrainer({ body: { senses, neurons: 4, move: 'legs' }, request: reqMsg, grounds: ['orchard'], seed });
+  for (let g = 0; g < 60; g++) await t.generation();
+  const p = t.prove(6);
+  msg[key].push(p.score);
+  if (seed === 1) console.log(`messenger ${senses.join('+')}: proved ${fmt(p.score)} (${J.report(reqMsg, p.tallies[0])})`);
+}
+console.log(`messenger after 60 generations, 3 seeds: with memory ${msg.with.map(fmt).join(', ')}; without ${msg.without.map(fmt).join(', ')}`);
+ok(msg.with.every((v) => v >= 0.6) && msg.without.every((v) => v <= 0.55), 'a memory loop is what lets a messenger pass');
+
+// Survey still runs (bouncing off walls covers a room; it does not need memory).
+const reqSurvey = { seed: 3, job: 'survey', good: [], bad: [], site: J.GROUNDS.hall, target: 0.55 };
+const ts = E.createTrainer({ body: { senses: ['whiskers'], neurons: 4, move: 'legs' }, request: reqSurvey, grounds: ['hall'], seed: 5 });
+for (let g = 0; g < 15; g++) await ts.generation();
+const ps = ts.prove(3);
+ok(ps.score >= 0 && ps.score <= 1, 'survey scores are 0..1');
+console.log(`survey whiskers: train ${fmt(ts.best.score)}, proved ${fmt(ps.score)} (${J.report(reqSurvey, ps.tallies[0])})`);
+
+// 4. Requests: deterministic, varied, fair, and harder with reputation.
+ok(JSON.stringify(J.generateRequest(77, 3)) === JSON.stringify(J.generateRequest(77, 3)), 'generateRequest is deterministic');
+ok(JSON.stringify(J.generateRequest(77, 3)) !== JSON.stringify(J.generateRequest(78, 3)), 'different seeds, different requests');
+const tierStats = [];
+for (const rep of [0, 1, 2, 3, 4, 6, 9, 14]) {
+  const rs = Array.from({ length: 200 }, (_, i) => J.generateRequest(i, rep)), jobs = new Set(rs.map((r) => r.job));
+  for (const r of rs) {
+    const words = r.text.split(/\s+/).length;
+    ok(words <= 30 && /^[A-Z]/.test(r.text) && !/[→·]|\p{Extended_Pictographic}/u.test(r.text + r.hints.join(' ')), `request text is short and plain: "${r.text}"`);
+    ok(r.hints.length > 0 && r.target >= 0.5 && r.target <= 0.75 && r.par.neurons >= 2 && r.par.energy > 1, 'hints, target and par');
+    ok(rep >= 3 || (r.job !== 'survey' && r.job !== 'messenger'), 'survey and messenger only once memory unlocks');
+    ok(r.job !== 'messenger' || (r.hints.some((x) => /lamp/.test(x)) && r.par.energy >= 2), 'messenger requests warn about the lamp');
+    ok(rep >= 4 || !r.twists.includes('water'), 'water only once fins unlock');
+    ok(rep >= 6 || !r.twists.includes('lookalike'), 'lookalikes only once antennae unlock');
+    ok(r.job !== 'forage' || r.good.length > 0, 'forage requests name the good food');
+  }
+  tierStats.push({ rep, tier: rs[0].tier, target: avg(rs.map((r) => r.target)), twists: avg(rs.map((r) => r.twists.length)), jobs: [...jobs].join('/') });
+}
+console.log('requests by reputation:', tierStats.map((t) => `rep ${t.rep}: tier ${t.tier}, target ${fmt(t.target)}, twists ${fmt(t.twists)}, ${t.jobs}`).join('; '));
+for (let i = 1; i < tierStats.length; i++) ok(tierStats[i].target >= tierStats[i - 1].target && tierStats[i].twists >= tierStats[i - 1].twists - 0.05, 'harder with reputation');
+ok(tierStats.at(-1).target > tierStats[0].target && tierStats.at(-1).twists > tierStats[0].twists, 'clearly harder at high reputation');
+console.log('sample requests:');
+for (const [s, rep] of [[1, 0], [2, 2], [3, 4], [4, 7], [6, 3]]) { const r = J.generateRequest(s, rep); console.log(`  rep ${rep}: ${r.client.name}: "${r.text}" [${r.twists.join(', ') || 'no twist'}] hints: ${r.hints.join(' | ')}`); }
+ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreature(5)), 'creature names');
+
+// 5. Speed: one generation, 24 brains on 3 grounds.
+const big = E.createTrainer({ body, request: req0, grounds: ['orchard', 'market', 'maze'], seed: 2 });
+await big.generation();
+const times = [], cpu = [];
+for (let i = 0; i < 5; i++) {
+  const t0 = performance.now(), c0 = process.cpuUsage();
+  await big.generation();
+  const c = process.cpuUsage(c0);
+  times.push(performance.now() - t0); cpu.push((c.user + c.system) / 1000);
+}
+console.log(`one generation, 24 brains x 3 grounds: wall ${times.map((t) => t.toFixed(0)).join(', ')} ms; cpu best ${Math.min(...cpu).toFixed(0)} ms`);
+ok(Math.min(...cpu) < 200, 'a generation runs in under 200 ms of CPU time');
+console.log(`\nAll ${checks} checks passed.`);

@@ -1,0 +1,106 @@
+/* The Menagerie: the proving grounds and the hand-over (js/menagerie/prove.js). */
+
+.mg-prove-trail { scroll-margin-top: 6rem; }
+.mg-prove-head .mg-h2:focus { outline: none; }
+.mg-prove-head .mg-h2:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+.mg-prove-stage {
+  display: grid; gap: var(--s-5); align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
+}
+@media (max-width: 56rem) { .mg-prove-stage { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- The arena, hung like a painting ---------- */
+.mg-prove-frame { margin: 0; display: grid; gap: var(--s-3); min-width: 0; }
+.mg-prove-caption { justify-self: center; text-align: center; font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--ink-faint); }
+.mg-prove-frame--museum {
+  padding: clamp(0.6rem, 2vw, 1.1rem);
+  background: var(--light-top-dark), var(--grain);
+  border-radius: var(--r-paper);
+  box-shadow: var(--frame-gilt-dark), var(--shadow-3);
+}
+.mg-prove-frame--museum .mg-prove-caption {
+  padding: var(--s-1) var(--s-4);
+  background: var(--gilt); color: var(--walnut-deep);
+  border-radius: var(--r-sign);
+  box-shadow: inset 0 1px 0 var(--gilt-pale), inset 0 0 0 1px var(--gilt-dark), var(--shadow-1);
+  font: 700 var(--t-xs)/1.3 var(--font-carve); letter-spacing: var(--carve-track);
+}
+
+/* ---------- The side panel: runs, meters, plaque ---------- */
+.mg-prove-side { display: grid; gap: var(--s-4); }
+.mg-prove-h3 { margin: 0; font: 700 var(--t-lg)/1.15 var(--font-carve); color: var(--ink); text-shadow: var(--engrave); }
+
+.mg-prove-runs { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.mg-prove-run {
+  display: grid; grid-template-columns: 1fr auto; gap: 0 var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-left: 3px solid var(--rule-strong);
+  background: var(--paper-lift);
+  border-radius: 0 var(--r-sign) var(--r-sign) 0;
+  transition: border-color calc(300ms * var(--motion)), background calc(300ms * var(--motion));
+}
+.mg-prove-run.is-current { border-left-color: var(--gold); background: var(--marble-deep); }
+.mg-prove-run__name { font: 700 var(--t-sm)/1.3 var(--font-sign); color: var(--ink); }
+.mg-prove-run__score { font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.mg-prove-run.is-pass .mg-prove-run__score { color: var(--right); font-weight: 700; }
+.mg-prove-run.is-fail .mg-prove-run__score { color: var(--wrong); font-weight: 700; }
+.mg-prove-run__line { grid-column: 1 / -1; margin: 0; font: 400 var(--t-xs)/1.45 var(--font-wall); color: var(--ink-soft); }
+.mg-prove-run__line:empty { display: none; }
+
+.mg-prove-results { display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--gold-line); }
+.mg-prove-compare { display: grid; gap: var(--s-3); }
+.mg-prove-meter strong { font: 700 var(--t-md)/1 var(--font-carve); color: var(--ink); font-variant-numeric: tabular-nums; }
+.mg-prove-track { position: relative; }
+.mg-prove-target, .mg-prove-legend__tick {
+  width: 2px; background: var(--ink); box-shadow: 0 0 0 1px var(--paper-lift);
+}
+.mg-prove-target { position: absolute; top: -4px; bottom: -4px; left: var(--target); }
+.mg-prove-legend { display: flex; align-items: center; gap: var(--s-2); margin: 0; font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--ink-faint); }
+.mg-prove-legend__tick { display: inline-block; height: 1rem; }
+.mg-prove-verdict { margin: 0; font: 400 var(--t-base)/var(--leading-wall) var(--font-wall); color: var(--ink); }
+
+/* ---------- The result plaque: gilded on a pass, cracked on a fail ---------- */
+.mg-prove-status { margin: 0; font: italic 400 var(--t-base)/1.4 var(--font-wall); color: var(--ink-soft); }
+.mg-prove-plaque {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; justify-items: center; gap: var(--s-1);
+  padding: var(--s-5) var(--s-5) var(--s-4);
+  background: var(--light-top), var(--veins), var(--paper-lift);
+  border-radius: var(--r-sign);
+  box-shadow: var(--frame-gilt), var(--shadow-2);
+  text-align: center;
+}
+.mg-prove-plaque[hidden] { display: none; }
+.mg-prove-plaque__kicker { margin: 0; font: 500 var(--t-xs)/1.2 var(--font-sign); color: var(--gold-ink); }
+.mg-prove-plaque__num {
+  font: 700 var(--t-3xl)/1 var(--font-carve); color: var(--ink); text-shadow: var(--engrave);
+  font-variant-numeric: tabular-nums;
+}
+.mg-prove-plaque.is-pass .mg-prove-plaque__num { color: var(--right); }
+.mg-prove-plaque.is-fail .mg-prove-plaque__num { color: var(--wrong); }
+.mg-prove-plaque.is-pass { color: var(--right); }
+.mg-prove-plaque__need { margin: 0; font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--ink-faint); }
+.mg-prove-seal {
+  position: absolute; top: var(--s-3); left: var(--s-3);
+  display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--gilt-pale), var(--gold) 55%, var(--gilt-lo));
+  box-shadow: inset 0 0 0 3px var(--gilt-dark), inset 0 0 0 5px var(--gilt-hi), 0 2px 4px rgba(36, 24, 17, 0.35);
+  font: 700 var(--t-xs)/1 var(--font-carve); color: var(--walnut-deep);
+  transform: rotate(-12deg);
+}
+
+.mg-prove-after { display: grid; gap: var(--s-3); }
+.mg-prove-after:empty { display: none; }
+.mg-prove-voice { margin: 0; padding-left: var(--s-4); border-left: 3px solid var(--gold-line); }
+.mg-prove-voice p { margin: 0; font: italic 400 var(--t-base)/var(--leading-wall) var(--font-wall); color: var(--ink); }
+.mg-prove-voice footer { margin-top: var(--s-1); font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--ink-faint); }
+.mg-prove-par, .mg-prove-case { margin: 0; font: 400 var(--t-sm)/1.5 var(--font-wall); color: var(--ink-soft); }
+.mg-prove-rep { margin: 0; font: 700 var(--t-lg)/1.1 var(--font-carve); color: var(--wing-text); text-shadow: var(--engrave); }
+.mg-prove-unlock {
+  margin: 0; padding: var(--s-3) var(--s-4);
+  background: var(--light-top-dark), var(--grain); color: var(--walnut-ink);
+  border-radius: var(--r-sign); box-shadow: var(--frame-gilt-dark);
+  font: 400 var(--t-sm)/1.5 var(--font-wall);
+}
+.mg-prove-skip { justify-self: start; }

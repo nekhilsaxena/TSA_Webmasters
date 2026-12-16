@@ -1,0 +1,138 @@
+// Screen: the brain bench. The visitor heals a creature by looking inside it: every connection is a real weight,
+// every bead a real neuron lit by what it computes right now. Cut, flip, strengthen, silence, and watch the
+// creature change at once in the arena beside it. Edits the active creature's brain (store active.brain);
+// with ctx.params.case it opens a cased creature's brain instead, for looking only (nothing is saved).
+import { h } from '../shell.js';
+import { countUp } from '../motion.js';
+import { fromJSON, toJSON, clone, brainFor, resize } from './brain.js';
+import { inputCount, memoryCells } from './parts.js';
+import { report } from './jobs.js';
+import { evaluate } from './evolve.js';
+import { rng, hashSeed } from './rng.js';
+import { requestOf } from './gallery-sim.js';
+import { createNet, names } from './bench-net.js';
+import { reader, inspector } from './bench-inspect.js';
+import { preview } from './bench-preview.js';
+
+const STEPS_TRAIL = ['Request', 'Body', 'Raise', 'Prove', 'Hand over'];
+const pct = (x) => `${Math.round(x * 100)}%`;
+const snap = (b) => ({ w1: b.w1.slice(), w2: b.w2.slice(), cut1: b.cut1.slice(), cut2: b.cut2.slice(), off: b.off.slice() });
+// Write a snapshot back into the same arrays, so the running creature (which holds this brain) feels it at once
+const restore = (b, s) => { b.w1.set(s.w1); b.w2.set(s.w2); b.cut1.set(s.cut1); b.cut2.set(s.cut2); b.off.set(s.off); };
+
+export default function mount(el, ctx) {
+  const st = ctx.store.load(), caseId = ctx.params.case;
+  const c = caseId ? st.cases.find((x) => x.id === caseId) : null;
+  const who = c || st.active;
+  if (!who) { el.append(h('p', { class: 'small' }, 'There is no creature on the bench.')); return () => {}; }
+  const body = who.body, request = c ? requestOf(c) : who.request, seed = hashSeed(request.seed ?? request.id, 'bench-brain');
+  let brain = who.brain ? fromJSON(who.brain) : brainFor(body, seed);
+  if (brain.nIn !== inputCount(body) || brain.nMem !== memoryCells(body) || brain.nHid !== body.neurons) brain = resize(brain, body, rng(seed));
+  const original = clone(brain), undo = [], n = names(brain, body), r = reader(brain, n);
+  let sel = null;
+  ctx.note('bench');
+
+  /* ---------- Layout ---------- */
+  const button = (text, cls, onclick, extra = {}) => h('button', { class: `btn ${cls}`, type: 'button', onclick, ...extra }, text);
+  const undoBtn = button('Undo', 'btn--ghost btn--small', () => { if (undo.length) { restore(brain, undo.pop()); changed(); } }, { disabled: true });
+  const resetBtn = button('Put it back as it was', 'btn--ghost btn--small', () => { undo.push(snap(brain)); restore(brain, snap(original)); changed(); }, { disabled: true });
+  const canvas = h('canvas', { class: 'mg-arena mg-bench-arena', role: 'img', 'aria-label': `${who.name} at work in ${request.site.name.toLowerCase()}` });
+  const dayFill = h('div', { class: 'mg-meter__fill' }), dayText = h('span', {}, '0%');
+  const caseBox = h('div', { class: 'mg-bench-scroll' });
+  const inspectEl = h('div', { class: 'mg-bench-inspect', 'aria-live': 'polite' });
+  const quickOut = h('div', { class: 'mg-bench-quick-out', 'aria-live': 'polite' });
+
+  el.append(h('div', { class: 'mg-bench' },
+    h('nav', { 'aria-label': 'Steps' }, h('ol', { class: 'mg-steps mg-bench-steps' },
+      STEPS_TRAIL.map((s) => h('li', {}, s)), h('li', { class: 'mg-bench-mark', 'aria-current': 'step' }, 'Bench'))),
+    h('header', { class: 'mg-bench-head' },
+      h('h2', { class: 'mg-h2' }, `The brain bench: ${who.name}`),
+      h('p', { class: 'mg-lede' }, 'This is its whole brain, and every line is a real number. Pick a line or a bead to see what it does, then cut it, flip it or silence a neuron and watch the creature change.'),
+      c ? h('p', { class: 'mg-bench-note' }, 'Changes here are only a test. Its case keeps it as it was.') : null),
+    h('div', { class: 'mg-bench-tools mg-bench-bar', role: 'group', 'aria-label': 'Bench tools' }, undoBtn, resetBtn),
+    h('div', { class: 'mg-bench-grid' },
+      h('section', { class: 'mg-bench-case', 'aria-label': 'Its brain' },
+        h('ul', { class: 'mg-bench-legend', 'aria-label': 'Key' },
+          h('li', {}, h('i', { class: 'is-pos' }), 'Pushes up'), h('li', {}, h('i', { class: 'is-neg' }), 'Holds back'),
+          h('li', {}, h('i', { class: 'is-cut' }), 'Cut'), h('li', {}, h('i', { class: 'is-lit' }), 'Lit while it works')),
+        caseBox,
+        h('p', { class: 'mg-bench-slide small' }, 'Slide the brain sideways to see its actions.')),
+      h('div', { class: 'mg-bench-side' },
+        h('figure', { class: 'mg-bench-fig' }, canvas,
+          h('figcaption', { class: 'mg-meter' },
+            h('span', { class: 'mg-meter__label' }, h('span', {}, ctx.calm ? 'Score that day' : 'Score this day'), dayText),
+            h('span', { class: 'mg-meter__bar mg-bench-bar-meter', style: `--target: ${pct(request.target ?? 0.6)}` }, dayFill),
+            h('span', { class: 'mg-bench-target small' }, `The job needs ${pct(request.target ?? 0.6)}.`),
+            ctx.calm ? button('Run once', 'btn--ghost btn--small', () => sim.next()) : null)),
+        h('section', { class: 'mg-panel mg-bench-panel', 'aria-label': 'Inspector' }, inspectEl),
+        h('section', { class: 'mg-panel mg-bench-panel mg-bench-quick', 'aria-label': 'Quick test' },
+          h('p', { class: 'mg-bench-k' }, 'Quick test'),
+          h('p', { class: 'mg-bench-say' }, 'Three fixed days at the job site, before your changes and now.'),
+          button('Run the quick test', 'btn--wing btn--small', quick), quickOut))),
+    h('div', { class: 'mg-bench-leave' }, c
+      ? h('div', { class: 'btn-row' }, button('Back to its case', 'btn--wing', () => ctx.go('case', { case: c.id })))
+      : [h('div', { class: 'btn-row' },
+          button('Save and raise it again', 'btn--wing', () => leave('raise')),
+          button('Save and prove it', 'btn--ghost', () => leave('prove')),
+          button('Change the body', 'btn--ghost', () => leave('design'))),
+        h('p', { class: 'small' }, 'Raising it again starts from this brain, so evolution keeps your fixes and tunes from there.')])));
+
+  /* ---------- The network and the inspector ---------- */
+  const net = createNet(caseBox, brain, body, {
+    select(next) { pick(next); },
+    trace(o) { net.highlight(o == null ? r.focus(sel) : r.trace(o)); },
+  });
+  const insp = inspector(inspectEl, brain, n, r, {
+    select: (next) => pick(next),
+    edit(fn, noteId) { undo.push(snap(brain)); fn(brain); changed(); if (noteId) ctx.note(noteId); },
+  });
+  function pick(next) {
+    const same = next && sel && next.kind === sel.kind && next.i === sel.i && next.k === sel.k && next.layer === sel.layer;
+    sel = same ? null : next;
+    net.mark(sel); net.highlight(r.focus(sel)); insp.show(sel);
+  }
+  function changed() {
+    net.refresh(); net.highlight(r.focus(sel)); insp.show(sel);
+    undoBtn.disabled = !undo.length;
+    resetBtn.disabled = false;
+    if (quickOut.firstChild && !quickOut.querySelector('.mg-bench-stale')) quickOut.append(h('p', { class: 'mg-bench-stale small' }, 'Changed since this test.'));
+    sim.replay();
+  }
+  insp.show(null);
+
+  /* ---------- The live arena ---------- */
+  let tick = 0;
+  const sim = preview(canvas, {
+    brain, body, request, calm: ctx.calm,
+    onStep(agent, score, done) {
+      if (ctx.calm || done || tick++ % 2 === 0) net.light(agent.state.act, agent.state.mem);
+      dayFill.style.width = pct(score); dayText.textContent = pct(score);
+    },
+  });
+
+  /* ---------- Quick test: the same three days, before and now ---------- */
+  const days = [0, 1, 2].map((i) => hashSeed(request.seed ?? request.id, 'quick', i));
+  const testOf = (b) => days.map((d) => evaluate(b, body, request, request.site, d));
+  const mean = (rs) => rs.reduce((a, x) => a + x.score, 0) / rs.length;
+  let before = null;
+  function quick() {
+    before ??= mean(testOf(original));
+    const runs = testOf(brain), now = mean(runs), diff = Math.round((now - before) * 100);
+    const nowEl = h('b', {}, '0%');
+    quickOut.replaceChildren(
+      h('dl', { class: 'mg-bench-scores' },
+        h('div', {}, h('dt', {}, 'Before your changes'), h('dd', {}, pct(before))),
+        h('div', { class: now >= (request.target ?? 0.6) ? 'is-pass' : '' }, h('dt', {}, 'Now'), h('dd', {}, nowEl))),
+      h('p', { class: 'mg-bench-say' }, diff > 0 ? `Up ${diff} points. ` : diff < 0 ? `Down ${-diff} points. ` : 'No change. ', report(request, runs[0].tally)));
+    countUp(nowEl, Math.round(now * 100), { from: Math.round(before * 100), format: (v) => `${v}%` });
+  }
+
+  function leave(to) {
+    ctx.store.update((s) => { if (s.active) s.active.brain = toJSON(brain); });
+    ctx.go(to);
+  }
+
+  const onResize = () => sim.paint();
+  addEventListener('resize', onResize);
+  return () => { sim.stop(); removeEventListener('resize', onResize); };
+}
