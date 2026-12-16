@@ -1,0 +1,65 @@
+{
+  "id": "V.2",
+  "wing": 5,
+  "title": "Inside a CNN",
+  "hook": "How does a network see a shape it has never seen?",
+  "predict": {
+    "q": "A convolutional network looks at a drawing. What does its first layer do?",
+    "options": [
+      "Reads the whole picture at once",
+      "Slides small 3 by 3 filters over it, each looking for a simple pattern like an edge",
+      "Compares it with every picture it has stored",
+      "Counts the dark pixels"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "A <strong>filter</strong> is nine numbers. It slides over the picture, and at every spot it multiplies the 3 by 3 patch by itself and adds it up.",
+    "ReLU keeps what a filter found and drops the rest. Pooling keeps the strongest signal in each 2 by 2 block, so a small shift barely matters.",
+    "Nobody designs the filters. They start random and training shapes them, one gradient step at a time."
+  ],
+  "widget": {
+    "type": "convnet",
+    "config": {
+      "station": "V.2",
+      "task": "Train the network on 1,500 shapes, then draw one it gets right and one that fools it.",
+      "examples": 1500,
+      "rate": 0.01
+    }
+  },
+  "check": {
+    "q": "Why does the same 3 by 3 filter slide over every part of the picture?",
+    "options": [
+      "To save memory, with no other effect",
+      "So a pattern like an edge is found wherever it appears",
+      "Because pictures are always 3 by 3",
+      "So the network sees only the center"
+    ],
+    "answer": 1,
+    "why": "Sharing one filter across every position means an edge in the corner and an edge in the middle are detected the same way."
+  },
+  "card": {
+    "title": "Convolution",
+    "back": "A small filter slides across an image, multiplying and adding at every spot, to find the same pattern anywhere."
+  },
+  "sources": [
+    {
+      "title": "Gradient-based learning applied to document recognition",
+      "publisher": "Y. LeCun, L. Bottou, Y. Bengio and P. Haffner, Proceedings of the IEEE",
+      "url": "https://doi.org/10.1109/5.726791",
+      "year": 1998
+    },
+    {
+      "title": "CNN Explainer",
+      "publisher": "Z. Wang et al., Georgia Tech Polo Club",
+      "url": "https://poloclub.github.io/cnn-explainer/",
+      "year": 2020
+    },
+    {
+      "title": "Convolutional neural networks for visual recognition",
+      "publisher": "Stanford CS231n",
+      "url": "https://cs231n.github.io/convolutional-networks/",
+      "year": 2024
+    }
+  ]
+}

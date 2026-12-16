@@ -1,0 +1,64 @@
+{
+  "id": "V.1",
+  "wing": 5,
+  "title": "Train a network",
+  "hook": "What does a hidden layer actually buy you?",
+  "predict": {
+    "q": "A network with no hidden layer tries to split XOR: one color in two opposite corners, the other color in the other two. What happens?",
+    "options": [
+      "It learns it, just slowly",
+      "It can never get it right, because it can only draw one straight line",
+      "It memorizes every point",
+      "It needs a bigger learning rate"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "Each neuron computes <strong>z = w · x + b</strong> and passes it through a bend, like tanh. Stack a layer of them and the boundary can curve.",
+    "Training is a loop: run the points forward, measure the loss, send the error back with the chain rule, and nudge every weight downhill.",
+    "Test points are held back. A network that is right on training points but wrong on test points has memorized instead of learned."
+  ],
+  "widget": {
+    "type": "netlab",
+    "config": {
+      "station": "V.1",
+      "task": "Train a real network, then break it on purpose. Finish any two of the challenges.",
+      "dataset": "two"
+    }
+  },
+  "check": {
+    "q": "Training accuracy is 100% but test accuracy is 60%. What has happened?",
+    "options": [
+      "The network has learned the pattern perfectly",
+      "The network memorized the training points instead of the pattern",
+      "The learning rate is too small",
+      "The test points are wrong"
+    ],
+    "answer": 1,
+    "why": "Test points are never trained on, so they show whether the network learned a rule that carries over. A big gap means it fitted the training points too closely."
+  },
+  "card": {
+    "title": "Backpropagation",
+    "back": "The error at the output is sent back layer by layer with the chain rule, so every weight learns how it should change."
+  },
+  "sources": [
+    {
+      "title": "Learning representations by back-propagating errors",
+      "publisher": "D. Rumelhart, G. Hinton and R. Williams, Nature",
+      "url": "https://doi.org/10.1038/323533a0",
+      "year": 1986
+    },
+    {
+      "title": "TensorFlow Playground",
+      "publisher": "D. Smilkov and S. Carter, Google",
+      "url": "https://playground.tensorflow.org/",
+      "year": 2016
+    },
+    {
+      "title": "Backpropagation, intuitively",
+      "publisher": "3Blue1Brown",
+      "url": "https://www.3blue1brown.com/lessons/backpropagation",
+      "year": 2017
+    }
+  ]
+}
