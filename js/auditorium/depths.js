@@ -37,7 +37,7 @@ export function buildDepths(S) {
   const beams = new THREE.Group(); beams.position.set(0, (TOP + BOT) / 2, SANCTUM.z); beams.visible = false; g.add(beams);
   const beamMats = [0, 1, 2, 3, 4].map((k) => {
     const m = glow(C.giltHi.clone().lerp(C.wings[k], 0.25), 0); m.depthWrite = false;
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.18 + k * 0.04, 0.7 + k * 0.12, SH, 12, 1, true), m);
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.4 + k * 0.08, 1.3 + k * 0.18, SH, 16, 1, true), m);
     const a = k * 1.26; b.position.set(Math.cos(a) * 1.1, 0, Math.sin(a) * 1.1); b.rotation.set(Math.sin(a) * 0.05, 0, Math.cos(a) * 0.05); beams.add(b);
     return m;
   });
@@ -224,8 +224,8 @@ export function buildDepths(S) {
       far.intensity = 32 * corridorOn;
       const inShaft = cy < TOP + 1 && cy > BOT - 2 && Math.abs(camera.position.z - SANCTUM.z) < 4;
       if (beams.visible) { // the light breathes and the shafts turn
-        if (!calm()) beams.rotation.y += rdt * 0.06;
-        beamMats.forEach((m, k) => { m.opacity = beamOn * (0.075 + (calm() ? 0 : 0.035 * Math.sin(t * 0.7 + k * 1.7))); });
+        if (!calm()) beams.rotation.y += rdt * 0.3;
+        beamMats.forEach((m, k) => { m.opacity = beamOn * (0.075 + (calm() ? 0 : 0.035 * Math.sin(t * 1.8 + k * 1.7))); });
       }
       if (inShaft || beams.visible) { // wall crystals: each one flares now and then, brightest near the lift
         const still = calm();
