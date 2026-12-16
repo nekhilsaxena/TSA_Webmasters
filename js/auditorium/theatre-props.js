@@ -10,7 +10,7 @@ import { canvasTex, hex, flame } from './kit.js';
 export function buildProps(g, { C, M, velvet, calm }, STAGE_Y) {
   const add = (geo, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
   const group = (x, y, z, ry = 0) => { const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
-  const lacquer = new THREE.MeshStandardMaterial({ color: C.walnutDeep, roughness: 0.18, metalness: 0.1 });
+  const lacquer = new THREE.MeshStandardMaterial({ color: C.walnut, roughness: 0.15, metalness: 0.1 }); // polished walnut, so the case shows its shape
   const ivory = new THREE.MeshStandardMaterial({ color: C.marble, roughness: 0.4 });
   const leaf = new THREE.MeshStandardMaterial({ color: C.wings[0], roughness: 0.6, side: THREE.DoubleSide });
   const flames = [], swings = [];
@@ -86,10 +86,13 @@ export function buildProps(g, { C, M, velvet, calm }, STAGE_Y) {
   for (const sx of [-1, 1]) { const l = new THREE.PointLight(C.lamp, 9, 9, 1.5); l.position.set(sx * 5.4, Y + 3.2, -2.4); g.add(l); }
 
   /* ---------- The orchestra pit ---------- */
+  // pit lamps over the piano and the harp, a little toward the audience so their fronts catch the light
+  for (const [x, z] of [[-5.2, 3.0], [5.6, 2.9]]) { const l = new THREE.PointLight(C.lamp, 26, 6, 1.4); l.position.set(x, 3.0, z); g.add(l); }
   // a grand piano: the curved case, its lid propped open, legs and keys
   const shape = new THREE.Shape();
   shape.moveTo(0, 0); shape.lineTo(1.5, 0); shape.lineTo(1.5, 0.4); shape.bezierCurveTo(1.4, 1.2, 0.7, 1.0, 0.5, 1.9); shape.lineTo(0, 2.1); shape.lineTo(0, 0);
-  const piano = group(-5.6, 0.1, 1.2, 0.9);
+  add(new THREE.BoxGeometry(3.2, 0.6, 2.6), M.walnut, -5.6, 0.4, 1.6); add(new THREE.BoxGeometry(1.6, 0.4, 1.4), M.walnut, 5.8, 0.3, 1.7); // pit risers, so both show over the front rows
+  const piano = group(-5.6, 0.7, 1.5, Math.PI - 0.5); // keyboard toward the audience
   const caseGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: false }).rotateX(Math.PI / 2);
   add(caseGeo, lacquer, -0.75, 0.95, -1.05, piano);
   const lid = add(new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: false }).rotateX(Math.PI / 2), lacquer, -0.75, 0.97, -1.05, piano);
@@ -98,7 +101,7 @@ export function buildProps(g, { C, M, velvet, calm }, STAGE_Y) {
   add(new THREE.BoxGeometry(1.5, 0.05, 0.22), ivory, 0, 0.7, -1.15, piano);
   add(new THREE.BoxGeometry(0.8, 0.45, 0.35), velvet, 0, 0.22, -1.7, piano); // the bench
   // a harp
-  const harp = group(5.8, 0.1, 1.6, -0.5);
+  const harp = group(5.8, 0.5, 1.7, -0.5);
   add(new THREE.CylinderGeometry(0.05, 0.06, 1.8, 10), M.gilt, -0.4, 0.9, 0, harp);
   add(new THREE.BoxGeometry(0.22, 1.6, 0.18), M.walnut, 0.15, 0.85, 0, harp).rotation.z = 0.35;
   add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.4, 1.8, 0), new THREE.Vector3(0, 1.5, 0), new THREE.Vector3(0.45, 1.65, 0)), 12, 0.045, 6), M.gilt, 0, 0, 0, harp);
