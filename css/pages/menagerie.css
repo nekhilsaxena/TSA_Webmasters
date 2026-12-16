@@ -1,29 +1,96 @@
 /* The Menagerie page: the carved title bar, the screen frame, shared game parts and field notes.
    Each screen styles itself in css/pages/menagerie-<screen>.css with classes prefixed by its name (.mg-raise-...). */
 
-.mg { padding-bottom: var(--s-9); }
-
-/* ---------- Title bar ---------- */
+/* ---------- The play area: the 3D stage fills it, the title bar and each screen's HUD float over it ---------- */
+.mg { padding-bottom: 0; }
+.mg-play {
+  position: relative; overflow: hidden;
+  height: max(34rem, calc(100svh - 4.5rem));
+  background: var(--walnut-deep); color: var(--walnut-ink);
+}
+.mg-stage { position: absolute; inset: 0; }
+.mg-stage__canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+.mg-play .mg-top {
+  position: absolute; z-index: 5; top: var(--s-4); left: var(--s-4); right: var(--s-4);
+  padding: 0; border: 0; align-items: center; pointer-events: none;
+}
+.mg-play .mg-top > * { pointer-events: auto; }
 .mg-top {
   display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3) var(--s-6);
-  padding-block: var(--s-6) var(--s-4);
-  border-bottom: 1px solid var(--rule);
 }
-.mg-top__title { flex: 1 1 14rem; min-width: 0; }
-.mg-top__kicker { margin: 0; font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--ink-soft); }
-.mg-top__name {
-  margin: var(--s-1) 0 0; font-family: var(--font-carve); font-weight: 700; font-size: var(--t-3xl);
-  line-height: 1.05; color: var(--wing-text); text-shadow: var(--engrave);
+.mg-top__title, .mg-top__stats {
+  background: var(--hud-bg); border: 1px solid var(--gold-line); border-radius: 999px;
+  padding: var(--s-2) var(--s-4); box-shadow: var(--shadow-2);
 }
-.mg-top__stats { display: flex; gap: var(--s-5); margin: 0; }
-.mg-top__stats div { display: grid; gap: 2px; }
-.mg-top__stats dt { font: 500 var(--t-xs)/1.2 var(--font-sign); color: var(--ink-soft); }
-.mg-top__stats dd { margin: 0; font: 700 var(--t-xl)/1 var(--font-carve); color: var(--ink); font-variant-numeric: tabular-nums; }
+.mg-top__title { display: flex; align-items: baseline; gap: var(--s-3); min-width: 0; }
+.mg-top__kicker { margin: 0; font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--gold-bright); }
+.mg-top__name { margin: 0; font: 700 var(--t-lg)/1.1 var(--font-carve); letter-spacing: 0.06em; color: var(--gold-bright); }
+.mg-top__stats { display: flex; gap: var(--s-4); margin: 0 auto 0 0; }
+.mg-top__stats div { display: flex; align-items: baseline; gap: var(--s-2); }
+.mg-top__stats dt { font: 500 var(--t-xs)/1.2 var(--font-sign); color: var(--walnut-ink); }
+.mg-top__stats dd { margin: 0; font: 700 var(--t-lg)/1 var(--font-carve); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.mg-play .mg-top__exit { background: var(--hud-bg); color: var(--walnut-ink); border-color: var(--gold-line); }
 
-/* ---------- Screen frame ---------- */
-.mg-screen { padding-top: var(--s-6); }
-.mg-view { min-width: 0; }
-.mg-view > * + * { margin-top: var(--s-6); }
+/* ---------- Screen HUD: the screen's own controls, pinned to the stage's corners on wide screens ---------- */
+.mg-play { --hud-bg: color-mix(in srgb, var(--walnut-deep) 86%, transparent); }
+.mg-screen { position: absolute; inset: 0; z-index: 4; pointer-events: none; padding: 0; }
+.mg-view { position: absolute; inset: 0; min-width: 0; }
+.mg-hud {
+  position: absolute; pointer-events: auto; max-width: min(28rem, calc(100% - 2 * var(--s-5)));
+  max-height: calc(100% - 7rem); overflow: auto;
+  background: var(--hud-bg); color: var(--walnut-ink);
+  border: 1px solid var(--gold-line); border-radius: var(--r-paper);
+  box-shadow: var(--shadow-3); padding: var(--s-4) var(--s-5);
+  font-family: var(--font-wall);
+}
+.mg-hud--tl { top: 5.5rem; left: var(--s-5); }
+.mg-hud--tr { top: 5.5rem; right: var(--s-5); }
+.mg-hud--top { top: 5.5rem; left: 50%; transform: translateX(-50%); }
+.mg-hud--bl { bottom: var(--s-5); left: var(--s-5); }
+.mg-hud--br { bottom: var(--s-5); right: var(--s-5); }
+.mg-hud--bottom { bottom: var(--s-5); left: 50%; transform: translateX(-50%); }
+.mg-hud--bare { background: none; border: 0; box-shadow: none; padding: 0; }
+.mg-hud h2, .mg-hud h3 { color: var(--walnut-ink); }
+.mg-hud__kicker { margin: 0 0 var(--s-1); font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--gold-bright); }
+.mg-hud__title { margin: 0 0 var(--s-2); font: 700 var(--t-xl)/1.15 var(--font-carve); color: var(--walnut-ink); }
+.mg-hud__text { margin: 0 0 var(--s-3); font-size: var(--t-sm); line-height: 1.5; }
+.mg-hint {
+  position: absolute; pointer-events: none; bottom: var(--s-5); left: var(--s-5);
+  padding: var(--s-2) var(--s-4); border-radius: 999px; background: var(--hud-bg);
+  font: 500 var(--t-sm)/1.2 var(--font-sign); color: var(--walnut-ink);
+}
+.mg-label { /* a name tag that follows a 3D object (screens position it each frame) */
+  position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  padding: 2px var(--s-2); border-radius: var(--r-sign); background: var(--hud-bg);
+  font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--walnut-ink);
+}
+
+/* Mid widths: a one-line title bar */
+@media (max-width: 75rem) { .mg-top__kicker { display: none; } .mg-play .mg-top { gap: var(--s-2); } }
+
+/* Old panel text styles are ink on paper; on the dark HUD they take its light text */
+.mg-hud :is(p, .small, small, li, dd, dt, label, .mg-meter__label) { color: inherit; }
+.mg-hud :is(select, input:not([type="range"]):not([type="checkbox"])) { background: var(--walnut-deep); color: var(--walnut-ink); border: 1px solid var(--gold-line); }
+
+/* Without WebGL every screen is a flat page on marble: the HUD panels flow like ordinary panels */
+.mg-play--flat { height: auto; overflow: visible; display: flex; flex-direction: column; background: var(--light-top), var(--veins), var(--marble); }
+.mg-play--flat .mg-top { position: relative; inset: auto; padding: var(--s-3); background: var(--walnut); }
+.mg-play--flat .mg-screen { position: relative; pointer-events: auto; padding: var(--s-4); }
+.mg-play--flat .mg-view { position: relative; display: grid; gap: var(--s-4); }
+.mg-play--flat .mg-hud { position: relative; inset: auto; transform: none; max-width: none; max-height: none; }
+.mg-play--flat .mg-hint { position: relative; inset: auto; justify-self: start; }
+
+/* Phones and small windows: the stage on top, the HUD as ordinary panels below it */
+@media (max-width: 47.99rem) {
+  .mg-play { height: auto; overflow: visible; display: flex; flex-direction: column; }
+  .mg-stage { position: relative; height: 58svh; min-height: 18rem; order: 1; }
+  .mg-play .mg-top { position: relative; top: 0; left: 0; right: 0; order: 0; padding: var(--s-3); background: var(--walnut); }
+  .mg-screen { position: relative; order: 2; pointer-events: auto; padding: var(--s-3); display: block; }
+  .mg-view { position: relative; display: grid; gap: var(--s-3); }
+  .mg-hud { position: relative; inset: auto; transform: none; max-width: none; max-height: none; }
+  .mg-hint { position: relative; inset: auto; justify-self: start; }
+  .mg-notes { bottom: var(--s-3); }
+}
 
 /* Shared game parts any screen may use */
 .mg-h2 { margin: 0 0 var(--s-3); font-family: var(--font-carve); font-weight: 700; font-size: var(--t-xl); color: var(--ink); }
@@ -56,7 +123,7 @@
 
 /* ---------- Field notes ---------- */
 .mg-notes {
-  position: fixed; z-index: 30; right: max(var(--s-4), env(safe-area-inset-right)); bottom: var(--s-4);
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: var(--s-4);
   display: grid; gap: var(--s-3); width: min(24rem, calc(100vw - 2 * var(--s-4)));
   pointer-events: none;
 }
@@ -71,7 +138,4 @@
 .mg-note__title { margin: var(--s-1) 0 var(--s-2); font: 700 var(--t-lg)/1.15 var(--font-carve); color: var(--wing-ink); }
 .mg-note__text { margin: 0 0 var(--s-3); font: 400 var(--t-sm)/1.5 var(--font-wall); }
 
-@media (max-width: 40rem) {
-  .mg-top__name { font-size: var(--t-2xl); }
-  .mg-top__exit { order: -1; }
-}
+

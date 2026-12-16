@@ -5,6 +5,9 @@
 import { h, getJSON, isCalm } from '../shell.js';
 import { turnPage, countUp, sheen, play, EASE } from '../motion.js';
 import * as store from '../menagerie/store.js';
+import { createStage, webgl } from '../menagerie/stage/stage.js';
+import { preload } from '../menagerie/stage/look.js';
+import { get as getSetting } from '../settings.js';
 
 const SCREENS = ['hall', 'design', 'raise', 'prove', 'bench', 'case'];
 const host = document.querySelector('[data-screen]');
@@ -14,6 +17,11 @@ const DEMO = params.get('demo') === '1';
 if (DEMO) store.demo();
 
 let cleanup = null, current = null, notes = [];
+// The 3D stage behind every screen; without WebGL (or in Low performance mode) it is null and screens show 2D instead
+const stage = webgl() && getSetting('performance') !== true ? createStage(document.querySelector('[data-stage]'), { calm: isCalm() }) : null;
+if (stage) preload();
+if (stage && DEMO) window.mgStage = stage; // for checking renders while testing
+if (!stage) { document.querySelector('[data-stage]').hidden = true; document.querySelector('.mg-play').classList.add('mg-play--flat'); }
 
 /** Load a screen's module. The hall is the desk above the gallery; one case is gallery.js's mountCase. */
 async function loader(screen) {
@@ -50,12 +58,13 @@ async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
   const old = host.firstElementChild;
   await turnPage(old, next, dir, () => {
     cleanup?.(); cleanup = null;
+    stage?.clear();
     host.replaceChildren(next);
     current = screen;
     document.body.dataset.mgScreen = screen;
-    cleanup = mount(next, { store, go, params: p, note, calm: isCalm() }) || null;
+    cleanup = mount(next, { store, go, params: p, note, calm: isCalm(), stage }) || null;
   });
-  if (push) window.scrollTo({ top: 0, behavior: isCalm() ? 'auto' : 'smooth' });
+
 }
 
 /** Screens call ctx.go('raise', { ... }) to move on; going to the hall turns the page back. */

@@ -4,6 +4,7 @@ import { h } from '../shell.js';
 import { settleIn, flip, rectOf, sheen } from '../motion.js';
 import { JOBS } from './jobs.js';
 import { PARTS, unlocked } from './parts.js';
+import { mountDesk3D } from './hall-desk.js';
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 
@@ -22,9 +23,10 @@ export function nextScreen(a) {
   if (a.test == null) return 'prove';
   return a.returned ? 'bench' : 'prove';
 }
-const NEXT = { design: 'choose its body', raise: 'raise it', prove: 'prove it', bench: 'heal it on the bench' };
+export const NEXT = { design: 'choose its body', raise: 'raise it', prove: 'prove it', bench: 'heal it on the bench' };
 
 export default function mount(el, ctx) {
+  if (ctx.stage) return mountDesk3D(el, ctx); // the desk in 3D; below is the flat desk for browsers without WebGL
   const { store, go } = ctx;
   let confirming = false, key = '', first = true;
 

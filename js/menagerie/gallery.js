@@ -4,6 +4,7 @@ import { h } from '../shell.js';
 import { settleIn } from '../motion.js';
 import { habitat, theatre } from './gallery-sim.js';
 import { opening, pct, servedLine, jobName } from './gallery-case.js';
+import { mountCases3D } from './hall-cases.js';
 
 export { mountCase } from './gallery-case.js';
 
@@ -42,6 +43,7 @@ function empty() {
 }
 
 export default function mount(el, ctx) {
+  if (ctx.stage) return mountCases3D(el, ctx); // the cases in 3D; below are the flat cases for browsers without WebGL
   const cases = [...ctx.store.load().cases].sort((a, b) => (b.born || 0) - (a.born || 0));
   el.classList.add('mg-gallery');
   el.append(h('div', { class: 'mg-gallery__head' },

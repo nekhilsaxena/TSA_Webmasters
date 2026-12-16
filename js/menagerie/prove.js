@@ -1,6 +1,7 @@
 // The proving grounds and the hand-over. The creature first runs on fresh rooms of the job site it has never
 // seen (the held-out test) beside its training score, then does the real job at the client's. Pass: a glass case.
-// Fail: it is sent back. Contract: docs/superpowers/specs/2026-12-16-menagerie-design.md
+// Fail: it is sent back. Each room plays in 3D (prove-stage.js) behind HUD panels; without WebGL, on a 2D canvas.
+// Contract: docs/superpowers/specs/2026-12-16-menagerie-design.md
 import { h } from '../shell.js';
 import { gild, crack, countUp, dust } from '../motion.js';
 import { hashSeed } from './rng.js';
@@ -9,6 +10,7 @@ import { createWorld, createAgent, step, STEPS } from './world.js';
 import { FOODS, GROUNDS, score, report } from './jobs.js';
 import { PARTS, energyCost, unlocked } from './parts.js';
 import { drawWorld, drawCreature, fit, palette } from './draw.js';
+import { proveScene } from './prove-stage.js';
 
 const RUNS = 3, PER_FRAME = 3, PAUSE = 700; // 400 steps at 3 a frame: a little over 2 s a run
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -33,51 +35,68 @@ export default function mount(el, ctx) {
     ctx.go('raise');
     return () => {};
   }
-  const req = a.request, site = req.site, brain = fromJSON(a.brain), pal = palette();
-  let raf = 0, timer = 0, dead = false, skip = false, redraw = null;
+  const req = a.request, site = req.site, brain = fromJSON(a.brain), pal = palette(), stage = ctx.stage;
+  let timer = 0, dead = false, skip = false, redraw = null, stopEp = null;
   const wait = (ms) => new Promise((r) => { timer = setTimeout(r, ctx.calm ? 0 : ms); });
   const resize = new ResizeObserver(() => redraw?.());
+  const scene = stage ? proveScene(stage, a.body, brain) : null;
+  // Per-frame work: the stage's frame loop in 3D, requestAnimationFrame on the 2D canvas
+  const every = (fn) => {
+    if (stage) return stage.onFrame(fn);
+    let id = 0;
+    const f = () => { id = requestAnimationFrame(f); fn(); };
+    id = requestAnimationFrame(f);
+    return () => cancelAnimationFrame(id);
+  };
 
-  /** One episode on a fresh seed of the job site, played back on the canvas. Resolves { score, tally }. */
-  function episode(canvas, seed, onStart) {
-    const world = createWorld(site, req, seed), agent = createAgent(a.body, brain, world), trail = [];
+  /** The 2D view on a canvas: the arena from above and a faint gold line where it has been. */
+  function flat(canvas) {
     const g = canvas.getContext('2d');
+    let world = null, agent = null, trail = [];
+    return {
+      start(w, ag) { world = w; agent = ag; trail = []; this.draw(false); },
+      mark(x, y) { trail.push(x, y); },
+      draw(live) {
+        const view = fit(canvas, world);
+        g.clearRect(0, 0, canvas.width, canvas.height);
+        drawWorld(g, world, view, { agent });
+        if (trail.length > 2) {
+          g.save();
+          g.strokeStyle = pal.gilt; g.globalAlpha = live ? 0.35 : 0.6; g.lineWidth = Math.max(1, view.scale * 0.08);
+          g.lineJoin = g.lineCap = 'round';
+          g.beginPath();
+          for (let i = 0; i < trail.length; i += 2) g[i ? 'lineTo' : 'moveTo'](view.ox + trail[i] * view.scale, view.oy + trail[i + 1] * view.scale);
+          g.lineTo(view.ox + agent.x * view.scale, view.oy + agent.y * view.scale);
+          g.stroke();
+          g.restore();
+        }
+        drawCreature(g, agent, view, { rays: live, attention: live });
+      },
+    };
+  }
+
+  /** One episode on a fresh seed of the job site, played back in the view. Resolves { score, tally }. */
+  function episode(view, seed, opts) {
+    const world = createWorld(site, req, seed), agent = createAgent(a.body, brain, world), list = [agent];
     let n = 0;
-    const draw = (live) => {
-      const view = fit(canvas, world);
-      g.clearRect(0, 0, canvas.width, canvas.height);
-      drawWorld(g, world, view, { agent });
-      if (trail.length > 2) { // where it has been, faint gold
-        g.save();
-        g.strokeStyle = pal.gilt; g.globalAlpha = live ? 0.35 : 0.6; g.lineWidth = Math.max(1, view.scale * 0.08);
-        g.lineJoin = g.lineCap = 'round';
-        g.beginPath();
-        for (let i = 0; i < trail.length; i += 2) g[i ? 'lineTo' : 'moveTo'](view.ox + trail[i] * view.scale, view.oy + trail[i + 1] * view.scale);
-        g.lineTo(view.ox + agent.x * view.scale, view.oy + agent.y * view.scale);
-        g.stroke();
-        g.restore();
-      }
-      drawCreature(g, agent, view, { rays: live, attention: live });
-    };
+    view.start(world, agent, opts);
+    redraw = () => view.draw(n < STEPS);
     const advance = (k) => {
-      for (let i = 0; i < k && n < STEPS; i++, n++) { if (n % 3 === 0) trail.push(agent.x, agent.y); step(world, [agent]); }
+      for (let i = 0; i < k && n < STEPS; i++, n++) { if (n % 3 === 0) view.mark(agent.x, agent.y); step(world, list); }
     };
-    redraw = () => draw(n < STEPS);
-    onStart?.();
     return new Promise((done) => {
-      const finish = () => { draw(false); done({ score: score(req, agent.tally), tally: agent.tally }); };
+      const finish = () => { view.draw(false); done({ score: score(req, agent.tally), tally: agent.tally }); };
       if (ctx.calm) { advance(STEPS); finish(); return; }
-      const frame = () => {
-        if (dead) return;
+      stopEp = every(() => {
+        if (dead) { stopEp(); return; }
         advance(skip ? STEPS : PER_FRAME);
-        if (n >= STEPS) { finish(); return; }
-        draw(true);
-        raf = requestAnimationFrame(frame);
-      };
-      draw(true);
-      raf = requestAnimationFrame(frame);
+        if (n >= STEPS) { stopEp(); finish(); return; }
+        view.draw(true);
+      });
     });
   }
+  /** On a phone the picture sits above the panels: bring it into view when a room starts. */
+  const look = () => { if (matchMedia('(max-width: 47.99rem)').matches) (stage?.canvas || el.querySelector('.mg-arena'))?.scrollIntoView({ block: 'start', behavior: ctx.calm ? 'auto' : 'smooth' }); };
 
   function trailOf(current) {
     return h('nav', { class: 'mg-prove-trail', 'aria-label': 'Steps' }, h('ol', { class: 'mg-steps' },
@@ -86,35 +105,41 @@ export default function mount(el, ctx) {
   const button = (text, cls, onclick) => h('button', { type: 'button', class: `btn ${cls}`, onclick }, text);
   const skipBtn = () => button('Skip the replay', 'btn--ghost btn--small mg-prove-skip', (e) => { skip = true; e.currentTarget.disabled = true; });
 
+  /** Where the room is seen: a caption over the 3D stage, or the 2D canvas hung in a HUD panel. */
   function frame(label, canvas, museum) {
-    return h('figure', { class: `mg-prove-frame${museum ? ' mg-prove-frame--museum' : ''}` },
+    if (stage) return h('p', { class: 'mg-hint mg-prove-caption' }, label);
+    return h('figure', { class: `mg-hud mg-hud--bl mg-prove-frame${museum ? ' mg-prove-frame--museum' : ''}` },
       canvas, h('figcaption', { class: 'mg-prove-caption' }, label));
   }
+  const info = (current, heading, lede) => h('section', { class: 'mg-hud mg-hud--tl mg-prove-info' }, trailOf(current), heading,
+    h('p', { class: 'mg-hud__text' }, lede));
 
   /* ---------- Stage 1: the proving grounds ---------- */
   function proving() {
-    const canvas = h('canvas', { class: 'mg-arena', role: 'img', 'aria-label': `${a.name} on a proving ground` });
+    const canvas = stage ? null : h('canvas', { class: 'mg-arena', role: 'img', 'aria-label': `${a.name} on a proving ground` });
+    const view = scene || flat(canvas);
     const caption = h('span', {}, `Three new rooms like ${lower(site.name)}`);
+    const say = (text) => { caption.textContent = text; stage?.describe(`${a.name} in a room like ${lower(site.name)} it has never seen. ${text}.`); };
     const runs = Array.from({ length: RUNS }, (_, i) => h('li', { class: 'mg-prove-run' },
       h('span', { class: 'mg-prove-run__name' }, `Room ${i + 1}`), h('span', { class: 'mg-prove-run__score' }, 'Not yet run'),
       h('p', { class: 'mg-prove-run__line' })));
     const results = h('div', { class: 'mg-prove-results', hidden: true });
     const go = button('Prove it', 'btn--wing', run);
     const actions = h('div', { class: 'btn-row' }, go, button('Hand it over now', 'btn--ghost', handover));
-    const side = h('div', { class: 'mg-panel mg-prove-side', 'aria-live': 'polite' },
+    const side = h('div', { class: 'mg-hud mg-hud--tr mg-prove-side', 'aria-live': 'polite' },
       h('h3', { class: 'mg-prove-h3' }, 'The proving grounds'), h('ol', { class: 'mg-prove-runs' }, runs), results, actions);
     const grounds = (a.grounds || []).map((g) => lower(groundOf(g)?.name || 'its grounds'));
-    el.replaceChildren(trailOf('Prove'),
-      h('header', { class: 'mg-prove-head' },
-        h('h2', { class: 'mg-h2', tabindex: '-1' }, 'Test it somewhere it has never been'),
-        h('p', { class: 'mg-lede' }, `${a.name} grew up in ${grounds.join(' and ') || 'its grounds'}. Now it tries three fresh rooms like the client's, `
-          + 'built new, never seen in training. How it does here is the honest guess of how it will do on the job.')),
-      h('div', { class: 'mg-prove-stage' }, frame(caption, canvas), side));
-    resize.disconnect(); resize.observe(canvas);
-    // A still of the first room before anything runs
-    const still = createWorld(site, req, hashSeed(req.seed, 'prove', 0)), stillAgent = createAgent(a.body, brain, still), g = canvas.getContext('2d');
-    redraw = () => { const v = fit(canvas, still); drawWorld(g, still, v, {}); drawCreature(g, stillAgent, v, {}); };
-    redraw();
+    el.replaceChildren(
+      info('Prove', h('h2', { class: 'mg-hud__title', tabindex: '-1' }, 'Test it somewhere it has never been'),
+        `${a.name} grew up in ${grounds.join(' and ') || 'its grounds'}. Now it tries three fresh rooms like the client's, `
+          + 'built new, never seen in training. How it does here is the honest guess of how it will do on the job.'),
+      side, frame(caption, canvas));
+    resize.disconnect(); if (canvas) resize.observe(canvas);
+    // A still of the first room before anything runs; in 3D the camera comes in from outside
+    const still = createWorld(site, req, hashSeed(req.seed, 'prove', 0));
+    view.start(still, createAgent(a.body, brain, still), { enter: true });
+    redraw = () => view.draw(false);
+    say(caption.textContent);
 
     async function run() {
       skip = false;
@@ -122,17 +147,19 @@ export default function mount(el, ctx) {
       actions.replaceChildren(skipper);
       const tallies = [];
       let total = 0;
+      look();
       for (let i = 0; i < RUNS; i++) {
         runs.forEach((li, k) => li.classList.toggle('is-current', k === i));
         runs[i].querySelector('.mg-prove-run__score').textContent = 'Running';
-        caption.textContent = `Room ${i + 1} of ${RUNS}: ${site.name}`;
+        say(`Room ${i + 1} of ${RUNS}: ${site.name}`);
         // the same seeds the trainer's prove() uses: never a training seed
-        const r = await episode(canvas, hashSeed(req.seed, 'prove', i));
+        const r = await episode(view, hashSeed(req.seed, 'prove', i));
         if (dead) return;
         tallies.push(r.tally); total += r.score;
         runs[i].querySelector('.mg-prove-run__score').textContent = pct(r.score);
         runs[i].querySelector('.mg-prove-run__line').textContent = report(req, r.tally);
         runs[i].classList.add(r.score >= req.target ? 'is-pass' : 'is-fail');
+        say(`Room ${i + 1} of ${RUNS}: ${pct(r.score)}`);
         if (i < RUNS - 1) await wait(PAUSE);
         if (dead) return;
       }
@@ -170,27 +197,26 @@ export default function mount(el, ctx) {
   /* ---------- Stage 2: the hand-over at the client's ---------- */
   async function handover() {
     skip = false;
-    cancelAnimationFrame(raf); clearTimeout(timer);
-    const canvas = h('canvas', { class: 'mg-arena', role: 'img', 'aria-label': `${a.name} at work in ${lower(site.name)}` });
+    stopEp?.(); clearTimeout(timer);
+    const canvas = stage ? null : h('canvas', { class: 'mg-arena', role: 'img', 'aria-label': `${a.name} at work in ${lower(site.name)}` });
     const num = h('span', { class: 'mg-prove-plaque__num' }, '0%');
     const plaque = h('section', { class: 'mg-prove-plaque', hidden: true, 'aria-labelledby': 'mg-prove-plaque-h' },
       h('p', { class: 'mg-prove-plaque__kicker', id: 'mg-prove-plaque-h' }, 'Job score'), num,
       h('p', { class: 'mg-prove-plaque__need' }, `The client needs ${pct(req.target)}`));
     const after = h('div', { class: 'mg-prove-after' });
     const status = h('p', { class: 'mg-prove-status' }, `${a.name} is at work.`);
-    const side = h('div', { class: 'mg-panel mg-prove-side', 'aria-live': 'polite' }, status, plaque, after);
-    const heading = h('h2', { class: 'mg-h2', tabindex: '-1' }, `At the client's: ${site.name}`);
-    el.replaceChildren(trailOf('Hand over'),
-      h('header', { class: 'mg-prove-head' }, heading,
-        h('p', { class: 'mg-lede' }, `${req.client.name}, who ${lower(req.client.role)}, is waiting. One more room ${a.name} has never seen, and this time it counts.`)),
-      h('div', { class: 'mg-prove-stage' },
-        frame(h('span', {}, `${site.name}, for ${lower(req.client.name)}`), canvas, true), side));
-    el.querySelector('.mg-prove-trail').scrollIntoView({ block: 'start', behavior: ctx.calm ? 'auto' : 'smooth' });
+    const side = h('div', { class: 'mg-hud mg-hud--tr mg-prove-side', 'aria-live': 'polite' }, status, plaque, after);
+    const heading = h('h2', { class: 'mg-hud__title', tabindex: '-1' }, `At the client's: ${site.name}`);
+    el.replaceChildren(
+      info('Hand over', heading, `${req.client.name}, who ${lower(req.client.role)}, is waiting. One more room ${a.name} has never seen, and this time it counts.`),
+      side, frame(h('span', {}, `${site.name}, for ${lower(req.client.name)}`), canvas, true));
+    look();
     heading.focus({ preventScroll: true });
-    resize.disconnect(); resize.observe(canvas);
+    resize.disconnect(); if (canvas) resize.observe(canvas);
+    stage?.describe(`${a.name} at work in ${lower(site.name)}, for ${lower(req.client.name)}.`);
     const skipper = skipBtn();
     after.append(skipper);
-    const r = await episode(canvas, hashSeed(req.seed, 'handover', a.returned || 0));
+    const r = await episode(scene || flat(canvas), hashSeed(req.seed, 'handover', a.returned || 0), { enter: true });
     if (dead) return;
     const pass = r.score >= req.target, line = report(req, r.tally), energy = energyCost(a.body);
     status.textContent = pass ? `${req.client.name} is pleased.` : `${req.client.name} sent it back.`;
@@ -237,5 +263,5 @@ export default function mount(el, ctx) {
   }
 
   proving();
-  return () => { dead = true; cancelAnimationFrame(raf); clearTimeout(timer); resize.disconnect(); };
+  return () => { dead = true; stopEp?.(); clearTimeout(timer); resize.disconnect(); scene?.dispose(); };
 }

@@ -232,3 +232,51 @@ Creatures are drawn in code, small and charming, and their parts are visible, so
 ## Not now
 
 Field reports after hand-over, fairness traps, the daily specimen, sharing creatures between visitors, sound.
+
+## The 3D rebuild (Dec 16, 2026)
+
+The Menagerie is a 3D game: every screen is a set on one three.js stage, and the screen's DOM is a slim HUD over it. The engine (`rng`, `parts`, `brain`, `world`, `jobs`, `evolve`, `store`) does not change. The look is the design canvas "The Menagerie in 3D": glass-bodied creatures with their network glowing inside, walnut, marble and gilt furniture, and the camera flying between sets.
+
+### Stage modules (`js/menagerie/stage/`)
+
+```js
+// stage.js: one renderer for the page (made in js/pages/menagerie.js, passed to every screen as ctx.stage; null without WebGL)
+stage.set                    // THREE.Group: build the screen's scene in here; cleared (and freed) on every screen change
+stage.light({ from, at, size, key, fill, env, bg, fog })   // key light, fill, background for this set
+stage.fly({ pos, look, fov }, ms)  // camera flight (cuts in Calm mode); resolves on arrival
+stage.orbit(on, { yaw, pitch, dist })  // let the visitor drag to look around the current pose
+stage.pickable(obj, click, hover)  // clicks and hover on 3D objects; returns off()
+stage.onFrame((dt, t) => {})       // per-frame work; returns off(); cleared on screen change
+stage.tween(ms, (e) => {})         // eased 0..1 animation; resolves at the end; immediate in Calm mode
+stage.describe(text)               // the canvas's aria-label: say what the scene shows
+stage.THREE, stage.camera, stage.canvas, stage.calm
+
+// look.js
+prop(name, { tint })   // a Blender prop group (code stand-in until models/menagerie-*.glb arrives). Names:
+                       // desk letter seal lamp inkwell quill | workbench turntable tray plinth magnifier tweezers |
+                       // vitrine vitrine_glass door lamppost palm mound bush wallunit hedge | berry seed spike cap thistle
+                       // tint by material name: seal_wax, door_paint, lamp_globe, berry_skin
+food(kind, r), MAT (walnut gilt marble ivory ink dark moss paper glass), skin(tint, ghost), glow(color, intensity), floorTexture(kind)
+
+// creature.js
+createCreature(body, { tint, ghost, size, brain }) // -> { group, place(agent), light(act), setBrain(brain), animate(dt, t), speed, dispose() }
+// front is local +x; place(agent) puts it at (agent.x, 0, agent.y) facing agent.heading and lights its beads from agent.state.act
+
+// arena.js
+createArena(world)  // -> { group, size, follow(agent), update(agent), rays(agent, on), pose(scale), lighting(), dispose() }
+// arena.group is centred on the origin; add creature groups to it (world coordinates inside)
+```
+
+Each prop's origin is the middle of its base, front toward +z, in metres. Desk and workbench tops are at y = 0 (legs go down). The vitrine's floor is at y = 0.84 inside 1.9 x 1.1 x 1.3 of glass. The turntable's top is at y = 0.07, the plinth's at 0.12, the tray's wells at 0.095 in a 2 x 3 grid at x = +-0.25, z = -0.6, 0, 0.6.
+
+### HUD
+
+The page is one play area (`.mg-play`): the stage fills it, the title bar floats at the top, and each screen's `el` is a full overlay whose children are HUD panels: `.mg-hud` plus a corner `.mg-hud--tl | --tr | --top | --bl | --br | --bottom` (walnut glass, gilt edge, light text), `.mg-hud__kicker`, `.mg-hud__title`, `.mg-hud__text`, `.mg-hint` for a one-line instruction, `.mg-label` for a name tag that follows a 3D object. Below 48rem the stage sits on top and the HUD panels stack under it as ordinary panels. Keep HUD panels small: the scene is the screen. Buttons use the site's `.btn` classes.
+
+### Rules for every screen
+
+- The main way to act is in the scene (click a letter, a part in the tray, a creature, a connection). Every scene action also has a HUD button or control, so the game works by keyboard and screen reader.
+- Without WebGL (`ctx.stage` is null) the screen still works: it shows its 2D picture from `draw.js` in a HUD panel.
+- Calm mode: no camera flights or decorative motion (the stage already cuts and lands tweens at once); the simulation still runs.
+- Motion says where something came from: a letter lifts and unfolds from the desk, a part flies from the tray to the body, losers fade, the camera flies through to the next set.
+- Free what you make: dispose creature rigs and arenas in the screen's cleanup (the stage frees `stage.set` itself).

@@ -124,3 +124,37 @@
 
 .mg-bench-leave { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
 .mg-bench-leave p { margin: 0; }
+
+/* ---------- On the 3D stage (js/menagerie/bench-3d.js): small walnut HUD panels around the glass case ---------- */
+.mg-bench-hud { --mg-bench-pos: var(--gold-bright); --mg-bench-neg: var(--tier-silver-lift); display: grid; gap: var(--s-3); }
+.mg-bench-hud > * { margin: 0; }
+.mg-bench-hud .mg-hud__title { font-size: var(--t-lg); margin: 0; }
+.mg-bench-hud--head { width: 19rem; }
+.mg-bench-hud--head .mg-hud__text { margin: 0; }
+.mg-bench-hud .mg-bench-legend { padding: 0; margin: 0; }
+.mg-bench-hud--run { width: 19rem; max-height: calc(100% - 22rem); }
+.mg-bench-hud--side { width: 22rem; }
+.mg-bench-hud .mg-bench-note { color: var(--gold-bright); }
+.mg-bench-hud .mg-bench-k, .mg-bench-hud .mg-meter__label, .mg-bench-hud .mg-bench-scores dt { color: var(--case-ink-faint); }
+.mg-bench-hud .mg-bench-title, .mg-bench-hud .mg-bench-scores dd { color: var(--walnut-ink); text-shadow: none; }
+.mg-bench-hud .mg-bench-say, .mg-bench-hud .mg-bench-strength, .mg-bench-hud .small { color: var(--case-ink-soft); }
+.mg-bench-hud b { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.mg-bench-hud b.is-neg { color: var(--tier-silver-lift); }
+.mg-bench-hud .mg-bench-tag { color: var(--case-ink-soft); border-color: var(--gold-line); }
+.mg-bench-hud .mg-bench-link { color: var(--walnut-ink); }
+.mg-bench-hud .mg-bench-links ul, .mg-bench-hud .mg-bench-link { border-color: var(--gold-line); }
+.mg-bench-hud .mg-bench-link:hover { background: rgba(255, 255, 255, 0.06); }
+.mg-bench-hud .mg-bench-bar-meter::after { background: var(--walnut-ink); }
+.mg-bench-hud .mg-bench-scores .is-pass dd { color: var(--gold-bright); }
+.mg-bench-hud .mg-bench-leave { padding-top: var(--s-3); border-color: var(--gold-line); }
+.mg-bench-hud .mg-bench-quick { display: grid; gap: var(--s-2); }
+.mg-bench-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-3); }
+.mg-bench-pick label { font: 500 var(--t-xs)/1.2 var(--font-sign); color: var(--case-ink-faint); }
+.mg-bench-select { min-width: 0; width: 100%; min-height: 2.5rem; padding: 0 var(--s-2); border: 1px solid var(--gold-line); border-radius: var(--r-sign);
+  background: var(--walnut-deep); color: var(--walnut-ink); font: 500 var(--t-sm)/1.2 var(--font-sign); }
+.mg-bench-select:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 1px; }
+.mg-bench-tag3d { color: var(--case-ink-soft); }
+.mg-bench-tag3d.is-head { color: var(--gold-bright); }
+.mg-bench-tag3d.is-out { font-weight: 700; color: var(--gold-bright); }
+.mg-bench-tag3d.is-hover { color: var(--walnut-ink); border: 1px solid var(--gold-line); }
+@media (max-width: 47.99rem) { .mg-bench-hud--head, .mg-bench-hud--run, .mg-bench-hud--side { width: auto; max-height: none; } }

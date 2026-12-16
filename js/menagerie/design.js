@@ -1,5 +1,7 @@
-// Choose the body: senses are toggle tiles, neurons a slider. A live preview shows the creature growing its parts,
-// and a tiny brain diagram shows its shape. Body parts are brain parts: every sense adds inputs and costs energy.
+// Choose the body. On the 3D stage it is a workbench: the creature on a gilt turntable and a tray of six parts;
+// click a part to fit it (it flies onto the body), click a fitted part to take it off. The HUD has the same parts
+// as buttons, the neuron count, the energy tally and par. Without WebGL: tiles, a slider and 2D canvases.
+// Body parts are brain parts: every sense adds inputs and costs energy.
 import { h } from '../shell.js';
 import { sheen } from '../motion.js';
 import { PARTS, SENSE_ORDER, OUTPUTS, NEURONS, inputCount, memoryCells, energyCost, unlocked } from './parts.js';
@@ -7,6 +9,7 @@ import { brainFor, resize, fromJSON, toJSON, newState } from './brain.js';
 import { createWorld, createAgent } from './world.js';
 import { JOBS } from './jobs.js';
 import { drawWorld, drawCreature, drawBrain, fit } from './draw.js';
+import { workbench, TRAY } from './workbench-scene.js';
 
 const STEPS = ['Request', 'Body', 'Raise', 'Prove', 'Hand over'];
 const ordered = (senses) => SENSE_ORDER.filter((id) => senses.includes(id));
@@ -17,11 +20,11 @@ const MAX_ENERGY = 1 + NEURONS.max * NEURONS.cost + sum(SENSE_ORDER) + PARTS.fin
 const LEGS = { name: 'Legs', teach: 'Legs walk anywhere dry and cost nothing extra, but they cannot cross water.', cost: 0 };
 
 export default function mount(el, ctx) {
-  const { store, go, note, calm, params } = ctx;
+  const { store, go, note, calm, params, stage } = ctx;
   const s = store.load(), active = s.active;
   const request = active ? active.request : s.desk.find((r) => r.id === params.request);
   if (!request) {
-    el.append(h('div', { class: 'mg-panel' }, h('p', { class: 'mg-lede' }, 'That request is no longer on the desk.'),
+    el.append(h('div', { class: `mg-panel${stage ? ' mg-hud mg-hud--top' : ''}` }, h('p', { class: 'mg-lede' }, 'That request is no longer on the desk.'),
       h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => go('hall') }, 'Back to the desk')));
     return () => {};
   }
@@ -32,96 +35,81 @@ export default function mount(el, ctx) {
   let touchedNeurons = false;
   note('body');
 
-  /* ---------- Preview: a small marble floor with the creature on it ---------- */
-  const world = createWorld({ size: [6, 4], foods: {}, floor: 'marble', light: 1 }, {}, 7);
-  const stage = h('canvas', { class: 'mg-arena mg-design-stage', role: 'img', 'aria-label': '' });
-  const brainCv = h('canvas', { class: 'mg-design-brain', role: 'img', 'aria-label': '' });
-  let agent = null, heading = -Math.PI / 2, t = 0, raf = 0, last = 0;
-  function makeAgent() {
-    agent = createAgent(body, brainFor(body, 1), world, null);
-    agent.x = world.w / 2; agent.y = world.h / 2; agent.heading = heading;
-  }
-  function paint() {
-    const g = stage.getContext('2d'), view = fit(stage, world);
-    drawWorld(g, world, view, { agent });
-    drawCreature(g, agent, view, { rays: body.senses.includes('eyes'), attention: false });
-  }
-  function paintBrain() {
-    const dpr = window.devicePixelRatio || 1, w = Math.round(brainCv.clientWidth * dpr), ht = Math.round(brainCv.clientHeight * dpr);
-    if (brainCv.width !== w || brainCv.height !== ht) { brainCv.width = w; brainCv.height = ht; }
-    const g = brainCv.getContext('2d'), p = 6 * dpr;
-    g.clearRect(0, 0, w, ht);
-    drawBrain(g, agent.brain, newState(agent.brain), { x: p, y: p, w: w - 2 * p, h: ht - 2 * p }, { labels: false });
-  }
-  function tick(now) {
-    const dt = Math.min(0.05, (now - (last || now)) / 1000);
-    last = now; t += dt;
-    // A gentle look around, as if the creature were trying out its new senses
-    heading = -Math.PI / 2 + Math.sin(t * 0.7) * 0.9 + Math.sin(t * 0.23) * 0.5;
-    agent.heading = heading;
-    agent.x = world.w / 2 + Math.sin(t * 0.4) * 0.6;
-    paint();
-    raf = requestAnimationFrame(tick);
-  }
-
-  /* ---------- Controls ---------- */
+  /* ---------- Controls (the same in the HUD and the flat page) ---------- */
   const say = h('p', { class: 'mg-design-say', role: 'status' });
+  const meta = (id) => {
+    const p = PARTS[id];
+    if (!open.includes(id)) return `Unlocks at reputation ${p.unlock}`;
+    return `${p.cost} energy, ${p.inputs ? `${p.inputs} ${id === 'memory' ? 'memory cells' : stage ? 'inputs' : 'brain inputs'}` : `no ${stage ? '' : 'brain '}inputs`}`;
+  };
   const tile = (id) => {
-    const p = PARTS[id], locked = !open.includes(id);
-    const b = h('button', { class: 'mg-design-tile', type: 'button', 'data-part': id, disabled: locked, 'aria-pressed': 'false' },
-      h('span', { class: 'mg-design-tile__name' }, p.name),
-      h('span', { class: 'mg-design-tile__teach' }, p.teach),
-      h('span', { class: 'mg-design-tile__meta' }, locked ? `Unlocks at reputation ${p.unlock}`
-        : `${p.cost} energy, ${p.inputs} ${id === 'memory' ? 'memory cells' : 'brain inputs'}`));
-    b.addEventListener('click', () => toggle(id, b));
+    const b = h('button', { class: `mg-design-tile${stage ? ' mg-design-tile--hud' : ''}`, type: 'button', 'data-part': id, disabled: !open.includes(id), 'aria-pressed': 'false' },
+      h('span', { class: 'mg-design-tile__name' }, PARTS[id].name),
+      stage ? null : h('span', { class: 'mg-design-tile__teach' }, PARTS[id].teach),
+      h('span', { class: 'mg-design-tile__meta' }, meta(id)));
+    b.addEventListener('click', () => toggle(id));
     return b;
   };
-  const senseTiles = SENSE_ORDER.map(tile);
+  // On the stage the six tray parts (fins among them); on the flat page five senses, then legs or fins
+  const tiles = (stage ? TRAY : SENSE_ORDER).map(tile);
   const moveTile = (id) => {
-    const p = id === 'fins' ? PARTS.fins : LEGS, locked = id === 'fins' && !open.includes('fins');
-    const b = h('button', { class: 'mg-design-tile mg-design-tile--move', type: 'button', 'data-move': id, disabled: locked, 'aria-pressed': 'false' },
+    const p = id === 'fins' ? PARTS.fins : LEGS;
+    const b = h('button', { class: 'mg-design-tile mg-design-tile--move', type: 'button', 'data-move': id, disabled: id === 'fins' && !open.includes('fins'), 'aria-pressed': 'false' },
       h('span', { class: 'mg-design-tile__name' }, p.name),
       h('span', { class: 'mg-design-tile__teach' }, p.teach),
-      h('span', { class: 'mg-design-tile__meta' }, locked ? `Unlocks at reputation ${p.unlock}` : `${p.cost} energy, no brain inputs`));
-    b.addEventListener('click', () => { if (body.move === id) return; body.move = id; sheen(b); update(); });
+      h('span', { class: 'mg-design-tile__meta' }, id === 'fins' ? meta('fins') : '0 energy, no brain inputs'));
+    b.addEventListener('click', () => { if (body.move === id) return; body.move = id; sheen(b); update('fins'); });
     return b;
   };
-  const moveTiles = ['legs', 'fins'].map(moveTile);
+  const moveTiles = stage ? [] : ['legs', 'fins'].map(moveTile);
 
+  const nOut = h('output', { for: 'mg-design-n', class: 'mg-design-n__value', 'aria-live': 'polite' });
   const slider = h('input', { type: 'range', id: 'mg-design-n', min: NEURONS.min, max: NEURONS.max, step: 1, value: body.neurons });
-  const nOut = h('output', { for: 'mg-design-n', class: 'mg-design-n__value' });
-  slider.addEventListener('input', () => {
-    body.neurons = Number(slider.value);
+  slider.addEventListener('input', () => setNeurons(Number(slider.value)));
+  const less = h('button', { class: 'btn btn--ghost btn--small mg-design-step', type: 'button', 'aria-label': 'Fewer neurons', onclick: () => setNeurons(body.neurons - 1) }, '−');
+  const more = h('button', { class: 'btn btn--ghost btn--small mg-design-step', type: 'button', 'aria-label': 'More neurons', onclick: () => setNeurons(body.neurons + 1) }, '+');
+  function setNeurons(n) {
+    body.neurons = Math.max(NEURONS.min, Math.min(NEURONS.max, n));
     if (!touchedNeurons) { touchedNeurons = true; note('neurons'); }
     update();
-  });
+  }
 
   const tally = h('p', { class: 'mg-design-tally' });
   const fill = h('div', { class: 'mg-meter__fill mg-meter__fill--wing' });
   const parMark = h('span', { class: 'mg-design-par', 'aria-hidden': 'true' });
   const energyLabel = h('span');
   const energy = h('div', { class: 'mg-meter mg-design-energy' },
-    h('div', { class: 'mg-meter__label' }, h('span', null, 'Energy per second'), energyLabel),
+    h('div', { class: 'mg-meter__label' }, h('span', null, 'Energy per step'), energyLabel),
     h('div', { class: 'mg-meter__bar' }, fill, parMark));
   const parLine = h('p', { class: 'mg-design-parline' });
   const warn = h('p', { class: 'mg-design-warn', hidden: true },
     'Changing the body means raising it again. Its brain keeps the connections that still fit; the new ones start small and random.');
-  const raise = h('button', { class: 'btn btn--wing', type: 'button' }, 'Raise it');
+  const raise = h('button', { class: 'btn btn--wing', type: 'button' }, stage ? 'Into the glasshouse' : 'Raise it');
   raise.addEventListener('click', commit);
+  const back = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => go('hall') }, active ? 'Back to the hall' : 'Back to the desk');
 
-  function toggle(id, b) {
-    const on = body.senses.includes(id);
-    if (on && body.senses.length === 1) { say.textContent = 'A creature needs at least one sense.'; return; }
-    body.senses = ordered(on ? body.senses.filter((x) => x !== id) : [...body.senses, id]);
-    say.textContent = `${PARTS[id].name} ${on ? 'removed' : 'added'}.`;
-    if (!on) { sheen(b); if (id === 'memory') note('memory'); if (id === 'antennae') note('attention'); }
-    update();
+  function toggle(id) {
+    const p = PARTS[id];
+    if (!open.includes(id)) { say.textContent = `${p.name} unlocks at reputation ${p.unlock}.`; return; }
+    const had = id === 'fins' ? body.move === 'fins' : body.senses.includes(id);
+    if (had && id !== 'fins' && body.senses.length === 1) { say.textContent = 'A creature needs at least one sense.'; return; }
+    if (id === 'fins') body.move = had ? 'legs' : 'fins';
+    else body.senses = ordered(had ? body.senses.filter((x) => x !== id) : [...body.senses, id]);
+    say.textContent = `${p.name} ${had ? 'removed' : 'added'}.${!had && stage ? ` ${p.teach}` : ''}`;
+    if (!had) {
+      const b = tiles.find((t) => t.dataset.part === id);
+      if (b) sheen(b);
+      if (id === 'memory') note('memory');
+      if (id === 'antennae') note('attention');
+    }
+    update(id);
   }
 
-  function update() {
-    for (const b of senseTiles) b.setAttribute('aria-pressed', String(body.senses.includes(b.dataset.part)));
+  function update(moved) {
+    for (const b of tiles) b.setAttribute('aria-pressed', String(b.dataset.part === 'fins' ? body.move === 'fins' : body.senses.includes(b.dataset.part)));
     for (const b of moveTiles) b.setAttribute('aria-pressed', String(body.move === b.dataset.move));
     slider.value = body.neurons;
+    less.disabled = body.neurons <= NEURONS.min; more.disabled = body.neurons >= NEURONS.max;
     nOut.textContent = `${body.neurons} neurons`;
     const nIn = inputCount(body), mem = memoryCells(body), e = energyCost(body), par = request.par;
     tally.replaceChildren(
@@ -129,7 +117,8 @@ export default function mount(el, ctx) {
       h('span', { class: 'mg-design-tally__arrow', 'aria-hidden': 'true' }),
       h('span', null, h('strong', null, body.neurons), ' neurons'),
       h('span', { class: 'mg-design-tally__arrow', 'aria-hidden': 'true' }),
-      h('span', null, h('strong', null, OUTPUTS.length), ` outputs (${OUTPUTS.join(', ').toLowerCase()})`));
+      h('span', null, h('strong', null, OUTPUTS.length), ` outputs (${OUTPUTS.join(', ').toLowerCase()})`),
+      h('span', { class: 'mg-design-tally__wires' }, `${(nIn + mem + 1) * body.neurons + (body.neurons + 1) * OUTPUTS.length} connections`));
     energyLabel.textContent = e.toFixed(2);
     fill.style.width = `${Math.min(100, (e / MAX_ENERGY) * 100)}%`;
     if (par) {
@@ -140,11 +129,7 @@ export default function mount(el, ctx) {
           : `This body is over par by ${[dn > 0 ? `${dn} ${dn === 1 ? 'neuron' : 'neurons'}` : '', de > 0 ? `${de.toFixed(2)} energy` : ''].filter(Boolean).join(' and ')}.`);
     }
     warn.hidden = !(raised && !same(body, was));
-    makeAgent();
-    stage.setAttribute('aria-label', `Your creature, with ${body.senses.map((id) => PARTS[id].name.toLowerCase()).join(', ')} and ${body.move}.`);
-    brainCv.setAttribute('aria-label', `Its brain: ${nIn + mem} inputs, ${body.neurons} hidden neurons, ${OUTPUTS.length} outputs.`);
-    if (calm) paint();
-    paintBrain();
+    view.sync(body, moved);
   }
 
   function commit() {
@@ -163,37 +148,88 @@ export default function mount(el, ctx) {
 
   /* ---------- Layout ---------- */
   const job = JOBS[request.job] || { name: request.job };
-  el.append(
-    h('ol', { class: 'mg-steps', 'aria-label': 'Steps' }, STEPS.map((n) => h('li', n === 'Body' ? { 'aria-current': 'step' } : null, n))),
-    h('div', { class: 'mg-design' },
-      h('div', { class: 'mg-design-look' },
-        h('figure', { class: 'mg-design-plinth' }, stage,
-          h('figcaption', null, active?.name || 'A creature not yet named')),
-        h('figure', { class: 'mg-design-brainbox' },
-          h('figcaption', null, 'Its brain: inputs, neurons, outputs'), brainCv)),
-      h('div', { class: 'mg-design-controls' },
-        h('header', { class: 'mg-design-head' },
-          h('h2', { class: 'mg-h2' }, 'Choose the body'),
-          h('p', { class: 'mg-lede' }, `${job.name} for ${request.client.name.replace(/^The /, 'the ')}. `,
-            `Needs a score of ${Math.round(request.target * 100)}%.`),
-          request.hints?.length ? h('ul', { class: 'mg-design-hints', 'aria-label': 'Hints' }, request.hints.map((x) => h('li', null, x))) : null),
-        h('fieldset', { class: 'mg-design-set' },
-          h('legend', null, 'Senses'),
-          h('p', { class: 'mg-design-help' }, 'Each sense is a set of numbers flowing into the brain. Pick at least one.'),
-          h('div', { class: 'mg-design-tiles' }, senseTiles), say),
-        h('fieldset', { class: 'mg-design-set' },
-          h('legend', null, 'Moves on'),
-          h('div', { class: 'mg-design-tiles mg-design-tiles--two' }, moveTiles)),
-        h('div', { class: 'mg-design-set mg-design-n' },
-          h('label', { for: 'mg-design-n', class: 'mg-design-n__label' }, 'Neurons in its brain'), nOut, slider,
-          tally, energy, parLine),
-        warn,
-        h('div', { class: 'btn-row' }, raise,
-          h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => go('hall') }, active ? 'Back to the hall' : 'Back to the desk')))));
-
+  const lede = [`${job.name} for ${request.client.name.replace(/^The /, 'the ')}. `, `Needs a score of ${Math.round(request.target * 100)}%.`];
+  const hints = request.hints?.length ? h('ul', { class: 'mg-design-hints', 'aria-label': 'Hints' }, request.hints.map((x) => h('li', null, x))) : null;
+  const name = active?.name || 'a creature not yet named';
+  let view;
+  if (stage) {
+    el.append(
+      h('section', { class: 'mg-hud mg-hud--tl mg-design-hud', 'aria-labelledby': 'mg-design-h' },
+        h('p', { class: 'mg-hud__kicker' }, 'Step 2 of 5: the body'),
+        h('h2', { class: 'mg-hud__title', id: 'mg-design-h' }, 'Choose the body'),
+        h('p', { class: 'mg-hud__text' }, lede), hints,
+        h('div', { class: 'mg-design-tiles mg-design-tiles--hud', role: 'group', 'aria-label': 'Parts in the tray' }, tiles), say),
+      h('section', { class: 'mg-hud mg-hud--br mg-design-hud mg-design-hud--brain', 'aria-label': 'Its brain and energy' },
+        h('div', { class: 'mg-design-n mg-design-n--hud' }, h('span', { class: 'mg-design-n__label', id: 'mg-design-nl' }, 'Neurons'),
+          h('div', { class: 'mg-design-stepper', role: 'group', 'aria-labelledby': 'mg-design-nl' }, less, nOut, more)),
+        tally, energy, parLine, warn, h('div', { class: 'btn-row' }, raise, back)),
+      h('p', { class: 'mg-hint' }, 'Click a part in the tray to fit it; click a fitted part to take it off.'));
+    view = workbench(stage, el, body, { toggle, open, name });
+  } else {
+    view = flat(body, calm);
+    el.append(
+      h('ol', { class: 'mg-steps', 'aria-label': 'Steps' }, STEPS.map((n) => h('li', n === 'Body' ? { 'aria-current': 'step' } : null, n))),
+      h('div', { class: 'mg-design' },
+        h('div', { class: 'mg-design-look' },
+          h('figure', { class: 'mg-design-plinth' }, view.stage, h('figcaption', null, active?.name || 'A creature not yet named')),
+          h('figure', { class: 'mg-design-brainbox' }, h('figcaption', null, 'Its brain: inputs, neurons, outputs'), view.brain)),
+        h('div', { class: 'mg-design-controls' },
+          h('header', { class: 'mg-design-head' }, h('h2', { class: 'mg-h2' }, 'Choose the body'), h('p', { class: 'mg-lede' }, lede), hints),
+          h('fieldset', { class: 'mg-design-set' },
+            h('legend', null, 'Senses'),
+            h('p', { class: 'mg-design-help' }, 'Each sense is a set of numbers flowing into the brain. Pick at least one.'),
+            h('div', { class: 'mg-design-tiles' }, tiles), say),
+          h('fieldset', { class: 'mg-design-set' }, h('legend', null, 'Moves on'), h('div', { class: 'mg-design-tiles mg-design-tiles--two' }, moveTiles)),
+          h('div', { class: 'mg-design-set mg-design-n' },
+            h('label', { for: 'mg-design-n', class: 'mg-design-n__label' }, 'Neurons in its brain'), nOut, slider, tally, energy, parLine),
+          warn,
+          h('div', { class: 'btn-row' }, raise, back))));
+  }
   update();
-  if (!calm) raf = requestAnimationFrame(tick);
-  const ro = new ResizeObserver(() => { if (calm) paint(); paintBrain(); });
-  ro.observe(stage); ro.observe(brainCv);
-  return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  return () => view.dispose();
+}
+
+/* ---------- Without WebGL: the creature on a small marble floor, and a tiny brain diagram ---------- */
+function flat(body, calm) {
+  const world = createWorld({ size: [6, 4], foods: {}, floor: 'marble', light: 1 }, {}, 7);
+  const stage = h('canvas', { class: 'mg-arena mg-design-stage', role: 'img', 'aria-label': '' });
+  const brain = h('canvas', { class: 'mg-design-brain', role: 'img', 'aria-label': '' });
+  let agent = null, heading = -Math.PI / 2, t = 0, raf = 0, last = 0;
+  function paint() {
+    const g = stage.getContext('2d'), view = fit(stage, world);
+    drawWorld(g, world, view, { agent });
+    drawCreature(g, agent, view, { rays: body.senses.includes('eyes'), attention: false });
+  }
+  function paintBrain() {
+    const dpr = window.devicePixelRatio || 1, w = Math.round(brain.clientWidth * dpr), ht = Math.round(brain.clientHeight * dpr);
+    if (brain.width !== w || brain.height !== ht) { brain.width = w; brain.height = ht; }
+    const g = brain.getContext('2d'), p = 6 * dpr;
+    g.clearRect(0, 0, w, ht);
+    drawBrain(g, agent.brain, newState(agent.brain), { x: p, y: p, w: w - 2 * p, h: ht - 2 * p }, { labels: false });
+  }
+  function tick(now) {
+    const dt = Math.min(0.05, (now - (last || now)) / 1000);
+    last = now; t += dt;
+    // A gentle look around, as if the creature were trying out its new senses
+    heading = -Math.PI / 2 + Math.sin(t * 0.7) * 0.9 + Math.sin(t * 0.23) * 0.5;
+    agent.heading = heading;
+    agent.x = world.w / 2 + Math.sin(t * 0.4) * 0.6;
+    paint();
+    raf = requestAnimationFrame(tick);
+  }
+  const ro = new ResizeObserver(() => { if (agent) { if (calm) paint(); paintBrain(); } });
+  ro.observe(stage); ro.observe(brain);
+  return {
+    stage, brain,
+    sync(next) {
+      agent = createAgent(next, brainFor(next, 1), world, null);
+      agent.x = world.w / 2; agent.y = world.h / 2; agent.heading = heading;
+      stage.setAttribute('aria-label', `Your creature, with ${next.senses.map((id) => PARTS[id].name.toLowerCase()).join(', ')} and ${next.move}.`);
+      brain.setAttribute('aria-label', `Its brain: ${inputCount(next) + memoryCells(next)} inputs, ${next.neurons} hidden neurons, ${OUTPUTS.length} outputs.`);
+      if (calm) paint();
+      else if (!raf) raf = requestAnimationFrame(tick);
+      paintBrain();
+    },
+    dispose() { cancelAnimationFrame(raf); ro.disconnect(); },
+  };
 }

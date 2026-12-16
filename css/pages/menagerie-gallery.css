@@ -188,3 +188,24 @@
   .mg-gallery__plinth:nth-child(2) .mg-gallery__cover { height: 6.25rem; }
   .mg-case__release { margin-left: 0; }
 }
+
+/* ---------- The hall in 3D: name tags over the cases, and one case inspected ---------- */
+.mg-hall-tag { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--gold-bright); border: 1px solid var(--gold-line); will-change: transform; }
+.mg-hall-tag[hidden] { display: none; }
+.mg-hall-plaque { width: 21rem; }
+.mg-hall-plaque__name { display: flex; align-items: center; gap: var(--s-2); }
+.mg-hall-plaque__quote { margin: 0 0 var(--s-3); padding-left: var(--s-3); border-left: 3px solid var(--wing); font: italic 400 var(--t-sm)/1.45 var(--font-wall); }
+.mg-hall-plaque__quote p { margin: 0; }
+.mg-hall-plaque__seal { display: flex; align-items: center; gap: var(--s-2); }
+.mg-hall-mind { width: 17rem; padding: var(--s-3) var(--s-4); }
+.mg-hall-brain { display: block; width: 100%; aspect-ratio: 4 / 3; margin-bottom: var(--s-2); }
+.mg-hall-actions { max-width: 26rem; }
+.mg-hall-actions [aria-pressed="true"] { background: var(--grain); color: var(--gold-bright); border-color: var(--gold); }
+
+@media (max-width: 47.99rem) {
+  .mg-hall-plaque, .mg-hall-mind, .mg-hall-actions { width: auto; max-width: none; }
+  .mg-hall-brain { max-width: 18rem; }
+}
+
+/* Without WebGL the hall and the case are flat pages (see .mg-play--flat) */
+.mg-play--flat .mg-view--hall, .mg-play--flat .mg-view--case { align-content: start; gap: var(--s-6); color: var(--ink); }

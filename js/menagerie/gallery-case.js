@@ -5,6 +5,8 @@ import { unfold } from '../motion.js';
 import { JOBS } from './jobs.js';
 import { PARTS, energyCost } from './parts.js';
 import { habitat, paint, paintBrain } from './gallery-sim.js';
+import { mountCase3D } from './hall-case.js';
+import { room } from './hall-room.js';
 
 /** Where the hall's case was clicked, so the inspected case unfolds out of it. Set by the hall, read once here. */
 export const opening = { origin: null };
@@ -44,13 +46,18 @@ function plaque(c) {
 }
 
 export function mountCase(el, ctx) {
-  const c = ctx.store.load().cases.find((x) => x.id === ctx.params.case);
+  const id = ctx.params.case || ctx.params.id;
+  const c = ctx.store.load().cases.find((x) => x.id === id);
   el.classList.add('mg-case');
   const back = h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => ctx.go('hall') }, 'Back to the hall');
   if (!c) {
-    el.append(h('h2', { class: 'mg-h2' }, 'This case is empty'), h('p', { class: 'mg-lede' }, 'The creature that lived here has been released.'), h('div', { class: 'btn-row' }, back));
+    if (ctx.stage) room(ctx.stage);
+    el.append(h('section', { class: ctx.stage ? 'mg-hud mg-hud--tl' : null },
+      h('h2', { class: ctx.stage ? 'mg-hud__title' : 'mg-h2' }, 'This case is empty'),
+      h('p', { class: ctx.stage ? 'mg-hud__text' : 'mg-lede' }, 'The creature that lived here has been released.'), h('div', { class: 'btn-row' }, back)));
     return () => {};
   }
+  if (ctx.stage) return mountCase3D(el, ctx, c);
 
   const arena = h('canvas', { class: 'mg-arena mg-case__arena', role: 'img', 'aria-label': `${c.name} at work on its job site` });
   const brainCv = h('canvas', { class: 'mg-case__brain', role: 'img', 'aria-label': `${c.name}'s brain, lit by what it senses and does` });

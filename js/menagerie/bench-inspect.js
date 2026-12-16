@@ -114,3 +114,44 @@ export function inspector(el, brain, n, r, tools) {
     },
   };
 }
+
+/**
+ * The keyboard and screen reader way into the 3D brain: one list of every input, neuron and output, and one list of
+ * every connection of the part picked. select(sel) picks; show(sel) follows a pick made in the scene.
+ */
+export function picker(el, brain, n, r, select) {
+  const nI = brain.nIn + brain.nMem, nH = brain.nHid, nO = brain.nOut;
+  const range = (m) => Array.from({ length: m }, (_, i) => i);
+  const opt = (value, text) => h('option', { value }, text);
+  const part = h('select', { id: 'mg-bench-part', class: 'mg-bench-select' }, opt('', 'Nothing picked'),
+    h('optgroup', { label: 'Senses' }, range(nI + 1).map((i) => opt(`in-${i}`, n.in(i)))),
+    h('optgroup', { label: 'Neurons' }, range(nH + 1).map((j) => opt(`hid-${j}`, n.hid(j)))),
+    h('optgroup', { label: 'Actions' }, range(nO).map((o) => opt(`out-${o}`, n.out(o)))));
+  const wire = h('select', { id: 'mg-bench-wire', class: 'mg-bench-select' });
+  part.addEventListener('change', () => { const [kind, i] = part.value.split('-'); select(kind ? { kind, i: +i } : null); });
+  wire.addEventListener('change', () => { const [layer, k] = wire.value.split('-'); if (k) select({ kind: 'wire', layer: +layer, k: +k }); });
+  el.append(h('div', { class: 'mg-bench-pick' },
+    h('label', { for: 'mg-bench-part' }, 'Look at'), part,
+    h('label', { for: 'mg-bench-wire' }, 'Its connections'), wire));
+  // Every connection touching a part: a wire's own list is that of the neuron it runs to or from
+  const of = (sel) => {
+    if (!sel) return [];
+    const c = sel.kind === 'wire' ? r.wire(sel.layer, sel.k) : null;
+    const kind = c ? 'hid' : sel.kind, i = c ? c.j : sel.i;
+    if (kind === 'in') return range(nH).map((j) => r.wire(1, i * nH + j));
+    if (kind === 'out') return range(nH + 1).map((j) => r.wire(2, j * nO + i));
+    return [...(i < nH ? range(nI + 1).map((x) => r.wire(1, x * nH + i)) : []), ...range(nO).map((o) => r.wire(2, i * nO + o))];
+  };
+  return {
+    show(sel) {
+      const cs = of(sel);
+      if (sel && sel.kind !== 'wire') part.value = `${sel.kind}-${sel.i}`;
+      else if (sel) part.value = `hid-${r.wire(sel.layer, sel.k).j}`;
+      else part.value = '';
+      wire.replaceChildren(opt('', cs.length ? 'Pick one' : 'Pick a part first'),
+        ...cs.map((c) => opt(`${c.layer}-${c.k}`, `${r.name(c)}: ${sign(c.w)}${c.cut ? ', cut' : ''}`)));
+      wire.value = sel?.kind === 'wire' ? `${sel.layer}-${sel.k}` : '';
+      wire.disabled = !cs.length;
+    },
+  };
+}

@@ -1,6 +1,8 @@
 // Screen: the brain bench. The visitor heals a creature by looking inside it: every connection is a real weight,
 // every bead a real neuron lit by what it computes right now. Cut, flip, strengthen, silence, and watch the
-// creature change at once in the arena beside it. Edits the active creature's brain (store active.brain);
+// creature change at once in the arena beside it. On the 3D stage the network hangs big in a glass case above the
+// creature on its plinth (bench-3d.js) and the HUD holds the inspector, the lists that reach every part by
+// keyboard, the arena and the quick test; without WebGL it is the flat SVG case (bench-net.js). Edits the active creature's brain (store active.brain);
 // with ctx.params.case it opens a cased creature's brain instead, for looking only (nothing is saved).
 import { h } from '../shell.js';
 import { countUp } from '../motion.js';
@@ -11,7 +13,8 @@ import { evaluate } from './evolve.js';
 import { rng, hashSeed } from './rng.js';
 import { requestOf } from './gallery-sim.js';
 import { createNet, names } from './bench-net.js';
-import { reader, inspector } from './bench-inspect.js';
+import { createNet3D } from './bench-3d.js';
+import { reader, inspector, picker } from './bench-inspect.js';
 import { preview } from './bench-preview.js';
 
 const STEPS_TRAIL = ['Request', 'Body', 'Raise', 'Prove', 'Hand over'];
@@ -42,70 +45,85 @@ export default function mount(el, ctx) {
   const inspectEl = h('div', { class: 'mg-bench-inspect', 'aria-live': 'polite' });
   const quickOut = h('div', { class: 'mg-bench-quick-out', 'aria-live': 'polite' });
 
-  el.append(h('div', { class: 'mg-bench' },
-    h('nav', { 'aria-label': 'Steps' }, h('ol', { class: 'mg-steps mg-bench-steps' },
-      STEPS_TRAIL.map((s) => h('li', {}, s)), h('li', { class: 'mg-bench-mark', 'aria-current': 'step' }, 'Bench'))),
-    h('header', { class: 'mg-bench-head' },
-      h('h2', { class: 'mg-h2' }, `The brain bench: ${who.name}`),
-      h('p', { class: 'mg-lede' }, 'This is its whole brain, and every line is a real number. Pick a line or a bead to see what it does, then cut it, flip it or silence a neuron and watch the creature change.'),
-      c ? h('p', { class: 'mg-bench-note' }, 'Changes here are only a test. Its case keeps it as it was.') : null),
-    h('div', { class: 'mg-bench-tools mg-bench-bar', role: 'group', 'aria-label': 'Bench tools' }, undoBtn, resetBtn),
-    h('div', { class: 'mg-bench-grid' },
-      h('section', { class: 'mg-bench-case', 'aria-label': 'Its brain' },
-        h('ul', { class: 'mg-bench-legend', 'aria-label': 'Key' },
-          h('li', {}, h('i', { class: 'is-pos' }), 'Pushes up'), h('li', {}, h('i', { class: 'is-neg' }), 'Holds back'),
-          h('li', {}, h('i', { class: 'is-cut' }), 'Cut'), h('li', {}, h('i', { class: 'is-lit' }), 'Lit while it works')),
-        caseBox,
-        h('p', { class: 'mg-bench-slide small' }, 'Slide the brain sideways to see its actions.')),
-      h('div', { class: 'mg-bench-side' },
-        h('figure', { class: 'mg-bench-fig' }, canvas,
-          h('figcaption', { class: 'mg-meter' },
-            h('span', { class: 'mg-meter__label' }, h('span', {}, ctx.calm ? 'Score that day' : 'Score this day'), dayText),
-            h('span', { class: 'mg-meter__bar mg-bench-bar-meter', style: `--target: ${pct(request.target ?? 0.6)}` }, dayFill),
-            h('span', { class: 'mg-bench-target small' }, `The job needs ${pct(request.target ?? 0.6)}.`),
-            ctx.calm ? button('Run once', 'btn--ghost btn--small', () => sim.next()) : null)),
-        h('section', { class: 'mg-panel mg-bench-panel', 'aria-label': 'Inspector' }, inspectEl),
-        h('section', { class: 'mg-panel mg-bench-panel mg-bench-quick', 'aria-label': 'Quick test' },
-          h('p', { class: 'mg-bench-k' }, 'Quick test'),
-          h('p', { class: 'mg-bench-say' }, 'Three fixed days at the job site, before your changes and now.'),
-          button('Run the quick test', 'btn--wing btn--small', quick), quickOut))),
-    h('div', { class: 'mg-bench-leave' }, c
-      ? h('div', { class: 'btn-row' }, button('Back to its case', 'btn--wing', () => ctx.go('case', { case: c.id })))
-      : [h('div', { class: 'btn-row' },
-          button('Save and raise it again', 'btn--wing', () => leave('raise')),
-          button('Save and prove it', 'btn--ghost', () => leave('prove')),
-          button('Change the body', 'btn--ghost', () => leave('design'))),
-        h('p', { class: 'small' }, 'Raising it again starts from this brain, so evolution keeps your fixes and tunes from there.')])));
+  const fig = h('figure', { class: 'mg-bench-fig' }, canvas,
+    h('figcaption', { class: 'mg-meter' },
+      h('span', { class: 'mg-meter__label' }, h('span', {}, ctx.calm ? 'Score that day' : 'Score this day'), dayText),
+      h('span', { class: 'mg-meter__bar mg-bench-bar-meter', style: `--target: ${pct(request.target ?? 0.6)}` }, dayFill),
+      h('span', { class: 'mg-bench-target small' }, `The job needs ${pct(request.target ?? 0.6)}.`),
+      ctx.calm ? button('Run once', 'btn--ghost btn--small', () => sim.next()) : null));
+  const quickEl = [h('p', { class: 'mg-bench-k' }, 'Quick test'),
+    h('p', { class: 'mg-bench-say' }, 'Three fixed days at the job site, before your changes and now.'),
+    button('Run the quick test', 'btn--wing btn--small', quick), quickOut];
+  const caseNote = c ? h('p', { class: 'mg-bench-note' }, 'Changes here are only a test. Its case keeps it as it was.') : null;
+  const leaveEl = h('div', { class: 'mg-bench-leave' }, c
+    ? h('div', { class: 'btn-row' }, button('Back to its case', 'btn--wing', () => ctx.go('case', { case: c.id })))
+    : [h('div', { class: 'btn-row' },
+        button('Save and raise it again', 'btn--wing', () => leave('raise')),
+        button('Save and prove it', 'btn--ghost', () => leave('prove')),
+        button('Change the body', 'btn--ghost', () => leave('design'))),
+      h('p', { class: 'small' }, 'Raising it again starts from this brain, so evolution keeps your fixes and tunes from there.')]);
+  const legend = h('ul', { class: 'mg-bench-legend', 'aria-label': 'Key' },
+    h('li', {}, h('i', { class: 'is-pos' }), 'Pushes up'), h('li', {}, h('i', { class: 'is-neg' }), 'Holds back'),
+    h('li', {}, h('i', { class: 'is-cut' }), 'Cut'), h('li', {}, h('i', { class: 'is-lit' }), 'Lit while it works'));
+  const tools = h('div', { class: 'mg-bench-tools mg-bench-bar', role: 'group', 'aria-label': 'Bench tools' }, undoBtn, resetBtn);
+  const pickEl = h('div');
+
+  if (ctx.stage) {
+    el.append(
+      h('section', { class: 'mg-hud mg-hud--tl mg-bench-hud mg-bench-hud--head', 'aria-labelledby': 'mg-bench-h' },
+        h('p', { class: 'mg-hud__kicker' }, 'The brain bench'),
+        h('h2', { class: 'mg-hud__title', id: 'mg-bench-h' }, who.name),
+        h('p', { class: 'mg-hud__text' }, 'Every thread is a real weight, every bead a real neuron. Click one to look at it, then cut, flip or silence it.'),
+        legend, caseNote),
+      h('section', { class: 'mg-hud mg-hud--bl mg-bench-hud mg-bench-hud--run', 'aria-label': 'At work' }, fig),
+      h('section', { class: 'mg-hud mg-hud--tr mg-bench-hud mg-bench-hud--side', 'aria-label': 'Inspector' },
+        pickEl, inspectEl, tools, h('div', { class: 'mg-bench-quick' }, quickEl), leaveEl));
+  } else {
+    el.append(h('div', { class: 'mg-bench' },
+      h('nav', { 'aria-label': 'Steps' }, h('ol', { class: 'mg-steps mg-bench-steps' },
+        STEPS_TRAIL.map((s) => h('li', {}, s)), h('li', { class: 'mg-bench-mark', 'aria-current': 'step' }, 'Bench'))),
+      h('header', { class: 'mg-bench-head' },
+        h('h2', { class: 'mg-h2' }, `The brain bench: ${who.name}`),
+        h('p', { class: 'mg-lede' }, 'This is its whole brain, and every line is a real number. Pick a line or a bead to see what it does, then cut it, flip it or silence a neuron and watch the creature change.'),
+        caseNote),
+      tools,
+      h('div', { class: 'mg-bench-grid' },
+        h('section', { class: 'mg-bench-case', 'aria-label': 'Its brain' }, legend, caseBox,
+          h('p', { class: 'mg-bench-slide small' }, 'Slide the brain sideways to see its actions.')),
+        h('div', { class: 'mg-bench-side' }, fig,
+          h('section', { class: 'mg-panel mg-bench-panel', 'aria-label': 'Inspector' }, inspectEl),
+          h('section', { class: 'mg-panel mg-bench-panel mg-bench-quick', 'aria-label': 'Quick test' }, quickEl))),
+      leaveEl));
+  }
 
   /* ---------- The network and the inspector ---------- */
-  const net = createNet(caseBox, brain, body, {
-    select(next) { pick(next); },
-    trace(o) { net.highlight(o == null ? r.focus(sel) : r.trace(o)); },
-  });
+  const hooks = { select(next) { pick(next); }, trace(o) { net.highlight(o == null ? r.focus(sel) : r.trace(o)); } };
+  const net = ctx.stage ? createNet3D(ctx.stage, el, brain, body, hooks) : createNet(caseBox, brain, body, hooks);
+  const pk = ctx.stage ? picker(pickEl, brain, n, r, (next) => pick(next)) : null;
   const insp = inspector(inspectEl, brain, n, r, {
     select: (next) => pick(next),
-    edit(fn, noteId) { undo.push(snap(brain)); fn(brain); changed(); if (noteId) ctx.note(noteId); },
+    edit(fn, noteId) { undo.push(snap(brain)); fn(brain); changed(); if (noteId === 'cut') net.snip?.(); if (noteId) ctx.note(noteId); },
   });
   function pick(next) {
     const same = next && sel && next.kind === sel.kind && next.i === sel.i && next.k === sel.k && next.layer === sel.layer;
     sel = same ? null : next;
-    net.mark(sel); net.highlight(r.focus(sel)); insp.show(sel);
+    net.mark(sel); net.highlight(r.focus(sel)); insp.show(sel); pk?.show(sel);
   }
   function changed() {
-    net.refresh(); net.highlight(r.focus(sel)); insp.show(sel);
+    net.refresh(); net.highlight(r.focus(sel)); insp.show(sel); pk?.show(sel);
     undoBtn.disabled = !undo.length;
     resetBtn.disabled = false;
     if (quickOut.firstChild && !quickOut.querySelector('.mg-bench-stale')) quickOut.append(h('p', { class: 'mg-bench-stale small' }, 'Changed since this test.'));
     sim.replay();
   }
-  insp.show(null);
+  insp.show(null); pk?.show(null);
 
   /* ---------- The live arena ---------- */
   let tick = 0;
   const sim = preview(canvas, {
     brain, body, request, calm: ctx.calm,
     onStep(agent, score, done) {
-      if (ctx.calm || done || tick++ % 2 === 0) net.light(agent.state.act, agent.state.mem);
+      if (ctx.calm || done || tick++ % 2 === 0) net.light(agent.state.act, agent.state.mem, agent);
       dayFill.style.width = pct(score); dayText.textContent = pct(score);
     },
   });
@@ -134,5 +152,5 @@ export default function mount(el, ctx) {
 
   const onResize = () => sim.paint();
   addEventListener('resize', onResize);
-  return () => { sim.stop(); removeEventListener('resize', onResize); };
+  return () => { sim.stop(); removeEventListener('resize', onResize); net.dispose?.(); };
 }

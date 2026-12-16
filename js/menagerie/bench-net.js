@@ -6,7 +6,7 @@ import { inputLabels, OUTPUTS } from './parts.js';
 const NS = 'http://www.w3.org/2000/svg';
 const W = 600, ROW = 22, GAP = 8, HEAD = 30, TOP = 12, R = 7;
 const X = { label: 136, in: 152, hid: 330, out: 470 };
-const GROUPS = { Smell: 'Nose', Eye: 'Eyes', Whisker: 'Whiskers', Antennae: 'Antennae', Memory: 'Memory loop' };
+export const GROUPS = { Smell: 'Nose', Eye: 'Eyes', Whisker: 'Whiskers', Antennae: 'Antennae', Memory: 'Memory loop' };
 
 function s(tag, attrs = {}, ...kids) {
   const el = document.createElementNS(NS, tag);
