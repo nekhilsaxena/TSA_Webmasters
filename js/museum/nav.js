@@ -6,7 +6,8 @@ import { STOPS, zoneOf as layoutZone, waypoints } from './layout.js'; // positio
 import { floorAt, groundY, fieldAt, fieldNormal, free, nearestFree, findPath, rayToFloor, warmGrid } from './walkmap.js';
 
 const EYE = 1.62;
-const WALK = 2.0, STRAFE = 1.4, TURN = 1.6;   // m/s, m/s, rad/s
+const WALK = 4.0, STRAFE = 2.8, TURN = 1.6;   // m/s, m/s, rad/s: arrow-key walking (2x the old 2.0 / 1.4)
+const CLICK_WALK = 2.0;                       // m/s, slowest click-to-walk glide (kept at the old speed)
 const GLIDE_MAX = 11;                         // m/s, top cruise speed of a tour glide
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -190,7 +191,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
       if (ground && curve) {
         // A walk: ease in over ~0.25 s, stroll, ease out over ~0.4 s (the same feel as walking with keys)
         const ta = 0.25, td = 0.4;
-        let v = THREE.MathUtils.clamp(len / 4, WALK, 4.2);
+        let v = THREE.MathUtils.clamp(len / 4, CLICK_WALK, 4.2);
         if (len < v * (ta + td) / 2) v = (2 * len) / (ta + td);
         prof = { v, ta, td, T: len / v + (ta + td) / 2 };
         dur = prof.T * 1000;
