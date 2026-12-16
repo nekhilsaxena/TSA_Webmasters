@@ -363,7 +363,7 @@
   },
   {
     "date": "2026-12-15",
-    "commits": 22,
+    "commits": 29,
     "work": [
       "Fix the Vault link, show room sources, list the Tool Gallery and Lab everywhere, shuffle answers",
       "XP pays for learning: daily Freeplay cap, escape rooms gated, checked save codes",
@@ -386,7 +386,14 @@
       "CLAUDE.md: list the Tier 3 files",
       "Videos: captions on by default and a path to the full transcript",
       "Lab: give L.2 and L.3 their own videos",
-      "Works offline, installs like an app, and the 3D loads lighter"
+      "Works offline, installs like an app, and the 3D loads lighter",
+      "Room renders for Wings II, III and the Lab",
+      "Motion: the museum comes alive",
+      "Offline list: add the motion engine",
+      "UI depth: light, bevels and a sample visitor",
+      "Exhibits can fill the window",
+      "Relic rush: an arcade mode for Freeplay",
+      "First impression: a painting that comes to life"
     ]
   }
 ]
