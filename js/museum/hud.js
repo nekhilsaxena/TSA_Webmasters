@@ -92,6 +92,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     4: () => [poly(4, [[-H4.hw, 0.6], [-H4.hw, H4.landing], [H4.hw, H4.landing], [H4.hw, 0.6]]),
       ...Array.from({ length: 8 }, (_, k) => line(4, [-H4.stairHW, H4.foot - k * 1.8], [H4.stairHW, H4.foot - k * 1.8])),
       poly(4, [[-H4.lab.hw, H4.lab.z0], [-H4.lab.hw, H4.lab.z1], [H4.lab.hw, H4.lab.z1], [H4.lab.hw, H4.lab.z0]], 'mu-map__shape mu-map__upper'),
+      poly(4, [[-H4.lab.hw, H4.lab.door.z + H4.lab.theatre.hw], [-H4.lab.hw - H4.lab.theatre.d, H4.lab.door.z + H4.lab.theatre.hw], [-H4.lab.hw - H4.lab.theatre.d, H4.lab.door.z - H4.lab.theatre.hw], [-H4.lab.hw, H4.lab.door.z - H4.lab.theatre.hw]], 'mu-map__shape mu-map__upper'), // the Auditorium
       label(4, 0, (H4.lab.z0 + H4.lab.z1) / 2, 'Lab'), label(4, -H4.lab.hw - 11, (H4.lab.z0 + H4.lab.z1) / 2, 'Upstairs', 'mu-map__note')],
     5: () => [poly(5, [[-H5.arch.w, 0.3], [-H5.arch.w, 0], [-H5.hw, 0], [-H5.hw, H5.z1], [H5.hw, H5.z1], [H5.hw, 0], [H5.arch.w, 0], [H5.arch.w, 0.3]], 'mu-map__shape mu-map__upper'),
       label(5, 0, H5.z1 / 2, NUMERAL[5])],
@@ -149,6 +150,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     }
     return [
       ...exhibits.filter((e) => e.wing === z).map((e) => ({ key: e.id, chip: e.id, cls: `w${z}`, title: e.title, done: isDone(e.id), escape: e.kind === 'escape' })),
+      ...(z === 4 ? [{ key: 'auditorium', chip: '', cls: 'box', title: 'The Auditorium', note: 'A guided film' }] : []),
       { key: 'lobby', chip: '', cls: 'back', title: 'Back to the lobby' },
     ];
   }

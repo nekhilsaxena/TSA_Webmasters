@@ -129,6 +129,7 @@ async function boot() {
     if (key === 'desk') { if (nav.current() === 'desk') location.href = 'desk.html'; else nav.goTo('desk'); return; }
     if (key === 'blackbox') { nav.setHere('rotunda'); return box.click(); } // [nav] box.click glides to the hero spot
     if (key === 'lobby') return nav.goTo('rotunda');
+    if (key === 'auditorium') return nav.goTo('auditorium'); // the theatre off the Lab (theatre-hall.js)
     if (key.startsWith('door-')) { const n = Number(key.slice(5)); hud.setZone(n, { force: true }); return nav.goTo(`wing-${n}`); }
     return openExhibit(key);
   }
@@ -224,6 +225,7 @@ async function boot() {
     // [nav] click glides to that stop; clicking an exhibit at its stop opens it
     if (action.secret) window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id: action.secret } })); // e.g. the gavel
     if (action.type === 'secret') return action.click?.(); // hidden clickables in decor.js and halls.js
+    if (action.type === 'stop') return openId ? undefined : nav.goTo(action.id); // a sign that walks you somewhere, e.g. the Auditorium marquee
     if (action.type === 'exhibit') return (openId || (nav.atStop(action.id) && !nav.busy)) ? openExhibit(action.id) : nav.goTo(action.id); // [walk] atStop: not just nearby
     if (openId) return; // walking is paused while a room is open
     if (action.type === 'door') { hud.setZone(action.wing, { force: true }); return nav.goTo(`wing-${action.wing}`); }

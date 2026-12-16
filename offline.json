@@ -100,6 +100,7 @@
   "js/museum/progress-hud.js",
   "js/museum/scene.js",
   "js/museum/statues.js",
+  "js/museum/theatre-hall.js",
   "js/museum/undercroft.js",
   "js/museum/walkmap.js",
   "js/museum/workshop-hall.js",

@@ -51,7 +51,7 @@ async function boot() {
     cc(v) { prefs.cc = v; player.setCC(v); store('glassbox.film.captions', v ? 1 : 0); },
     gentle(v) { prefs.gentle = v; store('glassbox.film.gentle', v ? 1 : 0); if (v) rig.drift(false); },
     read(v) { prefs.read = v; if (!v) speechSynthesis?.cancel(); },
-    exit() { speechSynthesis?.cancel(); score.stop(); location.href = 'index.html'; },
+    exit() { speechSynthesis?.cancel(); score.stop(); location.href = 'index.html?view=auditorium'; }, // back to your seat in the museum's theatre
   };
   const player = createPlayer({ overlay: root.querySelector('.au-overlay'), top: root.querySelector('.au-top'), bottom: root.querySelector('.au-bottom') }, { chapters: data.chapters, starts: data.chapters.map((_, i) => data.chapters.slice(0, i).reduce((a, c) => a + c.duration, 0)), total: data.chapters.reduce((a, c) => a + c.duration, 0), state: prefs, on });
   const pointer = { x: 0, y: 0, on: false }; // where the mouse is over the picture, for the candles to shy away from
@@ -60,7 +60,7 @@ async function boot() {
   director = createDirector({ data, map, scene, camera, renderer, rig, post, score, player, prefs, pointer,
     onFinish: () => player.showEnd('The end of the expedition', `Your question, "${director.question}", went in as words and came out as one likely next word. Now take the parts apart yourself.`, [
       { label: 'Go to the Undercroft', href: 'index.html?view=undercroft' },
-      { label: 'Back to the museum', href: 'index.html' },
+      { label: 'Back to the museum', href: 'index.html?view=auditorium' },
       { label: 'Watch again', onClick: () => director.replay() },
     ]) });
   const touch = createTouch({ canvas, camera, overlay: root.querySelector('.au-overlay'), getSets: () => director.touchable, C });
