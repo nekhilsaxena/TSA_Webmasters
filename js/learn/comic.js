@@ -107,11 +107,14 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
   stage.addEventListener('pointercancel', () => { sx = null; });
 
   // In the expanded panel the stage and its controls fit one view: bring the stage to the top of it.
-  // Wait for the step's entrance to settle first (finite animations only: the scenery drift never ends).
+  // Wait for the panel's entrance to settle first: only its timed animations that end (the scenery drift
+  // never does, and scroll-linked ones like the page's vein drift have no time), and never past 1.5 s.
   const shown = () => document.body.hasAttribute('data-expanded') && stage.offsetParent;
   const frameUp = async () => {
     if (!shown()) return;
-    await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})));
+    const root = stage.closest('.gbp') || stage.parentElement;
+    const moving = root.getAnimations({ subtree: true }).filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime));
+    await Promise.race([Promise.all(moving.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
     if (shown()) stage.scrollIntoView({ block: 'start' });
   };
   const onLearn = (e) => { if (e.detail?.format === 'comic') requestAnimationFrame(frameUp); };
