@@ -54,7 +54,10 @@ async function boot() {
     exit() { speechSynthesis?.cancel(); score.stop(); location.href = 'index.html'; },
   };
   const player = createPlayer({ overlay: root.querySelector('.au-overlay'), top: root.querySelector('.au-top'), bottom: root.querySelector('.au-bottom') }, { chapters: data.chapters, starts: data.chapters.map((_, i) => data.chapters.slice(0, i).reduce((a, c) => a + c.duration, 0)), total: data.chapters.reduce((a, c) => a + c.duration, 0), state: prefs, on });
-  director = createDirector({ data, map, scene, camera, renderer, rig, post, score, player, prefs,
+  const pointer = { x: 0, y: 0, on: false }; // where the mouse is over the picture, for the candles to shy away from
+  canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointer.y = 1 - ((e.clientY - r.top) / r.height) * 2; pointer.on = true; });
+  canvas.addEventListener('pointerleave', () => { pointer.on = false; });
+  director = createDirector({ data, map, scene, camera, renderer, rig, post, score, player, prefs, pointer,
     onFinish: () => player.showEnd('The end of the expedition', `Your question, "${director.question}", went in as words and came out as one likely next word. Now take the parts apart yourself.`, [
       { label: 'Go to the Undercroft', href: 'index.html?view=undercroft' },
       { label: 'Back to the museum', href: 'index.html' },

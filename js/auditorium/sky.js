@@ -82,16 +82,17 @@ export function buildSky(S) {
     const tex = atlas.clone(); tex.repeat.set(1 / COLS, 1 / ROWS); tex.offset.set((i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / ROWS);
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
     label.scale.set(5.3, 1, 1); label.visible = false; dome.add(label);
-    return { home: inSky(w.x, w.y, hash(i) - 0.5), at: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.4 + (w.x / 100) * 3 + Math.random() * 0.5, lit: 0, flare: 0, word: false, label, b: 1 };
+    return { home: inSky(w.x, w.y, hash(i) - 0.5), at: new THREE.Vector3(), o: new THREE.Vector3(), v: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.4 + (w.x / 100) * 3 + Math.random() * 0.5, lit: 0, flare: 0, word: false, label, b: 1 };
   });
   for (let i = 0; candles.length < NC; i++) { // 4x the map in every direction, clear of the camera's climb and the temple below
     const p = new THREE.Vector3((hash(i * 3 + 1) - 0.5) * 4 * SPAN.x, (hash(i * 3 + 2) - 0.5) * 4 * SPAN.y, (hash(i * 3 + 3) - 0.5) * 4 * SPAN.z).add(MID);
     p.z += SPAN.z * 1.2; // the sea reaches forward round the camera, not only behind the map
     if (p.y < 16 || Math.hypot(p.x - HOVER.x, p.z - HOVER.z) < 5) continue;
-    candles.push({ home: p, at: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.6 + (p.x / (4 * SPAN.x) + 0.5) * 3.4 + Math.random() * 0.8, lit: 0, flare: 0, word: false, label: null, b: 0.45 + 0.55 * hash(i + 999) });
+    candles.push({ home: p, at: new THREE.Vector3(), o: new THREE.Vector3(), v: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.6 + (p.x / (4 * SPAN.x) + 0.5) * 3.4 + Math.random() * 0.8, lit: 0, flare: 0, word: false, label: null, b: 0.45 + 0.55 * hash(i + 999) });
   }
   const candleOf = new Map(map.words.map((w, i) => [w.w, i]));
-  let candlesOn = false, dim = 1, sky = 0;
+  let candlesOn = false, dim = 1, sky = 0, lastT = null;
+  const rayO = new THREE.Vector3(), rayD = new THREE.Vector3(), wv = new THREE.Vector3(), push = new THREE.Vector3();
   const cq = new THREE.Quaternion(), ce = new THREE.Euler(), cs = new THREE.Vector3(), cm = new THREE.Matrix4();
 
   const byWord = new Map(map.words.map((w) => [w.w, w]));
@@ -210,20 +211,31 @@ export function buildSky(S) {
       }
       if (candlesOn) sky += dt;
       if (candlesOn && !S.seeking()) { // a seek only needs the clock; the next frame places the candles
-        const still = calm();
+        const still = calm(), rdt = Math.min(0.05, Math.max(0, t - (lastT ?? t))), P = S.pointer;
+        // the pointer warps the air: candles within a cone round it are pushed out to its edge, and spring back when it moves on
+        const warp = P?.on && !still && dome.visible;
+        if (warp) { rayO.copy(S.camera.position); rayD.set(P.x, P.y, 0.5).unproject(S.camera).sub(rayO).normalize(); }
         candles.forEach((k, i) => {
           k.lit = still || sky >= 99 ? 1 : ramp(sky, k.wake, k.wake + 0.7); k.flare *= Math.exp(-dt * 2);
           const s = k.lit > 0 ? (still ? 1 : settle(k.lit, 11)) : 0, ts = sky + k.seed;
           // drifting on the warm air: slow wander, a little sway
           k.at.copy(k.home);
           if (!still) { k.at.x += Math.sin(ts * 0.31) * 0.7; k.at.y += Math.sin(ts * 0.47 + 1) * 0.5; k.at.z += Math.cos(ts * 0.27) * 0.7; }
-          ce.set(still ? 0 : Math.sin(ts * 0.6) * 0.09, 0, still ? 0 : Math.cos(ts * 0.53) * 0.09);
+          push.set(0, 0, 0);
+          if (warp) {
+            wv.subVectors(k.at, rayO); const along = wv.dot(rayD);
+            if (along > 0) { wv.addScaledVector(rayD, -along); const d = wv.length(), R = 0.14 * along; if (d < R) push.copy(wv).multiplyScalar(((R - d) * 0.95) / Math.max(d, 0.05)); }
+          }
+          if (push.lengthSq() || k.o.lengthSq() > 1e-6 || k.v.lengthSq() > 1e-6) { // a stiff, slightly bouncy spring toward the pushed place (or home)
+            k.v.addScaledVector(push.sub(k.o), 70 * rdt).multiplyScalar(Math.exp(-9 * rdt)); k.o.addScaledVector(k.v, rdt); k.at.add(k.o);
+          }
+          ce.set(still ? 0 : Math.sin(ts * 0.6) * 0.09 + k.v.z * 0.03, 0, still ? 0 : Math.cos(ts * 0.53) * 0.09 - k.v.x * 0.03); // and leans away as it is shoved
           bodies.setMatrixAt(i, cm.compose(k.at, cq.setFromEuler(ce), cs.setScalar(Math.max(1e-3, s))));
           const fl = (still ? 1 : 0.8 + 0.2 * Math.sin(ts * 11) * Math.sin(ts * 6.3)) * k.lit * dim * k.b * (1 + 1.5 * k.flare);
           fp.set([k.at.x, k.at.y + 0.08, k.at.z], i * 3); fc.set([fl * 1.3, fl * 1.05, fl * 0.6], i * 3);
           if (k.label) { k.label.position.set(k.at.x, k.at.y - 1.9, k.at.z); k.label.material.opacity = k.word ? 0 : 0.9 * k.lit * dim; }
         });
-        bodies.instanceMatrix.needsUpdate = true; fg.attributes.position.needsUpdate = true; fg.attributes.color.needsUpdate = true;
+        bodies.instanceMatrix.needsUpdate = true; fg.attributes.position.needsUpdate = true; fg.attributes.color.needsUpdate = true; lastT = t;
       }
       if (lines.visible && pairs.length) {
         const a = lines.geometry.attributes.position;
