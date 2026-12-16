@@ -102,7 +102,7 @@ export function buildGalleryCabinet(n = 2) {
   // Pediment crest
   const crest = tube([[-0.45, top + 0.16, d], [0, top + 0.36, d], [0.45, top + 0.16, d]], 0.02, gold, 20, 6);
   st.add(crest, at(sph(0.05, gold, 12, 8), 0, top + 0.37, d));
-  const shelves = [base + 0.02, base + 0.62, base + 1.22];
+  const shelves = [base, base + 0.62, base + 1.22]; // the bottom row stands on the cabinet floor
   shelves.slice(1).forEach((y) => st.add(at(box(w - 0.08, 0.03, d - 0.08, wal), 0, y - 0.015, d / 2), at(box(w - 0.08, 0.012, 0.012, gold), 0, y - 0.03, d - 0.04)));
   // Glass doors: brass frames and mullions (glass panes added separately)
   for (const x of [-w / 4, w / 4]) {

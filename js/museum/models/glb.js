@@ -10,7 +10,7 @@ import { announceBuilt } from '../decor.js';
 
 // Draco geometry decoder, same three.js version as the importmap (listed on the Visitor Desk)
 const DRACO = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/';
-const V = '20261215b'; // cache key: bump when the models change
+const V = '20261215c'; // cache key: bump when the models change
 let loader = null;
 const files = new Map();
 const dressed = []; // [{ copy, hide }], so Low performance mode can swap the code models back in
