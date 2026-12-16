@@ -442,6 +442,7 @@ def bake(o, ao=True, size=BAKE):
         s.render.bake.use_pass_direct = False
         s.render.bake.use_pass_indirect = False
         s.render.bake.use_pass_color = True
+        s.cycles.samples = 4  # flat colour, no lighting: a few samples only smooth the veins' edges
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'})
         for x in others:
             x.node_tree.nodes.remove(x.node_tree.nodes['bake_target'])
@@ -455,7 +456,7 @@ def bake(o, ao=True, size=BAKE):
     img.colorspace_settings.name = 'Non-Color'
     for m in mats:
         _target(m, img)
-    s.cycles.samples = 64
+    s.cycles.samples = 32
     bpy.ops.object.bake(type='AO')
     img.pack()
     for m in mats:
