@@ -121,6 +121,20 @@ function buildRotunda(scene, museum) {
     m.position.set(Math.sin(th) * (R - 0.05), 2.9, Math.cos(th) * (R - 0.05)); m.rotation.y = th + PI; m.raycast = noop; g.add(m);
     urn(B, Math.sin(th) * (R - 0.75), Math.cos(th) * (R - 0.75));
   }
+  // [auditorium] A marquee over the south-east niche: click it to go to the Auditorium (auditorium.html)
+  const marquee = tex(1024, 400, (c, w, h) => {
+    c.fillStyle = '#2A1B12'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(201,162,58,0.7)'; c.lineWidth = 4; c.strokeRect(22, 22, w - 44, h - 44);
+    c.fillStyle = '#F3D98B'; for (let x = 52; x < w - 40; x += 46) for (const y of [44, h - 44]) { c.beginPath(); c.arc(x, y, 8, 0, PI * 2); c.fill(); }
+    c.textAlign = 'center'; c.fillStyle = goldFill(c, 110, 230); c.font = `900 120px ${FONT}`; c.fillText('Auditorium', w / 2, 225);
+    c.fillStyle = '#EADBB8'; c.font = `500 44px ${FONT}`; c.fillText('Now showing: the Expedition', w / 2, 310);
+  }, { text: true });
+  {
+    const th = PI * 0.25, m = panel(2.6, 1.02, marquee, 'marquee');
+    m.position.set(Math.sin(th) * (R - 0.3), 5.1, Math.cos(th) * (R - 0.3)); m.rotation.y = th + PI; g.add(m);
+    giltFrame(B, 2.6, 1.02, 0, 5.1, 0, frame(Math.sin(th) * (R - 0.32), Math.cos(th) * (R - 0.32), th + PI), 0.08);
+    m.userData.action = { type: 'secret', tip: { chip: '', cls: 'box', title: 'The Auditorium', note: 'A guided film' }, click: () => { location.href = 'auditorium.html'; } };
+  }
 
   // Colonnade: sixteen fluted columns with gaps on the four axes, under an inscribed entablature
   const CH = 7.0;
