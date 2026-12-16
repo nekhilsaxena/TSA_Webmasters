@@ -1,0 +1,379 @@
+{
+  "id": "W.5",
+  "article": {
+    "title": "How to grade a model",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Test on what it hasn't seen",
+        "body": [
+          "Builders keep some labeled examples hidden during training. After training, the model guesses on those, and the guesses are compared with the real answers.",
+          "That's the only fair test. A model graded on its own training examples is like a student graded on a quiz they already saw.",
+          "The test set should look like the real world too: the same kinds of emails, people or photos the model will meet."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Hidden test set",
+            "Model guesses",
+            "Compare with real answers",
+            "Score"
+          ]
+        }
+      },
+      {
+        "heading": "Four kinds of results",
+        "body": [
+          "Each guess lands in one of four boxes. It caught a real case (true positive) or raised a false alarm (false positive). It missed a real case (false negative) or correctly let a normal one pass (true negative).",
+          "Together the four boxes are called a confusion matrix, because it shows exactly where the model gets confused.",
+          "Counting each box tells you not just how often a model is wrong, but how."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Right",
+            "points": [
+              "True positive: spam caught",
+              "True negative: real email kept"
+            ]
+          },
+          "right": {
+            "title": "Wrong",
+            "points": [
+              "False positive: real email sent to spam",
+              "False negative: spam left in the inbox"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Why accuracy can lie",
+        "body": [
+          "Accuracy is the share of all guesses that were right. If 1 in 100 people is sick, a model that always says \"healthy\" is 99% accurate, and it never finds a single sick person.",
+          "So builders also check precision (how many flags were right) and recall (how many real cases were caught).",
+          "Precision drops with false alarms. Recall drops with misses."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "A model that always says \"healthy\"",
+          "bars": [
+            {
+              "label": "Accuracy",
+              "value": 0.99
+            },
+            {
+              "label": "Recall",
+              "value": 0
+            }
+          ]
+        }
+      },
+      {
+        "heading": "Choosing a threshold",
+        "body": [
+          "Most models give a score, like 0.83 spam. People pick the cutoff. A high cutoff means fewer false alarms but more misses. A low one catches more but flags more by mistake.",
+          "Which mistake is worse depends on the job. Missing a disease is worse than a false alarm. Losing a teacher's email may be worse than seeing some spam.",
+          "There's no perfect setting, only a choice you can explain."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Every threshold trades one kind of mistake for another."
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "confusion matrix",
+        "def": "A table of a model's right and wrong guesses, split into four kinds."
+      },
+      {
+        "term": "precision",
+        "def": "Of everything the model flagged, the share that really was what it said."
+      },
+      {
+        "term": "recall",
+        "def": "Of all the real cases, the share the model caught."
+      },
+      {
+        "term": "threshold",
+        "def": "The score cutoff people choose: at or above it, the model flags the example."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Test every group, not just the average",
+        "body": [
+          "A model can score well overall and still fail one group. In the Gender Shades study, commercial face-analysis systems that guessed gender erred far more often on darker-skinned women than on lighter-skinned men.",
+          "Researchers proposed \"model cards\": short reports that list a model's scores for different groups and conditions, plus what it shouldn't be used for. They make weak spots visible before launch.",
+          "A high overall score can hide a group the model fails, especially if that group is small in the test set. Testing every group separately is the way to catch it."
+        ]
+      },
+      {
+        "heading": "Tests age",
+        "body": [
+          "The world changes after a model ships. New spam tricks appear, slang shifts, cameras improve. A model that tested well last year can slowly get worse.",
+          "That's why builders keep collecting fresh labeled examples and retesting, the way you'd keep checking a smoke detector.",
+          "If the scores slip, it's time to collect new examples and retrain."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "Kdsp6soqA7o",
+    "title": "Machine Learning Fundamentals: The Confusion Matrix",
+    "channel": "StatQuest with Josh Starmer",
+    "start": 0,
+    "end": 0,
+    "minutes": 7,
+    "watchFor": [
+      "What goes in each of the four boxes",
+      "Which boxes hold the correct guesses",
+      "How the matrix helps compare two different models"
+    ],
+    "summary": "Josh Starmer explains the confusion matrix with a model that predicts whether patients have heart disease. Rows and columns compare what the model predicted with what was actually true, giving four boxes: true positives, false positives, false negatives and true negatives. The correct guesses sit on the diagonal. He then compares confusion matrices from different methods on the same test data to decide which model works best, and notes that more detailed measures can be built from those four numbers."
+  },
+  "comic": {
+    "title": "The 99% filter",
+    "panels": [
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Our club's spam filter is 99% accurate!"
+          },
+          {
+            "who": "maya",
+            "text": "Ship it to the whole club!"
+          }
+        ]
+      },
+      {
+        "scene": "phone",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "worried",
+            "side": "left"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Wait. Coach's message about practice went to spam. And the field trip form."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Accuracy counts every email. How many real emails did it send to spam?"
+          },
+          {
+            "who": "leo",
+            "text": "Um. I only checked the total."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Most emails are normal, so 99% hides the important mistakes."
+          },
+          {
+            "who": "leo",
+            "text": "False alarms here are worse than misses. Let's raise the threshold."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "So what's your report now?"
+          },
+          {
+            "who": "leo",
+            "text": "One false alarm in 500 real emails. A little more spam gets through. Worth it."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Classification: accuracy, recall, precision, and related metrics",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+    },
+    {
+      "title": "Thresholds and the confusion matrix",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/thresholding"
+    },
+    {
+      "title": "Model cards for model reporting",
+      "publisher": "Mitchell et al., Conference on Fairness, Accountability, and Transparency",
+      "url": "https://arxiv.org/abs/1810.03993",
+      "year": 2019
+    },
+    {
+      "title": "Gender Shades",
+      "publisher": "Buolamwini and Gebru, MIT Media Lab",
+      "url": "http://gendershades.org/",
+      "year": 2018
+    }
+  ],
+  "docent": {
+    "intro": "Let's grade a model together. Fair warning: the first number you see isn't the whole story.",
+    "steps": [
+      {
+        "ask": "A model always says \"healthy.\" 1 in 100 people is sick. Why is 99% accuracy misleading?",
+        "hint": "How many sick people does it find?",
+        "replies": [
+          {
+            "text": "It isn't misleading; 99% is great",
+            "say": "It's right about the 99 healthy people. What about the one who's sick?"
+          },
+          {
+            "text": "It never catches a single sick person, so its recall is zero",
+            "say": "Exactly. Accuracy hid the only mistake that mattered.",
+            "ok": true
+          },
+          {
+            "text": "Accuracy can't go above 95%",
+            "say": "It can. The question is what that 99% leaves out."
+          }
+        ]
+      },
+      {
+        "ask": "You raise a spam filter's threshold. What usually happens?",
+        "hint": "Fewer emails reach the cutoff. Which mistakes shrink, and which grow?",
+        "replies": [
+          {
+            "text": "Fewer false alarms, but more spam slips through",
+            "say": "Right. Every threshold is a trade.",
+            "ok": true
+          },
+          {
+            "text": "Every number gets better",
+            "say": "If only. What happens to borderline spam?"
+          },
+          {
+            "text": "More real emails go to spam",
+            "say": "Fewer emails cross a higher cutoff. Would more real ones get flagged?"
+          }
+        ]
+      },
+      {
+        "ask": "For a disease screening model, which should you push higher?",
+        "hint": "Which mistake leaves a sick person untreated?",
+        "replies": [
+          {
+            "text": "Precision, so no one gets a false alarm",
+            "say": "False alarms lead to another test. What does a miss lead to?"
+          },
+          {
+            "text": "Accuracy, since it covers everything",
+            "say": "Remember the 99% model. Does accuracy protect the sick?"
+          },
+          {
+            "text": "Recall, so fewer sick people are missed",
+            "say": "Yes. A follow-up test can sort out the false alarms.",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain to a friend in one or two sentences how builders know if a model works.",
+      "ideas": [
+        {
+          "any": [
+            "test",
+            "unseen",
+            "hidden",
+            "never seen",
+            "new examples"
+          ],
+          "nudge": "What examples do they test on?"
+        },
+        {
+          "any": [
+            "precision",
+            "recall",
+            "false alarm",
+            "miss",
+            "false positive",
+            "false negative"
+          ],
+          "nudge": "What can accuracy hide?"
+        },
+        {
+          "any": [
+            "threshold",
+            "trade",
+            "cutoff",
+            "worse mistake"
+          ],
+          "nudge": "Who decides which mistakes to accept?"
+        }
+      ],
+      "good": "That's a grade a builder can trust."
+    },
+    "prompt": "Quiz me on precision and recall. Describe one real-world model at a time, like a spam filter or a smoke detector, and ask me which mistake is worse and which number to push higher. Wait for my answer, then explain."
+  }
+}

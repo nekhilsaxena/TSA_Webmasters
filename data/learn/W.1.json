@@ -1,0 +1,361 @@
+{
+  "id": "W.1",
+  "article": {
+    "title": "Ask for exactly what you need",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "It only knows what you type",
+        "body": [
+          "A chatbot can't see your syllabus, your schedule or the test your teacher handed out. All it has is your prompt.",
+          "When the prompt is vague, the model fills the gaps with the most common, average answer. That's why \"help me study\" gets the same tips everyone gets.",
+          "Think of it like ordering food. \"Food, please\" gets you something. \"A veggie burrito, no onions, to go\" gets you what you wanted."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "Vague in, average out."
+        }
+      },
+      {
+        "heading": "Four parts of a strong prompt",
+        "body": [
+          "Start with the task, using an action word like make, plan or explain. Add context: your class, what the test covers, what you find hard.",
+          "Then set the format, like a table or a checklist, and the limits, like 30 minutes a night or five questions.",
+          "You don't need every part every time. A quick question can be one line. But the bigger the job, the more each part pays off."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Task",
+            "Context",
+            "Format",
+            "Limits"
+          ]
+        }
+      },
+      {
+        "heading": "Roles and examples",
+        "body": [
+          "Two extras help a lot. A role (\"Act as a chemistry tutor\") sets the tone and level. An example of what you want shows the model the pattern to follow.",
+          "You can also invite it to ask you questions first. Then it fills its gaps by asking, not guessing."
+        ],
+        "figure": {
+          "type": "example",
+          "prompt": "Act as a chemistry tutor. Make a 5-day plan for my test on moles. I have 30 minutes a night. Use a table. Ask me questions first if anything's unclear.",
+          "response": "Happy to. First: which part of moles feels hardest, converting grams or using mole ratios?",
+          "note": "A clear prompt gets a reply that fits you."
+        }
+      },
+      {
+        "heading": "The first reply is a draft",
+        "body": [
+          "Pros rarely get it right in one try. They read the reply, spot what's off and say so: \"Shorter.\" \"Skip Monday, I have practice.\" \"Add two practice problems a day.\"",
+          "And they still check the facts. A well-shaped answer can still be wrong.",
+          "Keep the chat going instead of starting over. The model remembers what you've said in the conversation, so each follow-up builds on the last."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Write the prompt",
+            "Read the reply",
+            "Say what to change",
+            "Check the facts"
+          ]
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "prompt",
+        "def": "The instructions and information you give an AI model."
+      },
+      {
+        "term": "context",
+        "def": "Background the model needs, like your class, your goal or what you already know."
+      },
+      {
+        "term": "format",
+        "def": "The shape of the answer, such as a table, a list or a short paragraph."
+      },
+      {
+        "term": "role",
+        "def": "A part you ask the model to play, like a tutor or an editor, to set its tone and level."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Why examples work so well",
+        "body": [
+          "Language models are pattern matchers. Showing one or two examples of the answer you want, called few-shot prompting, often works better than describing it. The model copies the length, style and structure.",
+          "That cuts both ways. If your example has a mistake, the model may copy the mistake too.",
+          "If you want three quiz questions in a certain style, write one yourself first and say \"make two more like this.\""
+        ]
+      },
+      {
+        "heading": "Break big jobs into steps",
+        "body": [
+          "For a big task, like a research project, one giant prompt tends to produce a muddled answer. Prompt guides from OpenAI, Anthropic and Google all suggest splitting it up: first an outline, then each part, then a check.",
+          "Each step is easier to judge, and you stay in charge of the thinking. That matters, because the goal is your work, made better, not the model's work with your name on it.",
+          "It also makes mistakes easier to catch, because each piece is small enough to check."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "jC4v5AS4RIM",
+    "title": "Master the Perfect ChatGPT Prompt Formula (in just 8 minutes)!",
+    "channel": "Jeff Su",
+    "start": 0,
+    "end": 0,
+    "minutes": 9,
+    "watchFor": [
+      "The six parts of the formula, and which one matters most",
+      "Why the task should start with an action word",
+      "How one example changes the output"
+    ],
+    "summary": "Jeff Su breaks a strong prompt into six parts: task, context, exemplars, persona, format and tone. He says the task matters most and should start with an action verb, and context and examples come next. Using real examples, he shows how adding each part changes the chatbot's answer, and how a clear format, like a table or bullet points, makes the output easier to use."
+  },
+  "comic": {
+    "title": "The plan that fit",
+    "panels": [
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "worried",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Help me study for chemistry."
+          },
+          {
+            "who": "bot",
+            "text": "Sure! Review your notes, make flashcards and get plenty of sleep."
+          }
+        ]
+      },
+      {
+        "scene": "bedroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "confused",
+            "side": "left"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Thanks, I guess? That's what everyone says. It doesn't know anything about my test."
+          }
+        ],
+        "caption": "The bot only knows what she typed."
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Tell it the task, the topic, how much time you have and what shape you want."
+          },
+          {
+            "who": "maya",
+            "text": "Like ordering food. Not just \"food, please.\""
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Act as a tutor. Five-day plan, test on moles, 30 minutes a night, in a table."
+          },
+          {
+            "who": "bot",
+            "text": "Here's your table. Which part feels hardest: grams to moles, or mole ratios?"
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Mole ratios! Nice work, Maya."
+          },
+          {
+            "who": "maya",
+            "text": "I asked for a plan that fit my week. Then I actually did it."
+          }
+        ],
+        "caption": "Friday's test."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Prompt engineering",
+      "publisher": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    },
+    {
+      "title": "Prompt engineering overview",
+      "publisher": "Anthropic",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    },
+    {
+      "title": "Prompt design strategies",
+      "publisher": "Google",
+      "url": "https://aistudio.google.com/docs/prompting-strategies"
+    }
+  ],
+  "docent": {
+    "intro": "I could hand you a perfect prompt. Let's see if you can build one yourself.",
+    "steps": [
+      {
+        "ask": "Why does \"help me study\" get such generic advice?",
+        "hint": "What does the chatbot know about your test?",
+        "replies": [
+          {
+            "text": "The chatbot isn't very smart",
+            "say": "It knows a lot about chemistry. What does it know about your test, your week, your weak spots?"
+          },
+          {
+            "text": "It only knows what you typed, so it guesses the average answer",
+            "say": "Right. So what could you add to stop the guessing?",
+            "ok": true
+          },
+          {
+            "text": "Studying advice is always the same anyway",
+            "say": "Is it? Would a plan for a test on moles look like a plan for an essay test?"
+          }
+        ]
+      },
+      {
+        "ask": "Which of these adds the most useful context?",
+        "hint": "Which one tells the model something only you know?",
+        "replies": [
+          {
+            "text": "\"You're the best AI. Please do a great job.\"",
+            "say": "Kind, but does it tell the model anything about the test?"
+          },
+          {
+            "text": "\"Hurry, it's important.\"",
+            "say": "Urgency doesn't give it facts. What facts would change the plan?"
+          },
+          {
+            "text": "\"I'm in 10th grade and I keep mixing up mole ratios.\"",
+            "say": "Yes. Now it knows the level and where to spend extra time.",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "The plan comes back too long. What should you do?",
+        "hint": "Think of the first reply as a draft.",
+        "replies": [
+          {
+            "text": "Start a new chat and ask the same thing",
+            "say": "You'd likely get a similar answer. What could you tell it instead?"
+          },
+          {
+            "text": "Tell it what to change: \"Shorter, 30 minutes max a night\"",
+            "say": "Exactly. Follow-ups are how pros get it right.",
+            "ok": true
+          },
+          {
+            "text": "Use it anyway; it's what the AI decided",
+            "say": "You're the one taking the test. Who should decide what fits?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain to a friend in one or two sentences how to write a prompt that gets exactly what you need.",
+      "ideas": [
+        {
+          "any": [
+            "task",
+            "what you want",
+            "job",
+            "goal"
+          ],
+          "nudge": "What should the prompt say first?"
+        },
+        {
+          "any": [
+            "context",
+            "class",
+            "about you",
+            "details",
+            "background",
+            "grade"
+          ],
+          "nudge": "What does the model need to know about you?"
+        },
+        {
+          "any": [
+            "format",
+            "table",
+            "list",
+            "limit",
+            "length",
+            "time",
+            "follow-up",
+            "follow up",
+            "draft"
+          ],
+          "nudge": "How do you shape and fix the answer?"
+        }
+      ],
+      "good": "That's a prompt recipe worth sharing."
+    },
+    "prompt": "I want to get better at writing prompts. I'll write a prompt for a real task. Don't answer it. Instead, tell me which of these it's missing: task, context, format, limits. Ask me to rewrite it, then check again."
+  }
+}

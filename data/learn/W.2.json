@@ -1,0 +1,376 @@
+{
+  "id": "W.2",
+  "article": {
+    "title": "Research with a copilot, not an autopilot",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Fluent isn't the same as true",
+        "body": [
+          "A chatbot writes the words most likely to come next. That makes it sound sure of itself, even when it's wrong.",
+          "For research, the risky parts are the specific ones: names, numbers, quotes and citations. Those are exactly what a report needs.",
+          "It isn't lying on purpose. It can't know whether a source is real unless it looks it up, and many chatbots don't."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "A confident answer is not a checked answer."
+        }
+      },
+      {
+        "heading": "Made-up sources",
+        "body": [
+          "In a 2023 study, researchers asked ChatGPT for short literature reviews with citations. Of the citations GPT-3.5 gave, 55% didn't exist. GPT-4 did better, but still made up 18%.",
+          "Fake citations look real. They have authors, journals, volumes and page numbers. The only way to know is to find the actual article.",
+          "The researchers also found errors in the real citations: wrong years, wrong pages, wrong authors. Even a real source needs checking."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "Share of citations that were made up",
+          "bars": [
+            {
+              "label": "GPT-3.5",
+              "value": 0.55
+            },
+            {
+              "label": "GPT-4",
+              "value": 0.18
+            }
+          ]
+        }
+      },
+      {
+        "heading": "What a copilot is good for",
+        "body": [
+          "AI is great at the start of research. It can explain a hard idea in plain words, suggest search terms and point you toward kinds of sources to look for.",
+          "Treat those as leads, not evidence. The evidence is the source itself.",
+          "You can also paste in an article you found and ask the chatbot to explain a confusing paragraph. Then check its explanation against the text."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Good uses",
+            "points": [
+              "Explain a hard idea",
+              "Suggest search terms",
+              "Brainstorm questions",
+              "Check your summary against a source you paste in"
+            ]
+          },
+          "right": {
+            "title": "Check before using",
+            "points": [
+              "Citations and links",
+              "Statistics",
+              "Quotes",
+              "Anything \"latest\""
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Check like a fact-checker",
+        "body": [
+          "Professional fact-checkers read laterally. Instead of staring at one page, they open new tabs to see what other trusted sources say.",
+          "Do the same with AI answers. Search for the source. Open it. Read the part you're citing. If you can't find it, don't use it.",
+          "Cite the original source, not the chatbot. Your reader needs to be able to find it."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Ask AI for leads",
+            "Search for the real source",
+            "Open and read it",
+            "Cite the source, not the chatbot"
+          ]
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "citation",
+        "def": "A note that tells readers exactly where a fact or quote came from."
+      },
+      {
+        "term": "lateral reading",
+        "def": "Checking a claim by leaving the page and seeing what other trusted sources say."
+      },
+      {
+        "term": "fabricated",
+        "def": "Made up. A fabricated citation points to a source that doesn't exist."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Why search helps, but doesn't solve it",
+        "body": [
+          "Some chatbots can search the web and link their sources. That helps, because you can click through. But the summary can still stretch what the page says, or attach a claim to a page that doesn't support it.",
+          "So the rule stays the same: open the link and find the sentence that backs up the claim.",
+          "Ask yourself: if my teacher clicked this link, would the exact claim be there?"
+        ]
+      },
+      {
+        "heading": "The lawyers who trusted a chatbot",
+        "body": [
+          "In 2023, two New York lawyers filed a court brief citing six past cases that a chatbot had made up. When the judge couldn't find them, the lawyers asked the chatbot, and it said the cases were real.",
+          "The court fined them $5,000. A chatbot can't vouch for itself. Only the source can.",
+          "The judge wrote that there's nothing wrong with using a reliable AI tool for help, but lawyers must make sure what they file is accurate. The same goes for your reports."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "SHNprb2hgzU",
+    "title": "Sort Fact from Fiction Online with Lateral Reading",
+    "channel": "Digital Inquiry Group",
+    "start": 0,
+    "end": 0,
+    "minutes": 4,
+    "watchFor": [
+      "What fact-checkers do that students and professors didn't",
+      "Why a professional-looking page can still mislead",
+      "How opening new tabs answers \"who is behind this?\""
+    ],
+    "summary": "This short video from the Digital Inquiry Group, based on Stanford research with professional fact-checkers, shows why reading one page closely isn't enough. Fact-checkers leave the page almost right away and open new tabs to learn who is behind a source and what others say about it. That habit, called lateral reading, helped them judge sources faster and more accurately than students and professors. The same move works on AI answers: search for the source and see what trusted sites say."
+  },
+  "comic": {
+    "title": "Six perfect sources",
+    "panels": [
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Give me five sources on microplastics in drinking water."
+          },
+          {
+            "who": "bot",
+            "text": "Here are five studies with authors, journals and page numbers."
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Bibliography done in ten seconds."
+          },
+          {
+            "who": "maya",
+            "text": "Did you open any of them?"
+          }
+        ]
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "left"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "The library database has never heard of this journal. Or this one."
+          }
+        ],
+        "caption": "Three of the five don't exist."
+      },
+      {
+        "scene": "library",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Use it for search terms. Then find the real studies yourself."
+          },
+          {
+            "who": "leo",
+            "text": "Leads, not sources. Got it."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Every source checks out. How did you find them?"
+          },
+          {
+            "who": "leo",
+            "text": "AI gave me ideas. I opened and read every source myself."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT",
+      "publisher": "Walters and Wilder, Scientific Reports",
+      "url": "https://doi.org/10.1038/s41598-023-41032-5",
+      "year": 2023
+    },
+    {
+      "title": "Civic Online Reasoning",
+      "publisher": "Digital Inquiry Group",
+      "url": "https://cor.inquirygroup.org/"
+    },
+    {
+      "title": "Mata v. Avianca, Inc., opinion and order on sanctions",
+      "publisher": "U.S. District Court, Southern District of New York",
+      "year": 2023
+    }
+  ],
+  "docent": {
+    "intro": "I could just give you the answers. But you'd have to check them anyway, so let's practice that.",
+    "steps": [
+      {
+        "ask": "Why can a chatbot produce a citation that looks perfect but doesn't exist?",
+        "hint": "Think about how it writes: one likely word after another.",
+        "replies": [
+          {
+            "text": "It's lying on purpose to trick you",
+            "say": "It has no plan to trick anyone. What is it actually doing when it writes?"
+          },
+          {
+            "text": "It writes what a citation usually looks like, not what it looked up",
+            "say": "Right. It knows the pattern of a citation, so it can fill one in. How would you catch that?",
+            "ok": true
+          },
+          {
+            "text": "The journal must have deleted the article",
+            "say": "Possible once, but over half the citations? What's more likely?"
+          }
+        ]
+      },
+      {
+        "ask": "You ask the chatbot, \"Is that source real?\" and it says yes. Does that settle it?",
+        "hint": "Who is vouching for the source?",
+        "replies": [
+          {
+            "text": "Yes, it would know its own sources",
+            "say": "In 2023, lawyers asked exactly that, got a yes, and were fined. What would really prove it?"
+          },
+          {
+            "text": "No. Only finding and opening the source proves it",
+            "say": "Yes. The source has to speak for itself.",
+            "ok": true
+          },
+          {
+            "text": "Yes, if it says it very confidently",
+            "say": "A chatbot sounds confident about everything. Is confidence evidence?"
+          }
+        ]
+      },
+      {
+        "ask": "Which is a good job to give an AI copilot during research?",
+        "hint": "Which one gives you leads to check, rather than facts to trust?",
+        "replies": [
+          {
+            "text": "Write the bibliography",
+            "say": "That's where fake citations hide. What could it give you that you'd check anyway?"
+          },
+          {
+            "text": "Supply the statistics for your intro",
+            "say": "Numbers are risky. Where should a statistic come from?"
+          },
+          {
+            "text": "Suggest search terms and explain hard ideas",
+            "say": "Good. Those are leads you'll check when you find the real sources.",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain to a friend in one or two sentences how to research with AI without being fooled.",
+      "ideas": [
+        {
+          "any": [
+            "lead",
+            "idea",
+            "search term",
+            "explain",
+            "start"
+          ],
+          "nudge": "What is AI actually good for in research?"
+        },
+        {
+          "any": [
+            "open",
+            "check",
+            "find",
+            "verify",
+            "read the source",
+            "real source"
+          ],
+          "nudge": "What do you do with what it gives you?"
+        },
+        {
+          "any": [
+            "made up",
+            "fake",
+            "invent",
+            "fabricat",
+            "wrong",
+            "hallucinat"
+          ],
+          "nudge": "Why do you need to check?"
+        }
+      ],
+      "good": "That would pass a fact-checker's test."
+    },
+    "prompt": "I'm researching a topic for school. Don't give me citations or statistics. Instead, suggest five search terms and three kinds of sources I should look for, and ask me what I found after I search."
+  }
+}

@@ -776,3 +776,88 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .aiuse-out { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
 .aiuse-out__item { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-3) var(--s-4); border: 1px solid var(--gold-line); border-left: 3px solid var(--wing); border-radius: 2px; }
 .aiuse-out__text { font-family: var(--font-wall); line-height: 1.6; overflow-wrap: anywhere; }
+
+/* ---------- confusion (W.5): a threshold over a scored test set ---------- */
+.confusion { display: grid; gap: var(--s-5); }
+.confusion-task {
+  font-family: var(--font-wall); font-style: italic; font-size: var(--t-md); line-height: 1.4; max-width: 52ch;
+  padding-left: var(--s-4); border-left: 1px solid var(--gold); box-shadow: -5px 0 0 -2px var(--gold-line);
+}
+.confusion-goals { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.confusion-goal { display: flex; align-items: center; gap: var(--s-2); font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); }
+.confusion-goal__mark { display: inline-grid; flex: none; width: 1.4rem; height: 1.4rem; color: var(--ink-faint); }
+.confusion-goal[data-met="yes"] { color: var(--ink); }
+.confusion-goal[data-met="yes"] .confusion-goal__mark { color: var(--wing-text); }
+
+/* Knob: same brass slider as the sliders widget */
+.confusion-knob__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+.confusion-knob__label { font-weight: 600; }
+.confusion-knob__value { font-family: var(--font-carve); font-weight: 700; font-size: var(--t-lg); font-variant-numeric: tabular-nums; color: var(--wing-text); }
+.confusion-knob__range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 2.75rem; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.confusion-knob__range::-webkit-slider-runnable-track { height: 6px; border-radius: 1px; background: linear-gradient(to right, var(--paper-deep) var(--fill, 50%), var(--wing) var(--fill, 50%)); box-shadow: inset 0 0 0 1px var(--rule); }
+.confusion-knob__range::-moz-range-track { height: 6px; border-radius: 1px; background: var(--wing); }
+.confusion-knob__range::-moz-range-progress { height: 6px; background: var(--paper-deep); }
+.confusion-knob__range::-webkit-slider-thumb { -webkit-appearance: none; width: 1.25rem; height: 2rem; margin-top: calc(3px - 1rem); border-radius: 3px; background: var(--gold); border: 3px solid var(--walnut-deep); box-shadow: 0 0 0 1px var(--gold), var(--shadow-lift); }
+.confusion-knob__range::-moz-range-thumb { width: 1.25rem; height: 2rem; border-radius: 3px; background: var(--gold); border: 3px solid var(--walnut-deep); box-shadow: 0 0 0 1px var(--gold); }
+.confusion-knob__ends { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--t-xs); color: var(--ink-faint); }
+
+/* Board: the test set beside the matrix and the rates */
+.confusion-board { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+/* On phones the totals come first, so they stay near the knob as it moves */
+@media (max-width: 760px) { .confusion-board { grid-template-columns: minmax(0, 1fr); } .confusion-side { order: -1; } }
+.confusion-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--gold-line); border-radius: 2px; }
+.confusion-row {
+  display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 0 var(--s-3); align-items: baseline;
+  padding: var(--s-2) var(--s-3); border-top: 1px solid var(--rule); font-size: var(--t-sm);
+}
+.confusion-row:first-child { border-top: 0; }
+.confusion-row[data-side="above"] { background: color-mix(in srgb, var(--wing) 9%, transparent); }
+.confusion-row__score { font-family: var(--font-sign); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.confusion-row__text { font-family: var(--font-wall); line-height: 1.35; }
+.confusion-row__truth { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; padding: 0.1em 0.5em; border-radius: 2px; border: 1px solid var(--rule-strong); white-space: nowrap; }
+.confusion-row[data-actual="pos"] .confusion-row__truth { background: var(--wing); color: var(--wing-ink); border-color: var(--wing); }
+.confusion-row__outcome { grid-column: 2 / -1; font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 600; color: var(--ink-soft); }
+.confusion-row:is([data-outcome="fp"], [data-outcome="fn"]) .confusion-row__outcome { color: var(--wrong); }
+.confusion-row:is([data-outcome="fp"], [data-outcome="fn"]) { box-shadow: inset 4px 0 0 var(--wrong); }
+.confusion-line {
+  display: flex; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap;
+  padding: var(--s-1) var(--s-3); border-block: 2px solid var(--gold);
+  background: var(--walnut-deep); color: var(--gold-bright, var(--gold));
+  font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700;
+}
+.confusion-line:first-child { border-top: 0; }
+.confusion-line:last-child { border-bottom: 0; }
+
+/* Matrix */
+.confusion-side { display: grid; gap: var(--s-5); }
+@media (min-width: 761px) { .confusion-side { position: sticky; top: var(--s-4); } }
+.confusion-matrix { width: 100%; border-collapse: separate; border-spacing: 4px; font-family: var(--font-sign); font-size: var(--t-xs); }
+.confusion-matrix__cap { text-align: left; font-family: var(--font-carve); font-weight: 600; font-size: var(--t-sm); letter-spacing: 0.04em; padding-bottom: var(--s-1); }
+.confusion-matrix th { font-weight: 700; color: var(--ink-soft); padding: var(--s-1); }
+.confusion-matrix thead th { text-align: center; }
+.confusion-matrix tbody th { text-align: right; }
+.confusion-cell { text-align: center; padding: var(--s-2) var(--s-1); border-radius: 2px; border: 1px solid var(--gold-line); }
+.confusion-cell:is(.confusion-cell--fp, .confusion-cell--fn) { border: 1px dashed var(--wrong); }
+.confusion-cell__num { display: block; font-family: var(--font-carve); font-weight: 700; font-size: var(--t-xl); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.confusion-cell__name { display: block; font-weight: 600; color: var(--ink-soft); }
+
+/* Rates */
+.confusion-rates { display: grid; gap: var(--s-3); }
+.confusion-rate__head { display: flex; justify-content: space-between; font-family: var(--font-sign); font-weight: 700; }
+.confusion-rate__num { font-family: var(--font-carve); font-variant-numeric: tabular-nums; }
+.confusion-rate__track { display: block; height: 8px; margin-top: var(--s-1); background: var(--paper-deep); box-shadow: inset 0 0 0 1px var(--rule); border-radius: 1px; overflow: hidden; }
+.confusion-rate__fill { display: block; height: 100%; width: 100%; background: var(--wing); transform-origin: left; transform: scaleX(var(--v, 0)); transition: transform calc(320ms * var(--motion)) var(--ease-settle, ease-out); }
+.confusion-rate__means { font-family: var(--font-wall); font-size: var(--t-xs); color: var(--ink-faint); margin-top: var(--s-1); }
+
+/* Goal reached */
+.confusion-status:empty { display: none; }
+.confusion-reached { display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); align-items: start; padding: var(--s-4) var(--s-5); background: var(--paper-lift); border: 1px solid var(--gold-line); border-left: 4px solid var(--wing); border-radius: 2px; }
+.confusion-reached__mark { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--wing); color: var(--wing-ink); animation: sliders-stamp calc(480ms * var(--motion)) var(--ease-thud, ease-out) both; }
+.confusion-reached__mark svg { width: 1.4rem; height: 1.4rem; }
+.confusion-reached__title { font-family: var(--font-carve); font-weight: 700; font-size: var(--t-md); }
+.confusion-reached__text { font-family: var(--font-wall); color: var(--ink-soft); margin-top: var(--s-1); }
+@media (max-width: 720px), (pointer: coarse) {
+  .confusion-knob__range { height: 3rem; }
+  .confusion-knob__range::-webkit-slider-thumb { width: 1.75rem; height: 2.5rem; margin-top: calc(3px - 1.25rem); }
+  .confusion-knob__range::-moz-range-thumb { width: 1.75rem; height: 2.5rem; }
+}
