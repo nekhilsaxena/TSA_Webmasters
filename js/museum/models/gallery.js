@@ -112,7 +112,7 @@ export function buildGalleryCabinet(n = 2) {
     st.add(at(sph(0.018, gold, 10, 8), x + (x < 0 ? w / 4 - 0.06 : -w / 4 + 0.06), (top + base) / 2, d + 0.02));
   }
   const cabinet = mergeStatic(st);
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.04, top - base), MX.glassFront());
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.04, top - base), MX.glassCase());
   glass.position.set(0, (top + base) / 2, d + 0.005); glass.renderOrder = 3; cabinet.add(glass);
   // Tools on small brass risers with name plates, 3 + 3 + 2
   const tools = G();
