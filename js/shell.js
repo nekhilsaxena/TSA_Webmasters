@@ -49,8 +49,11 @@ export function getJSON(path) {
   return jsonCache.get(path);
 }
 
-/** Every exhibit in visiting order: each wing's rooms (plus the Tool Gallery in its wing), its escape room, then the Lab (wing 4)
-    and the Workshop (wing 5). Each item: { id, title, hook, wing, kind: 'room' | 'escape' | 'gallery' | 'lab' | 'workshop' }. */
+/** Where an exhibit's file lives: Lab stations in data/lab, Undercroft stations in data/undercroft, the rest in data/rooms. */
+export const roomPath = (id) => `data/${id.startsWith('L.') ? 'lab' : id.startsWith('U.') ? 'undercroft' : 'rooms'}/${id}.json`;
+
+/** Every exhibit in visiting order: each wing's rooms (plus the Tool Gallery in its wing), its escape room, then the Lab (wing 4),
+    the Workshop (wing 5) and the Undercroft (wing 6). Each item: { id, title, hook, wing, kind: 'room' | 'escape' | 'gallery' | 'lab' | 'workshop' | 'undercroft' }. */
 export function exhibits(museum) {
   const tool = museum.toolGallery;
   return [
@@ -61,6 +64,7 @@ export function exhibits(museum) {
     ]),
     ...(museum.lab?.stations || []).map((s) => ({ ...s, wing: 4, kind: 'lab' })),
     ...(museum.workshop?.rooms || []).map((r) => ({ ...r, wing: 5, kind: 'workshop' })),
+    ...(museum.undercroft?.stations || []).map((s) => ({ ...s, wing: 6, kind: 'undercroft' })),
   ];
 }
 

@@ -1,6 +1,6 @@
 {
   "id": "U.2",
-  "wing": 5,
+  "wing": 6,
   "title": "Inside a CNN",
   "hook": "How does a network see a shape it has never seen?",
   "predict": {

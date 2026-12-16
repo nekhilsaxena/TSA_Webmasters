@@ -3,7 +3,7 @@
 // jewel banners, walnut wainscot and gilt mouldings. The themed halls are in halls.js.
 // No new lights: detail is geometry and canvas texture, merged per material.
 import * as THREE from 'three';
-import { NUMERAL, FONT, mat, wrapText } from './scene.js';
+import { NUMERAL, FONT, mat, wrapText, drumArcs } from './scene.js';
 import { ROT, DOOR, VEST, WINGS, HALL, hallToWorld } from './layout.js';
 import {
   PI, JEWEL, GOLD, noop, tex, rng, goldFill, cofferTex, MAT, bx, pl, uvScale, frame, batch, giltFrame, column, ringRect,
@@ -29,8 +29,7 @@ function buildRotunda(scene, museum) {
   const g = new THREE.Group();
   const B = batch();
   const R = ROT.r, H = ROT.wallH, RC = ROT.colR, NC = ROT.nCol;
-  const gap = Math.asin((DOOR.w + 0.35) / R);
-  const segs = [0, 1, 2, 3].map((k) => [k * PI / 2 + gap, PI / 2 - gap * 2]);
+  const segs = drumArcs();
 
   // Wall dressing on each curved segment: walnut wainscot, gilt rail, dark skirting, a cornice ring
   for (const [t0, tl] of segs) {
@@ -93,20 +92,21 @@ function buildRotunda(scene, museum) {
     c.fillStyle = '#2A1B12'; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(201,162,58,0.7)'; c.lineWidth = 4; c.strokeRect(26, 26, w - 52, h - 52);
     c.fillStyle = goldFill(c, 50, 110); c.font = `800 56px ${FONT}`; c.fillText('Galleries', 80, 110);
-    const rows = [[1, 'Left', WINGS[1].title], [2, 'Ahead', WINGS[2].title], [3, 'Right', WINGS[3].title], [4, 'Up the stair behind you', WINGS[4].title], [5, 'Upstairs, through the Lab', WINGS[5].title]];
+    const rows = [[1, 'Left', WINGS[1].title], [2, 'Ahead', WINGS[2].title], [3, 'Right', WINGS[3].title], [4, 'Up the stair behind you', WINGS[4].title], [5, 'Upstairs, through the Lab', WINGS[5].title], [6, 'Down the stair below this sign', museum?.undercroft?.name || WINGS[6].title]];
     rows.forEach(([n, where, title], i) => {
-      const y = 182 + i * 76;
-      c.fillStyle = JEWEL[n]; c.fillRect(80, y - 46, 70, 64);
-      c.fillStyle = '#F3D98B'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(NUMERAL[n], 115, y - 2); c.textAlign = 'left';
+      const y = 172 + i * 63;
+      c.fillStyle = JEWEL[n]; c.fillRect(80, y - 44, 70, 56);
+      c.fillStyle = '#F3D98B'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(NUMERAL[n], 115, y - 4); c.textAlign = 'left';
       c.fillStyle = '#F1E3BE'; c.font = `700 40px ${FONT}`; c.fillText(title, 180, y - 4);
       c.fillStyle = 'rgba(234,219,184,0.7)'; c.font = `500 26px ${FONT}`; c.fillText(where, 180, y + 24);
     });
   }, { text: true });
-  for (const [th, t, key] of [[-PI * 0.75, word, 'wordmark'], [PI * 0.75, dir, 'directory']]) {
+  // The directory hangs over the Undercroft door, clear of its arch
+  for (const [th, t, key, y] of [[-PI * 0.75, word, 'wordmark', 3.3], [PI * 0.75, dir, 'directory', 5.05]]) {
     const m = panel(3.4, 1.86, t, key);
-    m.position.set(Math.sin(th) * (R - 0.32), 3.3, Math.cos(th) * (R - 0.32)); m.rotation.y = th + PI; g.add(m);
+    m.position.set(Math.sin(th) * (R - 0.32), y, Math.cos(th) * (R - 0.32)); m.rotation.y = th + PI; g.add(m);
     const P = frame(Math.sin(th) * (R - 0.34), Math.cos(th) * (R - 0.34), th + PI);
-    giltFrame(B, 3.4, 1.86, 0, 3.3, 0, P, 0.09);
+    giltFrame(B, 3.4, 1.86, 0, y, 0, P, 0.09);
   }
   const niche = tex(256, 512, (c, w, h) => {
     const gr = c.createLinearGradient(0, 0, w, 0);
@@ -302,18 +302,20 @@ export function announceBuilt(g) { for (const fn of builtFns) fn(g); }
 /* ---------- Only draw what can be seen ----------
    Halls sit on a cross, so from inside a wing the two side wings' interiors (beyond their vestibules)
    can't be seen: Wing II and the Lab upstairs from Wings I and III, Wings I and III from Wing II and the
-   stair hall. Their vestibules, the stair hall and the rotunda always stay, so nothing visible pops. */
-const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set() };
+   stair hall. The Undercroft's dig is underground: it shows only from the rotunda and from inside it, and
+   from inside it no hall can be seen. Their vestibules, the stair hall, the Undercroft stair and the rotunda
+   always stay, so nothing visible pops. */
+const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set() };
 // The Workshop (5) opens only off the Lab, so it shows from the stair hall and Lab and hides everywhere else
-const HIDE = { lobby: [5], 1: [2, 4, 5], 3: [2, 4, 5], 2: [1, 3, 5], 4: [1, 3], 5: [1, 2, 3] };
+const HIDE = { lobby: [5], 1: [2, 4, 5, 6], 3: [2, 4, 5, 6], 2: [1, 3, 5, 6], 4: [1, 3, 6], 5: [1, 2, 3, 6], 6: [1, 2, 3, 4, 5] };
 // [perf] Low performance mode draws only the area you stand in: every other hall interior hides
 // (the rotunda, the vestibules and the stair hall stay, so the way back is always there).
-const PERF_HIDE = { lobby: [1, 2, 3, 4, 5], 1: [2, 3, 4, 5], 2: [1, 3, 4, 5], 3: [1, 2, 4, 5], 4: [1, 2, 3, 5], 5: [1, 2, 3, 4] };
+const PERF_HIDE = { lobby: [1, 2, 3, 4, 5, 6], 1: [2, 3, 4, 5, 6], 2: [1, 3, 4, 5, 6], 3: [1, 2, 4, 5, 6], 4: [1, 2, 3, 5, 6], 5: [1, 2, 3, 4, 6], 6: [1, 2, 3, 4, 5] };
 const NEAR = { 4: [5], 5: [4] };   // areas that see into each other's exhibits (through the Workshop arch)
 let zoneNow = 'lobby', exhibitParts = null, exhibitList = null;
 function hallVisibility() {
   const hide = (perf ? PERF_HIDE : HIDE)[zoneNow] || [];
-  for (const n of [1, 2, 3, 4, 5]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
+  for (const n of [1, 2, 3, 4, 5, 6]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
 }
 function collectDeep(root) {
   root.traverse((o) => { if (o.userData.deepHall) deep[o.userData.deepHall].add(o); });
@@ -354,12 +356,13 @@ function startWing() {
   const w = /^wing-(\d)$/.exec(v); if (w) return Number(w[1]);
   if (/^(L\.|lab|stairs)/i.test(v)) return 4;
   if (/^(W\.|workshop|wing-5)/i.test(v)) return 5;
+  if (/^(U\.|undercroft|descent)/i.test(v)) return 6;
   const r = /^(I{1,3})\./.exec(v); if (r) return r[1].length;
   return 2;
 }
 const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 60));
 
-/** Dress the building: the rotunda, the vestibules and the four themed halls. */
+/** Dress the building: the rotunda, the vestibules, the four themed halls and the Undercroft. */
 export function buildDecor(scene, museum, halls) {
   buildRotunda(scene, museum);
   for (const n of [1, 2, 3]) buildVestibule(n, halls[n], museum?.wings?.find((w) => w.n === n));
@@ -371,7 +374,7 @@ export function buildDecor(scene, museum, halls) {
     for (const fn of builtFns) fn(g);
   };
   const first = startWing();
-  pending = [1, 2, 3, 4, 5].filter((n) => n !== first);
+  pending = [1, 2, 3, 4, 5, 6].filter((n) => n !== first);
   buildHallNow(first);
   const next = () => { if (!pending.length) return; ensureHall(pending[0]); idle(next); };
   requestAnimationFrame(() => idle(next));              // after first paint

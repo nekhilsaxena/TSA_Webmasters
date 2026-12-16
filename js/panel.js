@@ -3,7 +3,7 @@
 // Overlay mode (index.html): listens for `glassbox:open` { detail: { id } } and slides in from the right.
 // Page mode (room.html): openRoom(id, { mode: 'page' }) renders the same panel centered in <main>.
 // Escape rooms run their puzzles and the three-digit lock as steps instead.
-import { h, getJSON, isCalm, toast, exhibits } from './shell.js';
+import { h, getJSON, isCalm, toast, exhibits, roomPath } from './shell.js';
 import * as P from './progress.js';
 import { unfold, fold, sheen, turnPage, settleIn, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
 
@@ -28,17 +28,16 @@ export async function openRoom(id, opts = {}) {
   if (mode === 'overlay' && !panel.classList.contains('is-open')) {
     const active = document.activeElement;
     returnFocus = active && active !== document.body ? active : null;
-    // Lab stations are benches that need room: on wide screens they open filling the window
-    setWide(id.startsWith('L.') && matchMedia('(min-width: 1024px)').matches);
+    // Lab and Undercroft stations are benches that need room: on wide screens they open filling the window
+    setWide(/^[LU]\./.test(id) && matchMedia('(min-width: 1024px)').matches);
   }
   current = { id, cleanups: [] };
   panel.querySelector('.gbp-body').replaceChildren(h('p', { class: 'gbp-loading' }, 'Opening the room…'));
   show();
   try {
-    const dir = id.startsWith('L.') ? 'data/lab' : 'data/rooms';
     // The Learn step's lesson is optional: escape rooms have none, and a missing file just skips the step.
     const lesson = /\.E$/.test(id) ? null : getJSON(`data/learn/${id}.json`).catch(() => null);
-    const [museum, room, learn] = await Promise.all([getJSON('data/museum.json'), getJSON(`${dir}/${id}.json`), lesson]);
+    const [museum, room, learn] = await Promise.all([getJSON('data/museum.json'), getJSON(roomPath(id)), lesson]);
     if (token !== openToken) return;
     render(museum, room, learn);
   } catch (err) {
@@ -183,10 +182,11 @@ function renderLocked(room, wing) {
 
 /* ---------- Room flow ---------- */
 
-/** The Lab upstairs behaves like a fourth wing with five stations and no escape room; the Workshop beside it is a fifth. */
+/** The Lab upstairs behaves like a fourth wing with stations and no escape room; the Workshop beside it is a fifth, the Undercroft below a sixth. */
 function wingFor(museum, n) {
   if (n === 4 && museum.lab) return { n: 4, numeral: museum.lab.numeral || 'IV', name: museum.lab.name, rooms: museum.lab.stations, lab: true };
   if (n === 5 && museum.workshop) return { ...museum.workshop, upper: true }; // named like the Lab: no escape room or latch
+  if (n === 6 && museum.undercroft) return { n: 6, numeral: museum.undercroft.numeral || 'VI', name: museum.undercroft.name, rooms: museum.undercroft.stations, lab: true, ticket: 'Undercroft ticket' };
   return museum.wings.find((w) => w.n === n) || museum.wings[0];
 }
 const wingLabel = (wing) => (wing.lab || wing.upper ? wing.name : `Wing ${wing.numeral}: ${wing.name}`);
@@ -611,7 +611,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
 
   const done = P.punches(wing.n).length;
   const latch = P.latches().includes(wing.n);
-  const ticketName = wing.lab ? 'Lab ticket' : wing.upper ? 'Workshop ticket' : `Wing ${wing.numeral} ticket`;
+  const ticketName = wing.ticket || (wing.lab ? 'Lab ticket' : wing.upper ? 'Workshop ticket' : `Wing ${wing.numeral} ticket`);
   const ticket = h('div', { class: 'gbp-ticket', 'aria-label': ticketName },
     h('p', { class: 'gbp-ticket__head' }, ticketName),
     h('p', { class: 'gbp-ticket__count' }, `${done} of ${wing.rooms.length} ${wing.lab ? 'stations' : 'rooms'}`),

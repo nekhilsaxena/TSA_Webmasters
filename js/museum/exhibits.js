@@ -9,13 +9,14 @@ import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
 import { LAB } from './models/lab.js';
 import { WORKSHOP } from './models/workshop.js';
+import { UNDER } from './models/undercroft.js';
 import { buildGalleryCabinet, CAB } from './models/gallery.js';
 import { pedestal, turntable, vitrine, plaque } from './models/pedestal.js';
 import { buildEscapeObject } from './models/escapes.js';
 import { mergeStatic, isSolid, solidParts } from './models/kit.js';
 import { dress } from './models/glb.js';
 
-const MODELS = { ...W1, ...W2, ...W3, ...LAB, ...WORKSHOP };
+const MODELS = { ...W1, ...W2, ...W3, ...LAB, ...WORKSHOP, ...UNDER };
 
 const G = () => new THREE.Group();
 const PI = Math.PI;
@@ -51,7 +52,7 @@ export function buildModel(id, n) {
  *  4 (The Lab) dark wood and brass with amethyst panels and glowing glass corner tubes. */
 export function buildPedestal(n) {
   const g = pedestal(n, PLINTH_H);
-  if (ROOM_GLB.has(n)) dress(`pedestal-${n}`, [{ node: 'pedestal', parent: g, hide: [...g.children] }]); // models/pedestal-<n>.glb (none yet for the Workshop)
+  if (ROOM_GLB.has(n)) dress(`pedestal-${n}`, [{ node: 'pedestal', parent: g, hide: [...g.children] }]); // models/pedestal-<n>.glb (none yet for the Workshop or the Undercroft)
   return g;
 }
 
@@ -178,6 +179,8 @@ export function buildExhibits(scene, museum, halls) {
   (museum.lab?.stations || []).forEach((room, i) => { if (SLOTS[4][i]) place(room, 4, SLOTS[4][i], i * 1.1); });
   // The Workshop, through the arch in the Lab's side wall
   (museum.workshop?.rooms || []).forEach((room, i) => { if (SLOTS[5][i]) place(room, 5, SLOTS[5][i], i * 1.2); });
+  // The Undercroft below
+  (museum.undercroft?.stations || []).forEach((room, i) => { if (SLOTS[6][i]) place(room, 6, SLOTS[6][i], i * 0.9); });
   return list;
 }
 

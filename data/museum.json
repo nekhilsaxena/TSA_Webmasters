@@ -314,5 +314,33 @@
     "wing": 2,
     "title": "The tool gallery",
     "hook": "Which AI tool fits which school job, and what does each one cost you?"
+  },
+  "undercroft": {
+    "n": 6,
+    "numeral": "VI",
+    "name": "The Undercroft",
+    "intro": "Below the rotunda, the dig goes deeper: real networks you train and take apart, with the code and the math beside every picture. For expert geologists.",
+    "stations": [
+      {
+        "id": "U.1",
+        "title": "Train a network",
+        "hook": "Can you get a network to learn a spiral, and see why it can't learn XOR without help?"
+      },
+      {
+        "id": "U.2",
+        "title": "Inside a CNN",
+        "hook": "What does an image network see, layer by layer, when you draw for it?"
+      },
+      {
+        "id": "U.3",
+        "title": "Attention, by hand",
+        "hook": "How does a model work out what \"it\" refers to?"
+      },
+      {
+        "id": "U.4",
+        "title": "The agent loop",
+        "hook": "What stops an AI agent from shipping something it made up?"
+      }
+    ]
   }
 }

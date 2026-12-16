@@ -489,6 +489,7 @@
 .gbp-card__art[data-wing="3"] { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(221, 191, 116, 0.28) 8px 9px); }
 .gbp-card__art[data-wing="4"] { background-image: linear-gradient(rgba(221, 191, 116, 0.26) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 191, 116, 0.26) 1px, transparent 1px); background-size: 12px 12px; background-repeat: repeat; }
 .gbp-card__art[data-wing="5"] { background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold-bright) 24%, transparent) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold-bright) 12%, transparent) 0 1px, transparent 1px 18px); background-repeat: repeat; } /* the Workshop: drafting hatch */
+.gbp-card__art[data-wing="6"] { background-image: repeating-linear-gradient(180deg, transparent 0 9px, rgba(221, 191, 116, 0.3) 9px 10px, transparent 10px 15px, rgba(221, 191, 116, 0.16) 15px 17px); } /* the Undercroft: strata */
 .gbp-card__id { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--gold-ink); }
 .gbp-card__title { font-family: var(--font-carve); font-size: var(--t-base); font-weight: 700; letter-spacing: 0.03em; line-height: 1.15; }
 .gbp-card__text { font-size: var(--t-xs); line-height: 1.45; color: var(--marble-ink-soft); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }

@@ -4,12 +4,14 @@
 //   III Hall of Justice: a basilica with a colonnade, coffers, garnet drapery and an apse
 //   IV  The Lab: a grand stair hall climbing to a Victorian laboratory under a skylight
 //   V   The Workshop, through an arch in the Lab's side wall (workshop-hall.js)
+//   VI  The Undercroft: a cut stair down to a dig through rock strata (undercroft.js)
 // Static parts are merged per material; there are no new lights.
 import * as THREE from 'three';
 import { FONT, mat, archWall } from './scene.js';
 import { HALL, DOOR, SLOTS, FLOOR, LAB_WINDOW } from './layout.js';
 import { failuresBoard } from './failures-case.js';
 import { workshop, workshopDoor } from './workshop-hall.js';
+import { undercroft } from './undercroft.js';
 import {
   PI, JEWEL, JEWEL_HI, GOLD, noop, tex, rng, goldFill, cofferTex, booksTex, MAT, bx, pl, uvScale, frame, batch, giltFrame, column,
   ringRect, rope, stanchion, readingLamp, urn, signStand, lightMats, panel, insideOf, polar, gearGeo, damask,
@@ -470,10 +472,10 @@ export function buildHall(n, museum, halls, { secret }) {
   const g = new THREE.Group();
   g.userData.interior = n;
   halls[n].add(g);
-  ({ 1: machines, 2: reading, 3: justice, 4: lab, 5: workshop })[n](g, secret, museum);
+  ({ 1: machines, 2: reading, 3: justice, 4: lab, 5: workshop, 6: undercroft })[n](g, secret, museum);
   return g;
 }
-/** Build all five themed rooms into their wing groups. */
+/** Build all five themed rooms and the Undercroft into their wing groups. */
 export function buildHalls(scene, museum, halls, { secret }) {
-  for (const n of [1, 2, 3, 4, 5]) buildHall(n, museum, halls, { secret });
+  for (const n of [1, 2, 3, 4, 5, 6]) buildHall(n, museum, halls, { secret });
 }

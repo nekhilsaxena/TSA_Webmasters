@@ -5,8 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { C, NUMERAL, FONT, mat, wrapText, drawMarble, stoneM } from './scene.js';
 
 export const PI = Math.PI;
-export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86', 5: '#7A3E12' };    // emerald, sapphire, garnet, amethyst, topaz copper
-export const JEWEL_HI = { 1: '#4DB089', 2: '#6F86E6', 3: '#E06A5A', 4: '#9B6FC6', 5: '#D9925A' };
+export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86', 5: '#7A3E12', 6: '#135A5E' };    // emerald, sapphire, garnet, amethyst, topaz copper, turquoise
+export const JEWEL_HI = { 1: '#4DB089', 2: '#6F86E6', 3: '#E06A5A', 4: '#9B6FC6', 5: '#D9925A', 6: '#5FBDB6' };
 export const GOLD = '#C9A23A';
 export const noop = () => {};
 const ANISO = 4;

@@ -1,6 +1,6 @@
 {
   "id": "U.4",
-  "wing": 5,
+  "wing": 6,
   "title": "The agent loop",
   "hook": "What stops an AI agent from making things up?",
   "predict": {

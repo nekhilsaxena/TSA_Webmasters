@@ -120,7 +120,7 @@ function buildStops(exhibits, hero) {
   const names = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It' };
   const numeral = { 1: 'I', 2: 'II', 3: 'III' };
   const order = ['entrance', 'rotunda'];
-  for (const n of [1, 2, 3, 4, 5]) {
+  for (const n of [1, 2, 3, 4, 5, 6]) {
     if (n === 5) {
       // Through the arch in the Lab's side wall to the Workshop
       add('workshop', 'The Workshop', STOPS.workshop(), { zone: 5 });
@@ -130,6 +130,11 @@ function buildStops(exhibits, hero) {
       add('stairs', 'The grand stair', STOPS.stairs(), { zone: 4 });
       add('lab', 'The Lab', STOPS.lab(), { zone: 4 });
       order.push('stairs', 'lab');
+    } else if (n === 6) {
+      // Down the cut stair to the Undercroft
+      add('descent', 'The stair down', STOPS.descent(), { zone: 6 });
+      add('undercroft', 'The Undercroft', STOPS.undercroft(), { zone: 6 });
+      order.push('descent', 'undercroft');
     } else {
       add(`wing-${n}`, `Wing ${numeral[n]}: ${names[n]}`, SPOTS.wing(n), { zone: n });
       order.push(`wing-${n}`);
@@ -494,6 +499,7 @@ export function createNav(camera, dom, { isCalm, exhibits = [], hero = null }) {
     if (id === 'lobby' || id === 'blackbox') return 'rotunda';
     if (/^(?:door-|wing-)?4$/.test(id)) return 'lab';
     if (/^(?:door-|wing-)?5$/.test(id)) return 'workshop';
+    if (/^(?:door-|wing-)?6$/.test(id)) return 'undercroft';
     const m = /^(?:door-|wing-)?([123])$/.exec(id);
     if (m) return `wing-${m[1]}`;
     return null;

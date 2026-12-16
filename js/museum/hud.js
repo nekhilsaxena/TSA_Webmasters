@@ -6,7 +6,7 @@ import * as S from '../settings.js'; // [perf]
 const PI = Math.PI;
 
 const CALM_KEY = 'glassbox.calm'; // same key shell.js reads
-const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It', 4: 'The Lab', 5: 'The Workshop' };
+const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It', 4: 'The Lab', 5: 'The Workshop', 6: 'The Undercroft' };
 const svgNS = 'http://www.w3.org/2000/svg';
 // A tiny SVG builder. The HUD draws its map instead of loading pictures.
 const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
@@ -83,7 +83,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   const label = (n, x, z, text, cls = '') => { const v = hallToWorld(n, x, 0, z); const t = s('text', { x: v.x.toFixed(2), y: (v.z + 1.8).toFixed(2), 'text-anchor': 'middle', class: cls }); t.textContent = text; return t; };
   const apse = []; for (let k = 0; k <= 16; k++) { const a = -PI / 2 - (k / 16) * PI; apse.push([Math.sin(a) * HALL[3].apseR, HALL[3].z1 - 0.15 + Math.cos(a) * HALL[3].apseR]); }
   const vest = [[-VEST.hw, 0.6], [-VEST.hw, VEST.z1]], vestR = [[VEST.hw, VEST.z1], [VEST.hw, 0.6]];
-  const H1 = HALL[1], H3 = HALL[3], H4 = HALL[4], H5 = HALL[5];
+  const H1 = HALL[1], H3 = HALL[3], H4 = HALL[4], H5 = HALL[5], H6 = HALL[6];
   const shapes = {
     1: () => [poly(1, [...vest, [-H1.hw, VEST.z1], [-H1.hw, H1.z1], [-H1.stair.hw, H1.z1], [-H1.stair.hw, H1.stair.z1], [H1.stair.hw, H1.stair.z1], [H1.stair.hw, H1.z1], [H1.hw, H1.z1], [H1.hw, VEST.z1], ...vestR]),
       ...[0, 1, 2, 3, 4].map((k) => line(1, [-H1.stair.hw, H1.z1 - 0.9 - k * 0.9], [H1.stair.hw, H1.z1 - 0.9 - k * 0.9])), label(1, 0, -21, NUMERAL[1])],
@@ -95,12 +95,15 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
       label(4, 0, (H4.lab.z0 + H4.lab.z1) / 2, 'Lab'), label(4, -H4.lab.hw - 11, (H4.lab.z0 + H4.lab.z1) / 2, 'Upstairs', 'mu-map__note')],
     5: () => [poly(5, [[-H5.arch.w, 0.3], [-H5.arch.w, 0], [-H5.hw, 0], [-H5.hw, H5.z1], [H5.hw, H5.z1], [H5.hw, 0], [H5.arch.w, 0], [H5.arch.w, 0.3]], 'mu-map__shape mu-map__upper'),
       label(5, 0, H5.z1 / 2, NUMERAL[5])],
+    6: () => [poly(6, [[-H6.stair.hw, 0.6], [-H6.stair.hw, H6.z0], [-H6.hw, H6.z0], [-H6.hw, H6.z1], [H6.hw, H6.z1], [H6.hw, H6.z0], [H6.stair.hw, H6.z0], [H6.stair.hw, 0.6]], 'mu-map__shape mu-map__lower'),
+      ...Array.from({ length: 5 }, (_, k) => line(6, [-H6.stair.hw, H6.stair.z0 - k * 2.2], [H6.stair.hw, H6.stair.z0 - k * 2.2])),
+      label(6, 0, (H6.z0 + H6.z1) / 2, NUMERAL[6]), label(6, H6.hw + 7, (H6.z0 + H6.z1) / 2 + 4, 'Below', 'mu-map__note')],
     lobby: () => [s('circle', { cx: 0, cy: 0, r: ROT.r, class: 'mu-map__shape' })],
   };
   // Map areas in reading order: three wings, the Lab, the Workshop beside it, then the lobby.
   const regions = [
     [1, `Wing I: ${WING_NAMES[1]}`, 'w1'], [2, `Wing II: ${WING_NAMES[2]}`, 'w2'], [3, `Wing III: ${WING_NAMES[3]}`, 'w3'],
-    [4, 'The Lab, up the grand stair', 'w4'], [5, 'The Workshop, through the Lab', 'w5'], ['lobby', 'The lobby', 'lobby'],
+    [4, 'The Lab, up the grand stair', 'w4'], [5, 'The Workshop, through the Lab', 'w5'], [6, 'The Undercroft, down the stair', 'w6'], ['lobby', 'The lobby', 'lobby'],
   ];
   const regionEls = {};
   let lastYou = '', youZone = null;
@@ -141,7 +144,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
       return [
         { key: 'blackbox', chip: '', cls: 'box', title: 'The Black Box', note: `${latchCount()} of 3 latches open` },
         { key: 'desk', chip: 'i', cls: 'desk', title: 'Visitor Desk', note: 'Sources and credits' },
-        ...[1, 2, 3, 4, 5].map((n) => ({ key: `door-${n}`, chip: NUMERAL[n], cls: `w${n}`, title: n >= 4 ? WING_NAMES[n] : `Wing ${NUMERAL[n]}`, note: { 4: 'Up the grand stair', 5: 'Upstairs, through the Lab' }[n] || WING_NAMES[n] })),
+        ...[1, 2, 3, 4, 5, 6].map((n) => ({ key: `door-${n}`, chip: NUMERAL[n], cls: `w${n}`, title: n >= 4 ? WING_NAMES[n] : `Wing ${NUMERAL[n]}`, note: { 4: 'Up the grand stair', 5: 'Upstairs, through the Lab', 6: 'Down the stair, for experts' }[n] || WING_NAMES[n] })),
       ];
     }
     return [

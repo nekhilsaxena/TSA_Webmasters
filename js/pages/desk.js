@@ -1,6 +1,6 @@
 // Visitor Desk: gathers every room's sources (with its lesson's sources and video, and the Hall of Failures)
 // and prints the copyright checklist.
-import { h, getJSON } from '../shell.js';
+import { h, getJSON, roomPath } from '../shell.js';
 
 const list = document.getElementById('sources-list');
 
@@ -27,16 +27,18 @@ const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim
 // Every exhibit's sources in wing order, each one under the first room that cites it.
 async function loadSources() {
   const museum = await getJSON('data/museum.json');
-  // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II), the Lab stations and Workshop rooms upstairs.
+  // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II), the Lab stations and Workshop rooms upstairs, and the Undercroft below.
   const tool = museum.toolGallery;
-  const lab = museum.lab ? { n: 4, numeral: museum.lab.numeral, name: museum.lab.name, rooms: museum.lab.stations, lab: true } : null;
+  const floor = (f, n, where) => (f ? { n, numeral: f.numeral, name: f.name, rooms: f.stations, lab: true, where } : null);
+  const lab = floor(museum.lab, 4, 'upstairs'), under = floor(museum.undercroft, 6, 'below');
   const groups = [
     ...museum.wings.map((w) => ({ ...w, list: [...w.rooms, ...(tool && tool.wing === w.n ? [tool] : []), w.escape] })),
     ...(lab ? [{ ...lab, list: lab.rooms }] : []),
-    ...(museum.workshop ? [{ ...museum.workshop, lab: true, list: museum.workshop.rooms }] : []),
+    ...(museum.workshop ? [{ ...museum.workshop, lab: true, where: 'upstairs', list: museum.workshop.rooms }] : []),
+    ...(under ? [{ ...under, list: under.rooms }] : []),
   ];
   const rooms = groups.flatMap((w) => w.list.map((r) => ({ ...r, wing: w })));
-  const pathFor = (id) => (id.startsWith('L.') ? `data/lab/${id}.json` : `data/rooms/${id}.json`);
+  const pathFor = roomPath;
   // Each exhibit's Learn step (data/learn/<id>.json) adds its own sources and its video; escape rooms have none.
   const lessonFor = (id) => (/\.E$/.test(id) ? null : getJSON(`data/learn/${id}.json`).catch(() => null));
   const [files, lessons, failures] = await Promise.all([
@@ -67,9 +69,9 @@ async function loadSources() {
     const items = w.list.filter((r) => byRoom.get(r.id)?.length);
     if (!items.length) return null;
     const count = items.reduce((n, r) => n + byRoom.get(r.id).length, 0);
-    jump.push(jumpLink(`src-${w.n}`, w.lab ? w.name : `Wing ${w.numeral}`, w.lab ? 'Upstairs' : w.name, count, w.n));
+    jump.push(jumpLink(`src-${w.n}`, w.lab ? w.name : `Wing ${w.numeral}`, w.lab ? w.where[0].toUpperCase() + w.where.slice(1) : w.name, count, w.n));
     return h('section', { class: 'desk-wing', 'data-wing': w.n, id: `src-${w.n}` },
-      h('h3', { class: 'desk-wing__name' }, w.lab ? `${w.name} (upstairs)` : `Wing ${w.numeral}: ${w.name}`),
+      h('h3', { class: 'desk-wing__name' }, w.lab ? `${w.name} (${w.where})` : `Wing ${w.numeral}: ${w.name}`),
       items.map((r) => h('div', { class: 'desk-room' },
         h('p', { class: 'desk-room__name' },
           h('a', { href: `room.html?id=${r.id}` }, h('span', { class: 'desk-room__id' }, r.id), ` ${r.title}`)),

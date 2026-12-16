@@ -3,7 +3,7 @@ import { THREE, C, WING, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, t
 import { mat, canvasTexture } from '../scene.js';
 
 // Same jewels and gilt as the halls (craft.js on feat/halls): emerald, sapphire, garnet, amethyst
-export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86', 5: '#7A3E12' };
+export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86', 5: '#7A3E12', 6: '#135A5E' };
 const GOLD = '#C9A23A';
 
 let marbleCache = null;
@@ -58,6 +58,7 @@ const STYLES = {
   3: () => ({ base: PM.marble(), step: PM.marble(), band: PM.jewel(3), body: PM.marble(), panel: PM.jewel(3), frame: PM.gold(), cornice: PM.marble(), lip: PM.gold(), cap: PM.marble(), rosettes: PM.gold() }),
   4: () => ({ base: PM.walnutDark(), step: PM.walnutDark(), band: PM.gold(), body: PM.walnutDark(), panel: PM.amethystGlass(), frame: PM.gold(), cornice: PM.walnutDark(), lip: PM.gold(), cap: PM.walnutDark(), tubes: true }),
   5: () => ({ base: PM.walnutDark(), step: PM.walnut(), band: PM.copper(), body: PM.marble(), panel: PM.leather(5), frame: PM.gold(), cornice: PM.walnut(), lip: PM.copper(), cap: PM.marble(), rivets: PM.copper() }),
+  6: () => ({ base: PM.iron(), step: PM.walnutDark(), band: PM.iron(), body: PM.walnutDark(), panel: PM.jewel(6), frame: PM.gold(), cornice: PM.iron(), lip: PM.gold(), cap: PM.walnutDark(), rivets: PM.gold() }), // the Undercroft: iron and turquoise
 };
 const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
 /** Pedestal in wing n's hall materials: stepped base, shaft with framed panels, cornice top. y = 0 to h. */

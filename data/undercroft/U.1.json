@@ -1,6 +1,6 @@
 {
   "id": "U.1",
-  "wing": 5,
+  "wing": 6,
   "title": "Train a network",
   "hook": "What does a hidden layer actually buy you?",
   "predict": {
