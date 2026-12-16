@@ -1,9 +1,11 @@
-// The night over the temple: a starfield, a faint nebula, and the star map of meaning painted on a
-// dome above the sanctum (a hand-placed sketch, and it says so). The tiles fly up to their words and
-// draw constellations to their neighbours; then they come down as a gallery of mirrors for attention.
+// The night over the temple: a starfield, a faint nebula, and the map of meaning over the sanctum (a
+// hand-placed sketch, and it says so): every word on it is a floating candle that drifts on the air.
+// The tiles fly up beneath their candles and draw constellations to their neighbours; then they swoop
+// down to become a gallery of mirrors for attention.
 import * as THREE from 'three';
-import { canvasTex, hex, glow, flame, ease, glowTex } from './kit.js';
+import { canvasTex, hex, glow, flame, ease, settle, ramp, glowTex } from './kit.js';
 import { SANCTUM } from './temple.js';
+import { flyTile } from './wings.js';
 
 const R = 36, PHIL = 0.7 * Math.PI, PHI0 = 1.5 * Math.PI - PHIL / 2, TH0 = 0.04 * Math.PI, THL = 0.28 * Math.PI; // above the sanctum walls, in front of the eye
 /** A chart point (u 0..100 across, v 0..50 down) on the dome, at radius r. */
@@ -37,12 +39,6 @@ export function buildSky(S) {
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = '700 34px Cinzel, serif'; c.fillStyle = hex(C.gold.clone().multiplyScalar(0.8));
     for (const cl of map.clusters) c.fillText(cl.id, cl.x / 100 * w, cl.y / 50 * h - 58);
-    for (const wd of map.words) {
-      const x = wd.x / 100 * w, y = wd.y / 50 * h;
-      const r = c.createRadialGradient(x, y, 0, x, y, 12); r.addColorStop(0, 'rgba(255,240,200,1)'); r.addColorStop(1, 'rgba(255,240,200,0)');
-      c.fillStyle = r; c.fillRect(x - 12, y - 12, 24, 24);
-      c.fillStyle = hex(C.marble); c.font = '24px "Libre Caslon Text", serif'; c.fillText(wd.w, x, y + 22);
-    }
     c.fillStyle = hex(C.giltHi); c.font = 'italic 30px "Libre Caslon Text", serif';
     c.fillText('A hand-placed sketch, not a real model’s map', w / 2, h - 30);
   });
@@ -52,7 +48,31 @@ export function buildSky(S) {
   chart.position.copy(SANCTUM); chart.visible = false; g.add(chart);
   const mark = flame(C.giltHi, 2.2); mark.visible = false; g.add(mark);
   const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.giltHi, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false }));
-  lines.visible = false; g.add(lines);
+  lines.visible = false; lines.frustumCulled = false; g.add(lines);
+  let pairs = [], reveal = 0;
+
+  /* ---------- Floating candles: one for every word on the map ---------- */
+  const NW = map.words.length, COLS = 8, ROWS = Math.ceil(NW / COLS), CW = 256, CH = 48;
+  const bodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.19, 1.2, 10).translate(0, -0.72, 0),
+    new THREE.MeshStandardMaterial({ color: C.marble, roughness: 0.5, emissive: C.lamp, emissiveIntensity: 0.3 }), NW);
+  bodies.frustumCulled = false; g.add(bodies);
+  const fp = new Float32Array(NW * 3), fc = new Float32Array(NW * 3), fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.BufferAttribute(fc, 3));
+  const flames = new THREE.Points(fg, new THREE.PointsMaterial({ size: 1.5, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  flames.frustumCulled = false; g.add(flames);
+  const atlas = canvasTex(CW * COLS, CH * ROWS, (c) => {
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '30px "Libre Caslon Text", serif'; c.fillStyle = hex(C.marble);
+    map.words.forEach((w, i) => c.fillText(w.w, (i % COLS + 0.5) * CW, (Math.floor(i / COLS) + 0.5) * CH));
+  });
+  const candles = map.words.map((w, i) => {
+    const tex = atlas.clone(); tex.repeat.set(1 / COLS, 1 / ROWS); tex.offset.set((i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / ROWS);
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
+    label.scale.set(5.3, 1, 1); label.visible = false; g.add(label);
+    return { home: onDome(w.x, w.y, R - 2), at: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.4 + (w.x / 100) * 3 + Math.random() * 0.5, lit: 0, flare: 0, word: false, label };
+  });
+  const candleOf = new Map(map.words.map((w, i) => [w.w, i]));
+  let candlesOn = false, dim = 1, sky = 0;
+  const cq = new THREE.Quaternion(), ce = new THREE.Euler(), cs = new THREE.Vector3(), cm = new THREE.Matrix4();
 
   const byWord = new Map(map.words.map((w) => [w.w, w]));
   const star = (t) => {
@@ -102,27 +122,39 @@ export function buildSky(S) {
   }
 
   const run = {
-    stars(c, instant) { chart.visible = true; tw.add(instant ? 0 : 4, (q) => { chart.material.opacity = 0.95 * ease(q); }); },
+    /** The candles light in a wave across the sky, each one bobbing as it catches. */
+    stars(c, instant) {
+      chart.visible = true; candlesOn = true; candles.forEach((k) => { k.label.visible = true; });
+      tw.add(instant ? 0 : 4, (q) => { chart.material.opacity = 0.95 * ease(q); });
+      sky = instant ? 99 : 0; // update() counts it up
+    },
     fly(c, instant) {
-      const tiles = S.temple.tiles, segs = [];
+      const tiles = S.temple.tiles; pairs = [];
       tiles.forEach((t, i) => {
-        const to = onDome(star(t).u, star(t).v, R - 1.2);
-        S.moveTile(t, to, instant ? 0 : 3.5 + i * 0.18, { arc: 2, quat: face(to, EYE_STARS), scale: 5 });
+        const k = candleOf.get(t.text), to = onDome(star(t).u, star(t).v, R - 2).add(new THREE.Vector3(0, 2.4, 0)); // hovering just over its candle (the rim hides anything lower)
+        if (k != null) candles[k].word = true;
+        // up off the floor, once round the sanctum on a rising spiral, then the long climb to its word
+        const a = (i / tiles.length) * Math.PI * 2 + 0.6, r = 5 + (i % 3);
+        const via = [t.m.position.clone().add(new THREE.Vector3(0, 1.6, 0.6)),
+          new THREE.Vector3(Math.cos(a) * r, SANCTUM.y + 4 + i * 0.3, SANCTUM.z + Math.sin(a) * r),
+          new THREE.Vector3(Math.cos(a + 2.2) * r * 1.4, SANCTUM.y + 11 + i * 0.4, SANCTUM.z + Math.sin(a + 2.2) * r * 1.4)];
+        flyTile(S, t, to, instant ? 0 : 4.4 + i * 0.26, { via, quat: face(to, EYE_STARS), scale: 4, hover: true, onLand: () => { if (k != null) candles[k].flare = 1; } });
         t.face.emissiveIntensity = 0.8;
-        for (const w of near(t, 3)) segs.push(...to.toArray(), ...onDome(w.x, w.y, R - 0.3).toArray());
+        for (const w of near(t, 3)) pairs.push([t, candles[candleOf.get(w.w)]]);
       });
-      lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
-      lines.geometry.setDrawRange(0, 0); lines.visible = true;
-      const n = segs.length / 3;
-      tw.add(instant ? 0 : 7, (q) => lines.geometry.setDrawRange(0, Math.floor(n * Math.max(0, (q - 0.4) / 0.6) / 2) * 2));
+      lines.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pairs.length * 6), 3));
+      reveal = 0; lines.visible = true; lines.material.opacity = 0.8;
+      tw.add(instant ? 0 : 9, (q) => { reveal = Math.max(0, (q - 0.5) / 0.5); });
     },
     mirrors(c, instant) {
       const tiles = S.temple.tiles; mark.visible = false;
-      tw.add(instant ? 0 : 3, (q) => { chart.material.opacity = 0.95 - 0.7 * ease(q); lines.material.opacity = 0.8 * (1 - q); });
+      tw.add(instant ? 0 : 3, (q) => { chart.material.opacity = 0.95 - 0.7 * ease(q); lines.material.opacity = 0.8 * (1 - q); dim = 1 - 0.6 * ease(q); });
       tiles.forEach((t, i) => {
         t.m.material = [mirror, mirror, mirror, mirror, t.face, mirror]; t.face.emissiveIntensity = 0.15;
-        const to = arcPos(i, tiles.length);
-        S.moveTile(t, to, instant ? 0 : 3.6 + i * 0.1, { arc: 1, quat: face(to, EYE_MIRRORS), scale: 1.8 });
+        // a dive from the sky that pulls out level at the camera, then a turn into its place on the arc
+        const to = arcPos(i, tiles.length), side = to.x >= 0 ? 1 : -1;
+        const via = [t.m.position.clone().add(new THREE.Vector3(side * 3, -8, 4)), new THREE.Vector3(side * 5.5, 4.2 + (i % 3) * 0.6, EYE_MIRRORS.z - 1.5)];
+        flyTile(S, t, to, instant ? 0 : 3.4 + i * 0.14, { via, quat: face(to, EYE_MIRRORS), scale: 1.8 });
       });
     },
     beams() { aim(Math.max(0, S.temple.tiles.findIndex((t) => /^(how|why|what|who|when|where|which|can|do|does|is|are)$/.test(t.text)))); },
@@ -136,6 +168,27 @@ export function buildSky(S) {
     showStar(t) { if (!t) { mark.visible = false; return; } mark.visible = true; mark.position.copy(onDome(star(t).u, star(t).v, R - 1.5)); },
     update(dt, t) {
       stars.rotation.y += calm() ? 0 : dt * 0.004;
+      if (candlesOn) {
+        sky += dt; const still = calm();
+        candles.forEach((k, i) => {
+          k.lit = still || sky >= 99 ? 1 : ramp(sky, k.wake, k.wake + 0.7); k.flare *= Math.exp(-dt * 2);
+          const s = k.lit > 0 ? (still ? 1 : settle(k.lit, 11)) : 0, ts = sky + k.seed;
+          // drifting on the warm air: slow wander, a little sway
+          k.at.copy(k.home);
+          if (!still) { k.at.x += Math.sin(ts * 0.31) * 0.7; k.at.y += Math.sin(ts * 0.47 + 1) * 0.5; k.at.z += Math.cos(ts * 0.27) * 0.7; }
+          ce.set(still ? 0 : Math.sin(ts * 0.6) * 0.09, 0, still ? 0 : Math.cos(ts * 0.53) * 0.09);
+          bodies.setMatrixAt(i, cm.compose(k.at, cq.setFromEuler(ce), cs.setScalar(Math.max(1e-3, s))));
+          const fl = (still ? 1 : 0.8 + 0.2 * Math.sin(ts * 11) * Math.sin(ts * 6.3)) * k.lit * dim * (1 + 1.5 * k.flare);
+          fp.set([k.at.x, k.at.y + 0.08, k.at.z], i * 3); fc.set([fl * 1.3, fl * 1.05, fl * 0.6], i * 3);
+          k.label.position.set(k.at.x, k.at.y - 1.9, k.at.z); k.label.material.opacity = k.word ? 0 : 0.9 * k.lit * dim;
+        });
+        bodies.instanceMatrix.needsUpdate = true; fg.attributes.position.needsUpdate = true; fg.attributes.color.needsUpdate = true;
+      }
+      if (lines.visible && pairs.length) {
+        const a = lines.geometry.attributes.position;
+        pairs.forEach(([tl, k], j) => { a.setXYZ(j * 2, tl.m.position.x, tl.m.position.y, tl.m.position.z); a.setXYZ(j * 2 + 1, k.at.x, k.at.y, k.at.z); });
+        a.needsUpdate = true; lines.geometry.setDrawRange(0, Math.floor(pairs.length * reveal) * 2);
+      }
       glintT += dt;
       for (const s of glints) if (s.userData.k) s.scale.setScalar(0.001 + (0.4 + 0.9 * s.userData.k) * (calm() ? 1 : 0.75 + 0.25 * Math.sin(glintT * 6 + s.position.x * 3)));
     },

@@ -27,7 +27,8 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
   const question = { text: data.fallback };
   const tw = createTweens(calm);
   const particles = createParticles(scene, calm, prefs.C);
-  const S = { C: prefs.C, M: prefs.M, tw, calm, camera, question, map, rig, score, emit: (...a) => particles.emit(...a) };
+  let quiet = false; // while a seek replays the timeline: no sound, no particles
+  const S = { C: prefs.C, M: prefs.M, tw, calm, camera, question, map, rig, score: { cue: (...a) => quiet || score.cue(...a) }, emit: (...a) => quiet || particles.emit(...a) };
   let tokens = null;
   S.tokens = () => tokens || (tokens = (tokenize(question.text).slice(0, 12).length ? tokenize(question.text).slice(0, 12) : ['?']).map((w) => ({ text: w, id: tokenId(w) })));
 
@@ -68,7 +69,9 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
 
   /* ---------- Timeline state ---------- */
   let i = 0, t = 0, k = 0, speed = 1, playing = true, held = false, waiting = false, beat = null, sand = null, done = false;
-  function fire(c, instant) {
+  /** mode: false plays a cue live; true jumps to its end; 'quiet' plays its motion without sound or beats (seeking). */
+  function fire(c, mode) {
+    const instant = mode === true;
     if (c.shot) {
       if (instant || c.shot === 'cut') { rig.set(V(c.to), V(c.target)); rig.zoom(c.fov ?? 1, 0); }
       else rig.glide({ to: V(c.to), target: V(c.target), via: (c.via || []).map(V), duration: c.duration * 1000, curve: c.curve, fovTo: c.fov });
@@ -80,8 +83,8 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     if ('desat' in c) { desatTo = lean() ? c.desat : 0; if (instant) desat = desatTo; }
     if ('dark' in c) { const from = dark; tw.add(instant ? 0 : c.over || 0, (p) => { dark = from + (c.dark - from) * p; }, { always: true }); }
     if ('slow' in c) speed = instant || calm() ? 1 : c.slow;
-    if ('muffle' in c) score.muffle(!instant && c.muffle);
-    if (instant) return;
+    if ('muffle' in c) score.muffle(!mode && c.muffle);
+    if (mode) return;
     if (c.sound) score.cue(c.sound, { len: c.len });
     if (c.shake && lean()) rig.shake(c.shake, c.len);
     if (c.flash && !calm()) flash = Math.max(flash, c.flash * (prefs.gentle ? 0.4 : 1));
@@ -115,17 +118,25 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     window.dispatchEvent(new CustomEvent('glassbox:expedition', { detail: { question: question.text } }));
     onFinish?.();
   }
-  /** Seek to `abs` seconds of the whole film. */
+  /** Seek to `abs` seconds of the whole film. Earlier chapters jump to their ends; the chapter it lands in
+   *  is replayed silently in film-time steps, so a glide, a flight or the chase stops exactly mid-move. */
+  const STEP = 1 / 30;
   function seek(abs) {
     abs = Math.max(0, Math.min(total - 0.01, abs));
     const n = starts.findLastIndex((s) => s <= abs), at = abs - starts[n];
     beat?.stop(); beat = null; sand = null; waiting = false;
+    quiet = true;
     if (n < i || (n === i && at < t)) { tw.finish(); build(); begin(0); rig.reset(); }
-    tw.finish();
-    while (i < n) { for (; k < chapters[i].cues.length; k++) fire(chapters[i].cues[k], true); tw.finish(); begin(i + 1); }
-    const cues = chapters[i].cues;
-    for (; k < cues.length && cues[k].at <= at; k++) fire(cues[k], true);
-    tw.finish();
+    if (n > i) { tw.finish(); while (i < n) { for (; k < chapters[i].cues.length; k++) fire(chapters[i].cues[k], true); tw.finish(); begin(i + 1); } }
+    const cues = chapters[i].cues, mode = calm() ? true : 'quiet', now = performance.now() / 1000;
+    while (t < at) {
+      const dt = Math.min(at - t > 1.5 ? 0.125 : STEP, at - t); t += dt; // coarse far back, fine near the landing
+      for (; k < cues.length && cues[k].at <= t; k++) fire(cues[k], mode);
+      tw.update(dt); rig.update(dt);
+      for (const s of sets) s.update(dt, now + t);
+    }
+    for (; k < cues.length && cues[k].at <= at; k++) fire(cues[k], mode);
+    quiet = false;
     t = at; speed = 1; desat = desatTo = 0; done = false; player.hideEnd();
     if (!playing) toggle();
   }

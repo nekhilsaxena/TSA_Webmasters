@@ -50,6 +50,7 @@
   "js/auditorium/sky.js",
   "js/auditorium/temple.js",
   "js/auditorium/theatre.js",
+  "js/auditorium/wings.js",
   "js/judge.js",
   "js/learn/article.js",
   "js/learn/comic-cast.js",

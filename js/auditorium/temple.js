@@ -2,7 +2,8 @@
 // chamber with an oculus beam on an altar. Owns the stone tablet carved with the visitor's question
 // and the token tiles it shatters into. Sanctum centre: (0, 1.2, -50).
 import * as THREE from 'three';
-import { canvasTex, hex, glow, flame, ease, easeIn, wrap } from './kit.js';
+import { canvasTex, hex, glow, flame, ease, settle, wrap } from './kit.js';
+import { wingKit, addWings, flyTile, updateWings } from './wings.js';
 
 export const SANCTUM = new THREE.Vector3(0, 1.2, -50);
 const Y = 1.2;
@@ -21,7 +22,7 @@ export function buildTemple(S) {
     add(new THREE.CylinderGeometry(0.75, 0.35, 0.5, 16), M.gold, s * 5, Y + 6.45, z);
     const f = flame(C.lamp, 0.001), core = flame(C.giltHi, 0.001);
     f.position.set(s * 5, Y + 7.0, z); core.position.copy(f.position); g.add(f, core);
-    torches.push({ f, core, p: f.position, on: 0, seed: Math.random() * 9, order: k * 2 + (s > 0) });
+    torches.push({ f, core, p: f.position, on: 0, flare: 0, seed: Math.random() * 9, order: k * 2 + (s > 0) });
   }
   const torchLights = [-14, -24].flatMap((z) => [-1, 1].map((s) => { const l = new THREE.PointLight(C.lamp, 0, 16, 1.4); l.position.set(s * 4.2, Y + 6.6, z); g.add(l); return l; }));
   for (const [x, w] of [[-8, 10], [8, 10]]) add(new THREE.BoxGeometry(w, 13, 2), M.stone, x, Y + 6.5, -37);
@@ -63,7 +64,7 @@ export function buildTemple(S) {
   const side = new THREE.MeshStandardMaterial({ color: C.deep, roughness: 0.8 });
   const tablet = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.62, 0.08), [side, side, side, side, face, side]);
   tablet.visible = false; scene.add(tablet);
-  let carved = 0, cracks = [], mode = 'hide', at = new THREE.Vector3(), atFace = new THREE.Vector3(), blend = 1;
+  let clock = 0, carved = 0, cracks = [], mode = 'hide', at = new THREE.Vector3(), atFace = new THREE.Vector3(), blend = 1;
   function draw() {
     const c = tc.userData.canvas.getContext('2d');
     const bg = c.createLinearGradient(0, 0, 1024, 640); bg.addColorStop(0, hex(C.marble)); bg.addColorStop(1, hex(C.deep));
@@ -88,14 +89,14 @@ export function buildTemple(S) {
   /* ---------- Token tiles ---------- */
   const tileGeo = new THREE.BoxGeometry(0.6, 0.38, 0.06);
   const edge = new THREE.MeshStandardMaterial({ color: C.deep, roughness: 0.8 });
-  const tiles = [];
+  const tiles = [], kit = wingKit(C);
   function makeTiles() {
     tiles.forEach((t) => scene.remove(t.m)); tiles.length = 0;
     S.tokens().forEach((tk, i) => {
       const tex = canvasTex(256, 160, () => {});
       const f = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: new THREE.Color(1, 1, 1), emissiveMap: tex, emissiveIntensity: 0.15 }); // self-lit, so it reads in the dark
       const m = new THREE.Mesh(tileGeo, [edge, edge, edge, edge, f, edge]); m.visible = false; scene.add(m);
-      const t = { ...tk, i, m, tex, face: f, stamped: false }; drawTile(t); tiles.push(t);
+      const t = { ...tk, i, m, tex, face: f, stamped: false }; drawTile(t); addWings(t, kit); tiles.push(t);
     });
   }
   function drawTile(t) {
@@ -106,16 +107,6 @@ export function buildTemple(S) {
     if (t.stamped) { c.fillStyle = hex(C.gold.clone().multiplyScalar(0.7)); c.font = '600 30px "Libre Franklin", sans-serif'; c.fillText(String(t.id), 128, 120); }
     t.tex.needsUpdate = true;
   }
-  /** Move a tile to `to` (and turn it to `quat`) over len seconds; arc lifts it on the way; grav falls. */
-  S.moveTile = (t, to, len, { arc = 0, quat = null, grav = false, scale = null } = {}) => {
-    const from = t.m.position.clone(), q0 = t.m.quaternion.clone(), s0 = t.m.scale.x;
-    tw.add(len, (p) => {
-      const e = grav ? easeIn(p) : ease(p);
-      t.m.position.lerpVectors(from, to, e); t.m.position.y += Math.sin(Math.PI * p) * arc;
-      if (quat) t.m.quaternion.slerpQuaternions(q0, quat, ease(p));
-      if (scale) t.m.scale.setScalar(s0 + (scale - s0) * ease(p));
-    });
-  };
   const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
 
   const run = {
@@ -139,11 +130,12 @@ export function buildTemple(S) {
     torches(c, instant) {
       torches.sort((a, b) => a.order - b.order).forEach((t, i) => {
         if (instant || calm()) { t.on = 1; return; }
-        t.on = 0; tw.add(0.45 * i + 0.01, (p) => { if (p >= 1 && t.on < 1) { t.on = 1; emit('sparks', t.p, 16); S.score.cue('flare'); } });
+        t.on = 0; tw.add(0.45 * i + 0.01, (p) => { if (p >= 1 && t.on < 1) { t.on = 1; t.flare = 1; emit('sparks', t.p, 16); S.score.cue('flare'); } });
       });
     },
     doors(c, instant) {
-      tw.add(instant ? 0 : 4.5, (p) => doors.forEach((d, i) => { d.rotation.y = (i ? 1 : -1) * 1.75 * ease(p); }));
+      // heavy: they barely move at first, then swing wide, hit their stops and rock back
+      tw.add(instant ? 0 : 5, (p) => doors.forEach((d, i) => { d.rotation.y = (i ? 1 : -1) * 1.75 * settle(Math.pow(p, 1.8), 8); }));
       if (!instant) for (let k = 0; k < 4; k++) emit('dust', new THREE.Vector3(0, Y + 9 - k, -37), 60, 6);
     },
     beam(c, instant) { beam.visible = true; tw.add(instant ? 0 : 3, (p) => { beam.material.opacity = 0.06 * ease(p); sanctumLight.intensity = 14 * ease(p); }); },
@@ -157,8 +149,11 @@ export function buildTemple(S) {
         t.m.visible = true;
         t.m.position.copy(tablet.localToWorld(new THREE.Vector3(-0.42 + (0.84 * (i + 0.5)) / n, 0, 0.06))); t.m.scale.setScalar(0.5);
         t.m.quaternion.copy(tablet.quaternion);
-        const a = Math.PI * (0.18 + (0.64 * i) / Math.max(1, n - 1));
-        S.moveTile(t, new THREE.Vector3(-Math.cos(a) * 2.1, Y + 0.03, SANCTUM.z + 1.4 + Math.sin(a) * 1.1), instant ? 0 : 1.2 + i * 0.06, { grav: true, quat: flat, scale: 1 });
+        const a = Math.PI * (0.18 + (0.64 * i) / Math.max(1, n - 1)), to = new THREE.Vector3(-Math.cos(a) * 2.1, Y + 0.03, SANCTUM.z + 1.4 + Math.sin(a) * 1.1);
+        // blown out of the stone, they catch the air, wheel once over the altar and come down to land
+        const out = t.m.position.clone().add(new THREE.Vector3((i / Math.max(1, n - 1) - 0.5) * 3.4, 0.8 + Math.random() * 0.7, 0.3 + Math.random() * 0.4));
+        const wheel = new THREE.Vector3(to.x * 2, Y + 1.6 + Math.random() * 0.6, SANCTUM.z + 1.2 + Math.random() * 0.6);
+        flyTile(S, t, to, instant ? 0 : 2.6 + i * 0.12, { via: [out, wheel], quat: flat, scale: 1, burst: true, floor: Y + 0.03 });
       });
       tablet.visible = false; mode = 'hide';
       if (!instant) emit('grit', tablet.position, 160);
@@ -167,8 +162,13 @@ export function buildTemple(S) {
     domeOpen(c, instant) { tw.add(instant ? 0 : 6, (p) => { domeMat.opacity = 1 - ease(p); beam.material.opacity = 0.06 * (1 - p); sanctumLight.intensity = 14 * (1 - 0.5 * p); dome.position.y = Y + 12 + 6 * ease(p); dome.visible = p < 1; }); if (!instant) for (let k = 0; k < 6; k++) emit('grit', new THREE.Vector3((Math.random() - 0.5) * 12, Y + 13, SANCTUM.z + (Math.random() - 0.5) * 12), 50, 3); },
     gather(c, instant) {
       if (c.place) at.set(...c.place);
-      tiles.forEach((t, i) => S.moveTile(t, at.clone(), instant ? 0 : 1.6 + i * 0.05, { arc: 0.6, scale: 0.3 }));
-      tw.add(instant ? 0 : 2.4, (p) => { if (p >= 1) { tiles.forEach((t) => { t.m.visible = false; }); cracks = []; draw(); tablet.visible = true; mode = 'at'; blend = 1; } });
+      // they spiral up around the altar and dive back into the stone
+      tiles.forEach((t, i) => {
+        const a = (i / tiles.length) * Math.PI * 2;
+        const via = [0, 1].map((k) => at.clone().add(new THREE.Vector3(Math.cos(a + k * 2) * (2.4 - k), 1.2 + k * 0.9, Math.sin(a + k * 2) * (2.4 - k))));
+        flyTile(S, t, at.clone(), instant ? 0 : 1.7 + i * 0.05, { via, scale: 0.3 });
+      });
+      tw.add(instant ? 0 : 2.5, (p) => { if (p >= 1) { tiles.forEach((t) => { t.m.visible = false; }); cracks = []; draw(); tablet.visible = true; mode = 'at'; blend = 1; } });
     },
     glow(c) { face.color.setRGB(1, 1, 1).lerp(c.wing ? C.wings[c.wing - 1] : C.giltHi, 0.45).multiplyScalar(0.95); },
   };
@@ -178,18 +178,20 @@ export function buildTemple(S) {
     drawTile,
     update(dt, t) {
       for (const tr of torches) {
-        const fl = calm() ? 1 : 0.8 + 0.2 * Math.sin(t * 13 + tr.seed) * Math.sin(t * 7.1 + tr.seed * 2);
+        tr.flare *= Math.exp(-dt * 3.5); // the whoosh when it catches
+        const fl = calm() ? 1 : (0.8 + 0.2 * Math.sin(t * 13 + tr.seed) * Math.sin(t * 7.1 + tr.seed * 2)) * (1 + 1.6 * tr.flare);
         tr.f.scale.setScalar(0.001 + 3 * tr.on * fl); tr.core.scale.setScalar(0.001 + 0.9 * tr.on * fl);
         if (tr.on > 0.9 && Math.random() < dt * 3) emit('embers', tr.p, 1);
       }
       const lit = torches.filter((x) => x.on > 0.9).length / torches.length;
       torchLights.forEach((l, i) => { l.intensity = 16 * lit * (calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 9 + i)); });
       if (beam.visible && !calm() && Math.random() < dt * 8) emit('dust', new THREE.Vector3((Math.random() - 0.5) * 1.6, Y + 2 + Math.random() * 8, SANCTUM.z + (Math.random() - 0.5) * 1.6), 1, 0.2);
+      clock += dt; updateWings(tiles, dt, clock, calm());
       if (!tablet.visible) return;
       if (mode === 'carry') {
         camera.getWorldDirection(fwd); up.set(0, 1, 0).applyQuaternion(camera.quaternion); right.set(1, 0, 0).applyQuaternion(camera.quaternion);
         const fit = Math.min(1, camera.aspect / 1.6); // narrow screens: hold it nearer the middle
-        want.copy(camera.position).addScaledVector(fwd, 1.4).addScaledVector(right, 0.08 + 0.32 * fit).addScaledVector(up, -0.3);
+        want.copy(camera.position).addScaledVector(fwd, 1.4).addScaledVector(right, 0.08 + 0.32 * fit).addScaledVector(up, -0.3 + (calm() ? 0 : 0.012 * Math.sin(clock * 1.9)));
         q.copy(camera.quaternion);
       } else {
         want.copy(at);
@@ -198,6 +200,7 @@ export function buildTemple(S) {
       const s = mode === 'carry' ? 0.55 * (0.6 + 0.4 * Math.min(1, camera.aspect / 1.6)) : 1;
       tablet.scale.setScalar(tablet.scale.x + (s - tablet.scale.x) * Math.min(1, dt * 4));
       if (blend < 1 && tablet.userData.from) { tablet.position.lerpVectors(tablet.userData.from, want, blend); tablet.quaternion.slerpQuaternions(tablet.userData.fromQ, q, blend); }
+      else if (mode === 'carry' && !calm()) { const k = 1 - Math.exp(-dt * 9); tablet.position.lerp(want, k); tablet.quaternion.slerp(q, k * 0.8); } // held in a hand: it lags the camera a little
       else { tablet.position.copy(want); tablet.quaternion.copy(q); }
     },
   };

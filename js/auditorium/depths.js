@@ -2,7 +2,7 @@
 // at the bottom (golden candidates for the next word, and a temperature lever), and the trap corridor
 // where a stone sphere chases the camera. Chamber floor: y = -62, centre (0, -62, -50).
 import * as THREE from 'three';
-import { canvasTex, hex, glow, flame, ease, easeIn } from './kit.js';
+import { canvasTex, hex, glow, flame, ease, easeIn, settle } from './kit.js';
 import { SANCTUM } from './temple.js';
 
 export const FLOOR = -62;
@@ -103,12 +103,19 @@ export function buildDepths(S) {
     chamber(c, instant) { tw.add(instant ? 0 : 2.5, (p) => { chamberLight.intensity = 22 * p; idolLight.intensity = 90 * p; }); },
     idols(c, instant) {
       lever.visible = true;
-      idols.forEach((d, k) => { d.base.visible = d.body.visible = d.label.visible = true; tw.add(instant ? 0 : 2 + k * 0.25, (p) => { d.base.position.y = FLOOR - 0.5 + 1.0 * ease(p); }); if (!instant) emit('dust', new THREE.Vector3(d.x, FLOOR + 0.3, d.z), 30, 1.2); });
+      // each idol grinds up out of the floor, rising a touch too far before it settles
+      idols.forEach((d, k) => { d.base.visible = d.body.visible = d.label.visible = true; tw.add(instant ? 0 : 2 + k * 0.25, (p) => { d.base.position.y = FLOOR - 0.5 + 1.0 * settle(ease(p), 7) + (p < 1 && !calm() ? (Math.random() - 0.5) * 0.03 : 0); }); if (!instant) emit('dust', new THREE.Vector3(d.x, FLOOR + 0.3, d.z), 30, 1.2); });
     },
     plates(c, instant) { tw.add(instant ? 0 : 0.3, (p) => plates.forEach((pl) => { pl.position.y = FLOOR + 0.01 - 0.08 * p; })); },
     drop(c, instant) {
       sphere.visible = true; sphere.position.set(0, FLOOR + 24, C0.z);
-      tw.add(instant ? 0 : 0.9, (p) => { sphere.position.y = FLOOR + 2.2 + 21.8 * (1 - easeIn(p)); if (p >= 1 && !instant) emit('grit', new THREE.Vector3(0, FLOOR + 0.3, C0.z), 160, 5); });
+      tw.add(instant ? 0 : 1.4, (p) => {
+        // free fall (0.6 of the time), then two short hops as the stone loses its bounce
+        const f = p / 0.6, hop = (a, b, hgt) => (p > a && p < b ? hgt * Math.sin(Math.PI * (p - a) / (b - a)) : 0);
+        sphere.position.y = FLOOR + 2.2 + (p < 0.6 ? 21.8 * (1 - f * f) : hop(0.6, 0.85, 0.9) + hop(0.85, 1, 0.25));
+        sphere.rotation.z = p * 0.6;
+        if (!instant && Math.abs(p - 0.6) < 0.02 && !sphere.userData.hit) { sphere.userData.hit = true; emit('grit', new THREE.Vector3(0, FLOOR + 0.3, C0.z), 160, 5); }
+      });
       S.temple.lift.visible = false; // crushed under it
     },
     /** keys: [[seconds after the cue, z], ...]; the sphere rolls between them at an even speed. */
@@ -119,6 +126,7 @@ export function buildDepths(S) {
       tw.add(instant ? 0 : end, (p) => {
         const z = zAt(p * end);
         sphere.position.z = z; sphere.rotation.x = (z - keys[0][1]) / 2.2;
+        if (!calm()) { sphere.position.x = Math.sin(z * 0.37) * 0.35; sphere.position.y = FLOOR + 2.2 + Math.abs(Math.sin(z * 0.9)) * 0.1; sphere.rotation.z = Math.sin(z * 0.37) * 0.08; } // not a perfect sphere on a perfect floor
         if (p < 1 && Math.random() < 0.4) emit('dust', new THREE.Vector3((Math.random() - 0.5) * 3, FLOOR + 0.2, z - 1.6), 4, 1);
       }, { always: true });
       idols.forEach((d) => { if (!d.taken) tw.add(instant ? 0 : 1.2, (p) => { d.base.position.y = FLOOR + 0.5 - 1.2 * p; }); });

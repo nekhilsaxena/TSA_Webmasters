@@ -2,7 +2,7 @@
 // a gilded proscenium with a velvet curtain that gathers to the sides, and a painted backdrop that
 // flies up to show the world behind the stage. The stage front is at z = 0, its floor at y = 1.2.
 import * as THREE from 'three';
-import { canvasTex, hex, glow, flame, ease } from './kit.js';
+import { canvasTex, hex, glow, flame, ease, settle } from './kit.js';
 
 export const STAGE_Y = 1.2;
 export const SEAT = { pos: new THREE.Vector3(0, 3.7, 12.5), target: new THREE.Vector3(0, 4.4, -2) };
@@ -129,10 +129,10 @@ export function buildTheatre(scene, { C, M, tw, calm, emit }) {
     },
     curtain(c, instant) {
       const from = open, to = c.open ? 1 : 0;
-      tw.add(instant ? 0 : (c.len || 4), (p) => { open = from + (to - from) * ease(p); });
+      tw.add(instant ? 0 : (c.len || 4), (p) => { open = from + (to - from) * (0.75 * ease(p) + 0.25 * settle(p, 10)); }); // heavy velvet swings past and falls back
       if (!instant && c.open) emit('dust', new THREE.Vector3(0, 9.5, -0.6), 120, 14);
     },
-    backdrop(c, instant) { const from = backdrop.position.y, to = STAGE_Y + 4.8 + (c.down ? 0 : 14); tw.add(instant ? 0 : (c.len ?? 5), (p) => { backdrop.position.y = from + (to - from) * ease(p); }); },
+    backdrop(c, instant) { const from = backdrop.position.y, to = STAGE_Y + 4.8 + (c.down ? 0 : 14); tw.add(instant ? 0 : (c.len ?? 5), (p) => { backdrop.position.y = from + (to - from) * ease(p); backdrop.rotation.x = calm() ? 0 : 0.06 * Math.sin(p * Math.PI * 3) * (1 - p); }); }, // it swings a little on its fly lines
     pedestal(c) { pedestal.visible = !!c.show; },
   };
 

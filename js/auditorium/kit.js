@@ -16,6 +16,10 @@ export const hex = (c) => `#${c.getHexString()}`;
 export const ease = (p) => p * p * (3 - 2 * p);
 export const easeIn = (p) => p * p * p;
 export const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+/** Runs past the end and swings back to rest, like something heavy on a hinge or a spring. */
+export const settle = (p, k = 9) => 1 - (1 - p) * Math.exp(-4 * p) * Math.cos(k * p);
+/** Smooth 0..1 ramp of x between a and b. */
+export const ramp = (x, a, b) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
 
 /** Tweens on the film's clock: pausing or slowing the film pauses or slows them too. Calm snaps to the end. */
 export function createTweens(calm) {
