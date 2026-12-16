@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/widgets.css">
   <link rel="stylesheet" href="css/panel.css">
   <link rel="stylesheet" href="css/museum.css">
+  <link rel="preload" as="image" href="img/hero.webp" fetchpriority="high">
   <script type="importmap">
     {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -29,6 +30,7 @@
 <body data-page="museum" class="museum">
   <a class="skip-link" href="#mu-list">Skip to the exhibit list</a>
   <canvas class="mu-canvas" data-hud="canvas" aria-label="The Glassbox museum in 3D. Use the exhibit list to move between exhibits with the keyboard."></canvas>
+  <img class="mu-still" src="img/hero.webp" alt="" aria-hidden="true" fetchpriority="high">
 
   <header class="mu-bar">
     <a class="mu-mark" href="index.html" aria-label="Glassbox, lobby">

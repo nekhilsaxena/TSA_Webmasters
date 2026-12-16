@@ -271,6 +271,16 @@ body[data-open] .mu-tour { opacity: 0; visibility: hidden; }
   color: var(--wing-ink);
 }
 .mu-card[hidden] { display: none; }
+/* A painting of the rotunda shows at once; when the 3D museum is ready, the painting comes to life (it fades into the live view) */
+.mu-still {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; pointer-events: none;
+  filter: saturate(0.8) sepia(0.15);
+}
+html[data-museum="ready"] .mu-still {
+  opacity: 0; visibility: hidden; filter: none;
+  transition: opacity calc(1600ms * var(--motion)) var(--ease-glide), filter calc(1600ms * var(--motion)), visibility 0s linear calc(1600ms * var(--motion));
+}
 /* While the title card is up, the bar sits above its dark wash, so the name and the menu stay readable */
 body:has(.mu-card:not([hidden])) .mu-bar { z-index: 85; background: linear-gradient(180deg, rgba(28, 19, 13, 0.92), rgba(28, 19, 13, 0.7)); }
 .mu-card__inner { max-width: 44rem; padding-bottom: clamp(1rem, 6vh, 5rem); padding-left: clamp(0rem, 3vw, 3rem); }

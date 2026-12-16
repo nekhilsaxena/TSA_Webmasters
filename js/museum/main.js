@@ -14,6 +14,7 @@ import { buildDecor, showZone } from './decor.js';
 import { createProgressHud } from './progress-hud.js'; // [achievements] level bar, XP pop-ups, rank ceremony
 import { createLighting } from './lighting.js'; // [lighting]
 import { get as getSetting } from '../settings.js'; // [perf]
+import { play, EASE } from '../motion.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -228,7 +229,7 @@ async function boot() {
   /* ---------- Keyboard ---------- */
   window.addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, textarea, select, [contenteditable], .gbp, [role="dialog"]')) return;
-    if (openId || card && !card.hidden) return;
+    if (openId || card && !card.hidden && !('started' in document.body.dataset)) return;
     if (e.altKey || e.ctrlKey || e.metaKey || !nav.handleKey(e)) return; // [walk] arrows and WASD walk, [ ] step the tour
     e.preventDefault();
     hud.dismissHint();
@@ -266,13 +267,13 @@ async function boot() {
     const k = e.detail?.key;
     if (k === 'performance' || k == null) { perf = getSetting('performance') === true; hud.setPerf(perf); needFrame = true; }
   });
-  // Auto quality running under ~30fps for five seconds in a row: offer low performance mode, once
+  // Auto quality running under ~30fps for three seconds in a row (counted from the title card on): offer low performance mode once the visitor is in
   const slow = { t0: 0, frames: 0, secs: 0, done: false };
   let qualityAuto = getSetting('quality') === 'auto';
   window.addEventListener('glassbox:settings', () => { qualityAuto = getSetting('quality') === 'auto'; });
   function watchSpeed(now) {
     if (slow.done) return;
-    const watching = !perf && qualityAuto && 'started' in document.body.dataset && !openId;
+    const watching = !perf && qualityAuto && document.documentElement.dataset.museum === 'ready' && !openId;
     if (!watching) { slow.t0 = 0; return; }
     if (!slow.t0) { slow.t0 = now; slow.frames = 0; return; }
     slow.frames++;
@@ -280,7 +281,7 @@ async function boot() {
     const fps = (slow.frames * 1000) / (now - slow.t0);
     slow.secs = fps < 30 ? slow.secs + 1 : 0;
     slow.t0 = now; slow.frames = 0;
-    if (slow.secs >= 5) { slow.done = true; hud.offerPerf(); }
+    if (slow.secs >= 3 && 'started' in document.body.dataset) { slow.done = true; hud.offerPerf(); }
   }
   document.addEventListener('visibilitychange', () => { slow.t0 = 0; needFrame = true; });
 
@@ -361,7 +362,11 @@ async function boot() {
   document.documentElement.dataset.museum = 'ready';
 
   const begin = () => {
-    card.hidden = true;
+    // The title card draws back like a curtain from the right while its words lift away, as the camera walks in
+    card.style.pointerEvents = 'none';
+    play(card.firstElementChild, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-1.5rem)', opacity: 0 }], { duration: 520, easing: EASE.in, fill: 'forwards' });
+    play(card, [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: 1200, delay: 120, easing: EASE.glide, fill: 'forwards' })
+      .then(() => { card.hidden = true; card.style.pointerEvents = ''; card.getAnimations({ subtree: true }).forEach((a) => a.cancel()); });
     document.body.dataset.started = '';
     const spot = startSpot();
     const z = zoneOf(spot.pos);

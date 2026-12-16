@@ -54,6 +54,7 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `data/questions.json` | Freeplay bank: `[{ "room": "I.4", "q", "options": [], "answer": 0, "why" }]` |
 | `data/failures.json` | Hall of Failures: `[{ "year", "title", "what", "lesson", "source" }]` |
 | `img/map/`, `img/rooms/`, `img/objects/`, `img/cards/` | WebP renders, 400 KB max each |
+| `img/hero.webp` | The still of the rotunda that shows at once on `index.html`, then fades into the live 3D. Recapture it from the entrance view after changing the rotunda |
 
 ## Page boilerplate
 
