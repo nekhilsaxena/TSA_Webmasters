@@ -92,7 +92,11 @@ async function boot() {
     if (openId !== id) return;
     if (window.__gbNoPanel) { location.href = `room.html?id=${encodeURIComponent(id)}`; return; }
     selfDispatch = id;
-    window.dispatchEvent(new CustomEvent('glassbox:open', { detail: { id } }));
+    // Where the exhibit stands on screen: the room panel unfolds out of it (js/motion.js unfold)
+    const v = byId.get(id).view.target.clone().project(camera);
+    const c = renderer.domElement.getBoundingClientRect();
+    const origin = { x: c.x + (v.x + 1) / 2 * c.width, y: c.y + (1 - v.y) / 2 * c.height };
+    window.dispatchEvent(new CustomEvent('glassbox:open', { detail: { id, origin } }));
     selfDispatch = null;
   }
   window.addEventListener('glassbox:open', (e) => {

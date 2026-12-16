@@ -56,7 +56,7 @@ main [hidden] { display: none !important; }
   font-weight: 700; font-size: var(--t-sm); color: var(--wing);
 }
 .pp-cardrow__list { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
-.pp-card { display: block; max-width: none; text-decoration: none; color: inherit; border-radius: var(--r-paper); }
+.pp-card { position: relative; display: block; max-width: none; text-decoration: none; color: inherit; border-radius: var(--r-paper); }
 .pp-card .gcard__face--front { padding: var(--s-2); gap: var(--s-1); }
 .pp-card .gcard__id { font-size: 0.6875rem; }
 .pp-card__title { font-size: var(--t-sm); line-height: 1.2; }

@@ -5,6 +5,7 @@
 // Escape rooms run their puzzles and the three-digit lock as steps instead.
 import { h, getJSON, isCalm, toast, exhibits } from './shell.js';
 import * as P from './progress.js';
+import { unfold, fold, sheen, turnPage, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
 
 const LEARN_V = '20261215-2'; // cache key for js/learn/ (see the Learn step below)
 
@@ -13,6 +14,7 @@ let mode = 'overlay';
 let current = null;     // { id, cleanups: [] }
 let returnFocus = null;
 let openToken = 0;
+let origin = null;     // where the exhibit stands on screen: the panel unfolds from it and folds back into it
 
 /* ---------- Public API ---------- */
 
@@ -21,6 +23,8 @@ export async function openRoom(id, opts = {}) {
   const token = ++openToken;
   ensurePanel(opts.mount);
   teardown();
+  if (opts.origin) origin = opts.origin;
+  if (mode === 'overlay' && panel.classList.contains('is-open')) sheen(panel); // the next exhibit: light crosses the glass
   if (mode === 'overlay' && !panel.classList.contains('is-open')) {
     const active = document.activeElement;
     returnFocus = active && active !== document.body ? active : null;
@@ -47,9 +51,16 @@ export function closeRoom() {
   const id = current?.id;
   teardown();
   current = null;
-  panel.classList.remove('is-open');
-  const done = () => { if (!panel.classList.contains('is-open')) panel.hidden = true; };
-  if (isCalm()) done(); else setTimeout(done, 450);
+  const done = () => {
+    if (current) return; // reopened while folding: show() has taken over
+    delete panel.dataset.folding;
+    panel.classList.remove('is-open');
+    panel.hidden = true;
+    panel.getAnimations().forEach((a) => a.cancel());
+    panel.style.transition = '';
+  };
+  if (isCalm()) done();
+  else { panel.style.transition = 'none'; panel.dataset.folding = ''; fold(panel, origin).then(done); }
   if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
   returnFocus = null;
   window.dispatchEvent(new CustomEvent('glassbox:close', { detail: { id } }));
@@ -57,7 +68,7 @@ export function closeRoom() {
 
 window.addEventListener('glassbox:open', (e) => {
   const id = e.detail?.id;
-  if (id && mode !== 'page') openRoom(id);
+  if (id && mode !== 'page') openRoom(id, { origin: e.detail.origin });
 });
 
 document.addEventListener('keydown', (e) => {
@@ -90,8 +101,15 @@ function ensurePanel(mountEl) {
 function show() {
   if (mode === 'page') { panel.hidden = false; return; }
   panel.hidden = false;
-  panel.getBoundingClientRect(); // commit the closed position so the slide transition runs
+  const folding = panel.dataset.folding != null;
+  delete panel.dataset.folding;
+  if (panel.classList.contains('is-open') && !folding) return;
+  if (isCalm()) { panel.getBoundingClientRect(); panel.classList.add('is-open'); return; }
+  // The vitrine opens out of its exhibit instead of sliding in
+  panel.getAnimations().forEach((a) => a.cancel());
+  panel.style.transition = 'none';
   panel.classList.add('is-open');
+  unfold(panel, origin).then(() => { panel.style.transition = ''; });
 }
 
 function teardown() {
@@ -178,7 +196,21 @@ function stepper(steps) {
     class: 'gbp-dot', type: 'button', 'aria-label': `Step ${i + 1}: ${s.label}`, onclick: () => go(i),
   }));
   const label = h('p', { class: 'gbp-steps__label', 'aria-live': 'polite' });
-  nav.replaceChildren(h('ol', { class: 'gbp-dots', role: 'list' }, dots.map((d) => h('li', {}, d))), label);
+  const bead = h('span', { class: 'gbp-bead', 'aria-hidden': 'true' }); // a gold bead that travels the rail to the current step
+  nav.replaceChildren(h('ol', { class: 'gbp-dots', role: 'list' }, dots.map((d) => h('li', {}, d))), label, bead);
+  let beadAt = null;
+  const placeBead = () => {
+    const d = dots[at];
+    if (!d.isConnected) return;
+    const n = nav.getBoundingClientRect(), r = d.getBoundingClientRect();
+    const x = r.x - n.x + r.width / 2, y = r.y - n.y + r.height / 2;
+    bead.style.transform = `translate(${x}px, ${y}px)`;
+    if (beadAt != null && beadAt !== at) play(bead, [{ scale: '1 1' }, { scale: '1.9 0.75', offset: 0.4 }, { scale: '1 1' }], { duration: 560, easing: EASE.glide });
+    beadAt = at;
+  };
+  const ro = new ResizeObserver(() => { bead.style.transition = 'none'; placeBead(); bead.getBoundingClientRect(); bead.style.transition = ''; });
+  ro.observe(nav);
+  current?.cleanups.push(() => ro.disconnect());
 
   const cont = h('button', { class: 'gbp-btn gbp-btn--wing gbp-continue', type: 'button', onclick: () => go(at + 1) }, 'Continue');
   const back = h('button', { class: 'gbp-btn gbp-btn--quiet', type: 'button', onclick: backToHall }, 'Back to the hall');
@@ -203,17 +235,23 @@ function stepper(steps) {
   steps.forEach((s) => s.mount?.(api));
 
   function go(i) {
-    if (i < 0 || i >= steps.length || i > reached) return;
-    if (i !== at) steps[at].onHide?.();
+    if (i < 0 || i >= steps.length || i > reached || i === at) return;
+    const from = at;
+    steps[from].onHide?.();
     at = i;
-    steps.forEach((s, j) => { s.el.hidden = j !== i; });
-    body.scrollTop = 0;
-    // phones in page mode scroll the page itself: bring the new step's top back into view
-    if (mode === 'page' && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start' });
-    steps[i].onShow?.();
     sync();
-    const head = steps[i].el.querySelector('.gbp-step__focus');
-    if (head && i > 0) head.focus({ preventScroll: true });
+    // The page turns: forward leafs left, back leafs right
+    turnPage(steps[from].el, steps[i].el, i > from ? 1 : -1, () => {
+      if (at !== i) return; // the visitor already moved on
+      steps.forEach((s, j) => { s.el.hidden = j !== i; });
+      body.scrollTop = 0;
+      // phones in page mode scroll the page itself: bring the new step's top back into view
+      if (mode === 'page' && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start' });
+      steps[i].onShow?.();
+      sync();
+      const head = steps[i].el.querySelector('.gbp-step__focus');
+      if (head && i > 0) head.focus({ preventScroll: true });
+    });
   }
 
   function sync() {
@@ -230,6 +268,7 @@ function stepper(steps) {
     cont.disabled = !steps[at].done;
     cont.textContent = steps[at + 1]?.cta || 'Continue';
     foot.toggleAttribute('data-last', last);
+    requestAnimationFrame(placeBead);
   }
   sync();
 }
@@ -472,12 +511,14 @@ function quiz(q, { reveal, onPick }) {
     h('span', { class: 'gbp-option__key', 'aria-hidden': 'true' }), h('span', { class: 'gbp-option__text' }, text)));
   order.forEach((i, pos) => { buttons[i].firstChild.textContent = String.fromCharCode(65 + pos); });
   buttons.forEach((b, i) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', (e) => {
       buttons.forEach((x) => { x.disabled = true; });
       b.setAttribute('aria-pressed', 'true');
+      const press = e.detail ? { x: e.clientX, y: e.clientY } : {}; // keyboard presses gild from the middle
+      if (!reveal) { sheen(b); play(b, [{ scale: 1 }, { scale: 0.97, offset: 0.3 }, { scale: 1 }], { duration: 380, easing: EASE.thud }); }
       if (reveal) {
         buttons[q.answer].dataset.result = 'right';
-        if (i !== q.answer) b.dataset.result = 'wrong';
+        if (i !== q.answer) { b.dataset.result = 'wrong'; crack(b); gild(buttons[q.answer]); } else gild(b, press.x, press.y);
         box.append(h('div', { class: 'gbp-why', role: 'status', 'data-good': i === q.answer },
           h('strong', {}, i === q.answer ? 'Right.' : 'Not quite.'), ' ', q.why || ''));
       }
@@ -551,6 +592,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
 
   const nextBtn = h('button', { class: 'gbp-btn gbp-btn--wing gbp-btn--big', type: 'button', onclick: () => goNext(next?.id) },
     next ? `Next exhibit: ${next.title}` : 'Back to the hall');
+  const xpNum = xpEl.firstChild;
   el.replaceChildren(
     h('div', { class: 'gbp-reward__top' },
       xpEl,
@@ -561,7 +603,14 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
       h('div', { class: 'gbp-reward__actions' }, nextBtn,
         h('a', { class: 'gbp-btn gbp-btn--ghost', href: 'passport.html' }, 'Open my passport'))),
     notebook());
+  if (xp) countUp(xpNum, xp, { duration: 1100, format: (n) => `+${n}` });
   setTimeout(() => card.setAttribute('data-flipped', ''), isCalm() ? 0 : 500);
+  // Once it has turned over, a copy of the card flies into the passport in the header
+  if (!isCalm()) setTimeout(() => {
+    if (!card.isConnected) return;
+    const link = [...document.querySelectorAll('.gb-header a[href="passport.html"], .gb-header [aria-controls]')].find((a) => a.getBoundingClientRect().width);
+    flyTo(card, link);
+  }, 1500);
 }
 
 function notebook() {
