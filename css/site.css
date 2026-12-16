@@ -868,7 +868,7 @@ em, i, cite, dfn { font-weight: 700; }
 .ob::backdrop { background: rgba(20, 13, 8, 0.72); }
 .ob h2 { font-family: var(--font-carve); font-size: var(--t-xl); }
 .ob-kicker, .ob-step { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 600; color: var(--marble-ink-soft); }
-.ob-body { display: grid; gap: var(--s-3); margin-block: var(--s-4); }
+.ob-body { display: grid; gap: var(--s-3); margin-block: var(--s-4); overflow-x: clip; } /* the page turn between cards never shows a scrollbar */
 .ob-q { margin: 0; padding: 0; border: 0; font-family: var(--font-wall); font-size: var(--t-md); font-weight: 700; }
 .ob-q legend { margin-bottom: var(--s-3); }
 .ob-options { display: grid; gap: var(--s-2); }
