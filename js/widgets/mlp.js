@@ -1,5 +1,5 @@
 // A small multilayer perceptron, in plain JS: forward pass, backprop and a gradient step.
-// Shared by netlab (V.1) and attention (V.3). It touches no DOM, so tools/check-models.mjs runs it in Node.
+// Shared by netlab (U.1) and attention (U.3). It touches no DOM, so tools/check-models.mjs runs it in Node.
 
 /** Seeded random numbers (mulberry32), so a class sees the same starting network. */
 export function rng(seed) {

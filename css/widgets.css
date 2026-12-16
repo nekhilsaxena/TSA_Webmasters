@@ -866,26 +866,26 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 }
 
 /* ==========================================================================
-   The Vault (V.1 to V.4): shared station parts. Lab and Code tabs, the code view, "Try these"
+   The Undercroft (U.1 to U.4): shared station parts. Lab and Code tabs, the code view, "Try these"
    ========================================================================== */
-.vault-tablist { display: flex; gap: var(--s-1); border-bottom: 1px solid var(--gold-line); margin-bottom: var(--s-4); }
-.vault-tab { min-height: 2.75rem; padding: var(--s-2) var(--s-4); font: 600 var(--t-sm) var(--font-sign); color: var(--ink-soft); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 2px 2px 0 0; cursor: pointer; }
-.vault-tab:hover { color: var(--ink); }
-.vault-tab[aria-selected="true"] { color: var(--ink); background: var(--paper-lift); border-color: var(--gold-line); box-shadow: inset 0 3px 0 var(--wing); }
-.vault-pane[hidden] { display: none; }
-.vault-h { font-family: var(--font-carve); font-size: var(--t-base); letter-spacing: var(--carve-track); color: var(--gold-bright); margin: 0 0 var(--s-2); }
-.vault-math { display: grid; gap: var(--s-2); margin: 0 0 var(--s-4); }
-.vault-math > div { display: grid; grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr); gap: var(--s-3); padding-top: var(--s-2); border-top: 1px solid var(--rule); }
-.vault-math dt { font: 600 var(--t-sm) var(--font-sign); color: var(--ink-soft); }
-.vault-math dd { margin: 0; font-family: var(--font-wall); font-variant-numeric: tabular-nums; }
-.vault-src { margin: var(--s-3) 0 0; padding: var(--s-3) var(--s-4); max-height: 22rem; overflow: auto; font: var(--t-xs)/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink); background: var(--paper); border: 1px solid var(--gold-line); border-left: 3px solid var(--wing-text); white-space: pre; tab-size: 2; }
-.vault-try { padding: var(--s-4); border: 1px solid var(--gold-line); border-radius: 2px; }
-.vault-try__list { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
-.vault-try__item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); align-items: start; }
-.vault-try__mark { width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; border: 2px solid var(--gold-line); border-radius: 50%; }
-.vault-try__item[data-done="true"] .vault-try__mark { background: var(--wing); border-color: var(--gold-bright); box-shadow: inset 0 0 0 2px var(--paper); animation: sliders-stamp calc(480ms * var(--motion)) var(--ease-thud); }
+.undercroft-tablist { display: flex; gap: var(--s-1); border-bottom: 1px solid var(--gold-line); margin-bottom: var(--s-4); }
+.undercroft-tab { min-height: 2.75rem; padding: var(--s-2) var(--s-4); font: 600 var(--t-sm) var(--font-sign); color: var(--ink-soft); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 2px 2px 0 0; cursor: pointer; }
+.undercroft-tab:hover { color: var(--ink); }
+.undercroft-tab[aria-selected="true"] { color: var(--ink); background: var(--paper-lift); border-color: var(--gold-line); box-shadow: inset 0 3px 0 var(--wing); }
+.undercroft-pane[hidden] { display: none; }
+.undercroft-h { font-family: var(--font-carve); font-size: var(--t-base); letter-spacing: var(--carve-track); color: var(--gold-bright); margin: 0 0 var(--s-2); }
+.undercroft-math { display: grid; gap: var(--s-2); margin: 0 0 var(--s-4); }
+.undercroft-math > div { display: grid; grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr); gap: var(--s-3); padding-top: var(--s-2); border-top: 1px solid var(--rule); }
+.undercroft-math dt { font: 600 var(--t-sm) var(--font-sign); color: var(--ink-soft); }
+.undercroft-math dd { margin: 0; font-family: var(--font-wall); font-variant-numeric: tabular-nums; }
+.undercroft-src { margin: var(--s-3) 0 0; padding: var(--s-3) var(--s-4); max-height: 22rem; overflow: auto; font: var(--t-xs)/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink); background: var(--paper); border: 1px solid var(--gold-line); border-left: 3px solid var(--wing-text); white-space: pre; tab-size: 2; }
+.undercroft-try { padding: var(--s-4); border: 1px solid var(--gold-line); border-radius: 2px; }
+.undercroft-try__list { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.undercroft-try__item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); align-items: start; }
+.undercroft-try__mark { width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; border: 2px solid var(--gold-line); border-radius: 50%; }
+.undercroft-try__item[data-done="true"] .undercroft-try__mark { background: var(--wing); border-color: var(--gold-bright); box-shadow: inset 0 0 0 2px var(--paper); animation: sliders-stamp calc(480ms * var(--motion)) var(--ease-thud); }
 
-/* netlab (V.1 Train a network): a decision field beside its instrument panel */
+/* netlab (U.1 Train a network): a decision field beside its instrument panel */
 .netlab { display: grid; gap: var(--s-4); container-type: inline-size; }
 .netlab [hidden] { display: none !important; }
 .netlab-task, .convnet-task, .attention-task, .agentloop-task { font-size: var(--t-md); line-height: 1.4; max-width: 50ch; padding-left: var(--s-4); border-left: 3px solid var(--wing-text); margin: 0; }
@@ -926,7 +926,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .netlab-status, .convnet-status, .attention-status, .agentloop-status { margin: 0; color: var(--ink-soft); min-height: 1.5em; }
 @container (max-width: 40rem) { .netlab-grid { grid-template-columns: 1fr; } }
 
-/* convnet (V.2 Inside a CNN): training gauge, drawing pad, then the layers as rows of small maps */
+/* convnet (U.2 Inside a CNN): training gauge, drawing pad, then the layers as rows of small maps */
 .convnet { display: grid; gap: var(--s-4); container-type: inline-size; }
 .convnet-train { display: grid; gap: var(--s-2); margin-bottom: var(--s-4); }
 .convnet-bar { display: block; height: 8px; background: var(--paper-deep); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
@@ -953,19 +953,20 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .convnet-status { font-weight: 600; }
 @container (max-width: 36rem) { .convnet-draw { grid-template-columns: 1fr; } .convnet-padwrap { max-width: 18rem; } }
 
-/* attention (V.3 Attention, by hand): a 12 × 12 heatmap of buttons beside the row's arithmetic */
+/* attention (U.3 Attention, by hand): a 12 × 12 heatmap of buttons beside the row's arithmetic */
 .attention { display: grid; gap: var(--s-4); container-type: inline-size; }
 .attention-bar { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-3); }
 .attention-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
-.attention-heat { display: grid; gap: 2px; min-width: 0; }
-.attention-row { display: grid; grid-template-columns: 4.5rem repeat(12, minmax(0, 1fr)); gap: 2px; }
+.attention-heat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
+.attention-row { display: grid; grid-template-columns: 4.5rem repeat(12, minmax(0, 1fr)); gap: 2px; min-width: 0; }
 .attention-col { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; padding-top: var(--s-1); font: 600 var(--t-xs) var(--font-sign); color: var(--ink-soft); white-space: nowrap; }
 .attention-rowname { align-self: center; font: 600 var(--t-xs) var(--font-sign); color: var(--ink-soft); text-align: right; padding-right: var(--s-2); overflow: hidden; text-overflow: ellipsis; }
 .attention-row[data-on="true"] .attention-rowname { color: var(--gold-bright); }
-.attention-cell { aspect-ratio: 1; min-width: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 1px; cursor: pointer;
-  font: 600 0.625rem var(--font-sign); font-variant-numeric: tabular-nums; color: var(--ink);
-  background: color-mix(in srgb, var(--gold-bright) calc(var(--a, 0) * 90%), var(--paper-lift)); }
-.attention-cell[data-neg="true"] { background: color-mix(in srgb, var(--wing) calc(var(--a, 0) * 90%), var(--paper-lift)); }
+.attention-cell { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 1px; cursor: pointer;
+  font: 600 0.625rem var(--font-sign); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--paper-lift); }
+.attention-cell::before { content: ""; position: absolute; inset: 0; background: var(--gold-bright); opacity: calc(var(--a, 0) * 0.9); } /* the heat */
+.attention-cell[data-neg="true"]::before { background: var(--wing); }
+.attention-cell > span { position: relative; }
 .attention-cell[data-mark="true"] { outline: 2px solid var(--ink); outline-offset: -3px; }
 .attention-cell:hover { border-color: var(--gold-bright); }
 .attention-cell > span { pointer-events: none; }
@@ -981,7 +982,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .attention-details summary { cursor: pointer; font: 600 var(--t-sm) var(--font-sign); min-height: 2.5rem; display: flex; align-items: center; }
 @container (max-width: 44rem) { .attention-grid { grid-template-columns: 1fr; } .attention-cell { font-size: 0; } }
 
-/* agentloop (V.4 The agent loop): four brass stations on a belt, then the answer that shipped */
+/* agentloop (U.4 The agent loop): four brass stations on a belt, then the answer that shipped */
 .agentloop { display: grid; gap: var(--s-4); container-type: inline-size; }
 .agentloop-lab { display: grid; gap: var(--s-3); }
 .agentloop-toggle { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 2.75rem; font: 600 var(--t-sm) var(--font-sign); cursor: pointer; }

@@ -1,4 +1,4 @@
-// A tiny convolutional network, in plain JS (V.2 Inside a CNN): conv 3×3 → ReLU → maxpool 2×2 → dense → softmax.
+// A tiny convolutional network, in plain JS (U.2 Inside a CNN): conv 3×3 → ReLU → maxpool 2×2 → dense → softmax.
 // Plus a generator of hand-drawn-looking shapes to train it on. No DOM, so tools/check-models.mjs runs it in Node.
 import { rng, randn, softmax } from './mlp.js';
 

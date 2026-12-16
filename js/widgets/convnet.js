@@ -1,9 +1,9 @@
-// Convnet (V.2 Inside a CNN): a tiny CNN trains live on generated shapes, then the visitor draws one
+// Convnet (U.2 Inside a CNN): a tiny CNN trains live on generated shapes, then the visitor draws one
 // and follows it through every layer. Clicking any square of a convolution map shows its 3 × 3 multiply-and-sum.
 import { h } from '../shell.js';
 import { SIZE, CONV, POOL, LABELS, createCNN, makeShapes, rasterize, shapeStrokes, forward, trainOne, convCell, accuracy } from './convnet-core.js';
 import { rng } from './mlp.js';
-import { tabs, code, challenges, fireTrain, tok, n2 } from './vault-kit.js';
+import { tabs, code, challenges, fireTrain, tok, n2 } from './undercroft-kit.js';
 
 const ROUNDS = 8; const CHUNK = 60; const PAD = 240;
 

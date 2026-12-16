@@ -1,5 +1,5 @@
 {
-  "id": "V.3",
+  "id": "U.3",
   "wing": 5,
   "title": "Attention, by hand",
   "hook": "How does a model know what \"it\" means?",
@@ -21,7 +21,7 @@
   "widget": {
     "type": "attention",
     "config": {
-      "station": "V.3",
+      "station": "U.3",
       "task": "Mark the cell where \"it\" meets \"trophy\" and train the head until \"it\" attends most to \"trophy\"."
     }
   },

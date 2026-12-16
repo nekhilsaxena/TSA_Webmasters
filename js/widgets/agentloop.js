@@ -1,8 +1,8 @@
-// Agentloop (V.4 The agent loop): a job runs down a belt of stations: plan, tools, write, check.
+// Agentloop (U.4 The agent loop): a job runs down a belt of stations: plan, tools, write, check.
 // The writer sometimes invents a claim (seeded). The checker compares every claim with the tool results; switch it off and watch what ships.
 import { h } from '../shell.js';
 import { rng } from './mlp.js';
-import { tabs, code, challenges } from './vault-kit.js';
+import { tabs, code, challenges } from './undercroft-kit.js';
 
 const STATIONS = [['plan', 'Plan'], ['tools', 'Tools'], ['write', 'Write'], ['check', 'Check']];
 

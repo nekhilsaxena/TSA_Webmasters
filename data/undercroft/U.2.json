@@ -1,5 +1,5 @@
 {
-  "id": "V.2",
+  "id": "U.2",
   "wing": 5,
   "title": "Inside a CNN",
   "hook": "How does a network see a shape it has never seen?",
@@ -21,7 +21,7 @@
   "widget": {
     "type": "convnet",
     "config": {
-      "station": "V.2",
+      "station": "U.2",
       "task": "Train the network on 1,500 shapes, then draw one it gets right and one that fools it.",
       "examples": 1500,
       "rate": 0.01

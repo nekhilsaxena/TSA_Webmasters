@@ -1,8 +1,8 @@
-// Attention (V.3 Attention, by hand): one real attention head over a 12-word sentence.
+// Attention (U.3 Attention, by hand): one real attention head over a 12-word sentence.
 // A live heatmap of softmax(Q·Kᵀ / √d); click a row for its arithmetic, or mark cells and let gradient descent learn W_Q and W_K.
 import { h } from '../shell.js';
 import { DIMS, VEC, SENTENCE, DK, createHead, attend, trainStep, topOf } from './attention-core.js';
-import { tabs, code, challenges, fireTrain, n2 } from './vault-kit.js';
+import { tabs, code, challenges, fireTrain, n2 } from './undercroft-kit.js';
 
 const STEPS = 60; const RATE = 0.5;
 
@@ -71,7 +71,7 @@ export default function mount(el, config, ctx) {
   }
   function play() {
     if (!stepOnce()) return;
-    if (ctx.calm) { for (let i = 1; i < STEPS; i++) trainStep(head, words, targets, RATE); steps += STEPS - 1; paint(); check(); return; }
+    if (ctx.calm) { for (let i = 1; i < STEPS; i++) lossV = trainStep(head, words, targets, RATE); steps += STEPS - 1; paint(); check(); return; }
     trainBtn.textContent = 'Pause'; let n = 1;
     timer = setInterval(() => { stepOnce(); if (++n >= STEPS) stop(); }, 40);
   }
@@ -98,7 +98,7 @@ export default function mount(el, config, ctx) {
           const v = M[i][j]; const mark = targets[i]?.includes(j);
           return h('button', {
             class: 'attention-cell', type: 'button', role: 'gridcell', 'data-mark': String(!!mark), 'data-neg': String(v < 0),
-            style: { '--a': String(Math.abs(v) / hi) },
+            style: `--a: ${(Math.abs(v) / hi).toFixed(3)}`, // a string: h() can't set custom properties through Object.assign
             'aria-label': `${w} to ${c}: ${view === 'soft' ? `${Math.round(v * 100)}%` : n2(v)}${mark ? ', marked' : ''}`,
             onclick: () => cell(i, j),
           }, h('span', {}, view === 'soft' ? Math.round(v * 100) : v.toFixed(1)));

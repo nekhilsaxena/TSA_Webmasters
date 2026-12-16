@@ -1,5 +1,5 @@
 {
-  "id": "V.4",
+  "id": "U.4",
   "wing": 5,
   "title": "The agent loop",
   "hook": "What stops an AI agent from making things up?",
@@ -21,7 +21,7 @@
   "widget": {
     "type": "agentloop",
     "config": {
-      "station": "V.4",
+      "station": "U.4",
       "task": "Run a job with the checker on, then switch it off and run again.",
       "jobs": [
         {

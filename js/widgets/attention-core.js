@@ -1,4 +1,4 @@
-// One attention head, in plain JS (V.3 Attention, by hand): softmax(Q·Kᵀ / √d), and gradient descent on W_Q and W_K.
+// One attention head, in plain JS (U.3 Attention, by hand): softmax(Q·Kᵀ / √d), and gradient descent on W_Q and W_K.
 // No DOM, so tools/check-models.mjs runs it in Node.
 import { rng, randn, matrix, matmul, transpose, softmax, sgd } from './mlp.js';
 

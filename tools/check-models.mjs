@@ -1,4 +1,4 @@
-// Self-check for the Vault's models: node tools/check-models.mjs
+// Self-check for the Undercroft's models: node tools/check-models.mjs
 // Trains each core the widgets use and asserts it learns (or, for XOR with no hidden layer, that it can't).
 import assert from 'node:assert/strict';
 import * as M from '../js/widgets/mlp.js';

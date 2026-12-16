@@ -1,8 +1,8 @@
-// Netlab (V.1 Train a network): a real multilayer perceptron trains on 2D points in the browser.
+// Netlab (U.1 Train a network): a real multilayer perceptron trains on 2D points in the browser.
 // The visitor picks the data, the learning rate, the layers, the neurons and the activation, and watches the field bend.
 import { h } from '../shell.js';
 import { createNet, forward, backward, step, epoch, lossOf, accuracyOf, dataset, split, rng } from './mlp.js';
-import { tabs, code, challenges, fireTrain, tok, n2 } from './vault-kit.js';
+import { tabs, code, challenges, fireTrain, tok, n2 } from './undercroft-kit.js';
 
 const RATES = [0.03, 0.1, 0.3, 1, 3];
 const SETS = { two: 'Two groups', circle: 'Circle', xor: 'XOR', spiral: 'Spiral', own: 'Draw your own' };
