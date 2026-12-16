@@ -1,0 +1,406 @@
+{
+  "id": "U.1",
+  "article": {
+    "title": "How a network learns to bend its boundary",
+    "minutes": 4,
+    "sections": [
+      {
+        "heading": "One neuron draws one line",
+        "body": [
+          "A neuron takes the inputs x, multiplies each by a weight, adds them up and adds a bias. That number is z. Every point where z is exactly zero sits on one straight line.",
+          "That's why one neuron can't solve XOR. The two colors sit in opposite corners, and no single straight line splits them."
+        ],
+        "figure": {
+          "type": "code",
+          "lang": "JavaScript",
+          "label": "One neuron, in code",
+          "lines": [
+            "function neuron(x, w, b) {",
+            "  let z = b;",
+            "  for (let i = 0; i < x.length; i++) z += w[i] * x[i];",
+            "  return Math.tanh(z);   // the bend",
+            "}"
+          ],
+          "note": "Without tanh, stacking neurons would still only give one straight line."
+        }
+      },
+      {
+        "heading": "Hidden layers bend the line",
+        "body": [
+          "Put a layer of neurons between the input and the output. Each one draws its own line, and tanh or ReLU bends its answer. The output neuron then mixes those bent answers.",
+          "Mixed together, many straight lines can make a curve, a corner or a closed loop. A hidden layer of four neurons is enough for XOR. The spiral needs more.",
+          "Try ReLU instead of tanh: the boundary turns into straight pieces with sharp corners."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Inputs x and y",
+            "Hidden neurons draw lines",
+            "tanh bends each one",
+            "Output mixes them"
+          ]
+        }
+      },
+      {
+        "heading": "Training is a loop",
+        "body": [
+          "The network starts with random weights. Each round it runs every training point forward and measures the loss. Then it works out how each weight should change and takes a small step downhill.",
+          "Backpropagation is the part that finds those changes. It starts at the output's error and sends it back, layer by layer.",
+          "One pass over all the training points is a round. The station shows the loss after each one, so you can watch it fall."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Forward: run the points through",
+            "Loss: score how wrong it is",
+            "Backward: send the error back",
+            "Step: nudge every weight downhill"
+          ]
+        }
+      },
+      {
+        "heading": "Test points keep it honest",
+        "body": [
+          "Some points are held back and never used for training. If the network is right on its training points but wrong on the test points, it has memorized instead of learned.",
+          "Watch both scores while it trains. The test score is the one that tells you whether it will work on points it has never seen."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Learned",
+            "points": [
+              "Right on training points",
+              "Right on test points",
+              "A smooth boundary"
+            ]
+          },
+          "right": {
+            "title": "Memorized",
+            "points": [
+              "Right on training points",
+              "Wrong on test points",
+              "A boundary that wraps each point"
+            ]
+          }
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "bias",
+        "def": "An extra number added to a neuron's total. It slides the neuron's line without tilting it."
+      },
+      {
+        "term": "tanh",
+        "def": "A bend that squeezes any number into the range −1 to 1. It lets stacked neurons draw curves."
+      },
+      {
+        "term": "ReLU",
+        "def": "A bend that keeps positive numbers and turns negative ones into 0."
+      },
+      {
+        "term": "hidden layer",
+        "def": "A layer of neurons between the input and the output. You never see its answers directly."
+      },
+      {
+        "term": "loss",
+        "def": "One score for how wrong the network is on its training points. Training tries to make it smaller."
+      },
+      {
+        "term": "backpropagation",
+        "def": "Sending the output's error back through the network with the chain rule, so every weight learns how it should change."
+      },
+      {
+        "term": "test points",
+        "def": "Points held back from training, used to check that the network learned instead of memorizing."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "The chain rule, in one line",
+        "body": [
+          "To change a weight deep inside, you need to know how the loss moves when that weight moves. The chain rule multiplies the small effects along the path: how the loss changes with the output, times how the output changes with the hidden neuron, times how the hidden neuron changes with the weight.",
+          "Backpropagation does this for every weight at once, reusing each product on the way back, so it costs about as much as one forward pass.",
+          "This is the trick that made networks with hidden layers trainable, made famous in a 1986 paper by Rumelhart, Hinton and Williams."
+        ]
+      },
+      {
+        "heading": "Why a learning rate of 3 goes wild",
+        "body": [
+          "Each step moves a weight by the learning rate times its slope. If the step is too big, the weight jumps past the bottom of the valley to a steeper spot on the other side, and the next step is even bigger. The loss climbs instead of falling. Small steps are slower, but they settle.",
+          "That is why training usually starts with a small rate, and raises it only with care."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "Ilg3gGewQ5U",
+    "title": "Backpropagation, intuitively | Deep Learning Chapter 3",
+    "channel": "3Blue1Brown",
+    "start": 0,
+    "end": 0,
+    "minutes": 13,
+    "watchFor": [
+      "How one training example asks each output to go up or down",
+      "Why changes to weights from brighter neurons matter more",
+      "How the wishes of every output are added up and sent back a layer"
+    ],
+    "summary": "Grant Sanderson explains backpropagation without the formulas. For one training example, each output neuron should move up or down, and by how much depends on how wrong it is. To get there, the network can change the weights, the biases, or the neurons in the layer before. Adding up what every output wants gives a list of nudges for the previous layer, and repeating that step backward through the network gives a nudge for every weight. Averaging these nudges over many examples, or small batches of them, gives the gradient descent step."
+  },
+  "comic": {
+    "title": "The two-color puzzle",
+    "panels": [
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Purple in two corners, gold in the other two. My network won't split them."
+          },
+          {
+            "who": "maya",
+            "text": "How many hidden layers does it have?"
+          }
+        ],
+        "caption": "Leo is training a network at the Undercroft bench."
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "worried",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "None. Just the output neuron."
+          },
+          {
+            "who": "maya",
+            "text": "Then it can only draw one straight line. No line splits opposite corners."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "I added four hidden neurons. The boundary just curved around the corners!"
+          },
+          {
+            "who": "maya",
+            "text": "Four bent lines, mixed together. That's what the hidden layer buys you."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Let's crank the learning rate to 3. Faster is better."
+          },
+          {
+            "who": "maya",
+            "text": "Watch the loss line before you celebrate."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "The loss bounced everywhere. Big steps overshoot, so I went back to 0.1."
+          },
+          {
+            "who": "teacher",
+            "text": "And it still scores well on test points it never trained on?"
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Learning representations by back-propagating errors",
+      "publisher": "D. Rumelhart, G. Hinton and R. Williams, Nature",
+      "url": "https://doi.org/10.1038/323533a0",
+      "year": 1986
+    },
+    {
+      "title": "Backpropagation, intuitively",
+      "publisher": "3Blue1Brown",
+      "url": "https://www.3blue1brown.com/lessons/backpropagation",
+      "year": 2017
+    },
+    {
+      "title": "Neural networks",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/neural-networks",
+      "year": 2024
+    }
+  ],
+  "docent": {
+    "intro": "This network bends its own boundary. Let's work out how.",
+    "steps": [
+      {
+        "ask": "A network with no hidden layer tries to split XOR. Why does it fail?",
+        "hint": "What shape does one neuron's boundary have?",
+        "replies": [
+          {
+            "text": "It needs more training rounds",
+            "say": "Try a million rounds. Can one straight line ever split opposite corners?"
+          },
+          {
+            "text": "Its boundary is one straight line",
+            "ok": true,
+            "say": "Right. So what would let the boundary bend?"
+          },
+          {
+            "text": "The learning rate is too small",
+            "say": "A bigger step still moves one straight line. What shape can it draw?"
+          }
+        ]
+      },
+      {
+        "ask": "How does a hidden layer let the boundary curve?",
+        "hint": "Each hidden neuron draws its own line. What happens next?",
+        "replies": [
+          {
+            "text": "It stores every training point",
+            "say": "That would be memorizing. What do the hidden neurons each draw?"
+          },
+          {
+            "text": "Each neuron draws a line, bends it, and the output mixes them",
+            "ok": true,
+            "say": "Yes. Many bent lines mixed together make a curve. How does it find good weights?"
+          },
+          {
+            "text": "It picks the best neuron and ignores the rest",
+            "say": "The output uses all of them. What does it do with their answers?"
+          }
+        ]
+      },
+      {
+        "ask": "It's right on every training point but wrong on test points. What happened?",
+        "hint": "Has it seen the test points before?",
+        "replies": [
+          {
+            "text": "It memorized the training points",
+            "ok": true,
+            "say": "Exactly. The test score tells you whether it learned the pattern."
+          },
+          {
+            "text": "The test points are wrong",
+            "say": "They come from the same pattern. Which points did it practice on?"
+          },
+          {
+            "text": "It needs a bigger learning rate",
+            "say": "Its training score is already perfect. What does that tell you about the test points?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how does a network learn a curved boundary?",
+      "ideas": [
+        {
+          "any": [
+            "hidden",
+            "layer",
+            "neurons",
+            "lines",
+            "bend",
+            "tanh",
+            "relu",
+            "curve"
+          ],
+          "nudge": "What lets the boundary stop being one straight line?"
+        },
+        {
+          "any": [
+            "loss",
+            "error",
+            "wrong",
+            "mistake",
+            "measur"
+          ],
+          "nudge": "How does it know how wrong it is?"
+        },
+        {
+          "any": [
+            "back",
+            "chain",
+            "nudge",
+            "step",
+            "downhill",
+            "gradient",
+            "adjust",
+            "weights"
+          ],
+          "nudge": "What does it do to its weights after measuring?"
+        }
+      ],
+      "good": "That's a network training, in your words."
+    },
+    "prompt": "I'm learning how a neural network with hidden layers learns a curved boundary with backpropagation. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
+}

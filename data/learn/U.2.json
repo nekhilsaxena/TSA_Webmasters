@@ -1,0 +1,374 @@
+{
+  "id": "U.2",
+  "article": {
+    "title": "How a convolutional network sees a shape",
+    "minutes": 4,
+    "sections": [
+      {
+        "heading": "A filter is nine numbers",
+        "body": [
+          "A filter is a tiny 3 by 3 grid of numbers. It slides over the picture one spot at a time. At each spot it multiplies the nine pixels under it by its own nine numbers and adds them up.",
+          "A big total means the patch looks like the filter. A filter with a bright row above a dark row lights up wherever there's a top edge."
+        ],
+        "figure": {
+          "type": "code",
+          "lang": "JavaScript",
+          "label": "One convolution, in code",
+          "lines": [
+            "for (let y = 1; y < H - 1; y++)",
+            "  for (let x = 1; x < W - 1; x++) {",
+            "    let sum = 0;",
+            "    for (let i = -1; i <= 1; i++)",
+            "      for (let j = -1; j <= 1; j++)",
+            "        sum += img[y + i][x + j] * filter[i + 1][j + 1];",
+            "    map[y][x] = Math.max(0, sum);   // ReLU",
+            "  }"
+          ],
+          "note": "The same nine numbers are used at every spot, so a pattern is found wherever it sits."
+        }
+      },
+      {
+        "heading": "Keep what was found, shrink the rest",
+        "body": [
+          "ReLU keeps the positive totals and turns the negative ones into 0, so each feature map shows only where its pattern appeared.",
+          "Pooling then keeps the strongest value in each 2 by 2 block. The map gets four times smaller, and a shape drawn a little to the left still lights up the same pooled cell."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Your drawing",
+            "Filters slide over it",
+            "ReLU keeps the matches",
+            "Pooling shrinks each map",
+            "Softmax picks a shape"
+          ]
+        }
+      },
+      {
+        "heading": "Nobody designs the filters",
+        "body": [
+          "The filters start as random numbers. Training shows the network thousands of shapes, measures the loss and nudges all nine numbers of every filter downhill.",
+          "After a few rounds, some filters become edge finders and others corner finders. Later layers combine those into whole shapes, like a cross or a triangle."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "The network learns which small patterns are worth looking for."
+        }
+      },
+      {
+        "heading": "Fooling it on purpose",
+        "body": [
+          "A network only knows the shapes it trained on. Draw a circle with a gap, or a square that's very thin, and it can choose the wrong answer and still sound sure.",
+          "The softmax score is how confident it is, not how right it is.",
+          "At the station, try a shape drawn very small in one corner, or very faint, and see whether it still knows it."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "term": "filter",
+        "def": "A small grid of learned numbers that slides over an image, looking for one pattern."
+      },
+      {
+        "term": "feature map",
+        "def": "The grid of totals a filter makes as it slides: bright where its pattern appears."
+      },
+      {
+        "term": "ReLU",
+        "def": "Keeps positive numbers and turns negative ones into 0."
+      },
+      {
+        "term": "pooling",
+        "def": "Keeping only the strongest value in each small block, which shrinks the map."
+      },
+      {
+        "term": "softmax",
+        "def": "Turns a list of scores into chances that add up to 100%."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Why sharing weights matters",
+        "body": [
+          "A plain network that looked at a 28 by 28 drawing would need a separate weight for every pixel in every neuron. A convolutional layer reuses the same nine weights at every position. That's far fewer numbers to learn, and an edge learned in one corner works everywhere.",
+          "Yann LeCun's LeNet used this idea in the 1990s to read handwritten digits on bank checks.",
+          "Sharing also builds in a useful guess about pictures: an edge looks the same wherever it is."
+        ]
+      },
+      {
+        "heading": "Deeper layers see more",
+        "body": [
+          "A filter in the first layer sees 3 by 3 pixels. After pooling, a filter in the next layer sees 3 by 3 pooled cells, which covers a bigger patch of the original drawing. Each layer looks at a wider area and builds larger patterns out of smaller ones.",
+          "By the last layers, a single cell can respond to most of the drawing at once."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "YRhxdVk_sIs",
+    "title": "Convolutional Neural Networks (CNNs) explained",
+    "channel": "deeplizard",
+    "start": 0,
+    "end": 0,
+    "minutes": 9,
+    "watchFor": [
+      "How a 3 by 3 filter slides over a handwritten digit",
+      "The dot product at each position, and the new grid it makes",
+      "What the edge-finding filters light up in the picture"
+    ],
+    "summary": "This video explains what makes a convolutional network different: its convolutional layers use filters to find patterns. A small filter slides across the image, and at each position it takes the dot product of its numbers with the pixels underneath, building a new grid of outputs. Using a handwritten seven, it shows four simple filters that light up top, left, right and bottom edges. Early layers find simple patterns like edges, and deeper layers combine them into more complex ones like shapes and whole objects."
+  },
+  "comic": {
+    "title": "The sketch that fooled the network",
+    "panels": [
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "I drew a cross and it said cross, 94 percent sure."
+          },
+          {
+            "who": "leo",
+            "text": "How does it even see a cross?"
+          }
+        ],
+        "caption": "Maya and Leo at the Inside a CNN bench."
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Small filters slide over it. This one lights up wherever there's a straight line."
+          },
+          {
+            "who": "leo",
+            "text": "So it never looks at the whole picture at once?"
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Later layers combine the lines. Two crossing lines make a cross."
+          },
+          {
+            "who": "leo",
+            "text": "Let me try to fool it."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "A circle with a gap. It says triangle, 80 percent sure!"
+          },
+          {
+            "who": "maya",
+            "text": "It's sure, but it's wrong."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "So its score means confident, not correct."
+          },
+          {
+            "who": "teacher",
+            "text": "Exactly. It only knows the shapes it trained on."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Gradient-based learning applied to document recognition",
+      "publisher": "Y. LeCun, L. Bottou, Y. Bengio and P. Haffner, Proceedings of the IEEE",
+      "url": "https://doi.org/10.1109/5.726791",
+      "year": 1998
+    },
+    {
+      "title": "CNN Explainer",
+      "publisher": "Z. Wang et al., Georgia Tech Polo Club",
+      "url": "https://poloclub.github.io/cnn-explainer/",
+      "year": 2020
+    },
+    {
+      "title": "Convolutional neural networks for visual recognition",
+      "publisher": "Stanford CS231n",
+      "url": "https://cs231n.github.io/convolutional-networks/",
+      "year": 2024
+    }
+  ],
+  "docent": {
+    "intro": "This network recognizes shapes you draw. Let's work out how it sees them.",
+    "steps": [
+      {
+        "ask": "What does the first layer do with your drawing?",
+        "hint": "Think small: 3 by 3.",
+        "replies": [
+          {
+            "text": "Compares it with stored pictures",
+            "say": "It stores no pictures. What small grid slides over your drawing?"
+          },
+          {
+            "text": "Slides small filters over it, multiplying and adding",
+            "ok": true,
+            "say": "Right. Each filter finds one pattern, like an edge. Who chose those filters?"
+          },
+          {
+            "text": "Counts the dark pixels",
+            "say": "A cross and a square can have the same count. What looks at patterns instead?"
+          }
+        ]
+      },
+      {
+        "ask": "Who decides what each filter looks for?",
+        "hint": "What happens to the filters during training?",
+        "replies": [
+          {
+            "text": "A programmer draws each one",
+            "say": "They start as random numbers. What changes them?"
+          },
+          {
+            "text": "Training nudges them until they're useful",
+            "ok": true,
+            "say": "Yes. Gradient descent shapes every filter. Why does pooling help?"
+          },
+          {
+            "text": "They copy the shapes in the training set",
+            "say": "A filter is only 3 by 3. It finds pieces, not whole shapes. What shapes it?"
+          }
+        ]
+      },
+      {
+        "ask": "It says triangle, 80% sure, for a circle with a gap. What does that tell you?",
+        "hint": "Is a confident answer always a right one?",
+        "replies": [
+          {
+            "text": "The score is confidence, not correctness",
+            "ok": true,
+            "say": "Exactly. It only knows the shapes it trained on."
+          },
+          {
+            "text": "The circle really was a triangle",
+            "say": "You drew it, so you know. What does the 80% measure?"
+          },
+          {
+            "text": "It needs a bigger screen",
+            "say": "The drawing fits. What does the network know about broken circles?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how does a convolutional network recognize a shape?",
+      "ideas": [
+        {
+          "any": [
+            "filter",
+            "slide",
+            "3 by 3",
+            "3x3",
+            "pattern",
+            "edge",
+            "convol"
+          ],
+          "nudge": "What small grid looks at the drawing first?"
+        },
+        {
+          "any": [
+            "layer",
+            "combine",
+            "pool",
+            "bigger",
+            "deeper",
+            "build"
+          ],
+          "nudge": "How do small patterns become a whole shape?"
+        },
+        {
+          "any": [
+            "train",
+            "learn",
+            "random",
+            "nudge",
+            "gradient"
+          ],
+          "nudge": "Where do the filters come from?"
+        }
+      ],
+      "good": "That's a convolutional network, in your words."
+    },
+    "prompt": "I'm learning how a convolutional neural network recognizes shapes with filters, ReLU and pooling. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
+}

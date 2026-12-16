@@ -1,0 +1,387 @@
+{
+  "id": "U.3",
+  "article": {
+    "title": "How attention works out what \"it\" means",
+    "minutes": 4,
+    "sections": [
+      {
+        "heading": "Every word asks and offers",
+        "body": [
+          "In \"The trophy didn't fit in the suitcase because it was too big\", the word \"it\" needs help. Attention lets it look at every other word and decide which ones matter.",
+          "Each word gets a query, what it's looking for, and a key, what it offers. Both come from the word's vector multiplied by a learned matrix: W_Q for queries, W_K for keys."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "A word's vector",
+            "Times W_Q gives its query",
+            "Times W_K gives its key",
+            "Query · key gives a score"
+          ]
+        }
+      },
+      {
+        "heading": "Scores become shares",
+        "body": [
+          "The score between two words is the dot product of one word's query and the other's key, divided by √d, where d is the length of the vectors. Dividing keeps the scores from getting so big that one word takes everything.",
+          "Softmax then turns each row of scores into shares that add up to 100%. That row is the heatmap you see at the station."
+        ],
+        "figure": {
+          "type": "code",
+          "lang": "JavaScript",
+          "label": "One row of attention, in code",
+          "lines": [
+            "const scores = keys.map((k) => dot(query, k) / Math.sqrt(d));",
+            "const top = Math.max(...scores);",
+            "const e = scores.map((s) => Math.exp(s - top));",
+            "const total = e.reduce((a, b) => a + b, 0);",
+            "const shares = e.map((v) => v / total);   // adds up to 1"
+          ],
+          "note": "Subtracting the top score first keeps Math.exp from overflowing. The shares don't change."
+        }
+      },
+      {
+        "heading": "Training lines up the right words",
+        "body": [
+          "At first W_Q and W_K are random, so \"it\" spreads its attention almost evenly. Training changes the two matrices until the query of \"it\" points the same way as the key of \"trophy\".",
+          "At the station you click the cells you want lit, and gradient descent moves W_Q and W_K toward them, step by step.",
+          "Each step makes the cells you picked a little brighter and the rest a little dimmer."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "Where \"it\" might look after training (an example)",
+          "bars": [
+            {
+              "label": "trophy",
+              "value": 0.58
+            },
+            {
+              "label": "suitcase",
+              "value": 0.17
+            },
+            {
+              "label": "big",
+              "value": 0.11
+            },
+            {
+              "label": "other words",
+              "value": 0.14
+            }
+          ]
+        }
+      },
+      {
+        "heading": "Many heads, many questions",
+        "body": [
+          "A real transformer runs many attention heads side by side. One might link pronouns to nouns, another adjectives to the words they describe. Each head has its own W_Q and W_K, learned the same way.",
+          "Their outputs are joined together, so the model gets several views of the same sentence at once."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "term": "query",
+        "def": "A vector for what a word is looking for: its vector times W_Q."
+      },
+      {
+        "term": "key",
+        "def": "A vector for what a word offers to others: its vector times W_K."
+      },
+      {
+        "term": "dot product",
+        "def": "Multiply two vectors number by number and add it all up. Big when they point the same way."
+      },
+      {
+        "term": "softmax",
+        "def": "Turns a list of scores into shares that add up to 100%."
+      },
+      {
+        "term": "attention head",
+        "def": "One set of query and key matrices. A transformer runs many at once."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Why divide by √d",
+        "body": [
+          "A dot product adds up d multiplications. With longer vectors the total grows, and softmax turns big gaps into nearly all-or-nothing shares. Then the gradients through softmax get tiny and training stalls. Dividing by √d keeps the scores in a range where softmax still spreads its attention and can learn.",
+          "The station uses small vectors, but the same rule holds in models whose vectors are thousands of numbers long."
+        ]
+      },
+      {
+        "heading": "What gets mixed in",
+        "body": [
+          "The shares say how much to take from each word. What gets taken is a third vector, the value, made with a third matrix, W_V. The new meaning of \"it\" is the sum of every word's value, weighted by its share. So after attention, \"it\" carries some of the meaning of \"trophy\".",
+          "Training learns W_V along with W_Q and W_K. In a model that writes text, each word can only look back at earlier words, never ahead."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "eMlx5fFNoYc",
+    "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+    "channel": "3Blue1Brown",
+    "start": 0,
+    "end": 790,
+    "minutes": 13,
+    "watchFor": [
+      "How nouns ask a question with a query and adjectives answer with a key",
+      "The grid of dot products, called the attention pattern",
+      "Why the scores are divided by the square root of the key size before softmax"
+    ],
+    "summary": "Grant Sanderson shows how attention lets each word's vector take in meaning from the words around it. Every word makes a query by multiplying its vector by a learned matrix, and a key with another matrix. The dot product of a query with each key says how relevant that word is, and softmax turns each column of scores into weights that add up to one. The scores are divided by the square root of the key size to keep training stable, and in a model that predicts the next word, later words are masked so they can't pass information back to earlier ones."
+  },
+  "comic": {
+    "title": "Who is \"it\"?",
+    "panels": [
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "\"The trophy didn't fit in the suitcase because it was too big.\" Which one is \"it\"?"
+          },
+          {
+            "who": "maya",
+            "text": "The trophy. A suitcase being too big wouldn't stop it fitting."
+          }
+        ],
+        "caption": "English class: a sentence on the board."
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "How does a chatbot work that out?"
+          },
+          {
+            "who": "bot",
+            "text": "Each word asks a question and offers an answer. I score every pair."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Before training, \"it\" looks at every word about the same."
+          },
+          {
+            "who": "maya",
+            "text": "Click the trophy cell and train. Watch the matrices move."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Now \"it\" gives most of its attention to \"trophy\"!"
+          },
+          {
+            "who": "maya",
+            "text": "Its query and trophy's key point the same way now."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "teacher",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "So attention is a learned way to decide which words matter."
+          },
+          {
+            "who": "teacher",
+            "text": "And a real model runs dozens of these heads at once."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Attention is all you need",
+      "publisher": "A. Vaswani et al., NeurIPS",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "year": 2017
+    },
+    {
+      "title": "The Illustrated Transformer",
+      "publisher": "J. Alammar",
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "year": 2018
+    },
+    {
+      "title": "Attention in transformers, step-by-step",
+      "publisher": "3Blue1Brown",
+      "url": "https://www.3blue1brown.com/lessons/attention",
+      "year": 2024
+    }
+  ],
+  "docent": {
+    "intro": "A model has to work out what \"it\" means. Let's see how attention does that.",
+    "steps": [
+      {
+        "ask": "How does \"it\" decide which words to look at?",
+        "hint": "Each word has a query and a key. What do you do with them?",
+        "replies": [
+          {
+            "text": "It always picks the nearest noun",
+            "say": "The nearest noun here is \"suitcase\". Is that right? What scores every word instead?"
+          },
+          {
+            "text": "Its query is scored against every word's key",
+            "ok": true,
+            "say": "Right. Query times key gives a score. How do scores become shares?"
+          },
+          {
+            "text": "It looks it up in a dictionary",
+            "say": "No dictionary knows this sentence. What does each word offer the others?"
+          }
+        ]
+      },
+      {
+        "ask": "What does softmax do with a row of scores?",
+        "hint": "What do the shares add up to?",
+        "replies": [
+          {
+            "text": "Picks the single highest one",
+            "say": "It keeps a bit of every word. What do the shares add up to?"
+          },
+          {
+            "text": "Turns them into shares that add up to 100%",
+            "ok": true,
+            "say": "Yes. So who decides which words get the big shares?"
+          },
+          {
+            "text": "Sorts them alphabetically",
+            "say": "The order stays the same. What happens to the sizes?"
+          }
+        ]
+      },
+      {
+        "ask": "Before training, \"it\" looks at every word equally. What does training change?",
+        "hint": "Which numbers make the queries and keys?",
+        "replies": [
+          {
+            "text": "The words in the sentence",
+            "say": "The sentence stays the same. Which matrices make the queries and keys?"
+          },
+          {
+            "text": "The matrices W_Q and W_K",
+            "ok": true,
+            "say": "Exactly. Gradient descent turns them until the right query and key line up."
+          },
+          {
+            "text": "Nothing: attention is fixed",
+            "say": "Then \"it\" would never favor \"trophy\". What learns?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain it to a friend in one or two sentences: how does attention work out what \"it\" means?",
+      "ideas": [
+        {
+          "any": [
+            "query",
+            "key",
+            "score",
+            "dot",
+            "compare",
+            "every word"
+          ],
+          "nudge": "How does \"it\" compare itself with the other words?"
+        },
+        {
+          "any": [
+            "softmax",
+            "share",
+            "percent",
+            "%",
+            "add up",
+            "weight"
+          ],
+          "nudge": "How do the scores become how much it looks at each word?"
+        },
+        {
+          "any": [
+            "train",
+            "learn",
+            "matri",
+            "w_q",
+            "w_k",
+            "gradient"
+          ],
+          "nudge": "What changes so the right words line up?"
+        }
+      ],
+      "good": "That's attention, in your words."
+    },
+    "prompt": "I'm learning how attention in a transformer uses queries, keys and softmax to work out what a word like \"it\" refers to. Don't give me the answer. Ask me one question at a time, wait for my reply, and give me a hint if I'm stuck. At the end, ask me to explain it in my own words."
+  }
+}
