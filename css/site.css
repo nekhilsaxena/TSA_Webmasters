@@ -883,3 +883,10 @@ em, i, cite, dfn { font-weight: 700; }
 .ob-path { display: grid; gap: var(--s-2); margin: 0; padding-left: var(--s-5); font-family: var(--font-wall); }
 .ob-path__id { display: inline-block; min-width: 3rem; font-family: var(--font-sign); font-weight: 700; color: var(--marble-ink-soft); }
 .ob .btn--ghost { color: var(--marble-ink); border-color: var(--marble-ink-soft); }
+/* feat/cinematic-intro: each step is a page that turns in; the welcome cards come first */
+.ob-page { display: grid; gap: var(--s-3); }
+.ob-page > .btn { justify-self: start; }
+.ob-card { padding: var(--s-2) 0 var(--s-2) var(--s-4); border-left: 4px solid var(--gold); }
+.ob-card[data-wing] { border-left-color: var(--wing); }
+.ob-card h3 { margin: 0; font-family: var(--font-carve); font-size: var(--t-md); letter-spacing: var(--carve-track); }
+.ob-card p { margin: var(--s-1) 0 0; font-family: var(--font-wall); font-size: var(--t-base); line-height: 1.5; }
