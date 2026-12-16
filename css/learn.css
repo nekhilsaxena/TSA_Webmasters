@@ -305,14 +305,109 @@
 .lx-vid__watch ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-2); font-size: var(--t-sm); line-height: 1.5; }
 .lx-vid__watch li::marker { color: var(--wing); }
 
-/* ---------- Comic ---------- */
-.lx-comic__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-4); }
+/* ---------- Comic: one big panel at a time (js/learn/comic.js, comic-stage.js) ---------- */
+.lx-comic__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-3); }
 .lx-comic__title { font-family: var(--font-carve); font-size: clamp(1.2rem, 1rem + 2cqi, 1.6rem); font-weight: 600; letter-spacing: 0.03em; line-height: 1.15; }
-.lx-comic__grid { display: grid; grid-template-columns: 1fr; gap: var(--s-3); margin: 0; padding: 0; list-style: none; counter-reset: panel; }
-@container lx (min-width: 30rem) { .lx-comic__grid { grid-template-columns: 1fr 1fr; } }
-.lx-comic__cell { min-width: 0; }
-.lx-panel { margin: 0; background: var(--cm-paper); border: 3px solid var(--cm-ink); border-radius: 2px; box-shadow: 4px 4px 0 rgba(42, 28, 20, 0.85); overflow: hidden; }
-.lx-panel__art svg { display: block; width: 100%; height: auto; }
+.cx-body { display: grid; gap: var(--s-3); }
+.cx-body[hidden] { display: none; }
+/* The stage: a dark walnut mat the panel sits on, like a print in a frame */
+.cx-stage {
+  padding: clamp(0.4rem, 1.6cqi, 1rem); border-radius: 6px; touch-action: pan-y;
+  background: radial-gradient(ellipse at 50% 30%, var(--walnut-lift), var(--cm-stage) 75%);
+  box-shadow: inset 0 0 0 1px var(--gold-line), inset 0 0 0 4px var(--cm-stage), inset 0 0 0 5px color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.cx-stage:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cx-frame {
+  container: cxs / inline-size; display: grid; position: relative; margin-inline: auto;
+  width: min(100%, calc((100dvh - 17rem) * 1.6)); min-width: min(100%, 18rem);
+}
+body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 14rem) * 1.6)); }
+.cx-page {
+  grid-area: 1 / 1; position: relative; min-width: 0; overflow: hidden;
+  background: var(--cm-paper); border: 3px solid var(--cm-ink); border-radius: 3px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--cm-stage) 70%, transparent);
+  transform-origin: 0 50%; backface-visibility: hidden;
+}
+.cx-page--leaving, .cx-page--returning { z-index: 2; }
+.cx-art-wrap { line-height: 0; }
+.cx-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+.cx-art .cx-head, .cx-art .cx-mark { transform-box: fill-box; transform-origin: 50% 100%; }
+.cx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Words over the art: real text, placed by layoutWords() */
+.cx-words { position: absolute; inset: 0; pointer-events: none; }
+.cx-tails { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; }
+.cx-tails--seam { z-index: 2; }
+.cx-tail__fill, .cx-tail circle { fill: var(--cm-paper); }
+.cx-tail circle { stroke: var(--cm-ink); stroke-width: 3; }
+.cx-tail__line { fill: none; stroke: var(--cm-ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.cx-bubble, .cx-cap { position: absolute; z-index: 1; margin: 0; }
+.cx-bubble {
+  padding: 0.5em 0.9em 0.55em; text-align: center; text-wrap: balance;
+  font-family: var(--font-sign); font-weight: 600; font-size: clamp(16px, 2.3cqi, 24px); line-height: 1.3; color: var(--cm-ink);
+  background: var(--cm-paper); border: 3px solid var(--cm-ink); border-radius: 1.3em;
+  box-shadow: 3px 4px 0 color-mix(in srgb, var(--cm-ink) 22%, transparent);
+}
+.cx-bubble--thought { border-radius: 999px; padding-inline: 1.3em; font-style: italic; }
+.cx-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* The narrator's caption: a gilt card in the corner */
+.cx-cap {
+  padding: 0.45em 0.85em; text-wrap: balance;
+  font-family: var(--font-wall); font-style: italic; font-size: clamp(15px, 2cqi, 21px); line-height: 1.35; color: var(--cm-ink);
+  background: linear-gradient(180deg, var(--cm-caption), color-mix(in srgb, var(--cm-gilt) 55%, var(--cm-caption)));
+  border: 2px solid var(--cm-gilt-deep); border-radius: 2px;
+  box-shadow: inset 0 0 0 2px var(--cm-caption), inset 0 0 0 3px var(--cm-gilt-deep), 2px 3px 0 color-mix(in srgb, var(--cm-ink) 20%, transparent);
+}
+
+/* Too many words to share the art (or a narrow screen): they sit under it instead */
+.cx-page--below .cx-words {
+  position: static; display: flex; flex-direction: column; gap: 0.85rem; padding: 0.8rem 0.75rem 0.9rem;
+  background: var(--cm-paper); border-top: 3px solid var(--cm-ink); pointer-events: auto;
+}
+.cx-page--below .cx-bubble, .cx-page--below .cx-cap { position: relative; max-width: 92%; }
+.cx-page--below .cx-cap { align-self: stretch; max-width: none; font-size: 16px; }
+.cx-page--below .cx-bubble { align-self: flex-start; text-align: left; font-size: 16px; margin-top: 4px; }
+.cx-page--below .cx-bubble[data-side="right"] { align-self: flex-end; }
+.cx-page--below .cx-bubble::before {
+  content: ""; position: absolute; top: -9px; left: 1.4rem; width: 14px; height: 14px;
+  background: var(--cm-paper); border: 3px solid var(--cm-ink); border-right: 0; border-bottom: 0; transform: rotate(45deg);
+}
+.cx-page--below .cx-bubble[data-side="right"]::before { left: auto; right: 1.4rem; }
+.cx-page--below .cx-who { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; display: block; font-size: 0.8em; font-weight: 700; color: var(--marble-ink-faint); }
+
+/* Prev, the count, Next, auto-play */
+.cx-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2) var(--s-3); }
+.cx-count { margin: 0; min-width: 7.5em; text-align: center; font-family: var(--font-sign); font-weight: 600; font-size: 1rem; color: var(--marble-ink); }
+.cx-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.6rem;
+  font: 600 0.95rem var(--font-sign); color: var(--gold-bright); cursor: pointer;
+  background: linear-gradient(180deg, var(--walnut-lift), var(--walnut-deep)); border: 1px solid var(--gold); border-radius: 999px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-bright) 30%, transparent), 0 2px 0 var(--cm-stage);
+  transition: transform calc(150ms * var(--motion)) var(--ease-out), background calc(150ms * var(--motion));
+}
+.cx-btn svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cx-btn:hover:not(:disabled) { background: linear-gradient(180deg, var(--walnut-lift), var(--walnut)); color: var(--walnut-ink); }
+.cx-btn:active:not(:disabled) { transform: translateY(1px); }
+.cx-btn:disabled { opacity: 0.4; cursor: default; }
+.cx-btn:focus-visible, .cx-thumb:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cx-btn--auto { padding-inline: 0.9rem 1.1rem; }
+.cx-btn--auto .cx-play { fill: currentColor; stroke: none; }
+.cx-btn--auto .cx-pause, .cx-btn--auto[aria-pressed="true"] .cx-play { display: none; }
+.cx-btn--auto[aria-pressed="true"] .cx-pause { display: inline; }
+
+/* The filmstrip: every panel small; the one on stage is lifted and gilt */
+.cx-strip { display: flex; gap: 0.5rem; margin: 0; padding: 0.35rem 0.25rem 0.5rem; list-style: none; overflow-x: auto; scrollbar-width: thin; justify-content: safe center; }
+.cx-strip li { flex: none; }
+.cx-thumb {
+  display: block; width: clamp(4.25rem, 14cqi, 7.5rem); padding: 0; cursor: pointer; line-height: 0;
+  background: var(--cm-paper); border: 2px solid var(--cm-ink); border-radius: 2px; opacity: 0.7;
+  transition: transform calc(200ms * var(--motion)) var(--ease-out), opacity calc(200ms * var(--motion));
+}
+.cx-thumb svg { display: block; width: 100%; height: auto; }
+.cx-thumb:hover { opacity: 1; }
+.cx-thumb[aria-current] { opacity: 1; transform: translateY(-3px); box-shadow: 0 0 0 2px var(--cm-paper), 0 0 0 4px var(--cm-gilt); }
+
+/* Text version */
 .lx-comic__text { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
 .lx-comic__text li { padding-left: var(--s-4); border-left: 3px solid var(--wing); }
 .lx-comic__scene { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--ink-faint); }
