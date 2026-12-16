@@ -1,0 +1,63 @@
+{
+  "id": "U.3",
+  "wing": 5,
+  "title": "Attention, by hand",
+  "hook": "How does a model know what \"it\" means?",
+  "predict": {
+    "q": "In \"The trophy didn't fit in the suitcase because it was too big\", how does a transformer work out what \"it\" refers to?",
+    "options": [
+      "It looks the sentence up in a grammar book",
+      "Each word scores every other word, and \"it\" mixes in most from the words it scores highest",
+      "It always picks the nearest noun",
+      "It guesses at random"
+    ],
+    "answer": 1
+  },
+  "wallText": [
+    "Every word gets a <strong>query</strong> (what am I looking for?) and a <strong>key</strong> (what do I offer?). Both come from the word's vector times a learned matrix.",
+    "The score between two words is query times key, divided by √d. Softmax turns each row of scores into shares that add up to 100%.",
+    "Training changes the matrices W_Q and W_K, so the right words end up lined up."
+  ],
+  "widget": {
+    "type": "attention",
+    "config": {
+      "station": "U.3",
+      "task": "Mark the cell where \"it\" meets \"trophy\" and train the head until \"it\" attends most to \"trophy\"."
+    }
+  },
+  "check": {
+    "q": "Why are the scores divided by √d before the softmax?",
+    "options": [
+      "To make the sentence shorter",
+      "To keep the scores from growing so large that softmax puts almost everything on one word",
+      "Because d is always 4",
+      "It changes nothing"
+    ],
+    "answer": 1,
+    "why": "Dot products grow with the vector size d. Dividing by √d keeps them in a range where softmax still spreads attention and gradients still flow."
+  },
+  "card": {
+    "title": "Attention",
+    "back": "Each word scores every other word with query times key, and softmax turns the scores into how much of each word to mix in."
+  },
+  "sources": [
+    {
+      "title": "Attention is all you need",
+      "publisher": "A. Vaswani et al., NeurIPS",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "year": 2017
+    },
+    {
+      "title": "The Illustrated Transformer",
+      "publisher": "J. Alammar",
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "year": 2018
+    },
+    {
+      "title": "Attention in transformers, step-by-step",
+      "publisher": "3Blue1Brown",
+      "url": "https://www.3blue1brown.com/lessons/attention",
+      "year": 2024
+    }
+  ]
+}
