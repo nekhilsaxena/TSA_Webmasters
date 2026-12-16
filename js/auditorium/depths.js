@@ -2,7 +2,7 @@
 // at the bottom (golden candidates for the next word, and a temperature lever), and the trap corridor
 // where a stone sphere chases the camera. Chamber floor: y = -62, centre (0, -62, -50).
 import * as THREE from 'three';
-import { canvasTex, hex, glow, flame, ease, easeIn, settle, rate } from './kit.js';
+import { canvasTex, hex, glow, glowTex, flame, ease, easeIn, settle, rate } from './kit.js';
 import { SANCTUM } from './temple.js';
 import { springs } from './touch.js';
 
@@ -31,6 +31,26 @@ export function buildDepths(S) {
     new THREE.LineBasicMaterial({ color: C.giltHi, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, toneMapped: false }));
   speed.frustumCulled = false; speed.visible = false; g.add(speed);
   const streaks = Array.from({ length: SL }, () => ({ a: Math.random() * Math.PI * 2, r: 1.6 + Math.random() * 1.2, y: Math.random() * 12 - 6, len: 0.6 + Math.random() * 1.6 }));
+
+  // shafts of light falling from the open dome, slowly turning, and crystals in the walls that twinkle as you pass
+  const TOP = SANCTUM.y, BOT = FLOOR + 11, SH = TOP - BOT;
+  const beams = new THREE.Group(); beams.position.set(0, (TOP + BOT) / 2, SANCTUM.z); beams.visible = false; g.add(beams);
+  const beamMats = [0, 1, 2, 3, 4].map((k) => {
+    const m = glow(C.giltHi.clone().lerp(C.wings[k], 0.25), 0); m.depthWrite = false;
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.18 + k * 0.04, 0.7 + k * 0.12, SH, 12, 1, true), m);
+    const a = k * 1.26; b.position.set(Math.cos(a) * 1.1, 0, Math.sin(a) * 1.1); b.rotation.set(Math.sin(a) * 0.05, 0, Math.cos(a) * 0.05); beams.add(b);
+    return m;
+  });
+  let beamOn = 0;
+  const NX = 1400, xp = new Float32Array(NX * 3), xc = new Float32Array(NX * 3), xBase = [], xSeed = [];
+  for (let i = 0; i < NX; i++) {
+    const a = Math.random() * Math.PI * 2;
+    xp.set([Math.cos(a) * 2.9, BOT + Math.random() * SH, SANCTUM.z + Math.sin(a) * 2.9], i * 3);
+    xBase.push(Math.random() < 0.6 ? C.giltHi : C.wings[(Math.random() * 5) | 0]); xSeed.push([Math.random() * 9, 1.5 + Math.random() * 3]);
+  }
+  const xg = new THREE.BufferGeometry(); xg.setAttribute('position', new THREE.BufferAttribute(xp, 3)); xg.setAttribute('color', new THREE.BufferAttribute(xc, 3));
+  const crystals = new THREE.Points(xg, new THREE.PointsMaterial({ size: 0.34, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  crystals.frustumCulled = false; g.add(crystals);
 
   /* ---------- The idol chamber ---------- */
   add(new THREE.CylinderGeometry(12, 12, 11, 48, 1, true, 0.1 * Math.PI, 1.8 * Math.PI), inside, C0.x, FLOOR + 5.5, C0.z); // open toward the corridor
@@ -110,6 +130,7 @@ export function buildDepths(S) {
     sink(c, instant) {
       speed.visible = !calm() && !instant;
       S.temple.altar.visible = false; // the platform rides down bare, so the shaft stays in view
+      beams.visible = true; tw.add(instant ? 0 : 3, (p) => { beamOn = p; });
       tw.add(instant ? 0 : c.len, (p) => {
         S.temple.lift.position.y = SANCTUM.y + (FLOOR - SANCTUM.y) * ease(p);
         if (p >= 1) speed.visible = false;
@@ -120,7 +141,7 @@ export function buildDepths(S) {
       tw.add(1.4, (p) => { r.r.material.opacity = 0.5 + 0.5 * Math.sin(Math.PI * p); r.r.scale.setScalar(1 + 0.04 * Math.sin(Math.PI * p)); });
       emit('sparks', new THREE.Vector3(0, r.y, SANCTUM.z + 2.5), 24, 4);
     },
-    chamber(c, instant) { tw.add(instant ? 0 : 2.5, (p) => { chamberLight.intensity = 22 * p; idolLight.intensity = 90 * p; }); },
+    chamber(c, instant) { tw.add(instant ? 0 : 2.5, (p) => { chamberLight.intensity = 22 * p; idolLight.intensity = 90 * p; beamOn = Math.min(beamOn, 1 - p); if (p >= 1) beams.visible = false; }); },
     idols(c, instant) {
       lever.visible = true;
       // each idol grinds up out of the floor, rising a touch too far before it settles
@@ -201,8 +222,25 @@ export function buildDepths(S) {
       if (rolling) for (let k = rate(40, dt); k > 0; k--) emit('ash', new THREE.Vector3((Math.random() - 0.5) * 5, FLOOR + 5.9, sphere.position.z + (Math.random() - 0.3) * 14), 1, 0.3); // the ceiling shakes loose
       corridor.forEach((l, i) => { l.intensity = 24 * corridorOn * (calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 9 + i * 2) * Math.sin(t * 5.3 + i)); });
       far.intensity = 32 * corridorOn;
+      const inShaft = cy < TOP + 1 && cy > BOT - 2 && Math.abs(camera.position.z - SANCTUM.z) < 4;
+      if (beams.visible) { // the light breathes and the shafts turn
+        if (!calm()) beams.rotation.y += rdt * 0.06;
+        beamMats.forEach((m, k) => { m.opacity = beamOn * (0.075 + (calm() ? 0 : 0.035 * Math.sin(t * 0.7 + k * 1.7))); });
+      }
+      if (inShaft || beams.visible) { // wall crystals: each one flares now and then, brightest near the lift
+        const still = calm();
+        for (let i = 0; i < NX; i++) {
+          const [s, f] = xSeed[i], d = Math.abs(xp[i * 3 + 1] - cy), near = Math.max(0.25, 1 - d / 14);
+          const k = (still ? 0.5 : 0.2 + 2.6 * Math.pow(Math.max(0, Math.sin(t * f + s)), 6)) * near;
+          xc[i * 3] = xBase[i].r * k; xc[i * 3 + 1] = xBase[i].g * k; xc[i * 3 + 2] = xBase[i].b * k;
+        }
+        xg.attributes.color.needsUpdate = true;
+      }
+      if (speed.visible) { // dust hanging in the shafts of light, left above as you sink, and glints off the walls
+        for (let k = rate(45, dt); k > 0; k--) { const a = Math.random() * 6.3, r = Math.random() * 2.6; emit('motes', new THREE.Vector3(Math.cos(a) * r, cy - 3 + Math.random() * 7, SANCTUM.z + Math.sin(a) * r), 1, 0.05); }
+        for (let k = rate(8, dt); k > 0; k--) { const a = Math.random() * 6.3; emit('glint', new THREE.Vector3(Math.cos(a) * 2.85, cy - 4 + Math.random() * 6, SANCTUM.z + Math.sin(a) * 2.85), 1, 0); }
+      }
       if (speed.visible) {
-        const cy = camera.position.y;
         streaks.forEach((s, i) => {
           s.y += dt * 26; if (s.y > 7) s.y -= 14;
           const x = Math.cos(s.a) * s.r, z = SANCTUM.z + Math.sin(s.a) * s.r;
