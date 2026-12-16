@@ -341,7 +341,7 @@ function roomSteps(room, wing, next, lesson) {
       // The ?v= query keeps a returning visitor from mixing cached lesson modules with new ones.
       // Bump LEARN_V here, in lesson.js and in comic.js whenever js/learn/ or css/learn.css changes.
       import(`./learn/lesson.js?v=${LEARN_V}`).then(({ renderLesson }) => {
-        if (owner !== current) return;
+        if (!owner || owner !== current) return; // closed (or moved on) while it loaded
         this.view = renderLesson(this.el, lesson, { wing: wing.n, calm: isCalm() });
         owner.cleanups.push(() => this.view?.destroy());
       }).catch((err) => {
@@ -583,7 +583,7 @@ async function mountWidget(el, widget, wingN, onDone) {
   const owner = current;
   try {
     const mod = await import(`./widgets/${widget.type}.js`);
-    if (owner !== current) return;
+    if (!owner || owner !== current) return; // the panel closed (or moved on) while the widget loaded
     const cleanup = mod.default(el, widget.config || {}, ctx);
     if (typeof cleanup === 'function') owner.cleanups.push(cleanup);
   } catch (err) {
