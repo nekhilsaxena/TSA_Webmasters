@@ -1,7 +1,21 @@
-/* The Auditorium: the picture fills the window; titles, captions, beats and the player float over it. */
+/* The Auditorium: the picture sits between two black bars (name and chapter above, the player below);
+   titles, captions and beats float over the picture. */
 html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 100%; overflow: hidden; background: var(--walnut-deep); }
-.au { position: fixed; inset: 0; color: var(--marble); font-family: var(--font-wall); }
+.au { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: var(--marble); font-family: var(--font-wall); background: var(--walnut-deep); }
+.au-stage { position: relative; min-height: 0; overflow: hidden; }
 .au-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* ---------- The top bar ---------- */
+.au-top { display: flex; align-items: center; gap: var(--s-3); min-height: 4rem; padding: max(var(--s-2), env(safe-area-inset-top)) max(var(--s-4), 4vw) var(--s-2);
+  background: var(--walnut-deep); border-bottom: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); font-family: var(--font-sign); }
+.au-brand { display: flex; align-items: baseline; gap: var(--s-2); font-family: var(--font-carve); font-weight: 700; font-size: var(--t-md); letter-spacing: 0.06em; color: var(--gold-bright); text-decoration: none; white-space: nowrap; }
+.au-brand__room { font-weight: 400; font-size: var(--t-sm); letter-spacing: 0.02em; color: var(--marble-deep); }
+.au-top__chapter { flex: 1; min-width: 0; text-align: center; font-family: var(--font-carve); font-size: var(--t-sm); color: var(--marble-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.au-top__rule, .au-controls__rule { width: 1px; align-self: stretch; margin: var(--s-1) 0; background: color-mix(in srgb, var(--gold) 25%, transparent); }
+.au-textbtn { display: inline-flex; align-items: center; gap: var(--s-1); font: inherit; font-size: var(--t-sm); white-space: nowrap; color: var(--marble-deep); background: none; border: 0; padding: var(--s-1) var(--s-2); border-radius: var(--r-paper); cursor: pointer; }
+.au-textbtn svg { width: 0.9rem; height: 0.9rem; color: var(--gold-bright); }
+.au-textbtn:hover, .au-textbtn[aria-pressed="true"] { color: var(--gold-bright); }
+.au-textbtn:focus-visible, .au-brand:focus-visible { outline: 3px solid var(--gilt-hi); outline-offset: 2px; }
 .au-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-family: var(--font-carve); font-size: var(--t-lg); color: var(--gold-bright); background: var(--walnut-deep); text-align: center; padding: var(--s-5); }
 .au-dip { position: absolute; inset: 0; background: var(--walnut-deep); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .au-dip.is-on { opacity: 1; }
@@ -18,11 +32,10 @@ html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 1
   filter: drop-shadow(0 0.15em 0.4em color-mix(in srgb, var(--walnut-deep) 90%, transparent)); }
 
 /* ---------- Captions: a lower third that rises above the player when it shows ---------- */
-.au-caption { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); width: min(46rem, 92vw); margin: 0; text-align: center; pointer-events: none !important;
+.au-caption { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: min(46rem, 92vw); margin: 0; text-align: center; pointer-events: none !important;
   font-size: clamp(1rem, 2vw, 1.3rem); line-height: 1.45; padding: var(--s-2) var(--s-4); border-radius: var(--r-paper);
   background: color-mix(in srgb, var(--walnut-deep) 72%, transparent); text-shadow: 0 1px 2px var(--walnut-deep); transition: bottom 0.3s var(--ease-settle); }
 .au-caption[hidden] { display: none; }
-.au.is-awake .au-caption, .au-overlay.is-awake .au-caption { bottom: calc(9vh + 5.5rem); }
 
 /* ---------- Beats and the status line ---------- */
 .au-beat { position: absolute; right: max(var(--s-4), 3vw); top: 50%; transform: translateY(-50%); width: min(24rem, 92vw); padding: var(--s-4); border-radius: var(--r-paper);
@@ -47,7 +60,7 @@ html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 1
 .film-beat__out { font-family: var(--font-sign); color: var(--gold-bright); min-width: 2.5em; }
 .film-beat__note { margin: var(--s-2) 0 0; font-size: var(--t-sm); color: var(--marble-deep); }
 
-.au-onward { position: absolute; left: 50%; bottom: calc(9vh + 7.5rem); transform: translateX(-50%); }
+.au-onward { position: absolute; left: 50%; bottom: calc(5% + 4.5rem); transform: translateX(-50%); }
 .au-onward[hidden] { display: none; }
 
 /* ---------- End card ---------- */
@@ -58,12 +71,10 @@ html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 1
 .au-end__text { margin: 0 0 var(--s-4); line-height: 1.5; }
 .au-end__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: center; }
 
-/* ---------- The player bar ---------- */
-.au-controls { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-6) max(var(--s-4), 2vw) max(var(--s-3), env(safe-area-inset-bottom));
-  background: linear-gradient(to top, color-mix(in srgb, var(--walnut-deep) 92%, transparent), color-mix(in srgb, var(--walnut-deep) 55%, transparent) 60%, transparent);
-  opacity: 0; transform: translateY(0.6rem); transition: opacity 0.35s, transform 0.35s var(--ease-settle); font-family: var(--font-sign); }
-.au-overlay.is-awake .au-controls, .au-controls:focus-within { opacity: 1; transform: none; }
-.au-row { display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
+/* ---------- The player: the bottom bar ---------- */
+.au-controls { display: flex; align-items: center; gap: var(--s-1); min-height: 4.75rem; padding: var(--s-2) max(var(--s-4), 4vw) max(var(--s-2), env(safe-area-inset-bottom));
+  background: var(--walnut-deep); border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); font-family: var(--font-sign); }
+.au-controls > .au-btn:first-child { width: 3rem; height: 3rem; border: 1px solid color-mix(in srgb, var(--marble) 30%, transparent); }
 .au-btn { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: var(--marble); background: transparent; transition: color 0.15s, background 0.15s; }
 .au-btn svg { width: 1.45rem; height: 1.45rem; }
 .au-btn:hover, .au-btn[aria-pressed="true"] { color: var(--gold-bright); }
@@ -71,14 +82,13 @@ html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 1
 .au-btn[aria-pressed="false"] { color: var(--marble-deep); opacity: 0.7; }
 .au-btn:focus-visible, .au-menu button:focus-visible, .au-scrub__range:focus-visible, .au-vol__range:focus-visible, .film-chip:focus-visible, .film-claim:focus-visible { outline: 3px solid var(--gilt-hi); outline-offset: 2px; } /* light ring: the bar is dark */
 .au-scrub:has(.au-scrub__range:focus-visible) .au-scrub__track { outline: 3px solid var(--gilt-hi); outline-offset: 4px; }
-.au-time { margin-left: var(--s-2); font-variant-numeric: tabular-nums; font-size: var(--t-sm); white-space: nowrap; }
-.au-chapter { margin-left: var(--s-3); font-family: var(--font-carve); color: var(--gold-bright); font-size: var(--t-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.au-spacer { flex: 1; }
+.au-time { margin: 0 var(--s-2); font-variant-numeric: tabular-nums; font-size: var(--t-sm); white-space: nowrap; }
 .au-vol { display: flex; align-items: center; }
 .au-vol__range { width: 0; opacity: 0; transition: width 0.25s, opacity 0.25s; accent-color: var(--gold); }
 .au-vol:hover .au-vol__range, .au-vol:focus-within .au-vol__range { width: 5.5rem; opacity: 1; }
+@media (min-width: 900px) { .au-vol__range { width: 5.5rem; opacity: 1; } }
 
-.au-scrub { position: relative; height: 1.4rem; margin-bottom: var(--s-1); }
+.au-scrub { position: relative; flex: 1; min-width: 6rem; height: 1.4rem; margin: 0 var(--s-3); }
 .au-scrub__track { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: color-mix(in srgb, var(--marble) 25%, transparent); transition: height 0.15s, margin 0.15s; }
 .au-scrub:hover .au-scrub__track { height: 7px; margin-top: -3.5px; }
 .au-scrub__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--gilt-hi)); }
@@ -88,7 +98,7 @@ html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 1
 .au-scrub:hover .au-scrub__tip { opacity: 1; }
 
 .au-more { position: relative; }
-.au-menu { position: absolute; right: 0; bottom: 3rem; width: 15rem; padding: var(--s-3); border-radius: var(--r-paper); background: var(--walnut-deep); border: 1px solid var(--gold-line); box-shadow: var(--shadow-3); }
+.au-menu { position: absolute; right: 0; bottom: 3.4rem; width: 15rem; padding: var(--s-3); border-radius: var(--r-paper); background: var(--walnut-deep); border: 1px solid var(--gold-line); box-shadow: var(--shadow-3); }
 .au-menu[hidden] { display: none; }
 .au-menu__head { margin: 0 0 var(--s-1); font-family: var(--font-carve); color: var(--gold-bright); }
 .au-menu__list { margin: 0 0 var(--s-3); padding: 0; list-style: none; }
@@ -98,14 +108,22 @@ html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 1
 .au-menu__toggle input { accent-color: var(--gold); }
 
 @media (max-width: 640px) {
-  .au-chapter { display: none; }
+  .au-top { min-height: 3.25rem; gap: var(--s-1); }
+  .au-brand__room, .au-top__chapter { display: none; }
+  .au-brand { flex: 1; }
+  .au-controls { flex-wrap: wrap; row-gap: 0; }
+  .au-scrub { order: -1; flex-basis: 100%; margin: 0 0 var(--s-1); }
+  .au-time { margin-right: auto; }
+  .au-controls { column-gap: 2px; padding-left: var(--s-3); padding-right: var(--s-3); }
+  .au-controls__rule { display: none; }
   .au-btn { width: 2.25rem; height: 2.25rem; }
-  .au-beat { top: auto; right: 50%; bottom: calc(9vh + 5.5rem); transform: translateX(50%); max-height: 55vh; overflow: auto; padding: var(--s-3); }
-  .au-caption { bottom: 4vh; font-size: var(--t-base); }
-  .au-overlay.is-awake .au-caption { bottom: calc(4vh + 5.5rem); }
+  .au-controls > .au-btn:first-child { width: 2.5rem; height: 2.5rem; }
+  .au-beat { top: auto; right: 50%; bottom: var(--s-3); transform: translateX(50%); max-height: 70%; overflow: auto; padding: var(--s-3); }
+  .au-caption { bottom: 4%; font-size: var(--t-base); }
   .au-overlay:has(.au-beat:not([hidden])) .au-caption { display: none; }
   .au-vol:hover .au-vol__range, .au-vol:focus-within .au-vol__range { width: 4rem; }
 }
-@media (prefers-reduced-motion: reduce) { .au-card, .au-controls, .au-caption { transition: none; } }
-html[data-calm] .au-card, html[data-calm] .au-controls, html[data-calm] .au-caption { transition: none; }
+@media (max-width: 400px) { .au-controls .au-btn[aria-label="Full screen"] { display: none; } } /* phones: room for the rest on one row */
+@media (prefers-reduced-motion: reduce) { .au-card, .au-caption { transition: none; } }
+html[data-calm] .au-card, html[data-calm] .au-caption { transition: none; }
 .au-overlay:has(.au-end:not([hidden])) .au-caption { display: none; }

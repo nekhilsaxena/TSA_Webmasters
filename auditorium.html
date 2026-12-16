@@ -22,10 +22,14 @@
 <body data-page="auditorium">
   <main id="main" class="au" data-film>
     <h1 class="visually-hidden">The Auditorium: the Expedition</h1>
-    <canvas class="au-canvas" aria-label="The Auditorium stage. The film's captions and controls are below."></canvas>
-    <p class="au-loading">The house lights are coming up.</p>
-    <div class="au-dip" aria-hidden="true"></div>
-    <div class="au-overlay"></div>
+    <header class="au-top"></header>
+    <div class="au-stage">
+      <canvas class="au-canvas" aria-label="The Auditorium stage. The film's captions and controls are below."></canvas>
+      <p class="au-loading">The house lights are coming up.</p>
+      <div class="au-dip" aria-hidden="true"></div>
+      <div class="au-overlay"></div>
+    </div>
+    <div class="au-bottom"></div>
   </main>
   <script type="module" src="js/pages/auditorium.js"></script>
 </body>

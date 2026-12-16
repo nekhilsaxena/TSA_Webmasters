@@ -1,4 +1,4 @@
-// The Auditorium page: one full-window 3D theatre where the Expedition plays as a film.
+// The Auditorium page: a 3D theatre, framed by black bars, where the Expedition plays as a film.
 // Sets up the renderer, picture passes, camera rig, score and player, then hands the timeline to
 // js/auditorium/director.js. ?chapter=N starts at chapter N (judge tour and testing).
 import * as THREE from 'three';
@@ -43,6 +43,8 @@ async function boot() {
   let director = null;
   const on = {
     onward: () => director.onward(), seek: (s) => director.seek(s), toggle: () => director.toggle(), skip: () => director.skip(),
+    /** Back to the start of this chapter, or to the one before if you are already near its start. */
+    prev: () => { const i = director.chapter, into = director.time - director.starts[i]; director.seek(director.starts[into > 3 || i === 0 ? i : i - 1]); },
     mute(m) { prefs.muted = m; score.setOn(!m); player.setMuted(m); store('glassbox.film.muted', m ? 1 : 0); },
     volume(v) { prefs.volume = v; score.setVolume(v); store('glassbox.film.volume', v); if (prefs.muted && v > 0) on.mute(false); },
     cc(v) { prefs.cc = v; player.setCC(v); store('glassbox.film.captions', v ? 1 : 0); },
@@ -50,7 +52,7 @@ async function boot() {
     read(v) { prefs.read = v; if (!v) speechSynthesis?.cancel(); },
     exit() { speechSynthesis?.cancel(); score.stop(); location.href = 'index.html'; },
   };
-  const player = createPlayer(root.querySelector('.au-overlay'), { chapters: data.chapters, starts: data.chapters.map((_, i) => data.chapters.slice(0, i).reduce((a, c) => a + c.duration, 0)), total: data.chapters.reduce((a, c) => a + c.duration, 0), state: prefs, on });
+  const player = createPlayer({ overlay: root.querySelector('.au-overlay'), top: root.querySelector('.au-top'), bottom: root.querySelector('.au-bottom') }, { chapters: data.chapters, starts: data.chapters.map((_, i) => data.chapters.slice(0, i).reduce((a, c) => a + c.duration, 0)), total: data.chapters.reduce((a, c) => a + c.duration, 0), state: prefs, on });
   director = createDirector({ data, map, scene, camera, renderer, rig, post, score, player, prefs,
     onFinish: () => player.showEnd('The end of the expedition', `Your question, "${director.question}", went in as words and came out as one likely next word. Now take the parts apart yourself.`, [
       { label: 'Go to the Undercroft', href: 'index.html?view=undercroft' },
@@ -60,14 +62,15 @@ async function boot() {
   window.__auditorium = { director, rig, scene, camera, renderer, prefs };
 
   /* ---------- Size, input, loop ---------- */
+  const stage = root.querySelector('.au-stage');
   const resize = () => {
-    const w = innerWidth, h = innerHeight;
+    const w = stage.clientWidth || 1, h = stage.clientHeight || 1; // the picture between the bars
     renderer.setSize(w, h, false); post.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
     camera.aspect = w / h;
     rig.setBaseFov(w / h < 0.8 ? 72 : 50); // phones see more of the stage
     camera.updateProjectionMatrix();
   };
-  addEventListener('resize', resize); resize();
+  new ResizeObserver(resize).observe(stage); resize();
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input[type="text"], textarea')) { if (e.key === 'Escape') e.target.blur(); return; }
     if (rig.key(e, true)) { e.preventDefault(); return; }

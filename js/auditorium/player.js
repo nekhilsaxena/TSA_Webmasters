@@ -1,7 +1,7 @@
-// The Auditorium's player: the picture fills the window, and a movie-player bar fades in over its
-// bottom edge on hover, tap, key or focus: a time scrubber with chapter marks, play and pause, skip
-// to the next chapter, volume, captions (CC), more (chapters, gentler motion, read aloud) and exit.
-// It shows itself while the film holds between chapters and hides again a few seconds after you stop.
+// The Auditorium's player: the picture sits between two black bars, like a film in a cinema. The top
+// bar carries the name, the chapter and the gentler-motion and exit buttons; the bottom bar is the
+// player: play and pause, time, a scrubber with chapter marks, previous and next chapter, captions (CC),
+// volume, full screen and more (chapters, read aloud). Titles, captions and beats float over the picture.
 import { h } from '../shell.js';
 import { play, EASE } from '../motion.js';
 
@@ -12,6 +12,8 @@ const I = {
   play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
   pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>',
   skip: '<path d="M5 5v14l9-7zM15 5h3v14h-3z" fill="currentColor"/>',
+  prev: '<path d="M19 5v14l-9-7zM6 5h3v14H6z" fill="currentColor"/>',
+  out: '<path d="M9 5h10v10M19 5L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   vol: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   mute: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   cc: '<rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="12" y="15.6" text-anchor="middle" font-size="8" font-weight="700" font-family="Libre Franklin, sans-serif" fill="currentColor">CC</text>',
@@ -20,7 +22,7 @@ const I = {
   full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
 };
 
-export function createPlayer(root, { chapters, starts, total, state, on }) {
+export function createPlayer({ overlay: root, top, bottom }, { chapters, starts, total, state, on }) {
   const btn = (name, label, fn, extra = {}) => { const b = h('button', { class: 'au-btn', type: 'button', 'aria-label': label, title: label, onclick: fn, ...extra }); b.append(icon(I[name])); return b; };
   const setIcon = (b, name) => b.replaceChildren(icon(I[name]));
 
@@ -48,33 +50,29 @@ export function createPlayer(root, { chapters, starts, total, state, on }) {
   /* ---------- Buttons ---------- */
   const playBtn = btn('pause', 'Pause', () => on.toggle());
   const skipBtn = btn('skip', 'Next chapter', () => on.skip());
+  const prevBtn = btn('prev', 'Previous chapter', () => on.prev());
   const muteBtn = btn(state.muted ? 'mute' : 'vol', state.muted ? 'Sound on' : 'Mute', () => on.mute(!state.muted));
   const vol = h('input', { class: 'au-vol__range', type: 'range', min: '0', max: '1', step: '0.05', value: String(state.volume), 'aria-label': 'Volume', oninput: () => on.volume(Number(vol.value)) });
   const ccBtn = btn('cc', 'Captions', () => on.cc(!state.cc), { 'aria-pressed': String(state.cc) });
   const time = h('span', { class: 'au-time' }, `0:00 / ${fmt(total)}`);
-  const chapterName = h('span', { class: 'au-chapter' });
+  const chapterName = h('span', { class: 'au-top__chapter', 'aria-live': 'polite' });
   const toggle = (label, key, fn) => h('label', { class: 'au-menu__toggle' }, h('input', { type: 'checkbox', checked: state[key], onchange: (e) => fn(e.target.checked) }), label);
   const menu = h('div', { class: 'au-menu', hidden: true, role: 'menu' },
     h('p', { class: 'au-menu__head' }, 'Chapters'),
     h('ol', { class: 'au-menu__list' }, chapters.map((c, i) => h('li', {}, h('button', { type: 'button', class: 'au-menu__item', onclick: () => { menu.hidden = true; on.seek(starts[i]); } }, c.label)))),
-    toggle('Gentler motion', 'gentle', on.gentle), toggle('Read captions aloud', 'read', on.read));
+    toggle('Read captions aloud', 'read', on.read));
   const moreBtn = btn('more', 'More', () => { menu.hidden = !menu.hidden; moreBtn.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) menu.querySelector('button')?.focus(); }, { 'aria-expanded': 'false' });
   const fullBtn = document.fullscreenEnabled ? btn('full', 'Full screen', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})) : null;
-  const exitBtn = btn('exit', 'Leave the Auditorium', () => on.exit());
-  const bar = h('div', { class: 'au-controls', role: 'group', 'aria-label': 'Film controls' }, scrub,
-    h('div', { class: 'au-row' }, playBtn, skipBtn, h('div', { class: 'au-vol' }, muteBtn, vol), time, chapterName, h('span', { class: 'au-spacer' }), ccBtn, h('div', { class: 'au-more' }, moreBtn, menu), fullBtn, exitBtn));
-  root.append(card, caption, beat, status, onward, end, bar);
-
-  /* ---------- Showing and hiding the bar ---------- */
-  let hideAt = 0, pinned = false;
-  const show = (ms = 2600) => { root.classList.add('is-awake'); hideAt = performance.now() + ms; };
-  const near = (e) => e.clientY > innerHeight - Math.max(140, innerHeight * 0.2);
-  root.addEventListener('pointermove', (e) => { if (near(e)) show(); });
-  root.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') show(4000); });
-  bar.addEventListener('focusin', () => { pinned = true; show(); });
-  bar.addEventListener('focusout', () => { pinned = false; });
-  bar.addEventListener('pointerenter', () => { pinned = true; });
-  bar.addEventListener('pointerleave', () => { pinned = false; show(1200); });
+  const gentleBtn = h('button', { class: 'au-textbtn', type: 'button', 'aria-pressed': String(state.gentle),
+    onclick: () => { state.gentle = !state.gentle; gentleBtn.setAttribute('aria-pressed', String(state.gentle)); on.gentle(state.gentle); } }, 'Gentler motion');
+  const exitBtn = h('button', { class: 'au-textbtn', type: 'button', onclick: () => on.exit() }, 'Exit', icon(I.out));
+  top.append(h('a', { class: 'au-brand', href: 'index.html' }, 'Glassbox', h('span', { class: 'au-brand__room' }, 'The Auditorium')),
+    chapterName, gentleBtn, h('span', { class: 'au-top__rule', 'aria-hidden': 'true' }), exitBtn);
+  const bar = h('div', { class: 'au-controls', role: 'group', 'aria-label': 'Film controls' },
+    playBtn, time, scrub, prevBtn, skipBtn, h('span', { class: 'au-controls__rule', 'aria-hidden': 'true' }), ccBtn, h('div', { class: 'au-vol' }, muteBtn, vol), fullBtn, h('div', { class: 'au-more' }, moreBtn, menu));
+  bottom.append(bar);
+  root.append(card, caption, beat, status, onward, end);
+  const show = () => {}; // the bars are always there
 
   let lastCap = '', lastCard = null;
   return {
@@ -84,8 +82,6 @@ export function createPlayer(root, { chapters, starts, total, state, on }) {
       chapterName.textContent = chapters[i].label;
       const want = !playing ? 'play' : 'pause';
       if (playBtn.dataset.icon !== want) { playBtn.dataset.icon = want; setIcon(playBtn, want); playBtn.setAttribute('aria-label', want === 'play' ? 'Play' : 'Pause'); playBtn.title = playBtn.getAttribute('aria-label'); }
-      if (!pinned && !held && playing && menu.hidden && performance.now() > hideAt) root.classList.remove('is-awake');
-      if (held || !playing) root.classList.add('is-awake');
     },
     caption(text) {
       if (text === lastCap) return;
