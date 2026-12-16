@@ -2,16 +2,15 @@
 
 The code-built object (js/museum/models/wing<n>.js) stays the rig: its screens, lettering, glass and glows are
 drawn in code. Its solid parts are exported by blender/models/export_rooms.js to blender/source/rooms-<n>.glb,
-and this script remasters them: welded and smooth-shaded, walnut given real grain, lacquer and enamel a clear coat, and ambient occlusion baked so every part sits in its own contact shadow.
+and this script remasters them: welded (keeping the code's normals), walnut given real grain, lacquer and enamel a clear coat, and ambient occlusion baked so every part sits in its own contact shadow.
 
 Run: D:/Blender/blender.exe -b --python blender/models/rooms.py -- 1   (a wing; or -- pieces: the escape pieces and the gallery cabinet, models/piece-<node>.glb)
 """
 import os
 import sys
-import math
+import re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
-import bmesh  # noqa: E402
 from common import ROOT, reset, wood, marble, ground, bake, export  # noqa: E402
 
 SRC = os.path.join(ROOT, 'blender', 'source')
@@ -26,23 +25,23 @@ def upgrade(m):
     stone = {'p-marble': ('#FBF7EF', '#B9B0A2'), 'p-cream': ('#F1E6CF', '#BFAE8E'), 'p-dmarble': ('#4A4743', '#8A847C')}
     if name in stone:
         return marble(name, *stone[name], scale=2.4, rough=0.22)
-    if name in ('p-walnut', 'p-walnutd', 'p-disc'):
-        return wood(name, base={'p-walnut': '#5A3824', 'p-walnutd': '#3A2414', 'p-disc': '#3E2716'}[name], dark='#24150B', scale=7.0, rough=0.45)
-    if name in ('x-wood', 'x-dwood'):
-        light = name == 'x-wood'
-        return wood(name, base='#B5834F' if light else '#6B4428', dark='#7A5230' if light else '#3A2414', scale=7.0,
-                    rough=0.5 if light else 0.42)
+    # Grain stays subtle: the dark rings only a shade below the base (strong rings read as orange stripes)
+    grain = {'p-walnut': ('#5A3824', '#4A2D1C'), 'p-walnutd': ('#3A2414', '#2E1C10'), 'p-disc': ('#3E2716', '#321F11'),
+             'x-wood': ('#A5784A', '#8E663E'), 'x-dwood': ('#654027', '#533420')}
+    if name in grain:
+        return wood(name, *grain[name], scale=7.0, rough=0.5 if name == 'x-wood' else 0.44)
     b = m.node_tree.nodes.get('Principled BSDF')
     if not b:
         return m
-    if name in ('x-ink', 'x-inkg') or name.startswith(('x-pl', 'x-wm', 'p-jewel')):
+    if name in ('x-ink', 'x-inkg') or name.startswith(('x-pl', 'p-jewel')) or re.match(r'x-wm\d', name):  # not x-wmat (matte)
         b.inputs['Coat Weight'].default_value = 0.6   # lacquer and enamel
         b.inputs['Coat Roughness'].default_value = 0.08
     return m
 
 
 def room_node(root):
-    """Join a room's meshes into one node, welded and smooth-shaded by angle."""
+    """Join a room's meshes into one node. It keeps the code's own normals: re-smoothing in Blender blended
+    rounded-box bevels into the flat faces beside them, which then shaded with a slope (and bloomed when white)."""
     meshes = [o for o in root.children_recursive if o.type == 'MESH']
     bpy.ops.object.select_all(action='DESELECT')
     for o in meshes:
@@ -54,14 +53,6 @@ def room_node(root):
     if len(meshes) > 1:
         bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active
-    bm = bmesh.new()
-    bm.from_mesh(o.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)  # the code exports every triangle apart
-    bm.to_mesh(o.data)
-    bm.free()
-    for f in o.data.polygons:
-        f.use_smooth = True
-    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
     name = root.name
     bpy.data.objects.remove(root)
     o.name = o.data.name = name
@@ -72,7 +63,8 @@ def room_node(root):
 
 def build(name):
     reset()
-    bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, f'{name}.glb'))
+    # merge_vertices welds the code's loose triangles (for clean UV islands) and keeps their normals as custom normals
+    bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, f'{name}.glb'), merge_vertices=True)
     roots = sorted((o for o in bpy.context.scene.objects if o.parent is None and o.type == 'EMPTY'), key=lambda o: o.name)
     nodes = [room_node(r) for r in roots]
     assert nodes, f'no rooms in {name}.glb'

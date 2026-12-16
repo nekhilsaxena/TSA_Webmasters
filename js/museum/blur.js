@@ -7,8 +7,8 @@
 // Motion blur: off in Calm mode, with reduced motion, and after 2s below ~40fps.
 // [perf] Low performance mode: no post chain at all (the composer is freed), 0.75x pixels (1x on small screens).
 import * as THREE from 'three';
-// [perf] The post-processing addons load only when the first post frame is wanted, so the museum's first
-// paint doesn't wait for them, and Low performance mode never downloads them. Until they arrive, frames go straight to the screen.
+// [perf] The post-processing addons load alongside the museum's build, so its first frame already has them (the low tier waits
+// until motion blur wants them; Low performance mode never downloads them). Until they arrive, frames go straight to the screen.
 let EffectComposer, RenderPass, ShaderPass, OutputPass, UnrealBloomPass, GTAOPass;
 let addons = null; // null: not asked yet; a promise while loading; true once loaded; false if they failed
 function loadAddons() {
@@ -217,6 +217,7 @@ export function createBlur(renderer, scene, camera, { isCalm, nav, force = false
     composer.render(dt);
   }
   applyQuality();
+  if (addons === null && !perfMode() && post.tier !== 'low') loadAddons();
 
   return {
     render,

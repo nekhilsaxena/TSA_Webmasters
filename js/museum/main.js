@@ -51,12 +51,12 @@ async function boot() {
   const scene = createScene(renderer);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 120);
   const { building, halls } = buildBuilding(scene);
+  buildStatues(halls); // Blender statues flanking each hall portal (first, so Wing II's pair downloads while the rest builds)
   const box = buildBlackBox(scene);
   buildDesk(scene);
   const exhibits = buildExhibits(scene, museum, halls);
   const byId = new Map(exhibits.map((e) => [e.id, e]));
   buildDecor(scene, museum, halls); // rotunda, vestibules and the four themed halls (decor.js, halls.js)
-  buildStatues(halls); // Blender statues flanking each hall portal
   const lighting = createLighting(renderer, scene, camera, { exhibits, isCalm }); // [lighting] key, shadows, spots, haze, dust
   showZone(exhibits, 'lobby'); // [perf] the first view's visibility (low performance mode hides the far halls' exhibits too)
   progress('Placing the exhibits', 0.8);
@@ -295,8 +295,9 @@ async function boot() {
   let zoneSeen = null, wasMoving = false; // [walk]
   let mapTick = 0;
   let intro = null; // [intro] the title card's drone flight and captions (js/museum/flyover.js)
+  let held = true; // no frames before the first view's models are in: the first frame compiles every shader, blocking their loading for seconds
   renderer.setAnimationLoop((now) => {
-    if (document.hidden) return; // [perf] nothing at all while the tab is hidden
+    if (document.hidden || held) return; // [perf] nothing at all while the tab is hidden
     if (perf && now - lastDraw < 1000 / 30 - 4) return; // [perf] about 30 frames a second
     lastDraw = now;
     watchSpeed(now); // [perf]
@@ -352,6 +353,7 @@ async function boot() {
   window.__museum = { nav, exhibits, box, P, renderer, camera, scene }; // handy in the console ([walk] camera, scene for tests)
   Object.assign(window.__museum, { lighting, frames: 0 }); // [lighting], [perf] frames drawn
   await firstView(4000); // the Blender Black Box and Wing II statues, so the still fades into what it shows (capped for slow devices)
+  held = false;
   // [walk] Pre-warm while the title card shows: compile every shader and upload every texture once,
   // so walking into a wing (where showZone reveals its exhibits) never stalls on first sight.
   try {
@@ -367,6 +369,7 @@ async function boot() {
       }
     });
   } catch { /* a warm-up is only an optimisation */ }
+  await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 500); }); // one frame drawn, so the still fades into it (a hidden tab draws none)
   progress('Ready', 1);
   document.documentElement.dataset.museum = 'ready';
   useHDRI(renderer, scene); // the photographed rotunda light, after the first view (js/museum/env.js)

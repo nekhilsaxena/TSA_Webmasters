@@ -414,12 +414,13 @@
   },
   {
     "date": "2026-12-16",
-    "commits": 4,
+    "commits": 5,
     "work": [
       "Fix after the click-through: expanded comic fits with its controls, tabs stack before clipping, passport counts the Workshop",
       "Expanded comic scrolls its stage into view; freeplay stat tiles keep their numbers inside",
       "Expanded comic waits for the step's entrance before framing the stage",
-      "Expanded comic: wait only for the panel's own timed entrance, at most 1.5 s"
+      "Expanded comic: wait only for the panel's own timed entrance, at most 1.5 s",
+      "Work log: rebuild with the museum expansion"
     ]
   }
 ]
