@@ -16,7 +16,7 @@ export function runBeat(name, ctx) {
   el.replaceChildren();
   el.hidden = false;
   const say = (text) => { status.textContent = text; };
-  const finish = () => { el.hidden = true; el.replaceChildren(); say(''); };
+  const finish = () => { el.hidden = true; el.replaceChildren(); say(''); ctx.props.bindLever?.(null); };
   let resolve;
   const done = new Promise((r) => { resolve = r; });
   const chips = (items, label, on) => h('div', { class: 'film-beat__chips', role: 'group', 'aria-label': label },
@@ -66,9 +66,10 @@ export function runBeat(name, ctx) {
       const c = ctx.candidates;
       let temp = 1;
       const out = h('output', { class: 'film-beat__out' }, '1.0');
-      const update = () => { out.textContent = temp.toFixed(1); ctx.props.setIdols(chances(c.words, c.logits, temp)); };
+      const update = () => { out.textContent = temp.toFixed(1); ctx.props.setIdols(chances(c.words, c.logits, temp)); ctx.props.setLever?.(temp); };
+      const setTemp = (v) => { const was = temp; temp = Math.min(2, Math.max(0.2, Math.round(v * 10) / 10)); range.value = String(temp); update(); if (temp !== was) ctx.score.cue('chisel'); };
       const range = h('input', { class: 'film-beat__range', type: 'range', min: '0.2', max: '2', step: '0.1', value: '1', id: 'film-temp',
-        oninput: () => { temp = Number(range.value); update(); ctx.score.cue('chisel'); } });
+        oninput: () => setTemp(Number(range.value)) });
       const take = h('button', { class: 'btn btn--small', type: 'button', onclick: () => {
         const probs = chances(c.words, c.logits, temp);
         let r = Math.random(), k = 0;
@@ -79,6 +80,8 @@ export function runBeat(name, ctx) {
         say(`"${probs[k].word}" is taken. It had a ${pct(probs[k].p)} chance at temperature ${temp.toFixed(1)}.`);
         setTimeout(() => { finish(); resolve(); }, 2600);
       } }, 'Take an idol');
+      // the lever in the chamber works too: drag it to set the temperature, click it to take an idol
+      ctx.props.bindLever?.({ get temp() { return temp; }, set: (v) => { if (!range.disabled) setTemp(v); }, take: () => { if (!take.disabled) take.click(); } });
       el.append(h('div', { class: 'film-beat__lever' },
         h('label', { class: 'film-beat__label', for: 'film-temp' }, 'Temperature'), range, out, take),
         h('p', { class: 'film-beat__note' }, `Typical first words for a${c.kind === 'other' ? 'ny' : ` "${c.kind === 'yesno' ? 'yes or no' : c.kind}"`} question.`));

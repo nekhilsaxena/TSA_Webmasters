@@ -56,6 +56,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     showStar: (t) => S.sky.showStar(t), neighbours: (t) => S.sky.neighbours(t),
     aim: (i) => S.sky.aim(i), get asker() { return S.sky.asker; },
     setIdols: (c) => S.depths.setIdols(c), takeIdol: (k) => S.depths.takeIdol(k),
+    setLever: (t) => S.depths.setLever(t), bindLever: (api) => S.depths.bindLever(api),
   };
   const candidates = () => {
     const first = (tokenize(question.text)[0] || '').toLowerCase();
@@ -128,7 +129,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     const n = starts.findLastIndex((s) => s <= abs), at = abs - starts[n];
     beat?.stop(); beat = null; sand = null; waiting = false;
     quiet = true;
-    if (n < i || (n === i && at < t)) { tw.finish(); build(); begin(0); rig.reset(); }
+    if (n < i || (n === i && at < t)) { tw.finish(); build(); begin(0); rig.reset(); dark = flash = 0; } // back to the opening: no fade to black left over
     if (n > i) { tw.finish(); while (i < n) { for (; k < chapters[i].cues.length; k++) fire(chapters[i].cues[k], true); tw.finish(); begin(i + 1); } }
     const cues = chapters[i].cues, mode = calm() ? true : 'quiet', now = performance.now() / 1000;
     while (t < at) {

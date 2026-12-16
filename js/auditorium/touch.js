@@ -35,7 +35,7 @@ export function createTouch({ canvas, camera, overlay, getSets, C }) {
     }
     return lit.get(m);
   };
-  let hot = null, swapped = [], at = null, down = null, since = 0;
+  let hot = null, swapped = [], at = null, down = null, since = 0, grab = null;
 
   const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   function pick(x, y) {
@@ -69,11 +69,18 @@ export function createTouch({ canvas, camera, overlay, getSets, C }) {
 
   canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; at = [e.clientX, e.clientY]; place(...at); if (!down) hover(pick(...at)); });
   canvas.addEventListener('pointerleave', () => { at = null; hover(null); });
-  canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY, performance.now()]; });
+  canvas.addEventListener('pointerdown', (e) => {
+    down = [e.clientX, e.clientY, performance.now()];
+    const p = pick(e.clientX, e.clientY);
+    if (!p?.drag) return;
+    grab = { p, x: e.clientX, y: e.clientY }; canvas.setPointerCapture?.(e.pointerId); hover(p);
+    e.stopImmediatePropagation(); // a draggable prop takes the drag; the look-around doesn't
+  });
+  canvas.addEventListener('pointermove', (e) => { if (!grab) return; grab.p.drag(e.clientX - grab.x, e.clientY - grab.y); grab.x = e.clientX; grab.y = e.clientY; });
   canvas.addEventListener('pointerup', (e) => {
     if (!down) return;
-    const [x, y, t] = down; down = null;
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 6 || performance.now() - t > 600) return; // that was a look around, not a touch
+    const [x, y, t] = down, held = grab; down = grab = null;
+    if (Math.hypot(e.clientX - x, e.clientY - y) > 6 || (!held && performance.now() - t > 600)) return; // that was a look around (or a drag), not a touch
     const p = pick(e.clientX, e.clientY);
     if (!p) return;
     if (e.pointerType !== 'mouse') { hover(p); place(e.clientX, e.clientY); setTimeout(() => { if (hot === p) hover(null); }, 1400); }

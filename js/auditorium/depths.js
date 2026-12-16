@@ -70,7 +70,11 @@ export function buildDepths(S) {
   part(arm, new THREE.CylinderGeometry(0.05, 0.05, 1.2), M.gold, 0.6);
   part(arm, new THREE.SphereGeometry(0.12, 16, 12), M.gilt, 1.2);
   lever.visible = false;
-  let leverAngle = 0;
+  let leverAngle = 0, armZ = 0, bound = null; // bound: the lever beat, while it is open
+  const yank = ws.add(null, 'z', { k: 30, c: 3 });
+  pickables.push({ obj: lever, get name() { return bound ? 'Pull the lever, or drag it to set the temperature' : 'Rattle the lever'; },
+    poke() { if (bound) { yank.kick(-5); bound.take(); } else { yank.kick(Math.random() < 0.5 ? -2.5 : 2.5); S.score.cue('knock'); } },
+    drag(dx, dy) { if (bound) bound.set(bound.temp + (dx - dy) * 0.008); else yank.kick(dx * 0.02); } });
 
   /* ---------- Plates, corridor, alcove, the sphere ---------- */
   const plates = [-1.6, -0.5, 0.6, 1.7].map((x) => add(new THREE.BoxGeometry(1, 0.05, 1), M.walnut, x, FLOOR + 0.01, C0.z + 3.5));
@@ -171,6 +175,7 @@ export function buildDepths(S) {
       });
     },
     setLever(temp) { leverAngle = (temp - 1.1) * 0.6; },
+    bindLever(api) { bound = api; },
     takeIdol(k) {
       const d = idols[k]; d.taken = true;
       const y0 = d.body.position.y;
@@ -181,7 +186,7 @@ export function buildDepths(S) {
       const rdt = Math.min(0.1, Math.max(0, t - (lastT ?? t))); lastT = t; // real time: a tapped idol answers while paused
       if (!calm()) ws.update(rdt);
       idolMat.emissiveIntensity = 0.35 + 0.6 * Math.max(...idols.map((d) => (d.ring = Math.max(0, d.ring - rdt * 1.5))));
-      arm.rotation.z += (leverAngle - arm.rotation.z) * Math.min(1, dt * 8);
+      armZ += (leverAngle - armZ) * Math.min(1, rdt * 8); arm.rotation.z = armZ + yank.x;
       for (const d of idols) {
         if (!d.body.visible || d.taken) continue;
         if (!calm()) d.body.rotation.y += dt * 0.35; // turning slowly on their bases, catching the light
