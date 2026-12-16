@@ -65,6 +65,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
 
   /* ---------- Picture ---------- */
   let exposure = 1.15, expTo = 1.15, flash = 0, desat = 0, desatTo = 0, dark = 0;
+  let tense = 0, tenseTo = 0, heart = 0; // a timed beat: the picture greys and closes in, pulsing faster as the sand runs out
   const grade = post.u;
 
   /* ---------- Timeline state ---------- */
@@ -94,17 +95,18 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
   function startBeat(c) {
     beat?.stop();
     if (c.wait) waiting = true;
+    if (c.len) tenseTo = 1;
     beat = runBeat(c.beat, {
       el: player.beat, status: player.status, score, fallback: data.fallback, props, claims: data.claims, candidates: candidates(),
       setQuestion: (q) => { question.text = q; tokens = null; },
       every: (fn) => { sand = { left: 1, len: c.len || 8, fn }; },
-      onResult: () => setTimeout(() => { player.beat.hidden = true; if (speed < 1) { speed = 1; desatTo = 0; score.muffle(false); } }, 2400),
+      onResult: () => setTimeout(() => { player.beat.hidden = true; tenseTo = 0; if (speed < 1) { speed = 1; desatTo = 0; score.muffle(false); } }, 2400),
     });
     beat.done.then(() => { if (c.wait) waiting = false; });
   }
   function begin(n) {
     beat?.stop(); beat = null; sand = null;
-    i = n; t = 0; k = 0; speed = 1; held = false; waiting = false; desatTo = 0; score.muffle(false);
+    i = n; t = 0; k = 0; speed = 1; held = false; waiting = false; desatTo = 0; tenseTo = 0; score.muffle(false);
     rig.freeLook(false); player.onward.hidden = true; player.status.textContent = '';
   }
   function hold() {
@@ -137,7 +139,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     }
     for (; k < cues.length && cues[k].at <= at; k++) fire(cues[k], mode);
     quiet = false;
-    t = at; speed = 1; desat = desatTo = 0; done = false; player.hideEnd();
+    t = at; speed = 1; desat = desatTo = 0; tense = tenseTo = 0; done = false; player.hideEnd();
     if (!playing) toggle();
   }
   const onward = () => { if (held && i < chapters.length - 1) begin(i + 1); };
@@ -162,7 +164,10 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     // the picture
     exposure += (expTo - exposure) * Math.min(1, dt * 2);
     flash = Math.max(0, flash - dt * 1.8); desat += (desatTo - desat) * Math.min(1, dt * 3);
-    grade.flash.value = flash; grade.desat.value = desat; grade.dark.value = post.passes ? dark : 0;
+    tense += (tenseTo - tense) * Math.min(1, dt * 2.5);
+    if (sand && playing && !calm()) heart += dt * Math.PI * 2 * (1.1 + 1.5 * (1 - sand.left));
+    grade.vignette.value = 0.9 + tense * (1.1 + (calm() ? 0 : 0.5 * Math.pow(Math.max(0, Math.sin(heart)), 8)));
+    grade.flash.value = flash; grade.desat.value = Math.max(desat, 0.85 * tense); grade.dark.value = post.passes ? dark : 0;
     renderer.toneMappingExposure = exposure * (post.passes ? 1 : 1 - dark);
     // titles and captions
     const ch = chapters[i];

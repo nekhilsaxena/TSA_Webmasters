@@ -3,6 +3,7 @@
 // flies up to show the world behind the stage. The stage front is at z = 0, its floor at y = 1.2.
 import * as THREE from 'three';
 import { canvasTex, hex, glow, flame, ease, settle } from './kit.js';
+import { buildProps } from './theatre-props.js';
 
 export const STAGE_Y = 1.2;
 export const SEAT = { pos: new THREE.Vector3(0, 3.7, 12.5), target: new THREE.Vector3(0, 4.4, -2) };
@@ -83,6 +84,8 @@ export function buildTheatre(scene, { C, M, tw, calm, emit }) {
   shaft.position.set(0, 8, 2.2); shaft.lookAt(0, 2.4, -2.5); shaft.rotateX(Math.PI / 2); shaft.visible = false;
   const pedestal = add(new THREE.CylinderGeometry(0.55, 0.7, 1.1, 24), M.marble, 0, STAGE_Y + 0.55, -2.5);
 
+  const props = buildProps(g, { C, M, velvet, calm }, STAGE_Y);
+
   /* ---------- Curtain: two velvet halves that gather to the sides ---------- */
   const W = 8.3, H = 9.4, SEG = 80;
   const drapeMat = velvet.clone(); drapeMat.side = THREE.DoubleSide; // the right half is mirrored
@@ -145,7 +148,7 @@ export function buildTheatre(scene, { C, M, tw, calm, emit }) {
       cmat.color.copy(C.giltHi).multiplyScalar(0.3 + 1.7 * house);
       const flick = calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 11);
       for (const f of foot) f.scale.setScalar((0.25 + 0.35 * Math.max(house, open)) * flick);
-      drape(t);
+      drape(t); props.update(dt, t);
     },
     get open() { return open; },
   };

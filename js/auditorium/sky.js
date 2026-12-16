@@ -18,6 +18,7 @@ const EYE_STARS = new THREE.Vector3(0, 2.4, -45), EYE_MIRRORS = new THREE.Vector
 export function buildSky(S) {
   const { scene, C, tw, calm, emit, map } = S;
   const g = new THREE.Group(); g.name = 'sky'; scene.add(g);
+  const dome = new THREE.Group(); g.add(dome); // the map, its candles and lines: hidden while the camera is back in the theatre
 
   /* ---------- Starfield and nebula ---------- */
   const N = 3500, p = new Float32Array(N * 3), col = new Float32Array(N * 3);
@@ -45,22 +46,22 @@ export function buildSky(S) {
   chartTex.wrapS = THREE.RepeatWrapping; chartTex.repeat.x = -1; // read from inside the dome
   const chart = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 32, PHI0, PHIL, TH0, THL),
     new THREE.MeshBasicMaterial({ map: chartTex, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
-  chart.position.copy(SANCTUM); chart.visible = false; g.add(chart);
+  chart.position.copy(SANCTUM); chart.visible = false; dome.add(chart);
   const mark = flame(C.giltHi, 2.2); mark.visible = false; g.add(mark);
   const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.giltHi.clone().multiplyScalar(4), transparent: true, opacity: 1, // overbright: WebGL lines are 1px, so the bloom gives them their glow
      blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false }));
-  lines.visible = false; lines.frustumCulled = false; g.add(lines);
+  lines.visible = false; lines.frustumCulled = false; dome.add(lines);
   let pairs = [], reveal = 0;
 
   /* ---------- Floating candles: one for every word on the map ---------- */
   const NW = map.words.length, COLS = 8, ROWS = Math.ceil(NW / COLS), CW = 256, CH = 48;
   const bodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.19, 1.2, 10).translate(0, -0.72, 0),
     new THREE.MeshStandardMaterial({ color: C.marble, roughness: 0.5, emissive: C.lamp, emissiveIntensity: 0.3 }), NW);
-  bodies.frustumCulled = false; g.add(bodies);
+  bodies.frustumCulled = false; dome.add(bodies);
   const fp = new Float32Array(NW * 3), fc = new Float32Array(NW * 3), fg = new THREE.BufferGeometry();
   fg.setAttribute('position', new THREE.BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.BufferAttribute(fc, 3));
   const flames = new THREE.Points(fg, new THREE.PointsMaterial({ size: 1.5, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-  flames.frustumCulled = false; g.add(flames);
+  flames.frustumCulled = false; dome.add(flames);
   const atlas = canvasTex(CW * COLS, CH * ROWS, (c) => {
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '30px "Libre Caslon Text", serif'; c.fillStyle = hex(C.marble);
     map.words.forEach((w, i) => c.fillText(w.w, (i % COLS + 0.5) * CW, (Math.floor(i / COLS) + 0.5) * CH));
@@ -68,7 +69,7 @@ export function buildSky(S) {
   const candles = map.words.map((w, i) => {
     const tex = atlas.clone(); tex.repeat.set(1 / COLS, 1 / ROWS); tex.offset.set((i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / ROWS);
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
-    label.scale.set(5.3, 1, 1); label.visible = false; g.add(label);
+    label.scale.set(5.3, 1, 1); label.visible = false; dome.add(label);
     return { home: onDome(w.x, w.y, R - 2), at: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.4 + (w.x / 100) * 3 + Math.random() * 0.5, lit: 0, flare: 0, word: false, label };
   });
   const candleOf = new Map(map.words.map((w, i) => [w.w, i]));
@@ -169,6 +170,7 @@ export function buildSky(S) {
     showStar(t) { if (!t) { mark.visible = false; return; } mark.visible = true; mark.position.copy(onDome(star(t).u, star(t).v, R - 1.5)); },
     update(dt, t) {
       stars.rotation.y += calm() ? 0 : dt * 0.004;
+      dome.visible = S.camera.position.z < -20;
       if (candlesOn) {
         sky += dt; const still = calm();
         candles.forEach((k, i) => {

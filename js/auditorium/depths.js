@@ -67,6 +67,10 @@ export function buildDepths(S) {
     for (let z = CZ0; z < CZ1; z += 4) if (!(s > 0 && z > -14 && z < -8)) add(new THREE.BoxGeometry(0.6, 6, 4), M.stone, s * 2.8, FLOOR + 3, z + 2);
     for (let z = CZ0 + 3; z < CZ1; z += 8) { const f = flame(C.lamp, 1.4); f.position.set(s * 2.3, FLOOR + 3.6, z); g.add(f); }
   }
+  // the corridor's torches throw real light, so the stone shows as it comes, and a cold glow at the far end backlights it
+  const corridor = [-27.4, -11.4, 4.6].map((z, i) => { const l = new THREE.PointLight(C.lamp, 0, 16, 1.3); l.position.set(i % 2 ? 1.6 : -1.6, FLOOR + 4.2, z); g.add(l); return l; });
+  const far = new THREE.PointLight(C.giltHi, 0, 30, 1.2); far.position.set(0, FLOOR + 4, CZ1 - 3); g.add(far);
+  let corridorOn = 0;
   add(new THREE.BoxGeometry(6, 0.6, CZ1 - CZ0), M.stone, 0, FLOOR + 6.3, (CZ0 + CZ1) / 2);
   add(new THREE.BoxGeometry(5.4, 0.1, CZ1 - CZ0), M.stone, 0, FLOOR - 0.05, (CZ0 + CZ1) / 2);
   add(new THREE.BoxGeometry(0.6, 6, 4), M.stone, 5.6, FLOOR + 3, ALCOVE); // the alcove: a gap in the right wall
@@ -135,7 +139,8 @@ export function buildDepths(S) {
       tw.add(instant ? 0 : 0.6, (p) => { endWall.scale.set(1 - 0.3 * p, 1 - 0.5 * p, 1); endWall.position.z = CZ1 + 2 * p; });
       if (!instant) for (let k = 0; k < 5; k++) emit('grit', new THREE.Vector3((Math.random() - 0.5) * 4, FLOOR + 1 + k, CZ1 - 1), 60, 2.5);
     },
-    lantern(c) { lantern.intensity = c.on ? 12 : 0; },
+    lantern(c) { lantern.intensity = c.on ? 16 : 0; },
+    corridor(c, instant) { tw.add(instant ? 0 : 1.2, (p) => { corridorOn = p; }); },
     crack(c, instant) { crack.visible = true; tw.add(instant ? 0 : 1, (p) => crack.scale.setScalar(0.05 + 0.95 * ease(p))); },
   };
 
@@ -160,7 +165,7 @@ export function buildDepths(S) {
       tw.add(1.6, (p) => { d.body.position.y = y0 + 1.6 * ease(p); d.body.rotation.y = p * 6; d.label.visible = p < 0.5; });
       emit('sparks', d.body.position.clone().setY(y0 + d.h), 60, 0.5);
     },
-    update(dt) {
+    update(dt, t) {
       arm.rotation.z += (leverAngle - arm.rotation.z) * Math.min(1, dt * 8);
       for (const d of idols) {
         if (!d.body.visible || d.taken) continue;
@@ -169,6 +174,8 @@ export function buildDepths(S) {
         d.label.position.set(d.x, d.body.position.y + d.h + 0.45, d.z);
       }
       lantern.position.copy(camera.position).add(new THREE.Vector3(0.4, 0.3, 0));
+      corridor.forEach((l, i) => { l.intensity = 24 * corridorOn * (calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 9 + i * 2) * Math.sin(t * 5.3 + i)); });
+      far.intensity = 32 * corridorOn;
       if (speed.visible) {
         const cy = camera.position.y;
         streaks.forEach((s, i) => {

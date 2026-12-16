@@ -1044,6 +1044,15 @@
     },
     {
      "at": 0,
+     "do": "lantern",
+     "on": true
+    },
+    {
+     "at": 0.4,
+     "do": "corridor"
+    },
+    {
+     "at": 0,
      "sound": "thud"
     },
     {
@@ -1370,6 +1379,11 @@
     {
      "at": 4.6,
      "do": "glow"
+    },
+    {
+     "at": 4.6,
+     "do": "lantern",
+     "on": false
     },
     {
      "at": 4.6,
