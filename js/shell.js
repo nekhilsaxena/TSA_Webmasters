@@ -3,6 +3,7 @@ import * as Settings from './settings.js'; // first, so fonts, size and contrast
 import * as P from './progress.js'; // also reads ?key=curator on every page
 import { dueRooms } from './learn/mastery.js';
 import './achievements.js'; // plaques, secret badges and the unlock banner on every page
+import './motion.js'; // cards that follow the pointer, on every page
 
 Settings.apply();
 Settings.redirectIfNo3D();
@@ -63,6 +64,8 @@ export function exhibits(museum) {
 }
 
 export const isCalm = () => root.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Page-to-page doors (css/site.css @view-transition): none in Calm Mode
+for (const type of ['pageswap', 'pagereveal']) addEventListener(type, (e) => { if (isCalm()) e.viewTransition?.skipTransition(); });
 
 /** Read text aloud with the browser's built-in voice. Returns false if unsupported. */
 export function speak(text, { onend } = {}) {

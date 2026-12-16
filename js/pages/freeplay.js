@@ -4,6 +4,7 @@ import { generate, rng } from '../learn/generators.js';
 import * as M from '../learn/mastery.js';
 import * as P from '../progress.js';
 import { get as setting } from '../settings.js';
+import { gild, crack } from '../motion.js';
 
 const main = document.getElementById('main');
 // The Boss round timer, unless Calm mode or the visitor's setting turns it off.
@@ -59,7 +60,7 @@ function hall() {
       : id === 'review' ? (M.dueRooms(P.finishedAt()).length ? `${M.dueRooms(P.finishedAt()).length} due today` : `Nothing due. Weakest: ${M.reviewQueue(2).join(', ')}`)
       : id === 'daily' ? (doneToday != null ? `Today: ${doneToday} of 5` : 'Not played today')
       : noTimer ? 'Timer off' : '20-second timer';
-    return h('button', { class: `fp-cab fp-cab--${m.tone}`, type: 'button', onclick: () => start(id) },
+    return h('button', { class: `fp-cab fp-cab--${m.tone}`, type: 'button', 'data-tilt': '', onclick: () => start(id) },
       h('span', { class: 'fp-cab__name' }, m.name),
       h('span', { class: 'fp-cab__line' }, m.line),
       h('span', { class: 'fp-cab__meta' }, meta));
@@ -192,6 +193,8 @@ function answer(i) {
   if (i >= 0) game.buttons[i].setAttribute('aria-pressed', 'true');
   game.buttons[q.answer].dataset.result = 'right';
   if (!right && i >= 0) game.buttons[i].dataset.result = 'wrong';
+  gild(game.buttons[q.answer]); // gold leaf on the right answer, a crack through a wrong one
+  if (!right && i >= 0) crack(game.buttons[i]);
 
   M.record(q.room, right);
   window.dispatchEvent(new CustomEvent('glassbox:answer', { detail: { room: q.room, correct: right, source: 'freeplay' } }));

@@ -48,6 +48,7 @@
   "js/learn/mastery.js",
   "js/learn/pools.js",
   "js/learn/video.js",
+  "js/motion.js",
   "js/museum-phone.js",
   "js/museum/blackbox.js",
   "js/museum/blur.js",

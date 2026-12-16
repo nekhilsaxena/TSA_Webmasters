@@ -11,7 +11,7 @@ A static museum website about how AI works, for the TSA Webmaster event. The ful
 - Each widget file stays under about 300 lines.
 - Colors come only from `css/tokens.css` variables. Identity: a grand classical marble palace (veined stone and ivory marble for reading, dark walnut chrome, antique gold trim, jewel-toned wings: emerald, sapphire, garnet). Type: Cinzel for carved inscriptions (wordmark, wing names, room titles), Libre Caslon Text for reading, Libre Franklin for small UI controls. All three are Google Fonts under the SIL Open Font License. Ornament comes from rules, frames and engraved type, drawn with CSS gradients only. Keep text short and visual.
 - Sentence case everywhere. No all-caps labels, no `→` on buttons, no middle-dot meta strings, no emoji.
-- Motion: only the five moments in the plan. All motion is off when `html[data-calm]` is set or the visitor prefers reduced motion (`css/site.css` handles both via `--motion`).
+- Motion is themed and part of every transition: the museum comes alive (things unfold from their exhibit, turn like pages, are gilded, carved and lit). Use `js/motion.js` (`play`, `flip`, `unfold`/`fold`, `turnPage`, `settleIn`, `countUp`, `gild`, `crack`, `dust`, `flyTo`, `sheen`, `[data-tilt]`) and the easing tokens in `css/tokens.css`; no animation library. Never decorate for its own sake: each motion says where something came from or what just happened. All motion is off when `html[data-calm]` is set or the visitor prefers reduced motion (`--motion` is 0 and `isCalm()` skips the engine).
 - Every page works at 360px wide with no horizontal scroll, has visible keyboard focus, and has no console errors.
 - Git: one branch per feature (`feat/...`), commit when the feature works, push the branch. End commit messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
@@ -33,6 +33,7 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | --- | --- |
 | `css/tokens.css` | Colors, fonts, type scale, spacing, wing color switch (`[data-wing="1"]` sets `--wing`) |
 | `css/site.css` | Header, footer, layout, buttons, signs, wall text, plinth, quiz, ticket, card, motion |
+| `js/motion.js` | Motion engine: themed transitions on the Web Animations API, pointer tilt |
 | `js/shell.js` | Header, footer, Calm Mode, Read Aloud, fade-up observer, helpers `h()`, `getJSON()`, `speak()`, `isCalm()`, `toast()` |
 | `js/progress.js` | All saved progress, ranks, save codes, Curator Key |
 | `js/room.js` | Room and escape room template; loads `js/widgets/<type>.js` |

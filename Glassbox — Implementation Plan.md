@@ -23,7 +23,7 @@ One dependency total. Everything else is built in to the browser.
 | Fonts | Libre Caslon Text + Schibsted Grotesk (Google Fonts) | Museum wall text + wayfinding signs | No (free license, list on Visitor Desk) |
 | Backend | Supabase (Postgres, auth, storage) | Field trips, teacher rooms, uploads | Yes: `@supabase/supabase-js` |
 | Hosting | Vercel, Hobby plan (static) | Free, deploys on every push, a preview link for every branch | Chosen |
-| Motion | CSS + a small scroll observer | No animation library needed | No |
+| Motion | CSS, scroll-driven animations, view transitions and `js/motion.js` (Web Animations API) | No animation library needed | No |
 | Read Aloud | Browser speech (Web Speech API) | Built in, no recordings to make | No |
 | Certificate | A print-styled page with an ID | Prints to PDF from any browser | No |
 
@@ -68,15 +68,18 @@ Every color on the page comes from the renders, so the site and the 3D feel like
 - Room pages use a full render as the background, and the page color is sampled from its wall.
 - Every render ships as WebP, at most 400 KB, with a small blurred preview loading first.
 
-**Motion: only five moments**
+**Motion: the museum comes alive** (replaces the five-moment rule, 2026-12-15)
 
-1. Map pins lift on hover.
-2. Ticket punch thuds in when you finish a room.
-3. Cards flip when earned.
-4. Sections fade up once as you scroll to them.
-5. Room renders slowly ease in on load.
+Motion is part of every transition and always says where something came from or what just happened:
 
-Calm Mode and the reduced-motion setting turn all five off.
+1. An exhibit's glass panel unfolds out of the exhibit on screen, with a sheen across the glass, and folds back into it on close.
+2. Steps turn like vellum pages; a gold bead travels the rail to the current step.
+3. A right answer is gilded from where it was pressed and a check is engraved in; a wrong one cracks and shudders.
+4. The reward counts up, the ticket punch thuds in, the card flips and flies into the passport.
+5. Pages open like gallery doors (cross-document view transitions); sections rise from behind a plinth edge as you scroll; the marble veins drift behind.
+6. Cards tilt toward the pointer and catch the light; buttons catch a band of sheen.
+
+`js/motion.js` drives it on the Web Animations API. Calm Mode and the reduced-motion setting turn all of it off.
 
 ## Widgets
 

@@ -119,11 +119,11 @@ function card(r) {
   const file = roomFiles.get(r.id);
   const title = file?.card?.title || r.title;
   if (!earned) {
-    return h('div', { class: 'gcard pp-card', 'data-earned': 'no', role: 'img', 'aria-label': `${r.id} ${r.title}: not earned yet` },
+    return h('div', { class: 'gcard pp-card', 'data-tilt': '', 'data-earned': 'no', role: 'img', 'aria-label': `${r.id} ${r.title}: not earned yet` },
       h('div', { class: 'gcard__inner' },
         h('div', { class: 'gcard__face gcard__face--back' }, h('span', { class: 'pp-card__num' }, r.id))));
   }
-  return h('a', { class: 'gcard pp-card', 'data-earned': 'yes', 'data-flipped': true, href: `room.html?id=${r.id}`, 'aria-label': `${title} card from ${r.id} ${r.title}` },
+  return h('a', { class: 'gcard pp-card', 'data-tilt': '', 'data-earned': 'yes', 'data-flipped': true, href: `room.html?id=${r.id}`, 'aria-label': `${title} card from ${r.id} ${r.title}` },
     h('div', { class: 'gcard__inner' },
       h('div', { class: 'gcard__face gcard__face--back', 'aria-hidden': 'true' }),
       h('div', { class: 'gcard__face gcard__face--front' },

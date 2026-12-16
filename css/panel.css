@@ -57,6 +57,7 @@
 
 /* Page: the same panel, centered (room.css sets the page behind it) */
 .gbp--page {
+  position: relative;
   max-width: 760px;
   margin: 0 auto;
   height: min(54rem, calc(100svh - 7rem));
@@ -128,6 +129,18 @@
   background: rgba(20, 13, 8, 0.35);
 }
 .gbp-dots { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.gbp-steps { position: relative; }
+/* The gold bead rides the rail to the current step (js/panel.js places it; it stretches as it travels) */
+.gbp-bead {
+  position: absolute; left: 0; top: 0;
+  width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--leaf);
+  box-shadow: 0 0 0 2px rgba(20, 13, 8, 0.9), 0 0 14px 2px var(--gold), 0 0 32px 6px var(--lamp-soft);
+  pointer-events: none;
+  transition: transform calc(620ms * var(--motion)) var(--ease-glide);
+}
+.gbp-dot[data-current]::before { opacity: 0; }
 .gbp-dots li { display: flex; align-items: center; }
 .gbp-dots li + li::before {
   content: "";
@@ -165,8 +178,7 @@
   padding: var(--gbp-pad) var(--gbp-pad) var(--s-7);
   scrollbar-gutter: stable;
 }
-.gbp-step { animation: gbp-step-in calc(260ms * var(--motion)) var(--ease-out); }
-@keyframes gbp-step-in { from { opacity: calc(1 - var(--motion)); transform: translateX(calc(14px * var(--motion))); } }
+/* Steps turn like pages: js/motion.js turnPage() */
 .gbp-loading { color: var(--ink-faint); font-weight: 600; }
 
 .gbp-hook {
@@ -214,6 +226,9 @@
   cursor: pointer;
   transition: border-color calc(120ms * var(--motion)), transform calc(120ms * var(--motion)) var(--ease-out), background calc(120ms * var(--motion));
 }
+.gbp-option { position: relative; overflow: hidden; isolation: isolate; }
+.gbp-option[data-result="right"] { padding-right: 3rem; }
+.gbp-option[data-result="wrong"] { filter: saturate(0.8); }
 .gbp-option:hover:not([disabled]) { border-color: var(--gold-bright); background: linear-gradient(180deg, #4A3628, #30221A); }
 .gbp-option[disabled] { cursor: default; }
 .gbp-option__key {
