@@ -25,7 +25,7 @@ let noTimer = isCalm() || !setting('bossTimer');
 
 // Today as YYYY-MM-DD, the key the daily challenge is saved under.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-// Any exhibit by id (wing rooms, the Tool Gallery, Lab stations), with its wing number, from museum.json.
+// Any exhibit by id (wing rooms, the Tool Gallery, Lab stations, Workshop rooms), with its wing number, from museum.json.
 let rooms = [];
 const roomOf = (id) => rooms.find((r) => r.id === id && r.kind !== 'escape');
 const pctText = (x) => `${Math.round(x * 100)}%`;
@@ -85,7 +85,7 @@ function hall() {
     h('div', { class: 'fp-cabs' }, cabinets),
     h('label', { class: 'fp-calm', for: 'fp-notimer' }, calm, ' Boss round and Relic rush without the clock'),
     h('h2', { class: 'fp-h2' }, 'Your mastery'),
-    h('div', { class: 'fp-board' }, museum.wings.map(wingPanel))));
+    h('div', { class: 'fp-board' }, [...museum.wings, ...(museum.workshop ? [museum.workshop] : [])].map(wingPanel))));
 }
 
 const xpToday = () => `${P.practiceToday().used} of ${P.PRACTICE_CAP} XP today`;

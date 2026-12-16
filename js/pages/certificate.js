@@ -90,6 +90,7 @@ function certificate(museum) {
   const id = certId(s);
   const done = P.ALL_ROOMS.filter(P.isDone).length;
   const latches = P.latches().length;
+  const workshop = P.punches(5).length;   // the Workshop upstairs is a bonus: shown once begun
   const times = Object.values(s.rooms).map((r) => r.at).filter(Boolean);
   const when = dateFmt.format(new Date(times.length ? Math.max(...times) : Date.now()));
 
@@ -133,6 +134,7 @@ function certificate(museum) {
         h('dl', { class: 'cert__facts' },
           fact('Rooms finished', `${done} of 18`),
           fact('Latches opened', `${latches} of 3`),
+          workshop ? fact('Workshop rooms', `${workshop} of ${P.ROOM_IDS[5].length}`) : null,
           fact('Rank', rank.name),
           fact('Date', when)),
         h('div', { class: 'cert__foot' },

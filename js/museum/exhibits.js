@@ -8,13 +8,14 @@ import { W1 } from './models/wing1.js';
 import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
 import { LAB } from './models/lab.js';
+import { WORKSHOP } from './models/workshop.js';
 import { buildGalleryCabinet, CAB } from './models/gallery.js';
 import { pedestal, turntable, vitrine, plaque } from './models/pedestal.js';
 import { buildEscapeObject } from './models/escapes.js';
 import { mergeStatic, isSolid, solidParts } from './models/kit.js';
 import { dress } from './models/glb.js';
 
-const MODELS = { ...W1, ...W2, ...W3, ...LAB };
+const MODELS = { ...W1, ...W2, ...W3, ...LAB, ...WORKSHOP };
 
 const G = () => new THREE.Group();
 const PI = Math.PI;
@@ -50,7 +51,7 @@ export function buildModel(id, n) {
  *  4 (The Lab) dark wood and brass with amethyst panels and glowing glass corner tubes. */
 export function buildPedestal(n) {
   const g = pedestal(n, PLINTH_H);
-  dress(`pedestal-${n}`, [{ node: 'pedestal', parent: g, hide: [...g.children] }]); // models/pedestal-<n>.glb
+  if (ROOM_GLB.has(n)) dress(`pedestal-${n}`, [{ node: 'pedestal', parent: g, hide: [...g.children] }]); // models/pedestal-<n>.glb (none yet for the Workshop)
   return g;
 }
 
@@ -115,7 +116,7 @@ export function buildEscape(n) {
   return { root, obj: u.moving, badge, motion: u.motion, focus: new THREE.Vector3(0, u.focusY, 0.5) };
 }
 
-/** Place every station, the Tool Gallery, the Lab and the escape pieces at their layout.js slots.
+/** Place every station, the Tool Gallery, the Lab, the Workshop and the escape pieces at their layout.js slots.
  *  Returns the records navigation and the HUD share. */
 export function buildExhibits(scene, museum, halls) {
   const list = [];
@@ -175,6 +176,8 @@ export function buildExhibits(scene, museum, halls) {
   }
   // The Lab upstairs
   (museum.lab?.stations || []).forEach((room, i) => { if (SLOTS[4][i]) place(room, 4, SLOTS[4][i], i * 1.1); });
+  // The Workshop, through the arch in the Lab's side wall
+  (museum.workshop?.rooms || []).forEach((room, i) => { if (SLOTS[5][i]) place(room, 5, SLOTS[5][i], i * 1.2); });
   return list;
 }
 

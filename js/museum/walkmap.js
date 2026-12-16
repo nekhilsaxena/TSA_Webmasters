@@ -8,11 +8,11 @@ import { ROT, VEST, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS, STATUES } from './
 
 export const BODY = 0.3;                 // the visitor's radius (m)
 const PI = Math.PI;
-const H4 = HALL[4], H1 = HALL[1];
+const H4 = HALL[4], H1 = HALL[1], H5 = HALL[5];
 
 /* ---------- Frames: world <-> wing coordinates (wings turn by quarter turns, so this stays cheap) ---------- */
 const FR = { 0: { px: 0, pz: 0, c: 1, s: 0, ry: 0 } };
-for (const n of [1, 2, 3, 4]) {
+for (const n of [1, 2, 3, 4, 5]) {
   const ry = WINGS[n].ry;
   FR[n] = { px: WINGS[n].pos.x, pz: WINGS[n].pos.z, c: Math.cos(ry), s: Math.sin(ry), ry };
 }
@@ -41,6 +41,8 @@ rect(4, 3.3, 6.2, -13.5, -1.1); rect(4, -6.2, -3.3, -13.5, -1.1); // aisles besi
 rect(4, -6.2, 6.2, -16.7, -14.15, F4);                   // the landing
 rect(4, -1.9, 1.9, -17.9, -16.4, F4);                    // the Lab arch
 rect(4, -H4.lab.hw + 0.3, H4.lab.hw - 0.3, H4.lab.z1 + 0.3, H4.lab.z0 - 0.3, F4); // the Lab
+rect(5, -H5.arch.w + 0.35, H5.arch.w - 0.35, -0.8, 0.6, F4);              // the Workshop arch, through the Lab wall
+rect(5, -H5.hw + 0.3, H5.hw - 0.3, H5.z1 + 0.3, -0.54, F4);               // the Workshop
 disc(0, 0, 0, ROT.r - 0.3);                              // the rotunda
 for (const n of [1, 2, 3]) {
   rect(n, -2.1, 2.1, -0.9, 1.5);                         // rotunda portal
@@ -69,7 +71,7 @@ box(0, DESK.x, DESK.z, 1.42, 0.46, DESK.ry);
 for (const n of [1, 2, 3, 4]) for (const s of [-1, 1]) box(n, s * 2.58, 0.25, 0.2, 0.45);
 for (const n of [1, 2, 3]) for (const s of STATUES) circle(n, s.x, s.z, 0.62); // the wing statues (js/museum/statues.js)
 // Pedestals and their sign stands
-for (const n of [1, 2, 3, 4]) {
+for (const n of [1, 2, 3, 4, 5]) {
   SLOTS[n].forEach((sl, i) => {
     if (n === 2 && i === 6) { box(n, sl.x + Math.sin(sl.ry) * 0.3, sl.z + Math.cos(sl.ry) * 0.3, 0.95, 0.35, sl.ry); return; } // Tool Gallery cabinet
     circle(n, sl.x, sl.z, 0.62);
@@ -94,9 +96,16 @@ for (const z of [-15, -25]) for (const s of [-1, 1]) box(3, s * (HALL[3].hw - 0.
 // Wing IV: newel posts, the Lab's cabinets and instruments
 for (const s of [-1, 1]) {
   circle(4, s * (H4.stairHW - 0.08), H4.foot + 0.15, 0.22);
-  for (const z of [-20.2, -25, -30.4]) box(4, s * (H4.lab.hw - 0.45), z, 0.5, 1.65);
+  for (const z of [-20.2, -25, -30.4]) if (s < 0 || z !== -25) box(4, s * (H4.lab.hw - 0.45), z, 0.5, 1.65); // the Workshop arch replaces one
   circle(4, s * 6.2, H4.lab.z0 - 1.6, 0.4);
 }
+// The Workshop: workbenches and drafting boards along the walls (the intro panel's spot is clear), the plan table
+for (const s of [-1, 1]) [-2.4, -7.75, -13.25, -18.4].forEach((z, k) => {
+  if (k === 0 && s < 0) return;
+  const d = k % 2 === 0 ? 0.42 : 0.6;
+  box(5, s * (H5.hw - (k % 2 === 0 ? 0.42 : 0.85)), z, d, k % 2 === 0 ? 1.2 : 0.78);
+});
+box(5, 0, H5.z1 + 1.2, 1.32, 0.56);
 
 /* ---------- Queries ---------- */
 function regionAt(x, z) {
@@ -116,6 +125,8 @@ export function floorAt(x, z) {
 export function groundY(x, z) {
   const y = floorAt(x, z);
   if (y != null) return y;
+  toLocal(FR[5], x, z);
+  if (L.z < 0.1 && L.z > H5.z1 - 0.5 && Math.abs(L.x) < H5.hw + 0.5) return F4;
   toLocal(FR[4], x, z);
   if (L.z < 1 && Math.abs(L.x) < H4.lab.hw + 0.5) {
     if (L.z < H4.top) return F4;
@@ -181,10 +192,12 @@ export function fieldNormal(x, z, out) {
   return true;
 }
 
-/** Which area a point is in: 'lobby', 1, 2, 3, 4 or null. Same rules as layout.js zoneOf, without allocating. */
+/** Which area a point is in: 'lobby', 1, 2, 3, 4, 5 or null. Same rules as layout.js zoneOf, without allocating. */
 const LZ = { x: 0, z: 0 };
 export function zoneAt(x, z) {
   if (Math.hypot(x, z) <= ROT.r + 0.35) return 'lobby';
+  const w = toLocal(FR[5], x, z, LZ);
+  if (w.z < -0.12 && w.z >= H5.z1 && Math.abs(w.x) <= H5.hw) return 5;
   for (const n of [1, 2, 3, 4]) {
     const l = toLocal(FR[n], x, z, LZ), H = HALL[n];
     if (l.z > 1.2) continue;
