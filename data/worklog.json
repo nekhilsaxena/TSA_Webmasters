@@ -363,7 +363,7 @@
   },
   {
     "date": "2026-12-15",
-    "commits": 29,
+    "commits": 31,
     "work": [
       "Fix the Vault link, show room sources, list the Tool Gallery and Lab everywhere, shuffle answers",
       "XP pays for learning: daily Freeplay cap, escape rooms gated, checked save codes",
@@ -393,7 +393,9 @@
       "UI depth: light, bevels and a sample visitor",
       "Exhibits can fill the window",
       "Relic rush: an arcade mode for Freeplay",
-      "First impression: a painting that comes to life"
+      "First impression: a painting that comes to life",
+      "Work log: rebuild for the overhaul branches",
+      "Blender models: the Black Box and the hall pedestals"
     ]
   }
 ]
