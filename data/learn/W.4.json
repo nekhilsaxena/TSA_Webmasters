@@ -1,0 +1,396 @@
+{
+  "id": "W.4",
+  "article": {
+    "title": "A model is what it eats",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Every pattern gets learned",
+        "body": [
+          "A model doesn't know which patterns you meant to teach. It learns whatever separates the examples best.",
+          "When doctors' photos of dangerous skin spots often included a ruler, one skin-spot model leaned on the ruler. A shortcut like that looks great in testing, then fails on real patients.",
+          "The model never needed to look at the spot itself. The ruler was easier."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "The model learns the data, not your intentions."
+        }
+      },
+      {
+        "heading": "Match the real world",
+        "body": [
+          "Good training data looks like the place the model will work. A leaf model for your school garden needs your garden's plants, in sun, shade and rain.",
+          "If one group is missing or rare, the model does worse for that group. That's how unfair systems happen without anyone meaning it.",
+          "Ask early: who or what will this model meet in the real world, and is each of those in my data?"
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Fair and useful",
+            "points": [
+              "Real-world variety",
+              "Every group well represented",
+              "Labels checked",
+              "Test set kept separate"
+            ]
+          },
+          "right": {
+            "title": "Trouble",
+            "points": [
+              "All one setting",
+              "One group rare or missing",
+              "Wrong labels",
+              "Test photos in training"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Labels and leaks",
+        "body": [
+          "Labels are the answers the model learns from. Even famous datasets have mistakes: one study found an average of about 3% of test labels were wrong across ten popular benchmarks.",
+          "Leaks are sneakier. If test examples also appear in training, the model has seen the answers, and its score means little.",
+          "Have two people label tricky examples. When they disagree, ask an expert. Disagreements are where labels most often go wrong."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Collect",
+            "Label and check",
+            "Split train and test",
+            "Train",
+            "Test on unseen data"
+          ]
+        }
+      },
+      {
+        "heading": "Balance matters",
+        "body": [
+          "With 2,000 sick leaves and 20 healthy ones, a model can score 99% by calling everything sick. It learned nothing useful.",
+          "Collect enough of every kind, or the rare kind gets ignored.",
+          "Balance isn't only about the answer, either. Sick leaves from every plant, every garden and every season matter too."
+        ],
+        "figure": {
+          "type": "bars",
+          "label": "An unbalanced training set",
+          "bars": [
+            {
+              "label": "Sick leaves",
+              "value": 0.99
+            },
+            {
+              "label": "Healthy leaves",
+              "value": 0.01
+            }
+          ]
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "training set",
+        "def": "The labeled examples a model learns from."
+      },
+      {
+        "term": "label",
+        "def": "The right answer attached to an example, like \"sick\" or \"healthy.\""
+      },
+      {
+        "term": "shortcut",
+        "def": "An easy pattern that separates the examples but has nothing to do with the real task, like a ruler in the photo."
+      },
+      {
+        "term": "leak",
+        "def": "When test examples, or clues to their answers, slip into training, so test scores look better than they are."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Write down where your data came from",
+        "body": [
+          "Researchers proposed \"datasheets for datasets\": a short document for every dataset saying who collected it, how, when, who is in it and who isn't, and what it shouldn't be used for.",
+          "It sounds like paperwork, but it forces the questions that catch shortcuts and gaps early, before a model is trained and trusted.",
+          "It also tells the next person who uses your dataset what it's good for, and what it isn't. Writing it down turns hidden choices into ones your team can question."
+        ]
+      },
+      {
+        "heading": "Bias can come from people, too",
+        "body": [
+          "Data often records past human choices. A model trained on old hiring decisions can learn the same unfair patterns those decisions had.",
+          "So fixing data isn't only about more photos. Sometimes it means asking whether the labels themselves were fair in the first place.",
+          "In 2018, Reuters reported that Amazon dropped an experimental hiring tool after it learned to favor men's resumes, because most past hires in tech had been men."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "59bMh59JQDo",
+    "title": "3 types of bias in AI | Machine learning",
+    "channel": "Google",
+    "start": 0,
+    "end": 0,
+    "minutes": 3,
+    "watchFor": [
+      "What people drew when asked to draw a shoe",
+      "How old photos can teach a model a stereotype",
+      "Why who is in the data decides who the model works for"
+    ],
+    "summary": "This short Google video explains that human bias can slip into machine learning through the data. It names three kinds: interaction bias, when the examples people give a system lean one way (like everyone drawing the same kind of shoe); latent bias, when past data teaches a stereotype (like images of physicists that are mostly men); and selection bias, when the data doesn't represent everyone the model will be used on. It ends by saying builders must work to keep these biases out."
+  },
+  "comic": {
+    "title": "The ruler problem",
+    "panels": [
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Our leaf model scored 98%! It spots sick leaves almost every time."
+          },
+          {
+            "who": "maya",
+            "text": "Let's try it on the garden tomorrow."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "It says this healthy leaf is sick. And it missed that spotty one."
+          },
+          {
+            "who": "leo",
+            "text": "But it was 98% in testing!"
+          }
+        ],
+        "caption": "In the real garden, it's barely better than guessing."
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "worried",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Look at your training photos. What do all the sick ones have?"
+          },
+          {
+            "who": "leo",
+            "text": "A red ruler. We measured the spots. Oh no."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "It learned \"ruler means sick.\" And some test photos were in training too."
+          },
+          {
+            "who": "leo",
+            "text": "New rule: ruler in every photo or none. Keep test photos separate."
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Only 84% now?"
+          },
+          {
+            "who": "maya",
+            "text": "An honest 84%. And it works on real leaves in the garden."
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Fairness: types of bias",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias"
+    },
+    {
+      "title": "Automated classification of skin lesions: from pixels to practice",
+      "publisher": "Narla et al., Journal of Investigative Dermatology",
+      "url": "https://doi.org/10.1016/j.jid.2018.06.175",
+      "year": 2018
+    },
+    {
+      "title": "Pervasive label errors in test sets destabilize machine learning benchmarks",
+      "publisher": "Northcutt, Athalye and Mueller, NeurIPS",
+      "url": "https://arxiv.org/abs/2103.14749",
+      "year": 2021
+    },
+    {
+      "title": "Datasheets for datasets",
+      "publisher": "Gebru et al., Communications of the ACM",
+      "url": "https://arxiv.org/abs/1803.09010",
+      "year": 2021
+    }
+  ],
+  "docent": {
+    "intro": "Let's think like the person collecting the data, because that's where a model's habits start.",
+    "steps": [
+      {
+        "ask": "Every sick-leaf photo has a ruler in it. Why is that a problem?",
+        "hint": "What's the easiest pattern that separates sick from healthy in those photos?",
+        "replies": [
+          {
+            "text": "Rulers make the photos blurry",
+            "say": "Blur isn't the issue. What could the model learn instead of the disease?"
+          },
+          {
+            "text": "The model can learn \"ruler means sick\" instead of looking at the leaf",
+            "say": "Exactly, a shortcut. How would you fix the photos?",
+            "ok": true
+          },
+          {
+            "text": "It isn't a problem; more information helps",
+            "say": "More information helps only if it's about the leaf. Is the ruler about the leaf?"
+          }
+        ]
+      },
+      {
+        "ask": "Some test photos were also in the training set. What happens to the test score?",
+        "hint": "Has the model seen these answers before?",
+        "replies": [
+          {
+            "text": "It looks better than the model really is",
+            "say": "Right. It's like seeing the quiz before the quiz.",
+            "ok": true
+          },
+          {
+            "text": "It looks worse than the model really is",
+            "say": "Would seeing the answers make it do worse?"
+          },
+          {
+            "text": "Nothing changes",
+            "say": "Think about a test you've already seen. Does your score mean as much?"
+          }
+        ]
+      },
+      {
+        "ask": "Your set has 2,000 sick leaves and 20 healthy ones. What's the risk?",
+        "hint": "What's the laziest strategy that still scores high?",
+        "replies": [
+          {
+            "text": "The model gets too good at healthy leaves",
+            "say": "It barely saw any. What would it guess most of the time?"
+          },
+          {
+            "text": "Training takes too long",
+            "say": "Time isn't the worry. What could the model get away with?"
+          },
+          {
+            "text": "It can score high by calling almost everything sick",
+            "say": "Yes. A high score, and nothing useful learned. Collect more healthy leaves.",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain to a friend in one or two sentences what makes a training set fair and useful.",
+      "ideas": [
+        {
+          "any": [
+            "real world",
+            "variety",
+            "different",
+            "represent",
+            "everyone",
+            "every group"
+          ],
+          "nudge": "Does the data look like where the model will be used?"
+        },
+        {
+          "any": [
+            "label",
+            "correct",
+            "checked",
+            "mistake"
+          ],
+          "nudge": "What about the answers attached to each example?"
+        },
+        {
+          "any": [
+            "shortcut",
+            "leak",
+            "separate",
+            "test",
+            "balance",
+            "ruler"
+          ],
+          "nudge": "What hidden traps can make a model look better than it is?"
+        }
+      ],
+      "good": "Spoken like a careful data collector."
+    },
+    "prompt": "I'm collecting training data for a school project. Ask me questions one at a time about where my examples come from, how they're labeled, whether every group is included, and how I'll keep a separate test set. Point out any shortcuts you spot."
+  }
+}

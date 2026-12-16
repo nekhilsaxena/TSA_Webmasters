@@ -5,9 +5,9 @@
 // Escape rooms run their puzzles and the three-digit lock as steps instead.
 import { h, getJSON, isCalm, toast, exhibits } from './shell.js';
 import * as P from './progress.js';
-import { unfold, fold, sheen, turnPage, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
+import { unfold, fold, sheen, turnPage, settleIn, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
 
-const LEARN_V = '20261215-2'; // cache key for js/learn/ (see the Learn step below)
+const LEARN_V = '20261216-1'; // cache key for js/learn/ (see the Learn step below)
 
 let panel = null;       // the panel element (one per page)
 let mode = 'overlay';
@@ -28,6 +28,8 @@ export async function openRoom(id, opts = {}) {
   if (mode === 'overlay' && !panel.classList.contains('is-open')) {
     const active = document.activeElement;
     returnFocus = active && active !== document.body ? active : null;
+    // Lab stations are benches that need room: on wide screens they open filling the window
+    setWide(id.startsWith('L.') && matchMedia('(min-width: 1024px)').matches);
   }
   current = { id, cleanups: [] };
   panel.querySelector('.gbp-body').replaceChildren(h('p', { class: 'gbp-loading' }, 'Opening the room…'));
@@ -49,12 +51,14 @@ export async function openRoom(id, opts = {}) {
 export function closeRoom() {
   if (!panel || mode === 'page') return;
   const id = current?.id;
+  openToken++; // a room still loading won't render into the closed panel
   teardown();
   current = null;
   const done = () => {
     if (current) return; // reopened while folding: show() has taken over
     delete panel.dataset.folding;
     panel.classList.remove('is-open');
+    setWide(false);
     panel.hidden = true;
     panel.getAnimations().forEach((a) => a.cancel());
     panel.style.transition = '';
@@ -74,8 +78,32 @@ window.addEventListener('glassbox:open', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !panel || mode === 'page' || !panel.classList.contains('is-open')) return;
   if (e.defaultPrevented || document.querySelector('dialog[open]')) return; // let widget dialogs close first
-  closeRoom();
+  if (panel.classList.contains('gbp--wide')) expand(false); // first Esc steps back to the side panel
+  else closeRoom();
 });
+
+/* ---------- Fill the window ---------- */
+const EXPAND_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const COLLAPSE_SVG = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+
+function setWide(on) {
+  panel.classList.toggle('gbp--wide', on);
+  document.body.toggleAttribute('data-expanded', on);
+  const btn = panel.querySelector('.gbp-expand');
+  btn.setAttribute('aria-pressed', String(on));
+  btn.setAttribute('aria-label', on ? 'Back to the side panel' : 'Fill the window');
+  btn.firstChild.innerHTML = on ? COLLAPSE_SVG : EXPAND_SVG;
+}
+
+// The vitrine's left wall slides out to the window edge; the exhibit inside re-lays itself out as it goes.
+function expand(on) {
+  if (mode !== 'overlay' || on === panel.classList.contains('gbp--wide')) return;
+  const from = panel.getBoundingClientRect().left;
+  setWide(on);
+  const to = panel.getBoundingClientRect().left;
+  play(panel, [{ left: `${from}px`, width: 'auto' }, { left: `${to}px`, width: 'auto' }], { duration: 560, easing: EASE.glide })
+    .then(() => { if (on) sheen(panel); });
+}
 
 /* ---------- Panel frame ---------- */
 
@@ -90,6 +118,8 @@ function ensurePanel(mountEl) {
       h('div', { class: 'gbp-plate__text' },
         h('h2', { class: 'gbp-title', id: 'gbp-title', tabindex: '-1' }),
         h('p', { class: 'gbp-wing' }))),
+    h('button', { class: 'gbp-expand', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Fill the window', onclick: () => expand(!panel.classList.contains('gbp--wide')) },
+      h('span', { class: 'gbp-close__icon', 'aria-hidden': 'true', html: EXPAND_SVG })),
     h('button', { class: 'gbp-close', type: 'button', 'aria-label': 'Close the room', onclick: () => backToHall() },
       h('span', { class: 'gbp-close__icon', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' }))),
   h('nav', { class: 'gbp-steps', 'aria-label': 'Steps in this room' }),
@@ -153,12 +183,13 @@ function renderLocked(room, wing) {
 
 /* ---------- Room flow ---------- */
 
-/** The Lab upstairs behaves like a fourth wing with five stations and no escape room. */
+/** The Lab upstairs behaves like a fourth wing with five stations and no escape room; the Workshop beside it is a fifth. */
 function wingFor(museum, n) {
   if (n === 4 && museum.lab) return { n: 4, numeral: museum.lab.numeral || 'IV', name: museum.lab.name, rooms: museum.lab.stations, lab: true };
+  if (n === 5 && museum.workshop) return { ...museum.workshop, upper: true }; // named like the Lab: no escape room or latch
   return museum.wings.find((w) => w.n === n) || museum.wings[0];
 }
-const wingLabel = (wing) => (wing.lab ? wing.name : `Wing ${wing.numeral}: ${wing.name}`);
+const wingLabel = (wing) => (wing.lab || wing.upper ? wing.name : `Wing ${wing.numeral}: ${wing.name}`);
 
 function render(museum, room, lesson) {
   const wing = wingFor(museum, room.wing);
@@ -221,6 +252,8 @@ function stepper(steps) {
     s.el.hidden = i !== 0;
     return s.el;
   }));
+  // The first step's pieces are set down one after another as the vitrine opens (motion.js skips it in calm)
+  settleIn([...steps[0].el.children], mode === 'overlay' ? 380 : 120);
 
   const api = {
     done(step) { // a step index, or the step object itself (indices shift when Learn is present)
@@ -312,7 +345,7 @@ function roomSteps(room, wing, next, lesson) {
       // The ?v= query keeps a returning visitor from mixing cached lesson modules with new ones.
       // Bump LEARN_V here, in lesson.js and in comic.js whenever js/learn/ or css/learn.css changes.
       import(`./learn/lesson.js?v=${LEARN_V}`).then(({ renderLesson }) => {
-        if (owner !== current) return;
+        if (!owner || owner !== current) return; // closed (or moved on) while it loaded
         this.view = renderLesson(this.el, lesson, { wing: wing.n, calm: isCalm() });
         owner.cleanups.push(() => this.view?.destroy());
       }).catch((err) => {
@@ -554,7 +587,7 @@ async function mountWidget(el, widget, wingN, onDone) {
   const owner = current;
   try {
     const mod = await import(`./widgets/${widget.type}.js`);
-    if (owner !== current) return;
+    if (!owner || owner !== current) return; // the panel closed (or moved on) while the widget loaded
     const cleanup = mod.default(el, widget.config || {}, ctx);
     if (typeof cleanup === 'function') owner.cleanups.push(cleanup);
   } catch (err) {
@@ -578,7 +611,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
 
   const done = P.punches(wing.n).length;
   const latch = P.latches().includes(wing.n);
-  const ticketName = wing.lab ? 'Lab ticket' : `Wing ${wing.numeral} ticket`;
+  const ticketName = wing.lab ? 'Lab ticket' : wing.upper ? 'Workshop ticket' : `Wing ${wing.numeral} ticket`;
   const ticket = h('div', { class: 'gbp-ticket', 'aria-label': ticketName },
     h('p', { class: 'gbp-ticket__head' }, ticketName),
     h('p', { class: 'gbp-ticket__count' }, `${done} of ${wing.rooms.length} ${wing.lab ? 'stations' : 'rooms'}`),
@@ -588,7 +621,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
       'data-new': r.id === room.id && !isCalm() ? true : false,
       title: `${r.id} ${r.title}`,
     }, r.id.split('.')[1]))),
-    h('p', { class: 'gbp-ticket__latch', 'data-open': latch }, latch ? 'Latch open' : 'Latch shut'));
+    wing.upper ? null : h('p', { class: 'gbp-ticket__latch', 'data-open': latch }, latch ? 'Latch open' : 'Latch shut'));
 
   const nextBtn = h('button', { class: 'gbp-btn gbp-btn--wing gbp-btn--big', type: 'button', onclick: () => goNext(next?.id) },
     next ? `Next exhibit: ${next.title}` : 'Back to the hall');

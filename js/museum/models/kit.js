@@ -31,6 +31,8 @@ export const MX = {
   matte: (hex, r = 0.7) => mat('x-m' + hex + r, { color: hex, roughness: r }),
   glass: () => mat('x-glass', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.16, envMapIntensity: 2.6, depthWrite: false, side: THREE.DoubleSide }),
   glassFront: () => mat('x-glassF', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.2, envMapIntensity: 2.6, depthWrite: false }),
+  // A tall pane in front of a dark coloured panel: a slate tint (a pale one, spotlit, veils the colour grey) and a clear reflection
+  glassCase: () => mat('x-glassC', { color: '#3A4652', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.1, envMapIntensity: 2, depthWrite: false }),
   glassDrop: () => mat('x-drop', { color: '#4E9BE6', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.5, envMapIntensity: 2.6, depthWrite: false }),
   halo: (hex) => mat('x-halo' + hex, { color: hex, emissive: hex, emissiveIntensity: 1, transparent: true, opacity: 0.3, depthWrite: false }),
   glow: (n) => mat('x-glow' + n, { color: WING[n], emissive: WING[n], emissiveIntensity: 0.9, roughness: 0.35 }),
@@ -40,6 +42,20 @@ export const MX = {
   wingMatte: (n) => mat('x-wmat' + n, { color: WING[n], roughness: 0.6 }),
   felt: (n) => mat('x-felt' + n, { color: WING[n], roughness: 0.95 }),
 };
+
+/** A solid part: one a Blender model can stand in for (kit or palace material; not glass, glow, halo or lamp, not a drawn texture). */
+export const isSolid = (m) => /^[xp]-/.test(m?.name || '') && !/^(x-(glass|drop|halo|glow|sglow|lamp)|p-amglass)/.test(m.name);
+
+/** The solid meshes anywhere under root, leaving out the subtree `skip` (a part that moves). */
+export function solidParts(root, skip) {
+  const out = [];
+  root.traverse((o) => {
+    let p = o;
+    while (p && p !== skip) p = p.parent;
+    if (!p && o.isMesh && isSolid(o.material)) out.push(o);
+  });
+  return out;
+}
 
 let woodCache = null;
 function woodTex() {

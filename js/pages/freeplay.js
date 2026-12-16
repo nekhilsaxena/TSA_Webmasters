@@ -5,6 +5,7 @@ import * as M from '../learn/mastery.js';
 import * as P from '../progress.js';
 import { get as setting } from '../settings.js';
 import { gild, crack } from '../motion.js';
+import { run as arcade, record as arcadeRecord } from './arcade.js';
 
 const main = document.getElementById('main');
 // The Boss round timer, unless Calm mode or the visitor's setting turns it off.
@@ -14,15 +15,17 @@ const MODES = {
   review: { name: 'Review', line: 'Rooms due today, then your weakest.', tone: 'blue' },
   daily: { name: 'Daily', line: 'Five questions, same for everyone.', tone: 'lamp' },
   boss: { name: 'Boss round', line: 'Ten fast questions, every wing.', tone: 'ink' },
+  relic: { name: 'Relic rush', line: 'Pick the true relic before the gallery closes.', tone: 'gilt' },
 };
 
 let museum, bank = [];
 let game = null;   // { mode, room?, total?, i, score, streak, results: [], timer }
+let stopArcade = null; // set while Relic rush runs (js/pages/arcade.js)
 let noTimer = isCalm() || !setting('bossTimer');
 
 // Today as YYYY-MM-DD, the key the daily challenge is saved under.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-// Any exhibit by id (wing rooms, the Tool Gallery, Lab stations), with its wing number, from museum.json.
+// Any exhibit by id (wing rooms, the Tool Gallery, Lab stations, Workshop rooms), with its wing number, from museum.json.
 let rooms = [];
 const roomOf = (id) => rooms.find((r) => r.id === id && r.kind !== 'escape');
 const pctText = (x) => `${Math.round(x * 100)}%`;
@@ -52,13 +55,16 @@ async function init() {
 // The hall: four cabinets, the timer switch and the mastery board.
 function hall() {
   stopTimer();
+  stopArcade?.();
   game = null;
   delete document.body.dataset.wing;
   const doneToday = M.daily(today());
+  const relicBest = arcadeRecord().best;
   const cabinets = Object.entries(MODES).map(([id, m]) => {
     const meta = id === 'endless' ? `Best streak ${M.best()}`
       : id === 'review' ? (M.dueRooms(P.finishedAt()).length ? `${M.dueRooms(P.finishedAt()).length} due today` : `Nothing due. Weakest: ${M.reviewQueue(2).join(', ')}`)
       : id === 'daily' ? (doneToday != null ? `Today: ${doneToday} of 5` : 'Not played today')
+      : id === 'relic' ? (relicBest ? `Best ${relicBest} points` : noTimer ? 'Three cracks, no clock' : '60-second clock')
       : noTimer ? 'Timer off' : '20-second timer';
     return h('button', { class: `fp-cab fp-cab--${m.tone}`, type: 'button', 'data-tilt': '', onclick: () => start(id) },
       h('span', { class: 'fp-cab__name' }, m.name),
@@ -77,9 +83,9 @@ function hall() {
       h('dl', { class: 'fp-stats' },
         stat('Practice XP today', `${P.practiceToday().used} of ${P.PRACTICE_CAP}`), stat('Mastery', pctText(M.average(M.ROOMS))))),
     h('div', { class: 'fp-cabs' }, cabinets),
-    h('label', { class: 'fp-calm', for: 'fp-notimer' }, calm, ' Boss round without the timer'),
+    h('label', { class: 'fp-calm', for: 'fp-notimer' }, calm, ' Boss round and Relic rush without the clock'),
     h('h2', { class: 'fp-h2' }, 'Your mastery'),
-    h('div', { class: 'fp-board' }, museum.wings.map(wingPanel))));
+    h('div', { class: 'fp-board' }, [...museum.wings, ...(museum.workshop ? [museum.workshop] : [])].map(wingPanel))));
 }
 
 const xpToday = () => `${P.practiceToday().used} of ${P.PRACTICE_CAP} XP today`;
@@ -107,6 +113,11 @@ function wingPanel(w) {
 
 /* ---------- Games ---------- */
 function start(mode, room = null) {
+  if (mode === 'relic') {
+    game = null;
+    stopArcade = arcade(main, { question: () => questionFor(M.ROOMS[Math.floor(Math.random() * M.ROOMS.length)]), roomOf, back: hall, noTimer });
+    return;
+  }
   game = { mode, room, i: 0, score: 0, streak: 0, results: [], xp: 0, total: mode === 'daily' ? 5 : mode === 'boss' ? 10 : null };
   if (mode === 'daily') {
     const r = rng(`daily-${today()}`);

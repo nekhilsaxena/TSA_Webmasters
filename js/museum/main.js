@@ -13,7 +13,12 @@ import { createHUD } from './hud.js';
 import { buildDecor, showZone } from './decor.js';
 import { createProgressHud } from './progress-hud.js'; // [achievements] level bar, XP pop-ups, rank ceremony
 import { createLighting } from './lighting.js'; // [lighting]
+import { useHDRI } from './env.js';
+import { firstView } from './models/glb.js';
+import { buildStatues } from './statues.js';
 import { get as getSetting } from '../settings.js'; // [perf]
+import { play, EASE } from '../motion.js';
+import { startIntro, introSeen } from './flyover.js'; // [intro] the cinematic first landing
 
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('[data-hud="canvas"]');
@@ -46,6 +51,7 @@ async function boot() {
   const scene = createScene(renderer);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 120);
   const { building, halls } = buildBuilding(scene);
+  buildStatues(halls); // Blender statues flanking each hall portal (first, so Wing II's pair downloads while the rest builds)
   const box = buildBlackBox(scene);
   buildDesk(scene);
   const exhibits = buildExhibits(scene, museum, halls);
@@ -228,7 +234,7 @@ async function boot() {
   /* ---------- Keyboard ---------- */
   window.addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, textarea, select, [contenteditable], .gbp, [role="dialog"]')) return;
-    if (openId || card && !card.hidden) return;
+    if (openId || card && !card.hidden && !('started' in document.body.dataset)) return;
     if (e.altKey || e.ctrlKey || e.metaKey || !nav.handleKey(e)) return; // [walk] arrows and WASD walk, [ ] step the tour
     e.preventDefault();
     hud.dismissHint();
@@ -266,13 +272,13 @@ async function boot() {
     const k = e.detail?.key;
     if (k === 'performance' || k == null) { perf = getSetting('performance') === true; hud.setPerf(perf); needFrame = true; }
   });
-  // Auto quality running under ~30fps for five seconds in a row: offer low performance mode, once
+  // Auto quality running under ~30fps for three seconds in a row (counted from the title card on): offer low performance mode once the visitor is in
   const slow = { t0: 0, frames: 0, secs: 0, done: false };
   let qualityAuto = getSetting('quality') === 'auto';
   window.addEventListener('glassbox:settings', () => { qualityAuto = getSetting('quality') === 'auto'; });
   function watchSpeed(now) {
     if (slow.done) return;
-    const watching = !perf && qualityAuto && 'started' in document.body.dataset && !openId;
+    const watching = !perf && qualityAuto && document.documentElement.dataset.museum === 'ready' && !openId;
     if (!watching) { slow.t0 = 0; return; }
     if (!slow.t0) { slow.t0 = now; slow.frames = 0; return; }
     slow.frames++;
@@ -280,7 +286,7 @@ async function boot() {
     const fps = (slow.frames * 1000) / (now - slow.t0);
     slow.secs = fps < 30 ? slow.secs + 1 : 0;
     slow.t0 = now; slow.frames = 0;
-    if (slow.secs >= 5) { slow.done = true; hud.offerPerf(); }
+    if (slow.secs >= 3 && 'started' in document.body.dataset) { slow.done = true; hud.offerPerf(); }
   }
   document.addEventListener('visibilitychange', () => { slow.t0 = 0; needFrame = true; });
 
@@ -288,15 +294,19 @@ async function boot() {
   let lastZone = 'lobby';
   let zoneSeen = null, wasMoving = false; // [walk]
   let mapTick = 0;
+  let intro = null; // [intro] the title card's drone flight and captions (js/museum/flyover.js)
+  let held = true; // no frames before the first view's models are in: the first frame compiles every shader, blocking their loading for seconds
   renderer.setAnimationLoop((now) => {
-    if (document.hidden) return; // [perf] nothing at all while the tab is hidden
+    if (document.hidden || held) return; // [perf] nothing at all while the tab is hidden
     if (perf && now - lastDraw < 1000 / 30 - 4) return; // [perf] about 30 frames a second
     lastDraw = now;
     watchSpeed(now); // [perf]
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
     const calm = isCalm();
-    nav.update(now);
+    const flying = intro?.update(dt) === true; // [intro] the drone has the camera; nav holds still until it lands
+    if (!flying) nav.update(now);
+    const eye = flying ? camera.position : nav.pos;
     // [perf] A room panel covers the view and the camera has settled: keep showing the last frame
     const still = cameraStill();
     if (perf && openId && still && !needFrame) return;
@@ -325,13 +335,13 @@ async function boot() {
     animateExhibits(exhibits, t, dt, calm || perf); // [perf] no idle turntables in low performance mode
     box.update(dt, calm);
     if (++mapTick % 3 === 0) {
-      const z = zoneAt(nav.pos.x, nav.pos.z); // [walk] allocation-free zone check
+      const z = zoneAt(eye.x, eye.z); // [walk] allocation-free zone check
       // [walk] change zone only once two checks in a row agree, so a doorway never flickers between areas
       if (z && z !== lastZone && z === zoneSeen) { lastZone = z; hud.setZone(z); showZone(exhibits, z); } // draw only what this area can see
       zoneSeen = z;
       hud.setYou(nav.pos.x, nav.pos.z, nav.yaw);
     }
-    lighting.update(dt, nav.pos); // [lighting]
+    lighting.update(dt, eye); // [lighting]
     blur.render(); // [nav] sharp when still, motion blur while gliding
     if (window.__museum) window.__museum.frames++; // [perf] frames actually drawn, for measuring
   });
@@ -342,6 +352,8 @@ async function boot() {
   const startSpot = () => nav.stop(startId());
   window.__museum = { nav, exhibits, box, P, renderer, camera, scene }; // handy in the console ([walk] camera, scene for tests)
   Object.assign(window.__museum, { lighting, frames: 0 }); // [lighting], [perf] frames drawn
+  await firstView(4000); // the Blender Black Box and Wing II statues, so the still fades into what it shows (capped for slow devices)
+  held = false;
   // [walk] Pre-warm while the title card shows: compile every shader and upload every texture once,
   // so walking into a wing (where showZone reveals its exhibits) never stalls on first sight.
   try {
@@ -357,11 +369,24 @@ async function boot() {
       }
     });
   } catch { /* a warm-up is only an optimisation */ }
+  await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 500); }); // one frame drawn, so the still fades into it (a hidden tab draws none)
   progress('Ready', 1);
   document.documentElement.dataset.museum = 'ready';
+  useHDRI(renderer, scene); // the photographed rotunda light, after the first view (js/museum/env.js)
 
+  let started = false;
   const begin = () => {
-    card.hidden = true;
+    if (started) return;
+    started = true;
+    // [intro] Stop the drone where it is and take the walk from there, so the glide in starts without a jump
+    const pose = intro?.end();
+    intro = null;
+    if (pose) nav.set(pose);
+    // The title card draws back like a curtain from the right while its words lift away, as the camera walks in
+    card.style.pointerEvents = 'none';
+    play(card.firstElementChild, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-1.5rem)', opacity: 0 }], { duration: 520, easing: EASE.in, fill: 'forwards' });
+    play(card, [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: 1200, delay: 120, easing: EASE.glide, fill: 'forwards' })
+      .then(() => { card.hidden = true; card.style.pointerEvents = ''; card.getAnimations({ subtree: true }).forEach((a) => a.cancel()); });
     document.body.dataset.started = '';
     const spot = startSpot();
     const z = zoneOf(spot.pos);
@@ -380,6 +405,13 @@ async function boot() {
     enterBtn.disabled = false;
     enterBtn.focus({ preventScroll: true });
     enterBtn.addEventListener('click', begin, { once: true });
+    // [intro] First visit (or ?intro): the drone flight and captions behind the card. Judge tours and the glide debug skip it.
+    let judge = false;
+    try { judge = sessionStorage.getItem('glassbox.judge') != null; } catch {}
+    const replay = params.has('intro');
+    if (museum.intro?.length && (replay || !introSeen()) && !judge && !params.has('judge') && !params.has('glide')) {
+      intro = startIntro({ card, camera, canvas, captions: museum.intro, perf, start: (Number(params.get('intro')) || 1) - 1, onEnter: begin });
+    }
   }
 }
 

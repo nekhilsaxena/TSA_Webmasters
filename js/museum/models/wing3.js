@@ -134,8 +134,8 @@ export const W3 = {
       f.add(at(plane(0.07, 0.026, new THREE.MeshStandardMaterial({ map: tag, metalness: 0.6, roughness: 0.35 })), 0, -0.21, 0.024));
       f.position.set(x, 0.32, 0); f.rotation.set(-0.1, -x * 0.5, 0);
       g.add(f);
-      // Small easel legs
-      g.add(rot(at(rbox(0.024, 0.5, 0.02, 0.006, MX.darkWood()), x, 0.22, -0.08), 0.28, 0, 0));
+      // Small easel legs, leaning in behind the frame (not through the portrait)
+      g.add(rot(at(rbox(0.024, 0.5, 0.02, 0.006, MX.darkWood()), x, 0.22, -0.12), 0.28, 0, 0));
     });
     g.add(at(rbox(0.86, 0.03, 0.12, 0.01, MX.darkWood()), 0, 0.12, 0.06));
     // A loupe between them

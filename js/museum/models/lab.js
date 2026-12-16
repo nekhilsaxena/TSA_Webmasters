@@ -150,7 +150,7 @@ export const LAB = {
     [[-0.3, 0.2, 0.08, -0.6], [-0.3, 0.38, 0.0, 0.4], [-0.3, 0.56, -0.08, 1.2]].forEach(([x, y, z, ang], i) => {
       const d = G(); d.position.set(x, y, z);
       d.add(rot(cyl(0.065, 0.07, 0.035, brass, 24), PI / 2, 0, 0), at(new THREE.Mesh(new THREE.CircleGeometry(0.056, 24), faceM), 0, 0, 0.018));
-      const needle = at(box(0.004, 0.045, 0.002, MX.wingMatte(3)), 0, 0, 0.02); needle.geometry = needle.geometry.clone().translate(0, 0.02, 0); needle.rotation.z = ang; d.add(needle);
+      const needle = at(box(0.004, 0.045, 0.002, MX.wingMatte(n)), 0, 0, 0.02); needle.geometry = needle.geometry.clone().translate(0, 0.02, 0); needle.rotation.z = ang; d.add(needle);
       d.add(at(rot(cyl(0.018, 0.018, 0.03, MX.ink(), 12), 0, 0, PI / 2), -0.08, 0, 0));
       d.add(at(rot(cyl(0.01, 0.01, 0.03, brass, 8), PI / 2, 0, 0), 0, 0, 0.022));
       d.rotation.y = 0.35;
@@ -191,7 +191,7 @@ export const LAB = {
     lens.add(cyl(0.045, 0.05, 0.09, brass, 20), at(sph(0.04, MX.lamp(), 16, 10), 0, 0.05, 0));
     lens.children.at(-1).scale.y = 0.3;
     proj.add(lens);
-    proj.add(at(rot(cyl(0.02, 0.02, 0.05, brass, 10), 0, 0, PI / 2), 0.12, 0.12, -0.05), at(sph(0.02, MX.wingMatte(3), 8, 6), 0.15, 0.12, -0.05));
+    proj.add(at(rot(cyl(0.02, 0.02, 0.05, brass, 10), 0, 0, PI / 2), 0.12, 0.12, -0.05), at(sph(0.02, MX.wingMatte(n), 8, 6), 0.15, 0.12, -0.05));
     for (const [x, z] of [[-0.08, -0.1], [0.08, -0.1], [-0.08, 0.1], [0.08, 0.1]]) proj.add(at(cyl(0.015, 0.02, 0.04, MX.ink(), 10), x, 0.02, z));
     g.add(proj);
     // Beam of light rising forward and up, then a column of glowing cards

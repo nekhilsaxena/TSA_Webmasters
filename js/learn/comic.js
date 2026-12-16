@@ -1,179 +1,161 @@
-// Comic tab: a short strip drawn in SVG from data. Scenes, cast and speech bubbles are all drawn here.
+// Comic tab: a short story told one big panel at a time, drawn in SVG from data.
+// The stage shows one panel; Prev and Next, the arrow keys, a swipe, the filmstrip or auto-play move
+// through them. Words are real text over the art (comic-stage.js); motion is in comic-motion.js.
 // Colors come from the --cm-* tokens in css/tokens.css (read once), plus the wing color.
 import { h } from '../shell.js';
-import { drawScene } from './comic-scenes.js?v=20261215-2'; // ?v= matches LEARN_V in panel.js
-import { drawPerson } from './comic-cast.js?v=20261215-2';
+import { buildPage, layoutWords, drawArt, NAMES } from './comic-stage.js?v=20261216-1'; // ?v= matches LEARN_V in panel.js
+import { turn, arrive, drift } from './comic-motion.js?v=20261216-1';
 
-const W = 300;
-const H = 300;
-const NAMES = { maya: 'Maya', leo: 'Leo', bot: 'the chatbot', teacher: 'the teacher', parent: 'Mom' };
-const SAYS = { maya: 'Maya', leo: 'Leo', bot: 'Chatbot', teacher: 'Teacher', parent: 'Mom' };
 const SCENES = { classroom: 'A classroom', bedroom: 'A bedroom at night', library: 'The library', lab: 'A science lab', courtroom: 'A courtroom', phone: 'A phone screen', kitchen: 'A kitchen', museum: 'A museum gallery' };
+const WHO = { maya: 'Maya', leo: 'Leo', bot: 'the chatbot', teacher: 'the teacher', parent: 'Mom' };
 const MOOD_WORDS = { happy: 'looks happy', confused: 'looks confused', thinking: 'is thinking', surprised: 'looks surprised', worried: 'looks worried', proud: 'looks proud' };
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const ARROW = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}"/></svg>`;
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="cx-play" d="M8 5.5v13l10.5-6.5z"/><path class="cx-pause" d="M8 5v14M16 5v14"/></svg>';
 
 /* ---------- Colors: tokens read once from the live stylesheet ---------- */
 function palette(el) {
   const cs = getComputedStyle(el);
-  const cache = {};
-  return new Proxy(cache, { get: (o, k) => (o[k] ??= (cs.getPropertyValue(k === 'wing' ? '--wing' : `--cm-${k}`).trim() || '#777')) });
-}
-
-/* ---------- Text measuring and wrapping (canvas metrics, so bubbles fit the real font) ---------- */
-let ctx2d;
-function width(text, fs, italic) {
-  ctx2d ??= document.createElement('canvas').getContext('2d');
-  ctx2d.font = italic ? `400 ${fs}px "Libre Caslon Text", Georgia, serif` : `600 ${fs}px "Libre Franklin", Arial, sans-serif`;
-  return ctx2d.measureText(text).width;
-}
-function wrap(text, fs, max, italic) {
-  const lines = [];
-  let line = '';
-  for (const word of String(text).split(/\s+/).filter(Boolean)) {
-    const tryLine = line ? `${line} ${word}` : word;
-    if (line && width(tryLine, fs, italic) > max) { lines.push(line); line = word; } else line = tryLine;
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-/** Wrap at max, then shrink the measure while the line count holds, so bubbles come out balanced. */
-function balanced(text, fs, max, italic) {
-  let best = wrap(text, fs, max, italic);
-  let lo = 40, hi = max;
-  while (hi - lo > 4) {
-    const mid = (lo + hi) / 2;
-    const tryLines = wrap(text, fs, mid, italic);
-    if (tryLines.length <= best.length && Math.max(...tryLines.map((l) => width(l, fs, italic))) <= mid) { best = tryLines; hi = mid; } else lo = mid;
-  }
-  return best;
-}
-
-/* ---------- Public ---------- */
-export function renderComic(el, comic, { uid }) {
-  const panels = comic.panels || [];
-  const c = palette(el);
-  const grid = h('ol', { class: 'lx-comic__grid', role: 'list' });
-  panels.forEach((p, i) => {
-    const desc = describe(p, i, panels.length);
-    grid.append(h('li', { class: 'lx-comic__cell' },
-      h('figure', { class: 'lx-panel' },
-        h('div', { class: 'lx-panel__art', 'aria-hidden': 'true', html: drawPanel(p, i, c, uid) }),
-        h('figcaption', { class: 'lx-sr' }, desc))));
-  });
-
-  const transcript = h('ol', { class: 'lx-comic__text', id: `${uid}-text`, hidden: true },
-    panels.map((p, i) => h('li', {},
-      h('p', { class: 'lx-comic__scene' }, `Panel ${i + 1}. ${SCENES[p.scene] || 'A scene'}.`),
-      p.caption ? h('p', { class: 'lx-comic__cap' }, p.caption) : null,
-      (p.say || []).map((s) => h('p', { class: 'lx-comic__line' }, h('strong', {}, `${SAYS[s.who] || cap1(String(s.who || 'Someone'))}: `), s.text)))));
-  const toggle = h('button', { class: 'lx-link', type: 'button', 'aria-expanded': 'false', 'aria-controls': transcript.id }, 'Read it as text');
-  toggle.addEventListener('click', () => {
-    const open = transcript.hidden;
-    transcript.hidden = !open;
-    grid.hidden = open;
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Show the comic' : 'Read it as text';
-  });
-
-  el.append(h('div', { class: 'lx-comic' },
-    h('header', { class: 'lx-comic__head' }, h('h3', { class: 'lx-comic__title' }, comic.title || 'Comic'), toggle),
-    grid, transcript));
+  return new Proxy({}, { get: (o, k) => (o[k] ??= (cs.getPropertyValue(k === 'wing' ? '--wing' : `--cm-${k}`).trim() || '#777')) });
 }
 
 function describe(p, i, n) {
-  const cast = (p.cast || []).map((m) => `${cap1(NAMES[m.who] || m.who)} ${MOOD_WORDS[m.mood] || 'is here'}`);
-  const lines = (p.say || []).map((s) => `${cap1(NAMES[s.who] || s.who)} says: ${s.text}`);
+  const cast = (p.cast || []).map((m) => `${cap1(WHO[m.who] || m.who)} ${MOOD_WORDS[m.mood] || 'is here'}`);
+  const lines = (p.say || []).map((s) => `${cap1(WHO[s.who] || s.who)} ${s.kind === 'thought' ? 'thinks' : 'says'}: ${s.text}`);
   return [`Panel ${i + 1} of ${n}. ${SCENES[p.scene] || 'A scene'}.`, p.caption ? `Caption: ${p.caption}` : '', cast.join('. '), lines.join(' ')]
     .filter(Boolean).map((s) => (/[.!?"”]$/.test(s) ? s : `${s}.`)).join(' ');
 }
 
-/* ---------- One panel ---------- */
-function drawPanel(p, i, c, uid) {
-  const cast = (p.cast || []).slice(0, 3);
-  const xs = placeCast(cast);
-  const say = (p.say || []).slice(0, 3);
+/* ---------- Public ---------- */
+export function renderComic(el, comic, { uid = 'cx' } = {}) {
+  const panels = comic.panels || [];
+  const n = panels.length;
+  if (!n) return null;
+  const c = palette(el);
+  let at = -1, page = null, stopDrift = () => {}, timer = 0, auto = false, busy = Promise.resolve();
 
-  // Lay out caption and bubbles; drop the cast lower, then try wider bubbles, then smaller type, until it fits.
-  let lay;
-  for (const [fs, wide] of [14.5, 13.5, 12.5, 11.5].flatMap((s) => [[s, false], [s, true]])) {
-    lay = layout(p.caption, say, xs, fs, wide);
-    if (lay.fits) break;
+  const frame = h('div', { class: 'cx-frame' });
+  const stage = h('section', { class: 'cx-stage', tabindex: '0', 'aria-roledescription': 'comic', 'aria-label': `${comic.title || 'Comic'}. Use the arrow keys to turn the panels.` }, frame);
+  const prev = h('button', { class: 'cx-btn', type: 'button', html: ARROW(-1), 'aria-label': 'Previous panel' });
+  const next = h('button', { class: 'cx-btn', type: 'button', html: ARROW(1), 'aria-label': 'Next panel' });
+  const count = h('p', { class: 'cx-count', 'aria-live': 'polite' });
+  const autoBtn = h('button', { class: 'cx-btn cx-btn--auto', type: 'button', 'aria-pressed': 'false', html: `${PLAY}<span>Auto-play</span>` });
+  const strip = h('ol', { class: 'cx-strip', 'aria-label': 'All panels' },
+    panels.map((p, i) => h('li', {}, h('button', { class: 'cx-thumb', type: 'button', 'aria-label': `Panel ${i + 1}`, html: drawArt(p, c, `${uid}-t${i}`), onclick: () => go(i) }))));
+  const thumbs = [...strip.querySelectorAll('.cx-thumb')];
+
+  // Show panel i. dir is 1 going forward and -1 going back; the page turns that way.
+  function go(i, { animate = true } = {}) {
+    i = Math.max(0, Math.min(n - 1, i));
+    if (i === at) return;
+    const dir = i > at ? 1 : -1;
+    at = i;
+    const old = page;
+    const fresh = buildPage(panels[i], i, n, c, uid, describe(panels[i], i, n));
+    page = fresh;
+    stopDrift();
+    count.textContent = `Panel ${i + 1} of ${n}`;
+    prev.disabled = i === 0;
+    next.disabled = i === n - 1;
+    thumbs.forEach((t, j) => { if (j === i) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
+    thumbs[i].scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    busy = busy.then(() => turn(animate ? old : null, fresh, dir, () => {
+      frame.append(fresh);
+      layoutWords(fresh, c);
+    })).then(() => {
+      if (old && old !== fresh) old.remove();
+      if (page !== fresh) return;
+      if (animate) arrive(fresh);
+      stopDrift = drift(fresh);
+      schedule();
+    });
   }
-  const headY = lay.headY;
 
-  const people = cast.map((m, k) => drawPerson(m, xs[k], headY, c)).join('');
-  const caption = lay.caption ? captionBox(lay.caption, c) : '';
-  const bubbles = lay.bubbles.map((b) => bubble(b, xs, cast, headY, c)).join('');
-  const clip = `${uid}-clip-${i}`;
-  // data-crowded marks a panel whose words didn't fit above the cast even at the smallest size: shorten its lines.
-  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" focusable="false"${lay.fits ? '' : ' data-crowded=""'}>
-    <defs><clipPath id="${clip}"><rect width="${W}" height="${H}"/></clipPath></defs>
-    <g clip-path="url(#${clip})">${drawScene(p.scene, c, W, H)}${people}${caption}${bubbles}</g></svg>`;
-}
-
-function placeCast(cast) {
-  const base = { left: 76, center: 150, right: 224 };
-  const groups = {};
-  cast.forEach((m, k) => { const s = base[m.side] ? m.side : (cast.length === 1 ? 'center' : (k ? 'right' : 'left')); (groups[s] ??= []).push(k); });
-  const xs = [];
-  for (const [side, ks] of Object.entries(groups)) {
-    ks.forEach((k, j) => { xs[k] = Math.max(44, Math.min(W - 44, base[side] + (j - (ks.length - 1) / 2) * 64)); });
+  // Auto-play: each panel stays long enough to read, then the next one turns in.
+  function schedule() {
+    clearTimeout(timer);
+    if (!auto) return;
+    if (at >= n - 1) { setAuto(false); return; }
+    const words = (panels[at].say || []).concat(panels[at].caption ? [{ text: panels[at].caption }] : []).reduce((s, x) => s + String(x.text).split(/\s+/).length, 0);
+    timer = setTimeout(() => go(at + 1), 2600 + words * 330);
   }
-  return xs;
-}
-
-function layout(captionText, say, xs, fs, wide) {
-  const lh = fs * 1.22;
-  const padX = 11, padY = 8, gap = 7;
-  let y = 7;
-  let caption = null;
-  if (captionText) {
-    const cfs = fs - 1.5;
-    const lines = wrap(captionText, cfs, W - 14 - 18, true);
-    caption = { lines, fs: cfs, lh: cfs * 1.3, x: 7, y, w: Math.min(W - 14, Math.max(...lines.map((l) => width(l, cfs, true))) + 18), h: lines.length * cfs * 1.3 + 12 };
-    y += caption.h + gap;
+  function setAuto(on) {
+    auto = on;
+    autoBtn.setAttribute('aria-pressed', String(on));
+    autoBtn.querySelector('span').textContent = on ? 'Pause' : 'Auto-play';
+    if (on && at >= n - 1) go(0); else schedule();
   }
-  const bubbles = say.map((s) => {
-    const max = W * (wide ? 0.9 : say.length > 1 ? 0.7 : 0.82) - padX * 2;
-    const lines = balanced(s.text, fs, max);
-    const w = Math.max(...lines.map((l) => width(l, fs))) + padX * 2 + 2;
-    const bh = lines.length * lh + padY * 2;
-    const b = { who: s.who, lines, fs, lh, w, h: bh, padX, padY, y };
-    y += bh + gap + 4;
-    return b;
+
+  prev.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => go(at + 1));
+  autoBtn.addEventListener('click', () => setAuto(!auto));
+  stage.addEventListener('keydown', (e) => {
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: n - 1 }[e.key];
+    if (to == null) return;
+    e.preventDefault();
+    go(to);
   });
-  // Heads sit below the last bubble with room for a tail; never higher than 186 or lower than 236.
-  const need = y + 18 + 34;
-  const headY = Math.max(186, need);
-  return { caption, bubbles, headY: Math.min(236, headY), fits: need <= 236 };
-}
+  // Swipe: a mostly sideways drag of 40px or more turns the page.
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener('pointerup', (e) => {
+    if (sx == null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) go(at + (dx < 0 ? 1 : -1));
+  });
+  stage.addEventListener('pointercancel', () => { sx = null; });
 
-function captionBox(cp, c) {
-  const text = cp.lines.map((l, k) => `<tspan x="${cp.x + 9}" y="${cp.y + 6 + cp.fs + k * cp.lh}">${esc(l)}</tspan>`).join('');
-  return `<g><rect x="${cp.x}" y="${cp.y}" width="${cp.w}" height="${cp.h}" fill="${c.caption}" stroke="${c.ink}" stroke-width="1.6"/>
-    <text font-family="'Libre Caslon Text', Georgia, serif" font-size="${cp.fs}" fill="${c.ink}">${text}</text></g>`;
-}
+  // In the expanded panel the stage and its controls fit one view: bring the stage to the top of it.
+  // Wait for the panel's entrance to settle first: only its timed animations that end (the scenery drift
+  // never does, and scroll-linked ones like the page's vein drift have no time), and never past 1.5 s.
+  const shown = () => document.body.hasAttribute('data-expanded') && stage.offsetParent;
+  const frameUp = async () => {
+    if (!shown()) return;
+    const root = stage.closest('.gbp') || stage.parentElement;
+    const moving = root.getAnimations({ subtree: true }).filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime));
+    await Promise.race([Promise.all(moving.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
+    if (shown()) stage.scrollIntoView({ block: 'start' });
+  };
+  const onLearn = (e) => { if (e.detail?.format === 'comic') requestAnimationFrame(frameUp); };
+  window.addEventListener('glassbox:learn', onLearn);
 
-function bubble(b, xs, cast, headY, c) {
-  const k = cast.findIndex((m) => m.who === b.who);
-  const sx = k >= 0 ? xs[k] : W / 2;
-  const side = k >= 0 ? (cast[k].side || 'center') : 'center';
-  let x = side === 'left' ? sx - b.w * 0.3 : side === 'right' ? sx - b.w * 0.7 : sx - b.w / 2;
-  x = Math.max(6, Math.min(W - 6 - b.w, x));
-  b.x = x;
-  const bottom = b.y + b.h;
-  // Tail: from the bubble's bottom edge toward the speaker's head (or the bottom edge if off panel).
-  const baseX = Math.max(x + 16, Math.min(x + b.w - 16, sx + (x + b.w / 2 - sx) * 0.35));
-  const tipX = sx + (baseX - sx) * 0.25;
-  const tipY = k >= 0 ? headY - (cast[k].who === 'bot' ? 52 : 44) : H - 8;
-  const tail = `M${baseX - 7} ${bottom - 2} Q${(baseX + tipX) / 2 - 2} ${(bottom + tipY) / 2} ${tipX} ${tipY} Q${(baseX + tipX) / 2 + 4} ${(bottom + tipY) / 2} ${baseX + 7} ${bottom - 2} Z`;
-  const r = Math.min(16, b.h / 2);
-  const text = b.lines.map((l, j) => `<tspan x="${x + b.w / 2}" y="${b.y + b.padY + b.fs * 0.86 + j * b.lh}">${esc(l)}</tspan>`).join('');
-  const showTail = tipY > bottom + 4;
-  return `<g>
-    ${showTail ? `<path d="${tail}" fill="${c.paper}" stroke="${c.ink}" stroke-width="4" stroke-linejoin="round"/>` : ''}
-    <rect x="${x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${r}" fill="${c.paper}" stroke="${c.ink}" stroke-width="2"/>
-    ${showTail ? `<path d="${tail}" fill="${c.paper}"/>` : ''}
-    <text text-anchor="middle" font-family="'Libre Franklin', Arial, sans-serif" font-weight="600" font-size="${b.fs}" fill="${c.ink}">${text}</text></g>`;
+  // When the stage changes size (the panel expands, the phone turns), set the words again.
+  let lastW = 0;
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(() => {
+    const w = frame.clientWidth;
+    if (page && w && Math.abs(w - lastW) > 1) { lastW = w; layoutWords(page, c); frameUp(); }
+  }) : null;
+  ro?.observe(frame);
+
+  // Text version: every panel as lines of dialogue.
+  const transcript = h('ol', { class: 'lx-comic__text', id: `${uid}-text`, hidden: true },
+    panels.map((p, i) => h('li', {},
+      h('p', { class: 'lx-comic__scene' }, `Panel ${i + 1}. ${SCENES[p.scene] || 'A scene'}.`),
+      p.caption ? h('p', { class: 'lx-comic__cap' }, p.caption) : null,
+      (p.say || []).map((s) => h('p', { class: 'lx-comic__line' }, h('strong', {}, `${NAMES[s.who] || cap1(String(s.who || 'Someone'))}: `), s.text)))));
+  const body = h('div', { class: 'cx-body' }, stage,
+    h('div', { class: 'cx-nav' }, prev, count, next, autoBtn), strip);
+  const toggle = h('button', { class: 'lx-link', type: 'button', 'aria-expanded': 'false', 'aria-controls': transcript.id }, 'Read it as text');
+  toggle.addEventListener('click', () => {
+    const open = transcript.hidden;
+    transcript.hidden = !open;
+    body.hidden = open;
+    if (open) setAuto(false);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Show the comic' : 'Read it as text';
+  });
+
+  el.append(h('div', { class: 'lx-comic cx' },
+    h('header', { class: 'lx-comic__head' }, h('h3', { class: 'lx-comic__title' }, comic.title || 'Comic'), toggle),
+    body, transcript));
+  // Fonts change bubble sizes: lay out again once they are in.
+  go(0, { animate: false });
+  document.fonts?.ready.then(() => page && layoutWords(page, c));
+  requestAnimationFrame(() => { if (page) { layoutWords(page, c); arrive(page, 150); } });
+
+  return {
+    pause: () => { setAuto(false); stopDrift(); },
+    destroy: () => { setAuto(false); stopDrift(); ro?.disconnect(); window.removeEventListener('glassbox:learn', onLearn); },
+  };
 }

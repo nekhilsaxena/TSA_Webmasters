@@ -6,6 +6,7 @@ import { toast, isCalm } from '../shell.js';
 import { C, M, NUMERAL, FONT, mat, box, cyl, at, canvasTexture, wrapText, signMesh, blobShadow } from './scene.js';
 import { zoneOf } from './nav.js';
 import { get as getSetting } from '../settings.js';
+import { dress } from './models/glb.js';
 
 const SEEN_KEY = 'glassbox.latchSeen';
 const ESCAPES = { 1: 'I.E', 2: 'II.E', 3: 'III.E' };
@@ -148,18 +149,23 @@ function buildModel(scene) {
   const lacquer = mat('bb-lacquer', { color: '#09090A', roughness: 0.2, metalness: 0, physical: true, clearcoat: 1, clearcoatRoughness: 0.04 });
   const marble = mat('bb-marble', { map: marbleTexture(), roughness: 0.18, metalness: 0 });
 
-  // Marble-and-gold pedestal, velvet pad and the museum placard
-  root.add(at(box(2.0, 0.82, 2.0, marble), 0, 0.47, 0), at(box(2.12, 0.06, 2.12, brass), 0, 0.03, 0), at(box(2.06, 0.03, 2.06, brass), 0, 0.075, 0),
-    at(trimRing(2.02, 2.02, 0.035, 0.03, brass), 0, 0.88, 0), blobShadow(4.2, 4.2));
-  root.add(at(box(1.66, 0.025, 1.66, M.ink()), 0, 0.912, 0));
+  // What the Blender model replaces (models/blackbox.glb, blender/models/blackbox.py); the rest is the rig
+  const skin = { pedestal: [], body: [], lid: [], hasp: [[], [], []] };
+  const as = (list, ...objs) => { list.push(...objs); return objs; };
+
+  // Marble-and-gold pedestal, velvet pad and the museum placard (inside the pedestal's gilt front frame)
+  root.add(...as(skin.pedestal, at(box(2.0, 0.82, 2.0, marble), 0, 0.47, 0), at(box(2.12, 0.06, 2.12, brass), 0, 0.03, 0), at(box(2.06, 0.03, 2.06, brass), 0, 0.075, 0),
+    at(trimRing(2.02, 2.02, 0.035, 0.03, brass), 0, 0.88, 0)), blobShadow(4.2, 4.2));
+  root.add(...as(skin.pedestal, at(box(1.66, 0.025, 1.66, M.ink()), 0, 0.912, 0)));
   const placard = signMesh(placardTexture(), 0.86, 0.4);
-  placard.position.set(0, 0.56, 1.012);
-  root.add(placard, at(box(0.9, 0.44, 0.012, M.ink()), 0, 0.56, 1.004));
+  placard.position.set(0, 0.48, 1.024);
+  root.add(placard, at(box(0.9, 0.44, 0.012, M.ink()), 0, 0.48, 1.016));
 
   // Body with brass trim
-  root.add(at(new THREE.Mesh(new RoundedBoxGeometry(1.5, TOP - 0.925, 1.5, 4, 0.06), lacquer), 0, (TOP + 0.925) / 2, 0));
+  root.add(...as(skin.body, at(new THREE.Mesh(new RoundedBoxGeometry(1.5, TOP - 0.925, 1.5, 4, 0.06), lacquer), 0, (TOP + 0.925) / 2, 0)));
   const lowTrim = trimRing(1.5, 1.5, 0.03, 0.012, brass); lowTrim.position.y = 0.975; root.add(lowTrim);
   const topTrim = trimRing(1.5, 1.5, 0.018, 0.012, brass); topTrim.position.y = TOP - 0.05; root.add(topTrim);
+  skin.body.push(lowTrim, topTrim);
 
   // Seam glow: a thin line plus soft bands that leak onto the lacquer
   const seamM = new THREE.MeshBasicMaterial({ color: '#FFC46B', transparent: true, opacity: 0.4, toneMapped: false });
@@ -211,24 +217,25 @@ function buildModel(scene) {
   // Lid with three brass latches hinged on its front edge
   const lid = new THREE.Group();
   lid.position.y = TOP;
-  lid.add(at(new THREE.Mesh(new RoundedBoxGeometry(1.54, 0.2, 1.54, 4, 0.06), lacquer), 0, 0.1, 0));
+  lid.add(...as(skin.lid, at(new THREE.Mesh(new RoundedBoxGeometry(1.54, 0.2, 1.54, 4, 0.06), lacquer), 0, 0.1, 0)));
   root.add(lid);
   const puffTex = glowTexture([[0, 'rgba(255,240,200,1)'], [0.35, 'rgba(255,200,110,0.6)'], [1, 'rgba(255,170,60,0)']]);
   const latches = LATCH_X.map((x, i) => {
     const n = i + 1;
-    lid.add(at(cyl(0.032, 0.032, 0.26, brass, 16), x, 0.13, 0.79).rotateZ(Math.PI / 2));
+    lid.add(...as(skin.lid, at(cyl(0.032, 0.032, 0.26, brass, 16), x, 0.13, 0.79).rotateZ(Math.PI / 2)));
     const pivot = new THREE.Group();
     pivot.position.set(x, 0.13, 0.79);
-    pivot.add(at(new THREE.Mesh(new RoundedBoxGeometry(0.19, 0.42, 0.03, 2, 0.012), brass), 0, -0.2, 0.022));
-    pivot.add(at(box(0.08, 0.035, 0.045, brass), 0, -0.39, 0.045));
+    pivot.add(...as(skin.hasp[i], at(new THREE.Mesh(new RoundedBoxGeometry(0.19, 0.42, 0.03, 2, 0.012), brass), 0, -0.2, 0.022)));
+    pivot.add(...as(skin.hasp[i], at(box(0.08, 0.035, 0.045, brass), 0, -0.39, 0.045)));
     const bezel = at(cyl(0.082, 0.082, 0.02, brass, 32), 0, -0.19, 0.045); bezel.rotation.x = Math.PI / 2;
+    skin.hasp[i].push(bezel);
     const tex = badgeTexture(n);
     const enamelM = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.12, metalness: 0, emissive: '#FFFFFF', emissiveMap: tex, emissiveIntensity: 0.12 });
     const badge = at(new THREE.Mesh(new THREE.CircleGeometry(0.068, 40), enamelM), 0, -0.19, 0.056);
     pivot.add(bezel, badge);
     lid.add(pivot);
     // Keeper on the body: the hasp drops over it
-    root.add(at(box(0.12, 0.045, 0.04, brass), x, TOP - 0.25, 0.765));
+    root.add(...as(skin.body, at(box(0.12, 0.045, 0.04, brass), x, TOP - 0.25, 0.765)));
     const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     puff.position.set(x, TOP, 0.86); puff.visible = false;
     root.add(puff);
@@ -237,6 +244,12 @@ function buildModel(scene) {
 
   root.traverse((o) => { if (o.isMesh || o.isSprite) o.userData.action = { type: 'blackbox' }; });
   scene.add(root);
+  dress('blackbox', [
+    { node: 'bb_pedestal', parent: root, hide: skin.pedestal },
+    { node: 'bb_body', parent: root, hide: skin.body },
+    { node: 'bb_lid', parent: lid, hide: skin.lid },
+    ...latches.map((l, i) => ({ node: 'bb_hasp', parent: l.pivot, hide: skin.hasp[i] })),
+  ], { action: { type: 'blackbox' }, tune: { bb_lacquer: { envMapIntensity: 0.22, clearcoatRoughness: 0.08 } }, eager: true }); // black, not a mirror of the gilt dome
   return { root, lid, latches, seamM, leakM, inner, shaft, shaftM, lamp, lattice, nodes };
 }
 

@@ -363,7 +363,7 @@
   },
   {
     "date": "2026-12-15",
-    "commits": 22,
+    "commits": 45,
     "work": [
       "Fix the Vault link, show room sources, list the Tool Gallery and Lab everywhere, shuffle answers",
       "XP pays for learning: daily Freeplay cap, escape rooms gated, checked save codes",
@@ -386,7 +386,41 @@
       "CLAUDE.md: list the Tier 3 files",
       "Videos: captions on by default and a path to the full transcript",
       "Lab: give L.2 and L.3 their own videos",
-      "Works offline, installs like an app, and the 3D loads lighter"
+      "Works offline, installs like an app, and the 3D loads lighter",
+      "Room renders for Wings II, III and the Lab",
+      "Motion: the museum comes alive",
+      "Offline list: add the motion engine",
+      "UI depth: light, bevels and a sample visitor",
+      "Exhibits can fill the window",
+      "Relic rush: an arcade mode for Freeplay",
+      "First impression: a painting that comes to life",
+      "Work log: rebuild for the overhaul branches",
+      "Blender models: the Black Box and the hall pedestals",
+      "Work log: rebuild with the Blender models",
+      "Light the museum with a photographed rotunda",
+      "Work log: rebuild with the rotunda light",
+      "Wing statues: an allegory for each wing, flanking its portal",
+      "Work log: rebuild with the wing statues",
+      "Room objects: Blender remasters for every wing and the Lab",
+      "Escape pieces and the Tool Gallery cabinet: Blender remasters",
+      "Walk twice as fast with the arrow keys",
+      "Cinematic intro: drone flyover behind the title card, captions, welcome cards",
+      "Add the Workshop wing content (W.1-W.6) and the confusion widget",
+      "The Workshop: a sixth-room wing upstairs, through an arch in the Lab",
+      "Comics: one big animated panel at a time, redrawn cast and scenes",
+      "UI pass: gilt frames, deeper marble and walnut, type floor, solid buttons",
+      "Integrate: Workshop card art, a Workshop leg in the drone flight, docs"
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "commits": 5,
+    "work": [
+      "Fix after the click-through: expanded comic fits with its controls, tabs stack before clipping, passport counts the Workshop",
+      "Expanded comic scrolls its stage into view; freeplay stat tiles keep their numbers inside",
+      "Expanded comic waits for the step's entrance before framing the stage",
+      "Expanded comic: wait only for the panel's own timed entrance, at most 1.5 s",
+      "Work log: rebuild with the museum expansion"
     ]
   }
 ]

@@ -54,7 +54,7 @@ function signIn() {
 async function trips(session) {
   const list = await S.myTrips();
   const all = exhibits(museum);
-  const groups = [...museum.wings.map((w) => ({ n: w.n, label: `Wing ${w.numeral}: ${w.name}` })), ...(museum.lab ? [{ n: 4, label: museum.lab.name }] : [])];
+  const groups = [...museum.wings.map((w) => ({ n: w.n, label: `Wing ${w.numeral}: ${w.name}` })), ...(museum.lab ? [{ n: 4, label: museum.lab.name }] : []), ...(museum.workshop ? [{ n: 5, label: museum.workshop.name }] : [])];
   const routeBoxes = groups.map((w) => h('fieldset', { class: 'trip-route-pick', 'data-wing': w.n },
     h('legend', {}, w.label),
     all.filter((r) => r.wing === w.n).map((r) => h('label', {}, h('input', { type: 'checkbox', value: r.id, checked: ['I.4', 'II.1', 'III.5'].includes(r.id) }), ` ${r.id} ${r.title}`))));

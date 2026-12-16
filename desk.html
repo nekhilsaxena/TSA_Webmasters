@@ -113,7 +113,7 @@
         <p>We measured a cold first visit on a Chromebook-like profile: a CPU four times slower than a laptop, 10 Mbps internet and an empty cache, median of five runs.</p>
         <ul>
           <li>The museum without 3D shows its first text in about 2.1 seconds and downloads about 250 KB.</li>
-          <li>The 3D museum now downloads 792 KB in 47 requests, down from 880 KB in 59. It uses the minified three.js build, and its lighting effects load only after the first frame, and not at all in Low performance mode.</li>
+          <li>The 3D museum now downloads 792 KB in 47 requests, down from 880 KB in 59. It uses the minified three.js build, and its lighting effects load only after the first frame, and not at all in Low performance mode. The Blender models add about 3.8 MB (Draco-compressed, with a 60 KB decoder): the Black Box and the statues in the first view load with the rotunda, the rest only once the museum is ready, and none in Low performance mode. The 1.6 MB light photo of a real domed rotunda also loads only once the museum is ready, and not in Low performance mode.</li>
           <li>After one visit, the site works without Wi-Fi. A service worker saves every page, lesson and image, and the museum can be installed like an app.</li>
         </ul>
 
@@ -188,6 +188,12 @@
               <td><a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">GitHub</a>, via jsDelivr</td>
             </tr>
             <tr data-kind="code">
+              <th scope="row">Draco decoder <span class="desk-version">from three.js r170</span></th>
+              <td>Unpacks the compressed Blender models</td>
+              <td>Apache License 2.0</td>
+              <td><a href="https://github.com/google/draco" target="_blank" rel="noopener">GitHub</a>, via jsDelivr</td>
+            </tr>
+            <tr data-kind="code">
               <th scope="row">TensorFlow.js <span class="desk-version">4.22.0</span></th>
               <td>Lab image models (L.1, L.2), in your browser</td>
               <td>Apache License 2.0</td>
@@ -230,14 +236,20 @@
               <td><a href="https://www.blender.org" target="_blank" rel="noopener">blender.org</a></td>
             </tr>
             <tr data-kind="credit">
+              <th scope="row">Sepulchral Chapel Rotunda <span class="desk-version">1K HDRI</span></th>
+              <td>The 3D museum's reflections and fill light</td>
+              <td>CC0 (public domain)</td>
+              <td><a href="https://polyhaven.com/a/sepulchral_chapel_rotunda" target="_blank" rel="noopener">Poly Haven</a>, by Andreas Mischok</td>
+            </tr>
+            <tr data-kind="credit">
               <th scope="row">3D models</th>
               <td>Museum, rooms and objects</td>
               <td>Original work, used with permission</td>
               <td>Sriram Barla, a fellow TSA member</td>
             </tr>
             <tr data-kind="ours">
-              <th scope="row">Renders, cards and map</th>
-              <td>Room images, exhibit cards, museum map</td>
+              <th scope="row">Renders, cards, map and web models</th>
+              <td>Room images, exhibit cards, museum map, the Black Box, the exhibit pedestals, the wing statues, the remastered exhibit objects and escape-room pieces (blender/models/)</td>
               <td>Original work, made in Blender</td>
               <td>Made by the team</td>
             </tr>
@@ -292,7 +304,7 @@
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>
               <div><p class="desk-check__item"><span class="visually-hidden">Checked: </span>Code libraries are open source.</p>
-                <p class="desk-check__how">Three.js and supabase-js use the MIT License; TensorFlow.js and its models use Apache 2.0.</p></div>
+                <p class="desk-check__how">Three.js and supabase-js use the MIT License; TensorFlow.js, its models and the Draco decoder use Apache 2.0.</p></div>
             </li>
             <li>
               <span class="desk-check__box" aria-hidden="true"></span>

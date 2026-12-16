@@ -93,13 +93,13 @@ function buildRotunda(scene, museum) {
     c.fillStyle = '#2A1B12'; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(201,162,58,0.7)'; c.lineWidth = 4; c.strokeRect(26, 26, w - 52, h - 52);
     c.fillStyle = goldFill(c, 50, 110); c.font = `800 56px ${FONT}`; c.fillText('Galleries', 80, 110);
-    const rows = [[1, 'Left', WINGS[1].title], [2, 'Ahead', WINGS[2].title], [3, 'Right', WINGS[3].title], [4, 'Up the stair behind you', WINGS[4].title]];
+    const rows = [[1, 'Left', WINGS[1].title], [2, 'Ahead', WINGS[2].title], [3, 'Right', WINGS[3].title], [4, 'Up the stair behind you', WINGS[4].title], [5, 'Upstairs, through the Lab', WINGS[5].title]];
     rows.forEach(([n, where, title], i) => {
-      const y = 190 + i * 88;
-      c.fillStyle = n === 4 ? '#5B2E86' : JEWEL[n]; c.fillRect(80, y - 46, 70, 64);
+      const y = 182 + i * 76;
+      c.fillStyle = JEWEL[n]; c.fillRect(80, y - 46, 70, 64);
       c.fillStyle = '#F3D98B'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(NUMERAL[n], 115, y - 2); c.textAlign = 'left';
       c.fillStyle = '#F1E3BE'; c.font = `700 40px ${FONT}`; c.fillText(title, 180, y - 4);
-      c.fillStyle = 'rgba(234,219,184,0.7)'; c.font = `500 28px ${FONT}`; c.fillText(where, 180, y + 30);
+      c.fillStyle = 'rgba(234,219,184,0.7)'; c.font = `500 26px ${FONT}`; c.fillText(where, 180, y + 24);
     });
   }, { text: true });
   for (const [th, t, key] of [[-PI * 0.75, word, 'wordmark'], [PI * 0.75, dir, 'directory']]) {
@@ -282,20 +282,24 @@ const zoneFns = new Set(), builtFns = new Set();
 export function onZone(fn) { zoneFns.add(fn); }
 /** Called with each hall group built after first paint (lighting.js sets its shadow flags). */
 export function onBuilt(fn) { builtFns.add(fn); }
+/** Tell onBuilt listeners about a group that arrived late (a Blender model swapped in: js/museum/models/glb.js). */
+export function announceBuilt(g) { for (const fn of builtFns) fn(g); }
 
 /* ---------- Only draw what can be seen ----------
    Halls sit on a cross, so from inside a wing the two side wings' interiors (beyond their vestibules)
    can't be seen: Wing II and the Lab upstairs from Wings I and III, Wings I and III from Wing II and the
    stair hall. Their vestibules, the stair hall and the rotunda always stay, so nothing visible pops. */
-const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set() };
-const HIDE = { 1: [2, 4], 3: [2, 4], 2: [1, 3], 4: [1, 3] };
+const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set() };
+// The Workshop (5) opens only off the Lab, so it shows from the stair hall and Lab and hides everywhere else
+const HIDE = { lobby: [5], 1: [2, 4, 5], 3: [2, 4, 5], 2: [1, 3, 5], 4: [1, 3], 5: [1, 2, 3] };
 // [perf] Low performance mode draws only the area you stand in: every other hall interior hides
 // (the rotunda, the vestibules and the stair hall stay, so the way back is always there).
-const PERF_HIDE = { lobby: [1, 2, 3, 4], 1: [2, 3, 4], 2: [1, 3, 4], 3: [1, 2, 4], 4: [1, 2, 3] };
+const PERF_HIDE = { lobby: [1, 2, 3, 4, 5], 1: [2, 3, 4, 5], 2: [1, 3, 4, 5], 3: [1, 2, 4, 5], 4: [1, 2, 3, 5], 5: [1, 2, 3, 4] };
+const NEAR = { 4: [5], 5: [4] };   // areas that see into each other's exhibits (through the Workshop arch)
 let zoneNow = 'lobby', exhibitParts = null, exhibitList = null;
 function hallVisibility() {
   const hide = (perf ? PERF_HIDE : HIDE)[zoneNow] || [];
-  for (const n of [1, 2, 3, 4]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
+  for (const n of [1, 2, 3, 4, 5]) for (const o of deep[n]) if (!exhibitParts?.has(o)) o.visible = !hide.includes(n);
 }
 function collectDeep(root) {
   root.traverse((o) => { if (o.userData.deepHall) deep[o.userData.deepHall].add(o); });
@@ -307,7 +311,7 @@ export function showZone(exhibits, zone) {
   exhibitParts ??= new Set(exhibits.flatMap((e) => e.meshes || [e.root]));
   exhibitList = exhibits;
   for (const e of exhibits) {
-    const on = perf ? zone === e.wing : zone == null || zone === 'lobby' || zone === e.wing; // [perf] only this area's exhibits
+    const on = perf ? zone === e.wing : (zone == null || zone === 'lobby' ? e.wing !== 5 : zone === e.wing || !!NEAR[zone]?.includes(e.wing)); // [perf] only this area's exhibits
     for (const m of e.meshes || [e.root]) m.visible = on;
   }
   zoneNow = zone ?? 'lobby';
@@ -335,6 +339,7 @@ function startWing() {
   const p = new URLSearchParams(location.search), v = p.get('open') || p.get('view') || '';
   const w = /^wing-(\d)$/.exec(v); if (w) return Number(w[1]);
   if (/^(L\.|lab|stairs)/i.test(v)) return 4;
+  if (/^(W\.|workshop|wing-5)/i.test(v)) return 5;
   const r = /^(I{1,3})\./.exec(v); if (r) return r[1].length;
   return 2;
 }
@@ -347,12 +352,12 @@ export function buildDecor(scene, museum, halls) {
   collectDeep(scene);                                   // hall floors from scene.js
   buildHallNow = (n) => {
     const g = buildHall(n, museum, halls, { secret });
-    if (n < 4) { g.userData.deepHall = n; deep[n].add(g); } else collectDeep(g);   // the stair hall stays; the Lab room can hide
+    if (n !== 4) { g.userData.deepHall = n; deep[n].add(g); } else collectDeep(g);   // the stair hall stays; the Lab room can hide
     hallVisibility();
     for (const fn of builtFns) fn(g);
   };
   const first = startWing();
-  pending = [1, 2, 3, 4].filter((n) => n !== first);
+  pending = [1, 2, 3, 4, 5].filter((n) => n !== first);
   buildHallNow(first);
   const next = () => { if (!pending.length) return; ensureHall(pending[0]); idle(next); };
   requestAnimationFrame(() => idle(next));              // after first paint

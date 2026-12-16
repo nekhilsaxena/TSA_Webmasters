@@ -8,12 +8,14 @@ import { W1 } from './models/wing1.js';
 import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
 import { LAB } from './models/lab.js';
+import { WORKSHOP } from './models/workshop.js';
 import { buildGalleryCabinet, CAB } from './models/gallery.js';
 import { pedestal, turntable, vitrine, plaque } from './models/pedestal.js';
 import { buildEscapeObject } from './models/escapes.js';
-import { mergeStatic } from './models/kit.js';
+import { mergeStatic, isSolid, solidParts } from './models/kit.js';
+import { dress } from './models/glb.js';
 
-const MODELS = { ...W1, ...W2, ...W3, ...LAB };
+const MODELS = { ...W1, ...W2, ...W3, ...LAB, ...WORKSHOP };
 
 const G = () => new THREE.Group();
 const PI = Math.PI;
@@ -31,6 +33,7 @@ function badgeTexture() {
    front facing +z. Nothing here sets click actions or world positions. */
 export const PLINTH_W = 0.92, PLINTH_H = 1.0;
 const VITRINE = new Set(['I.4', 'I.6', 'II.3', 'II.4', 'III.5']);
+const ROOM_GLB = new Set([1, 2, 3, 4]); // wings whose objects have a Blender remaster, models/rooms-<n>.glb (blender/models/rooms.py)
 let shared = null;
 function parts() {
   if (shared) return shared;
@@ -47,7 +50,9 @@ export function buildModel(id, n) {
 /** The hall-styled pedestal alone, y = 0 to PLINTH_H. Wing I iron and brass, II walnut desk, III marble and garnet,
  *  4 (The Lab) dark wood and brass with amethyst panels and glowing glass corner tubes. */
 export function buildPedestal(n) {
-  return pedestal(n, PLINTH_H);
+  const g = pedestal(n, PLINTH_H);
+  if (ROOM_GLB.has(n)) dress(`pedestal-${n}`, [{ node: 'pedestal', parent: g, hide: [...g.children] }]); // models/pedestal-<n>.glb (none yet for the Workshop)
+  return g;
 }
 
 /**
@@ -62,6 +67,7 @@ export function buildStation(room, n) {
   root.add(buildPedestal(n), blobShadow(2.1, 2.1));
   const obj = G(); obj.position.y = PLINTH_H;
   const inner = buildModel(room.id, n); inner.position.y = 0.022;
+  if (ROOM_GLB.has(n)) dress(`rooms-${n}`, [{ node: room.id.replace('.', '_'), parent: inner, hide: inner.children.filter((m) => m.isMesh && isSolid(m.material)) }]);
   obj.add(turntable(n), inner);
   root.add(obj);
   const hgt = new THREE.Box3().setFromObject(inner).max.y;
@@ -82,6 +88,7 @@ export function buildStation(room, n) {
 export function buildGallery(room = { id: 'II.T', title: 'The tool gallery', hook: '' }, n = 2) {
   const { badgeM } = parts();
   const { cabinet, tools } = buildGalleryCabinet(n);
+  dress('piece-II_T', [{ node: 'II_T', parent: cabinet, hide: solidParts(cabinet) }]); // models/piece-II_T.glb
   const root = G();
   root.add(cabinet, tools, at(blobShadow(2.4, 1.2), 0, 0, CAB.d / 2));
   const pl = plaque(room, n); pl.position.set(0, CAB.base / 2, CAB.d + 0.045); pl.scale.setScalar(0.85);
@@ -101,13 +108,15 @@ export function buildEscape(n) {
   const { badgeM } = parts();
   const root = buildEscapeObject(n);
   const u = root.userData;
+  const node = `${['', 'I', 'II', 'III'][n]}_E`;
+  dress(`piece-${node}`, [{ node, parent: root, hide: solidParts(root, u.moving) }]); // the moving part stays in code
   const badge = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), badgeM);
   badge.position.set(...u.badgeAt); badge.visible = false;
   root.add(badge);
   return { root, obj: u.moving, badge, motion: u.motion, focus: new THREE.Vector3(0, u.focusY, 0.5) };
 }
 
-/** Place every station, the Tool Gallery, the Lab and the escape pieces at their layout.js slots.
+/** Place every station, the Tool Gallery, the Lab, the Workshop and the escape pieces at their layout.js slots.
  *  Returns the records navigation and the HUD share. */
 export function buildExhibits(scene, museum, halls) {
   const list = [];
@@ -167,6 +176,8 @@ export function buildExhibits(scene, museum, halls) {
   }
   // The Lab upstairs
   (museum.lab?.stations || []).forEach((room, i) => { if (SLOTS[4][i]) place(room, 4, SLOTS[4][i], i * 1.1); });
+  // The Workshop, through the arch in the Lab's side wall
+  (museum.workshop?.rooms || []).forEach((room, i) => { if (SLOTS[5][i]) place(room, 5, SLOTS[5][i], i * 1.2); });
   return list;
 }
 

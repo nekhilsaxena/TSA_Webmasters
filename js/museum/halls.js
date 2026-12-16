@@ -3,11 +3,13 @@
 //   II  Grand Reading Room: a domed rotunda of books, galleries, green reading lamps
 //   III Hall of Justice: a basilica with a colonnade, coffers, garnet drapery and an apse
 //   IV  The Lab: a grand stair hall climbing to a Victorian laboratory under a skylight
+//   V   The Workshop, through an arch in the Lab's side wall (workshop-hall.js)
 // Static parts are merged per material; there are no new lights.
 import * as THREE from 'three';
 import { FONT, mat, archWall } from './scene.js';
 import { HALL, DOOR, SLOTS, FLOOR, LAB_WINDOW } from './layout.js';
 import { failuresBoard } from './failures-case.js';
+import { workshop, workshopDoor } from './workshop-hall.js';
 import {
   PI, JEWEL, JEWEL_HI, GOLD, noop, tex, rng, goldFill, cofferTex, booksTex, MAT, bx, pl, uvScale, frame, batch, giltFrame, column,
   ringRect, rope, stanchion, readingLamp, urn, signStand, lightMats, panel, insideOf, polar, gearGeo, damask,
@@ -38,7 +40,7 @@ function chandelier(B, x, top, y, z) {
   }
 }
 /** Light pools under each station, and stands for their signs where no wall is behind them. */
-function pools(hall, n, { stands = true, skip = [] } = {}) {
+export function pools(hall, n, { stands = true, skip = [] } = {}) {
   const LM = lightMats(), L = batch(), B = batch();
   SLOTS[n].forEach((s, i) => {
     if (skip.includes(i)) return;
@@ -396,10 +398,13 @@ function lab(hall, secret, museum) {
   const labRoom = new THREE.Group(); labRoom.userData.deepHall = 4; hall.add(labRoom); hall = labRoom;
   // The laboratory: amethyst panels over glass cabinets, a skylight, an orrery, a blackboard
   const lz = (L.z0 + L.z1) / 2, ll = L.z0 - L.z1, top = F + L.wallH;
+  const D = L.door;
   for (const s of [-1, 1]) {
-    stone(B, 0.24, L.wallH, ll, s * (L.hw + 0.12), F + L.wallH / 2, lz);
+    if (s < 0) stone(B, 0.24, L.wallH, ll, s * (L.hw + 0.12), F + L.wallH / 2, lz);
+    else for (const [a, b] of [[L.z0, D.z + D.hw], [D.z - D.hw, L.z1]]) stone(B, 0.24, L.wallH, a - b, L.hw + 0.12, F + L.wallH / 2, (a + b) / 2); // the Workshop arch goes between
     stone(B, L.hw - H.hw, L.wallH, 0.3, s * (H.hw + (L.hw - H.hw) / 2 + 0.12), F + L.wallH / 2, L.z0 - 0.15);
     for (const z of [-20.2, -25, -30.4]) {
+      if (s > 0 && z === -25) continue; // the Workshop arch stands here
       const x = s * (L.hw - 0.32);
       B.add(bx(0.06, 2.5, 3.2), MAT.walnut(), x + s * 0.27, F + 1.25, z);
       for (const y of [0.06, 2.46]) B.add(bx(0.6, 0.12, 3.2), MAT.walnut(), x, F + y, z);
@@ -417,6 +422,7 @@ function lab(hall, secret, museum) {
     }
   }
   stone(B, L.hw * 2 + 0.48, L.wallH, 0.24, 0, F + L.wallH / 2, L.z1 - 0.12);
+  workshopDoor(hall, B, museum);
   const board = tex(1024, 440, (g, w, h) => {
     g.fillStyle = '#25302B'; g.fillRect(0, 0, w, h);
     g.strokeStyle = 'rgba(240,240,230,0.8)'; g.fillStyle = 'rgba(240,240,230,0.8)'; g.lineWidth = 3;
@@ -464,10 +470,10 @@ export function buildHall(n, museum, halls, { secret }) {
   const g = new THREE.Group();
   g.userData.interior = n;
   halls[n].add(g);
-  ({ 1: machines, 2: reading, 3: justice, 4: lab })[n](g, secret, museum);
+  ({ 1: machines, 2: reading, 3: justice, 4: lab, 5: workshop })[n](g, secret, museum);
   return g;
 }
-/** Build all four themed rooms into their wing groups. */
+/** Build all five themed rooms into their wing groups. */
 export function buildHalls(scene, museum, halls, { secret }) {
-  for (const n of [1, 2, 3, 4]) buildHall(n, museum, halls, { secret });
+  for (const n of [1, 2, 3, 4, 5]) buildHall(n, museum, halls, { secret });
 }

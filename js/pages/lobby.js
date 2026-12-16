@@ -169,7 +169,7 @@ function renderBlackBox(museum) {
 
 function renderWings(museum) {
   const holder = main.querySelector('[data-wings]');
-  holder.replaceChildren(...museum.wings.map((w) => wingBand(w, museum)), labBand(museum));
+  holder.replaceChildren(...museum.wings.map((w) => wingBand(w, museum)), upperBand(museum.lab, 'lab', 'Stations'), upperBand(museum.workshop, 'workshop', 'Rooms'));
   observeReveals(holder);
 }
 
@@ -209,18 +209,17 @@ function wingBand(w, museum) {
             h('small', {}, latch ? 'Solved' : P.escapeOpen(w.n) ? w.escape.hook : `Opens after ${P.ESCAPE_NEEDS} rooms`)))))));
 }
 
-// The Lab upstairs: five stations where the visitor trains real models in the browser.
-function labBand(museum) {
-  const lab = museum.lab;
+// Upstairs: the Lab, five stations where the visitor trains real models in the browser, and the Workshop beside it.
+function upperBand(lab, id, noun) {
   if (!lab) return null;
-  return h('section', { class: 'band lobby-wing', 'data-wing': 4, id: 'lab', 'aria-labelledby': 'lab-title' },
+  return h('section', { class: 'band lobby-wing', 'data-wing': lab.n, id, 'aria-labelledby': `${id}-title` },
     h('div', { class: 'wrap' },
       h('div', { class: 'lobby-wing__head reveal' },
         h('p', { class: 'lobby-wing__numeral', 'aria-hidden': 'true' }, lab.numeral),
-        h('h2', { class: 'headline', id: 'lab-title' }, lab.name),
+        h('h2', { class: 'headline', id: `${id}-title` }, lab.name),
         h('p', { class: 'lobby-wing__intro' }, lab.intro)),
-      h('ul', { class: 'lobby-signs reveal', 'aria-label': `Stations in ${lab.name}` },
-        lab.stations.map((r) => {
+      h('ul', { class: 'lobby-signs reveal', 'aria-label': `${noun} in ${lab.name}` },
+        (lab.stations || lab.rooms).map((r) => {
           const isDone = P.isDone(r.id);
           return h('li', {}, h('a', { class: 'sign lobby-sign', href: `room.html?id=${r.id}`, 'data-done': isDone },
             h('span', { class: 'sign__num' }, r.id),

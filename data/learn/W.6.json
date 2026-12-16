@@ -1,0 +1,384 @@
+{
+  "id": "W.6",
+  "article": {
+    "title": "Before you hit launch",
+    "minutes": 3,
+    "sections": [
+      {
+        "heading": "Real users surprise you",
+        "body": [
+          "Your team knows how the tool is supposed to work. Real users don't. They'll ask things you never imagined, type in private details and look for loopholes.",
+          "That's why a demo that goes perfectly proves very little. The question is what happens with hundreds of people you've never met.",
+          "Your team also tests the way it built the tool, so the same blind spots show up in both."
+        ],
+        "figure": {
+          "type": "callout",
+          "text": "A good demo is not a test."
+        }
+      },
+      {
+        "heading": "Pilot first",
+        "body": [
+          "A pilot is a small launch: one class, one club, one week. It surfaces problems while they're still small and easy to fix.",
+          "Include different kinds of users, like English learners and students who use screen readers. A tool that works only for people like its builders isn't ready.",
+          "Ask pilot users what confused them, not just whether they liked it."
+        ],
+        "figure": {
+          "type": "steps",
+          "items": [
+            "Small pilot",
+            "Collect feedback",
+            "Fix what broke",
+            "Wider launch",
+            "Keep watching"
+          ]
+        }
+      },
+      {
+        "heading": "Say what it can't do",
+        "body": [
+          "Write a short card that says what the tool is for, where it makes mistakes and what data it keeps. Professionals call this a model card or a transparency note.",
+          "Users who know the limits trust the tool the right amount: not too little, not too much.",
+          "Be honest about the weak spots. Hiding them doesn't make them go away. Users just find them the hard way."
+        ],
+        "figure": {
+          "type": "compare",
+          "left": {
+            "title": "Tell users",
+            "points": [
+              "What it's for",
+              "Where it's often wrong",
+              "What data it saves",
+              "How to report a problem"
+            ]
+          },
+          "right": {
+            "title": "Check yourself",
+            "points": [
+              "Who was in the pilot?",
+              "Who could it harm?",
+              "Who reads the reports?",
+              "How fast can we fix it?"
+            ]
+          }
+        }
+      },
+      {
+        "heading": "Launch is the start",
+        "body": [
+          "After launch, keep a way for users to report problems, and make sure someone actually reads the reports.",
+          "When something goes wrong, pause or fix it fast and tell people what changed. That's how a tool earns trust and keeps it.",
+          "Set a schedule, like checking reports every Monday, so it doesn't depend on someone remembering."
+        ],
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Launch",
+            "Reports come in",
+            "Fix",
+            "Tell users",
+            "Improve"
+          ]
+        }
+      }
+    ],
+    "terms": [
+      {
+        "term": "pilot",
+        "def": "A small, early launch with a few real users to find problems before everyone gets the tool."
+      },
+      {
+        "term": "model card",
+        "def": "A short document that explains what an AI model is for, how well it works and where it falls short."
+      },
+      {
+        "term": "transparency",
+        "def": "Being open with users about how a tool works, what it can't do and what it does with their data."
+      }
+    ],
+    "deeper": [
+      {
+        "heading": "Frameworks the pros use",
+        "body": [
+          "The U.S. National Institute of Standards and Technology published an AI Risk Management Framework in 2023. Its four steps are govern, map, measure and manage: decide who is responsible, figure out where the tool could cause harm, test for it, and act on what you find.",
+          "It's written for companies, but the questions fit a school project just as well.",
+          "Map who could be affected, including people who never use the tool directly, like teachers grading the work. Measure means testing for the harms you mapped, not just checking that the tool runs."
+        ]
+      },
+      {
+        "heading": "Privacy by default",
+        "body": [
+          "The safest data is data you never collect. If your tool doesn't need names, chat history or locations, don't save them.",
+          "Students will share things they shouldn't, like addresses or phone numbers. A tool built for them should warn them, and forget what it doesn't need.",
+          "Ask: if this data leaked tomorrow, who would be hurt? If the answer is anyone, keep less of it."
+        ]
+      }
+    ]
+  },
+  "video": {
+    "youtube": "aGwYtUzMQUk",
+    "title": "What is AI Ethics?",
+    "channel": "IBM Technology",
+    "start": 0,
+    "end": 0,
+    "minutes": 6,
+    "watchFor": [
+      "Why good intentions aren't enough",
+      "The qualities a trustworthy AI should have",
+      "Who should be in the room when AI is built"
+    ],
+    "summary": "IBM's Phaedra Boinodiris explains that AI built with good intentions can still cause harm, often because of rushed planning or biased data. She describes principles for trustworthy AI, such as being explainable, fair, robust, transparent and protective of privacy. She stresses that building responsible AI isn't only a technical job: it needs diverse teams and clear rules about who is accountable, set before the tool is launched."
+  },
+  "comic": {
+    "title": "Launch day",
+    "panels": [
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "happy",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "StudyPal is done! The principal says all 900 students can use it Friday."
+          },
+          {
+            "who": "leo",
+            "text": "It worked perfectly in our demo."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "Who besides your team has tried it?"
+          },
+          {
+            "who": "maya",
+            "text": "Nobody yet. Is that a problem?"
+          }
+        ]
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "leo",
+            "mood": "surprised",
+            "side": "left"
+          },
+          {
+            "who": "bot",
+            "mood": "confused",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "leo",
+            "text": "Pilot day one: it made up page numbers, and someone typed their home address."
+          },
+          {
+            "who": "bot",
+            "text": "Saved to chat history."
+          }
+        ],
+        "caption": "One class, one week."
+      },
+      {
+        "scene": "lab",
+        "cast": [
+          {
+            "who": "maya",
+            "mood": "thinking",
+            "side": "left"
+          },
+          {
+            "who": "leo",
+            "mood": "thinking",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "maya",
+            "text": "Stop saving chats. Warn about personal info. Add a report button."
+          },
+          {
+            "who": "leo",
+            "text": "And a card that says what it can't do."
+          }
+        ]
+      },
+      {
+        "scene": "classroom",
+        "cast": [
+          {
+            "who": "teacher",
+            "mood": "happy",
+            "side": "left"
+          },
+          {
+            "who": "maya",
+            "mood": "proud",
+            "side": "right"
+          }
+        ],
+        "say": [
+          {
+            "who": "teacher",
+            "text": "A report came in this morning?"
+          },
+          {
+            "who": "maya",
+            "text": "A wrong answer about cells. Fixed by lunch, and we told everyone what changed."
+          }
+        ],
+        "caption": "Two weeks after launch."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "AI Risk Management Framework",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "year": 2023
+    },
+    {
+      "title": "People + AI Guidebook",
+      "publisher": "Google PAIR",
+      "url": "https://pair.withgoogle.com/guidebook/"
+    },
+    {
+      "title": "Model cards for model reporting",
+      "publisher": "Mitchell et al., Conference on Fairness, Accountability, and Transparency",
+      "url": "https://arxiv.org/abs/1810.03993",
+      "year": 2019
+    }
+  ],
+  "docent": {
+    "intro": "You built it. Before anyone else uses it, let's walk through what could go wrong.",
+    "steps": [
+      {
+        "ask": "The demo went perfectly. Why isn't that enough to launch to 900 students?",
+        "hint": "Who used it in the demo, and who will use it after launch?",
+        "replies": [
+          {
+            "text": "Real users will try things your team never thought of",
+            "say": "Right. How could you find those surprises while they're still small?",
+            "ok": true
+          },
+          {
+            "text": "It is enough; a perfect demo means it works",
+            "say": "Your team knew what to type. Will 900 strangers?"
+          },
+          {
+            "text": "Demos are always faked",
+            "say": "Not faked, just narrow. What does a demo leave out?"
+          }
+        ]
+      },
+      {
+        "ask": "Students in your pilot type personal info into the tool. What's the best fix?",
+        "hint": "What's the safest data to have?",
+        "replies": [
+          {
+            "text": "Keep it, in case it's useful later",
+            "say": "If it leaked, who would be harmed? Do you need it?"
+          },
+          {
+            "text": "Ban students who share personal info",
+            "say": "People will share things by accident. What could the tool do instead?"
+          },
+          {
+            "text": "Warn users and stop saving chats you don't need",
+            "say": "Yes. Data you never keep can't leak.",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "ask": "After launch, what keeps the tool trustworthy?",
+        "hint": "How will you hear about problems?",
+        "replies": [
+          {
+            "text": "Nothing; the work is done at launch",
+            "say": "What happens the first time it gives a wrong answer?"
+          },
+          {
+            "text": "A report button, someone who reads reports, and quick fixes you tell users about",
+            "say": "Exactly. Launch is the start, not the end.",
+            "ok": true
+          },
+          {
+            "text": "A bigger warning label",
+            "say": "Warnings help, but who fixes the problems people find?"
+          }
+        ]
+      }
+    ],
+    "explain": {
+      "ask": "Explain to a friend in one or two sentences what to check before you launch an AI project.",
+      "ideas": [
+        {
+          "any": [
+            "pilot",
+            "test",
+            "small group",
+            "try it",
+            "real users"
+          ],
+          "nudge": "How do you find problems before everyone uses it?"
+        },
+        {
+          "any": [
+            "privacy",
+            "data",
+            "personal",
+            "limits",
+            "can't do",
+            "card"
+          ],
+          "nudge": "What should you protect, and what should you tell users?"
+        },
+        {
+          "any": [
+            "report",
+            "feedback",
+            "watch",
+            "fix",
+            "after launch",
+            "monitor"
+          ],
+          "nudge": "What happens after launch?"
+        }
+      ],
+      "good": "That's a launch checklist a real team would use."
+    },
+    "prompt": "I'm about to launch a small AI project for my school. Ask me one question at a time about who I tested it with, what data it keeps, what it can't do, and how people can report problems. Point out anything I've missed."
+  }
+}

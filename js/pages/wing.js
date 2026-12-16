@@ -116,5 +116,8 @@ function plan(museum, wing) {
         h('span', { class: 'sign__text' }, `Wing ${w.numeral}: ${w.name}`))),
       museum.lab ? h('a', { class: 'sign wing-next__sign', 'data-wing': 4, href: 'classic.html#lab' },
         h('span', { class: 'sign__num' }, museum.lab.numeral),
-        h('span', { class: 'sign__text' }, museum.lab.name)) : null));
+        h('span', { class: 'sign__text' }, museum.lab.name)) : null,
+      museum.workshop ? h('a', { class: 'sign wing-next__sign', 'data-wing': 5, href: 'classic.html#workshop' },
+        h('span', { class: 'sign__num' }, museum.workshop.numeral),
+        h('span', { class: 'sign__text' }, museum.workshop.name)) : null));
 }

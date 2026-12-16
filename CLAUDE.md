@@ -4,8 +4,8 @@ A static museum website about how AI works, for the TSA Webmaster event. The ful
 
 ## Rules
 
-- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. Outside code, loaded from CDNs with exact versions: `@supabase/supabase-js` (only in `js/supabase.js`), `three` (in `js/museum/` and `plaques.html`), and TensorFlow.js + MobileNet + knn-classifier (only in `js/widgets/trainer-lab.js`, loaded when a Lab station opens). Both are listed on the Visitor Desk, as the TSA rules require.
-- The home page (`index.html`) is a walkable 3D museum (click to walk). Clicking an exhibit opens that room as a glass panel over the 3D view. `classic.html` is the same museum without 3D.
+- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. Outside code, loaded from CDNs with exact versions: `@supabase/supabase-js` (only in `js/supabase.js`), `three` (in `js/museum/` and `plaques.html`, plus its Draco decoder for the Blender models in `models/`), and TensorFlow.js + MobileNet + knn-classifier (only in `js/widgets/trainer-lab.js`, loaded when a Lab station opens). Both are listed on the Visitor Desk, as the TSA rules require.
+- The home page (`index.html`) is a walkable 3D museum (click to walk). Clicking an exhibit opens that room as a glass panel over the 3D view. The panel's expand button fills the window (Esc steps back); Lab stations open that way on screens 1024px and wider. `classic.html` is the same museum without 3D.
 - Rooms are data. A room is one JSON file in `data/rooms/`. Widgets read their content from the room file.
 - Everything except field trips works with no backend.
 - Each widget file stays under about 300 lines.
@@ -41,18 +41,27 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `js/judge.js` | Judge tour (`?judge=1`): sample progress, 11 stops, restores the visitor's own progress at the end |
 | `js/pages/progress-board.js` | "My progress" dashboard on the passport |
 | `js/pages/capstone.js` | Wing capstones (config in `museum.json` wings[].capstone), saved as notebook notes, shown on the certificate |
+| `js/pages/arcade.js` | Relic rush, Freeplay's arcade mode (`freeplay.html?mode=relic`); best score in `glassbox.relic` |
 | `js/onboarding.js` | Three-tap first-visit questions (`glassbox.profile`) and the path they build |
 | `js/pages/flashcards.js` | Study earned cards as flashcards on the passport |
 | `js/pages/trip-student.js` | Student trip extras: readings, build an exhibit, class gallery (opens at the class goal) |
+| `js/museum/models/glb.js` | Blender models (`models/<name>.glb`): `dress(name, slots)` swaps a code model's look for the Blender nodes; the code model stays the rig and the fallback (load failure, Low performance mode) |
+| `js/museum/statues.js` | Wing statues (Blender only, `models/statue-<n>.glb`): a pair flanking each hall portal at `STATUES` in `layout.js`; walkmap.js blocks their footprint. Wing II's pair and the Black Box load eagerly and the museum waits for them (up to 4 s) before ready, so the landing still matches |
+| `js/museum/env.js` | Environment light: `models/sepulchral_chapel_rotunda_1k.hdr` (Poly Haven, CC0) replaces the built-in warm room once the museum is ready, warmed and capped below 45 degrees so floors don't mirror its doorway. Not in Low performance mode. Tone mapping stays Neutral (AgX washed out the gilt and jewel tones) |
+| `js/museum/flyover.js` | First-visit cinematic: a drone flight (CatmullRom position + look-at curves) behind the title card, one leg per `museum.json` `intro` caption. Plays once (`glassbox.introSeen`); `?intro=N` replays from chapter N. Calm, reduced motion and Low performance get the still with stepping captions. The same captions open the first-visit onboarding as welcome cards |
+| `js/museum/workshop-hall.js`, `js/museum/models/workshop.js` | The Workshop (wing 5) hall, the arch cut into the Lab's side wall, and its six exhibit models |
+| `blender/models/` | Scripts that build the web models in Blender 5.3 (`D:/Blender/blender.exe -b --python blender/models/blackbox.py`, `pedestals.py`, `statues.py`; room objects: run `export_rooms.js` in the museum page's console, save to `blender/source/`, then `rooms.py -- <wing>`): bevelled parts, marble and walnut baked to textures, baked ambient occlusion, Draco + WebP export. 400 KB max per model |
 | `js/museum/failures-case.js` | Hall of Failures board in the 3D Hall of Justice and its reading panel |
 | `js/learn/docent.js` | Ask tab: offline Socratic tutor from a lesson's `docent` field |
+| `js/learn/comic.js`, `comic-stage.js`, `comic-motion.js`, `comic-cast.js`, `comic-poses.js`, `comic-scenes.js` | Comic tab: one big 16:10 panel at a time with filmstrip, keys, swipe and auto-play; art, bubbles, cast poses, scenes and panel motion. Optional data: `shot: "close"`, cast `pose` (`wave`, `point`, `shrug`, `phone`), say `kind: "thought"` |
 | `sw.js`, `offline.json`, `manifest.webmanifest` | Offline support and install. After adding or removing site files, rebuild the offline list with `python tools/offline.py` |
 | `data/worklog.json` | Work log for the Visitor Desk; rebuild with `python tools/worklog.py` before submitting |
 | `data/museum.json` | Wings, room order, short titles and hooks for every room |
-| `data/rooms/<id>.json` | One room each: `I.1` to `III.6`, escapes `I.E`, `II.E`, `III.E` |
+| `data/rooms/<id>.json` | One room each: `I.1` to `III.6`, escapes `I.E`, `II.E`, `III.E`, the Workshop `W.1` to `W.6` |
 | `data/questions.json` | Freeplay bank: `[{ "room": "I.4", "q", "options": [], "answer": 0, "why" }]` |
 | `data/failures.json` | Hall of Failures: `[{ "year", "title", "what", "lesson", "source" }]` |
 | `img/map/`, `img/rooms/`, `img/objects/`, `img/cards/` | WebP renders, 400 KB max each |
+| `img/hero.webp` | The still of the rotunda that shows at once on `index.html`, then fades into the live 3D. Recapture it from the entrance view after changing the rotunda |
 
 ## Page boilerplate
 
@@ -224,6 +233,8 @@ Visitor opens items, flags some, presses "Close the case", sees what they got ri
 ## The Lab, Tool Gallery, achievements (added 2026-11-30)
 
 **The Lab** is a second floor reached by a grand staircase from the rotunda. Its stations are `L.1`–`L.5` (`data/museum.json` → `lab`), wing number `4` (amethyst, `--wing-4`, `[data-wing="4"]`). Station files are `data/lab/L.<n>.json` and use the room file shape, so the room panel runs them unchanged (`glassbox:open` with `{ id: "L.3" }`; panel.js loads `data/lab/` for ids starting with `L.`). Every model trains in the visitor's browser. Nothing is uploaded.
+
+**The Workshop** (wing 5, numeral V, copper `--wing-5`, `[data-wing="5"]`) is a second upstairs hall through an arch in the Lab's side wall: `W.1`–`W.6` (`data/museum.json` → `workshop`), on using AI well and building your own. Room files are ordinary `data/rooms/W.<n>.json`; W.5 uses the `confusion` widget (a threshold over scored examples, with accuracy, precision and recall goals).
 
 | Station | Widget type | Owner |
 | --- | --- | --- |

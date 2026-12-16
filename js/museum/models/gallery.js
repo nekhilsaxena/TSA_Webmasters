@@ -102,7 +102,7 @@ export function buildGalleryCabinet(n = 2) {
   // Pediment crest
   const crest = tube([[-0.45, top + 0.16, d], [0, top + 0.36, d], [0.45, top + 0.16, d]], 0.02, gold, 20, 6);
   st.add(crest, at(sph(0.05, gold, 12, 8), 0, top + 0.37, d));
-  const shelves = [base + 0.02, base + 0.62, base + 1.22];
+  const shelves = [base, base + 0.62, base + 1.22]; // the bottom row stands on the cabinet floor
   shelves.slice(1).forEach((y) => st.add(at(box(w - 0.08, 0.03, d - 0.08, wal), 0, y - 0.015, d / 2), at(box(w - 0.08, 0.012, 0.012, gold), 0, y - 0.03, d - 0.04)));
   // Glass doors: brass frames and mullions (glass panes added separately)
   for (const x of [-w / 4, w / 4]) {
@@ -112,7 +112,7 @@ export function buildGalleryCabinet(n = 2) {
     st.add(at(sph(0.018, gold, 10, 8), x + (x < 0 ? w / 4 - 0.06 : -w / 4 + 0.06), (top + base) / 2, d + 0.02));
   }
   const cabinet = mergeStatic(st);
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.04, top - base), MX.glassFront());
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.04, top - base), MX.glassCase());
   glass.position.set(0, (top + base) / 2, d + 0.005); glass.renderOrder = 3; cabinet.add(glass);
   // Tools on small brass risers with name plates, 3 + 3 + 2
   const tools = G();

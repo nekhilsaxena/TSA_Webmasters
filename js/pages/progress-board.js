@@ -12,27 +12,54 @@ const DAY = 86400000;
 const dayKey = (t) => new Date(t).toLocaleDateString('en-CA');
 const pct = (x) => `${Math.round(x * 100)}%`;
 
+// Where the numbers come from: the visitor's own progress, or a sample visitor before they have any.
+const REAL = {
+  isDone: P.isDone, latches: P.latches, average: M.average, mastery: M.mastery,
+  seen: (id) => M.stats(id).seen, days: M.days,
+  roomDays: () => Object.values(P.state().rooms).filter((r) => r.at).map((r) => dayKey(r.at)),
+};
+let S = REAL;
+
+/** A believable visitor a week in: most of Wing I, a start on II and III. Never saved anywhere. */
+function sampleSource(museum) {
+  const done = new Set(['I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'II.1', 'II.2', 'III.1']);
+  const ids = museum.wings.flatMap((w) => w.rooms.map((r) => r.id));
+  const m = Object.fromEntries(ids.map((id, i) => [id, done.has(id) ? 0.45 + ((i * 37) % 50) / 100 : (i % 4 === 0 ? 0.2 : 0)]));
+  const days = {};
+  [0, 1, 2, 4, 5, 8, 9, 10].forEach((ago, i) => { days[dayKey(Date.now() - ago * DAY)] = [3 + (i % 3), 4 + (i % 2) + (i % 3)]; });
+  return {
+    isDone: (id) => done.has(id), latches: () => [1], mastery: (id) => m[id] || 0, seen: (id) => (m[id] ? 3 : 0),
+    average: (list) => list.reduce((a, id) => a + (m[id] || 0), 0) / (list.length || 1),
+    days: () => days, roomDays: () => [],
+  };
+}
+
 export function progressBoard(museum) {
   const all = exhibits(museum);
-  const done = all.filter((r) => P.isDone(r.id)).length;
-  return h('section', { class: 'wrap pp-section pb', 'aria-labelledby': 'pb-title' },
+  const fresh = !all.some((r) => P.isDone(r.id)) && !Object.keys(M.days()).length;
+  S = fresh ? sampleSource(museum) : REAL;
+  const done = all.filter((r) => S.isDone(r.id)).length;
+  const board = h('section', { class: 'wrap pp-section pb', 'aria-labelledby': 'pb-title', 'data-sample': fresh || null },
     h('div', { class: 'pp-head' },
       h('div', {},
         h('h2', { class: 'subhead', id: 'pb-title' }, 'My progress'),
-        h('p', { class: 'pp-sub' }, `${done} of ${all.length} exhibits finished`))),
+        h('p', { class: 'pp-sub' }, fresh ? 'Nothing yet. Here is what this looks like a week in.' : `${done} of ${all.length} exhibits finished`))),
+    fresh ? h('p', { class: 'pb-sample' }, h('span', { class: 'pb-sample__tag' }, 'Example'), 'Sample numbers. Yours replace them after your first exhibit.') : null,
     h('div', { class: 'pb-areas' }, museum.wings.map((w) => area(w, all))),
     h('div', { class: 'pb-row' }, streakTile(), nextTile(all, museum)),
     h('div', { class: 'pb-row pb-row--wide' }, accuracyChart(), masteryGrid(museum)));
+  S = REAL;
+  return board;
 }
 
 /* ---------- The three required areas ---------- */
 
 function area(w, all) {
   const rooms = all.filter((r) => r.wing === w.n && r.kind !== 'escape');
-  const finished = rooms.filter((r) => P.isDone(r.id)).length;
+  const finished = rooms.filter((r) => S.isDone(r.id)).length;
   const share = finished / rooms.length;
-  const latch = P.latches().includes(w.n);
-  const mastery = M.average(w.rooms.map((r) => r.id));
+  const latch = S.latches().includes(w.n);
+  const mastery = S.average(w.rooms.map((r) => r.id));
   const focus = O.focusWing() === w.n;
   return h('a', { class: 'pb-area', 'data-wing': w.n, 'data-focus': focus || null, href: `wing.html?w=${w.n}` },
     focus ? h('p', { class: 'pb-area__focus' }, 'Your focus') : null,
@@ -50,8 +77,8 @@ function area(w, all) {
 
 // Days with any activity: a room finished or a question answered.
 function activeDays() {
-  const set = new Set(Object.keys(M.days()));
-  Object.values(P.state().rooms).forEach((r) => { if (r.at) set.add(dayKey(r.at)); });
+  const set = new Set(Object.keys(S.days()));
+  S.roomDays().forEach((d) => set.add(d));
   return set;
 }
 
@@ -106,7 +133,7 @@ function nextTile(all, museum) {
 /* ---------- Accuracy over the last 14 days ---------- */
 
 function accuracyChart() {
-  const log = M.days();
+  const log = S.days();
   const list = [];
   for (let i = 13; i >= 0; i--) {
     const key = dayKey(Date.now() - i * DAY);
@@ -148,11 +175,11 @@ function masteryGrid(museum) {
   return h('div', { class: 'pb-tile' },
     h('p', { class: 'pb-tile__label' }, 'Mastery by room'),
     h('p', { class: 'small' }, 'From your last answers in each room. Darker is stronger.'),
-    h('div', { class: 'pb-grid' }, museum.wings.map((w) => h('div', { class: 'pb-grid__row', 'data-wing': w.n },
+    h('div', { class: 'pb-grid' }, [...museum.wings, ...(museum.workshop ? [museum.workshop] : [])].map((w) => h('div', { class: 'pb-grid__row', 'data-wing': w.n },
       h('span', { class: 'pb-grid__wing' }, w.numeral),
       w.rooms.map((r) => {
-        const m = M.mastery(r.id);
-        const seen = M.stats(r.id).seen;
+        const m = S.mastery(r.id);
+        const seen = S.seen(r.id);
         return h('a', {
           class: 'pb-cell', href: `freeplay.html?room=${r.id}`, style: `--m: ${m.toFixed(2)}`, 'data-seen': seen > 0, 'data-strong': m > 0.55,
           title: `${r.id} ${r.title}: ${seen ? pct(m) : 'not practiced yet'}`,

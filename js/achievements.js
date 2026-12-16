@@ -46,6 +46,7 @@ export const ICONS = {
   pad: 'M6 9h12a4 4 0 0 1 0 8c-2 0-3-2-6-2s-4 2-6 2a4 4 0 0 1 0-8zM8 11v4M6 13h4M16 12h1M18 14h1',
   letter: 'M4 20L10 4h2l6 16M7 14h8',
   ask: 'M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2M12 18v.5',
+  square: 'M4 3v17h17M4 8h3M4 12h2M4 16h3M8 20v-3M12 20v-2M16 20v-3M8 7l9 9',
 };
 
 /* ---------- Definitions ----------
@@ -73,6 +74,7 @@ export const DEFS = [
   { id: 'temperature-tamer', title: 'Temperature tamer', icon: 'thermo', what: 'Finish I.4, the temperature room, and get its last question right.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['I.4']?.done && c.s.rooms['I.4']?.check ? 1 : 0) },
   { id: 'on-a-roll', title: 'On a roll', icon: 'flame', what: 'Answer 10 Freeplay questions in a row.', unit: 'in a row', need: [10, 15, 20, R('Director')], metric: () => M.best() },
   { id: 'unbroken', title: 'Unbroken', icon: 'loop', what: 'Stretch a Freeplay streak to 25.', unit: 'in a row', need: [25, 35, 50, 75], metric: () => M.best() },
+  { id: 'relic-hunter', title: 'Relic hunter', icon: 'star', what: 'Score points in one game of Relic rush.', unit: 'points', need: [200, 500, 900, 1400], metric: () => { try { return JSON.parse(localStorage.getItem('glassbox.relic'))?.best || 0; } catch { return 0; } } },
   { id: 'daily-regular', title: 'Daily regular', icon: 'calendar', what: 'Play the daily challenge three days running.', unit: 'days in a row', need: [3, 9, 18, 30], metric: (c) => longestRun(Object.keys(c.daily)) },
   { id: 'escape-artist', title: 'Escape artist', icon: 'key', what: 'Break out of an escape room.', unit: 'escape rooms', need: [1, 2, 3, R('Director')], metric: (c) => c.s.latches.length },
   { id: 'the-opener', title: 'The opener', icon: 'latch', what: 'Open all three latches on the Black Box.', unit: 'latches', need: [3, ...TOP], metric: (c) => c.s.latches.length },
@@ -86,6 +88,7 @@ export const DEFS = [
   { id: 'sharp-eye', title: 'Sharp eye', icon: 'cross', what: 'Answer questions correctly in rooms and Freeplay.', unit: 'right answers', need: [25, 75, 150, 250], metric: (c) => c.a.n.right },
   { id: 'comeback', title: 'Comeback', icon: 'again', what: 'Miss a question, then get that room right later.', unit: 'comebacks', need: [3, 9, 18, 30], metric: (c) => c.a.n.comebacks },
   { id: 'full-passport', title: 'Full passport', icon: 'book', what: 'Finish all eighteen rooms and earn the certificate.', unit: 'rooms', need: [18, ...TOP], metric: roomsDone },
+  { id: 'workshop', title: 'Master builder', icon: 'square', what: 'Finish the rooms of the Workshop, upstairs beside the Lab.', unit: 'Workshop rooms', need: [2, 4, 6, R('Director')], metric: (c) => P.ROOM_IDS[5].filter((id) => c.s.rooms[id]?.done).length },
   { id: 'tool-tester', title: 'Tool tester', icon: 'wrench', what: 'Finish the Tool Gallery in Wing II.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['II.T']?.done ? 1 : 0) },
   { id: 'rising', title: 'Rising rank', icon: 'crown', what: 'Climb the museum ranks with XP.', unit: '', need: [R('Docent'), ...TOP], metric: () => 0 },
   // Secret plaques: hidden as ??? until found, each behind a deliberate action. Bronze on discovery, then the top ranks.

@@ -5,8 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { C, NUMERAL, FONT, mat, wrapText, drawMarble, stoneM } from './scene.js';
 
 export const PI = Math.PI;
-export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86' };    // emerald, sapphire, garnet, amethyst
-export const JEWEL_HI = { 1: '#4DB089', 2: '#6F86E6', 3: '#E06A5A', 4: '#9B6FC6' };
+export const JEWEL = { 1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A', 4: '#5B2E86', 5: '#7A3E12' };    // emerald, sapphire, garnet, amethyst, topaz copper
+export const JEWEL_HI = { 1: '#4DB089', 2: '#6F86E6', 3: '#E06A5A', 4: '#9B6FC6', 5: '#D9925A' };
 export const GOLD = '#C9A23A';
 export const noop = () => {};
 const ANISO = 4;
@@ -261,7 +261,7 @@ export const lightMats = once(() => {
 });
 
 /* ---------- Text panels ---------- */
-export function introTexture(wing, title) {
+export function introTexture(wing, title, note = `${wing.rooms.length} rooms and one escape room`) {
   const n = wing.n;
   return tex(1024, 820, (g, w) => {
     g.fillStyle = '#F1E8D6'; g.fillRect(0, 0, w, 820);
@@ -278,7 +278,7 @@ export function introTexture(wing, title) {
     const lines = wrapText(g, wing.intro, 870).slice(0, 6);
     lines.forEach((l, i) => g.fillText(l, 70, 400 + i * 64));
     g.fillStyle = '#7A6748'; g.font = `500 32px ${FONT}`;
-    g.fillText(`${wing.rooms.length} rooms and one escape room`, 70, 400 + lines.length * 64 + 44);
+    g.fillText(note, 70, 400 + lines.length * 64 + 44);
   }, { text: true });
 }
 export function roundelTexture(n) {

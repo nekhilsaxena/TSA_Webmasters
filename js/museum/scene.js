@@ -6,10 +6,10 @@ import { get as getSetting } from '../settings.js';
 
 export const C = {
   wall: '#F3F2EE', stone: '#E4E2DC', white: '#FFFFFF', ink: '#121212',
-  wing: { 1: '#1F7A55', 2: '#2F45B5', 3: '#C2412D', 4: '#5B2E86' },
+  wing: { 1: '#1F7A55', 2: '#2F45B5', 3: '#C2412D', 4: '#5B2E86', 5: '#8A4416' },
   lamp: '#E8A317', brass: '#C9A23A',
 };
-export const NUMERAL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
+export const NUMERAL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
 export const FONT = '"Libre Franklin", "Helvetica Neue", Arial, sans-serif';
 
 // The plan lives in layout.js; these names stay for older callers.
@@ -29,7 +29,9 @@ export function mat(key, opts) {
   if (!matCache.has(key)) {
     const Cls = opts.physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
     const o = { ...opts }; delete o.physical;
-    matCache.set(key, new Cls(o));
+    const m = new Cls(o);
+    m.name = key; // models/glb.js picks out a code model's solid parts by this name
+    matCache.set(key, m);
   }
   return matCache.get(key);
 }
@@ -323,12 +325,18 @@ export function buildBuilding(scene) {
 
   // Vestibules and hall floors, in each wing's frame
   const halls = {};
-  for (const n of [1, 2, 3, 4]) {
+  for (const n of [1, 2, 3, 4, 5]) {
     const F = frameOf(n), Hh = HALL[n];
     const g = new THREE.Group();
     g.position.copy(WINGS[n].pos); g.rotation.y = WINGS[n].ry;
     building.add(g);
     halls[n] = g;
+    if (n === 5) {
+      // The Workshop upstairs, from the face of the Lab wall to its end wall (walls are in workshop-hall.js)
+      const wf = floorPiece(new THREE.PlaneGeometry(Hh.hw * 2, -Hh.z1 + 0.1).translate(0, -(Hh.z1 - 0.1) / 2, 0), F, FLOOR[5] - 0.004);
+      wf.userData.deepHall = 5; building.add(wf); pick.push(wf);
+      continue;
+    }
     if (n === 4) {
       // The stair hall at ground level, the landing and the Lab upstairs (stairs and walls are in halls.js)
       const piece = (w, z0, z1, y) => floorPiece(new THREE.PlaneGeometry(w, z0 - z1).translate(0, -(z0 + z1) / 2, 0), F, y);

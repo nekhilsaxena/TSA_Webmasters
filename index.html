@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/widgets.css">
   <link rel="stylesheet" href="css/panel.css">
   <link rel="stylesheet" href="css/museum.css">
+  <link rel="preload" as="image" href="img/hero.webp" fetchpriority="high">
   <script type="importmap">
     {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -29,6 +30,7 @@
 <body data-page="museum" class="museum">
   <a class="skip-link" href="#mu-list">Skip to the exhibit list</a>
   <canvas class="mu-canvas" data-hud="canvas" aria-label="The Glassbox museum in 3D. Use the exhibit list to move between exhibits with the keyboard."></canvas>
+  <img class="mu-still" src="img/hero.webp" alt="" aria-hidden="true" fetchpriority="high">
 
   <header class="mu-bar">
     <a class="mu-mark" href="index.html" aria-label="Glassbox, lobby">
@@ -44,6 +46,7 @@
       <a href="freeplay.html">Freeplay</a>
       <a href="desk.html">Visitor Desk</a>
       <a href="join.html">Field trips</a>
+      <a href="index.html?intro=1">Replay intro</a>
     </nav>
     <div class="mu-tools">
       <button class="mu-tool" type="button" data-hud="calm" aria-pressed="false">
@@ -64,6 +67,7 @@
         <button type="button" data-zone="1" class="w1" aria-label="Wing I">I</button>
         <button type="button" data-zone="2" class="w2" aria-label="Wing II">II</button>
         <button type="button" data-zone="3" class="w3" aria-label="Wing III">III</button>
+        <button type="button" data-zone="5" class="w5" aria-label="The Workshop, upstairs">V</button>
       </div>
     </div>
     <ul class="mu-items"></ul>
@@ -77,7 +81,15 @@
       <div class="mu-card__wings" aria-hidden="true"><span class="w1"></span><span class="w2"></span><span class="w3"></span></div>
       <h1 class="mu-card__title" id="mu-card-title">Glassbox</h1>
       <p class="mu-card__line">A museum for opening the black box of AI</p>
-      <button class="mu-card__enter" type="button" data-hud="enter" disabled>Enter the museum</button>
+      <div class="mu-card__cap" data-hud="caption" aria-live="polite" hidden>
+        <h2 class="mu-card__captitle" data-cap="title"></h2>
+        <p class="mu-card__captext" data-cap="text"></p>
+      </div>
+      <ol class="mu-card__chapters" data-hud="chapters" aria-label="Intro chapters" hidden></ol>
+      <div class="mu-card__actions">
+        <button class="mu-card__enter" type="button" data-hud="enter" disabled>Enter the museum</button>
+        <button class="mu-card__skip" type="button" data-hud="skip" hidden>Skip intro</button>
+      </div>
       <div class="mu-card__load" aria-live="polite">
         <span class="mu-card__bar" data-hud="bar"></span>
         <span data-hud="status">Opening the doors</span>

@@ -1,0 +1,94 @@
+{
+  "id": "W.5",
+  "wing": 5,
+  "title": "Test before you trust",
+  "hook": "How do builders measure if a model works?",
+  "predict": {
+    "q": "A screening model says \"healthy\" for every single person. If 1 in 100 people is actually sick, what is its accuracy?",
+    "options": [
+      "1%",
+      "50%",
+      "99%",
+      "0%"
+    ],
+    "answer": 2
+  },
+  "wallText": [
+    "Builders test a model on examples it has never seen, where they already know the right answers.",
+    "<strong>Accuracy</strong> alone can fool you. <strong>Precision</strong> asks how many of its flags were right. <strong>Recall</strong> asks how many real cases it caught.",
+    "Most models give a score, and people choose the <strong>threshold</strong>. Moving it trades false alarms for misses."
+  ],
+  "widget": {
+    "type": "confusion",
+    "config": {
+      "task": "Your team's spam filter gives each email a spam score. Emails at or above the threshold go to the spam folder. Find a threshold that meets both goals.",
+      "knobLabel": "Spam threshold",
+      "scoreLabel": "spam score",
+      "positive": "Spam",
+      "negative": "Real",
+      "above": "Spam folder",
+      "below": "Inbox",
+      "threshold": { "value": 0.5, "min": 0.05, "max": 0.95, "step": 0.05 },
+      "goals": [
+        { "metric": "recall", "min": 0.7, "text": "Catch at least 7 of the 10 spam emails" },
+        { "metric": "fp", "max": 1, "text": "Send no more than 1 real email to spam" }
+      ],
+      "goalText": "Raise the threshold and false alarms drop, but more spam slips through. Every setting trades one mistake for another, so builders choose the mistake that costs least.",
+      "examples": [
+        { "text": "You WON a free phone! Click to claim", "score": 0.98, "actual": true },
+        { "text": "Sneakers 90% off, today only", "score": 0.95, "actual": true },
+        { "text": "Your account is locked. Enter your password here", "score": 0.91, "actual": true },
+        { "text": "Make $500 a day from home, no work", "score": 0.86, "actual": true },
+        { "text": "Hot new crypto coin: double your money", "score": 0.8, "actual": true },
+        { "text": "Congrats, you're pre-approved for a credit card", "score": 0.74, "actual": true },
+        { "text": "Free tickets for the band concert: claim by Friday", "score": 0.71, "actual": false },
+        { "text": "Free gift card for answering 3 questions", "score": 0.66, "actual": true },
+        { "text": "Last chance: yearbook orders close tonight", "score": 0.58, "actual": false },
+        { "text": "Your package can't be delivered. Pay a $2 fee", "score": 0.55, "actual": true },
+        { "text": "You won! Science fair results inside", "score": 0.45, "actual": false },
+        { "text": "Quick question about tomorrow's homework (link)", "score": 0.42, "actual": true },
+        { "text": "Your library book is overdue", "score": 0.35, "actual": false },
+        { "text": "Counselor's office: please confirm your login", "score": 0.3, "actual": true },
+        { "text": "Coach: practice moved to 4 p.m.", "score": 0.27, "actual": false },
+        { "text": "Group project: slides due Thursday", "score": 0.2, "actual": false },
+        { "text": "Mom: pick up milk on the way home", "score": 0.14, "actual": false },
+        { "text": "Field trip permission form attached", "score": 0.09, "actual": false },
+        { "text": "Grades posted for unit 3", "score": 0.05, "actual": false },
+        { "text": "Club meeting notes from Tuesday", "score": 0.02, "actual": false }
+      ]
+    }
+  },
+  "check": {
+    "q": "For a model that screens for a serious disease, which mistake is usually worse?",
+    "options": [
+      "A false alarm, because people worry",
+      "A miss, because a sick person goes untreated",
+      "Both are exactly as bad",
+      "Neither, as long as accuracy is high"
+    ],
+    "answer": 1,
+    "why": "A false alarm usually leads to another test. A miss can mean no treatment, so screening models aim for high recall."
+  },
+  "card": {
+    "title": "Precision and recall",
+    "back": "Precision: how many flags were right. Recall: how many real cases you caught. A threshold trades one for the other."
+  },
+  "sources": [
+    {
+      "title": "Classification: accuracy, recall, precision, and related metrics",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+    },
+    {
+      "title": "Thresholds and the confusion matrix",
+      "publisher": "Google Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/thresholding"
+    },
+    {
+      "title": "Model cards for model reporting",
+      "publisher": "Mitchell et al., Conference on Fairness, Accountability, and Transparency",
+      "url": "https://arxiv.org/abs/1810.03993",
+      "year": 2019
+    }
+  ]
+}

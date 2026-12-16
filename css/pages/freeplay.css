@@ -9,10 +9,10 @@
 .fp-stats { display: flex; gap: var(--s-2); margin: 0; }
 .fp-stat { padding: var(--s-2) var(--s-4); border: 1.5px solid var(--ink); border-radius: var(--r-sign); min-width: 6.5rem; }
 .fp-stat dt { font-size: var(--t-xs); font-weight: 600; color: var(--ink-faint); }
-.fp-stat dd { margin: 0; font-weight: 800; font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+.fp-stat dd { margin: 0; font-weight: 800; font-size: var(--t-lg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Cabinets */
-.fp-cabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); }
+.fp-cabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); }
 .fp-cab {
   display: grid; grid-template-rows: auto 1fr auto; align-content: stretch; gap: var(--s-3);
   min-height: 14rem;
@@ -111,6 +111,7 @@
 
 @media (max-width: 960px) {
   .fp-cabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fp-cab--gilt { grid-column: 1 / -1; }
   .fp-board { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
@@ -124,14 +125,14 @@
   .fp-cabs { grid-template-columns: 1fr; }
   .fp-cab { min-height: 0; }
   .fp-stats { flex-wrap: wrap; }
-  .fp-stat { min-width: 0; flex: 1; }
+  .fp-stat { min-width: max-content; flex: 1; } /* never narrower than "0 of 100" */
 }
 
 /* ---------- Palace finish ---------- */
 /* The hall title is carved; the four modes are jewel-toned marble panels in gilt frames */
 .fp-title { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.03em; line-height: 1.05; text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7); }
 .fp-sub { font-style: italic; }
-.fp-stat { border: 1px solid var(--gold-ink); background: var(--paper-lift); box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--gold-line); }
+.fp-stat { border: 1px solid var(--gold-ink); background: var(--light-top), var(--paper-lift); box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--gold-line), var(--bevel), var(--shadow-1); }
 .fp-stat dt { font-family: var(--font-sign); }
 .fp-stat dd { font-family: var(--font-carve); font-weight: 700; }
 .fp-cab {
@@ -143,10 +144,16 @@
     linear-gradient(200deg, rgba(255, 255, 255, 0.10), transparent 40%),
     radial-gradient(ellipse 120% 90% at 20% 0%, color-mix(in srgb, var(--cab) 78%, white), var(--cab) 55%, color-mix(in srgb, var(--cab) 62%, black));
   border: 1px solid var(--gold);
-  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--cab) 70%, black), inset 0 0 0 6px var(--gold-line), var(--shadow-plinth);
+  box-shadow: var(--bevel-dark), inset 0 0 0 5px color-mix(in srgb, var(--cab) 70%, black), inset 0 0 0 6px var(--gold-line), var(--shadow-plinth);
   color: var(--wing-ink);
 }
-.fp-cab:hover { box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--cab) 70%, black), inset 0 0 0 6px var(--gold), var(--shadow-lift); }
+.fp-cab > * { position: relative; }
+/* A lamp hangs over each cabinet: a warm pool of light at the top edge */
+.fp-cab::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse 70% 45% at 50% -8%, rgba(255, 230, 170, 0.35), transparent 70%), var(--light-top-dark);
+}
+.fp-cab:hover { box-shadow: var(--bevel-dark), inset 0 0 0 5px color-mix(in srgb, var(--cab) 70%, black), inset 0 0 0 6px var(--gold), var(--shadow-lift); }
 .fp-cab--green { --cab: var(--wing-1); }
 .fp-cab--blue { --cab: var(--wing-2); }
 .fp-cab--lamp { --cab: var(--wing-3); color: var(--wing-ink); }
@@ -157,7 +164,7 @@
 .fp-cab--ink .fp-cab__meta { color: var(--gold-bright); }
 .fp-calm input { accent-color: var(--walnut); }
 .fp-h2 { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.04em; }
-.fp-wing { background: var(--veins), var(--paper-lift); border-radius: var(--r-paper); border-top: 6px solid var(--wing); box-shadow: inset 0 0 0 1px var(--gold-line), var(--shadow-plinth); }
+.fp-wing { background: var(--light-top), var(--veins), var(--paper-lift); border-radius: var(--r-paper); border-top: 6px solid var(--wing); box-shadow: inset 0 0 0 1px var(--gold-line), var(--bevel), var(--shadow-plinth); }
 .fp-wing__head h3 { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; color: var(--wing-text); }
 .fp-wing__head h3 span { font-family: var(--font-wall); font-style: italic; letter-spacing: 0; font-weight: 400; }
 .fp-wing__head strong { font-family: var(--font-carve); font-weight: 700; }
@@ -173,7 +180,7 @@
 .fp-plate__id { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.02em; color: var(--gold-bright); text-shadow: 0 -2px 0 rgba(0, 0, 0, 0.4); }
 .fp-plate__title { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.04em; }
 .fp-plate__concept { font-family: var(--font-sign); border-radius: 2px; background: var(--paper-lift); }
-.fp-card { background: var(--veins), var(--paper-lift); box-shadow: var(--frame-gilt), var(--shadow-plinth); }
+.fp-card { background: var(--light-top), var(--veins), var(--paper-lift); box-shadow: var(--frame-gilt), var(--bevel), var(--shadow-plinth); }
 .fp-verdict, .fp-score { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.03em; }
 
 /* ---------- Phones: thumb-sized rows ---------- */
@@ -181,4 +188,134 @@
   .fp-room { min-height: 2.75rem; }
   .fp-calm { min-height: 2.75rem; }
   .fp-calm input { width: 1.375rem; height: 1.375rem; }
+}
+
+/* ---------- Relic rush (js/pages/arcade.js): relics on plinths in a lit gallery ---------- */
+.fp-cab--gilt { --cab: var(--gold-ink); }
+.fp-cab--gilt .fp-cab__meta { color: var(--wing-ink); }
+
+.rr-card {
+  display: grid; gap: var(--s-4); justify-items: start; max-width: 40rem; margin-top: var(--s-5);
+  padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+  background: var(--light-top), var(--veins), var(--paper-lift);
+  border-radius: var(--r-paper); box-shadow: var(--frame-gilt), var(--bevel), var(--shadow-plinth);
+}
+.rr-lede { font-family: var(--font-wall); font-size: var(--t-md); line-height: 1.45; margin: 0; }
+.rr-rules { display: grid; gap: var(--s-2); margin: 0; padding-left: var(--s-5); font-family: var(--font-wall); }
+.rr-best { font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); margin: 0; }
+.rr-score { font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft); }
+.rr-score__n { font-family: var(--font-carve); font-size: var(--t-lg); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.rr-hall { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 9rem; gap: var(--s-4); align-items: stretch; margin-top: var(--s-4); }
+
+/* The gold column: a glass tube that fills as the chain grows */
+.rr-column {
+  --fill: 0;
+  position: relative; display: grid; align-items: end; justify-items: center; overflow: hidden;
+  border: 1px solid var(--gold); border-radius: 999px;
+  background: var(--light-top-dark), var(--walnut-deep);
+  box-shadow: var(--bevel-dark), var(--shadow-1);
+}
+.rr-column__fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--fill) * 100%);
+  background: linear-gradient(90deg, var(--gold-ink), var(--gold-bright) 45%, var(--gold) 70%, var(--gold-ink));
+  box-shadow: 0 0 18px var(--gold);
+  transition: height calc(520ms * var(--motion)) var(--ease-thud), width calc(520ms * var(--motion)) var(--ease-thud);
+}
+.rr-column__n { position: relative; margin-bottom: var(--s-3); font-family: var(--font-carve); font-weight: 700; color: var(--wing-ink); text-shadow: var(--engrave-dark); }
+
+/* The stage: a dark gallery wall, one spotlight per relic */
+.rr-stage {
+  position: relative; display: grid; gap: var(--s-3); align-content: start;
+  padding: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  border-radius: var(--r-paper); color: var(--wing-ink);
+  background: var(--light-top-dark), var(--stone-veins), var(--walnut);
+  box-shadow: inset 0 0 0 1px var(--gold-line), var(--bevel-dark), var(--shadow-2);
+}
+.rr-plate { margin: 0; font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--gold-bright); }
+.rr-q { margin: 0; font-family: var(--font-wall); font-size: var(--t-md); line-height: 1.4; max-width: 46rem; }
+.rr-note { min-height: 1.5em; margin: 0; font-family: var(--font-sign); font-weight: 600; color: var(--gold-bright); }
+.rr-gallery { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--s-4); margin-top: var(--s-3); }
+
+.rr-relic {
+  --glow: var(--wing, var(--gold));
+  position: relative; display: grid; justify-items: center; gap: var(--s-3);
+  padding: var(--s-5) var(--s-3) var(--s-3);
+  font: inherit; color: var(--ink); cursor: pointer; text-align: center;
+  background: radial-gradient(ellipse 60% 55% at 50% 0%, color-mix(in srgb, var(--gold-bright) 32%, transparent), transparent 72%);
+  border: 0; border-radius: var(--r-paper);
+}
+.rr-relic__gem {
+  width: 3.25rem; height: 3.75rem;
+  clip-path: polygon(50% 0, 100% 30%, 82% 100%, 18% 100%, 0 30%);
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--glow) 40%, white) 0 22%, transparent 22% 100%),
+    linear-gradient(210deg, transparent 0 55%, color-mix(in srgb, var(--glow) 60%, black) 55%),
+    var(--glow);
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
+}
+.rr-relic__key {
+  position: absolute; top: var(--s-2); left: var(--s-2);
+  display: grid; place-items: center; width: 1.6rem; height: 1.6rem;
+  font: 700 var(--t-xs) var(--font-sign); color: var(--gold-bright);
+  border: 1px solid var(--gold-line); border-radius: 50%;
+}
+.rr-relic__text {
+  justify-self: stretch; padding: var(--s-3);
+  font-family: var(--font-wall); font-size: var(--t-base); line-height: 1.35;
+  background: var(--light-top), var(--veins), var(--paper-lift);
+  border-radius: var(--r-sign);
+  box-shadow: var(--bevel), 0 -1px 0 var(--gold-line), var(--shadow-2);
+}
+.rr-relic:hover .rr-relic__text { box-shadow: var(--bevel), 0 -1px 0 var(--gold), var(--shadow-3); }
+.rr-relic:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
+.rr-relic:disabled { cursor: default; }
+.rr-relic[data-result="right"] { --glow: var(--gold-bright); }
+.rr-relic[data-result="right"] .rr-relic__text { box-shadow: inset 0 0 0 2px var(--gold), var(--bevel), var(--shadow-3); }
+.rr-relic[data-result="wrong"] { --glow: var(--ink-faint); }
+.rr-relic[data-result="wrong"] .rr-relic__text { filter: saturate(0.4); opacity: 0.8; }
+.rr-relic:disabled:not([data-result]) { opacity: 0.55; }
+.rr-relic .rr-relic__text { position: relative; overflow: hidden; isolation: isolate; }
+
+/* Relics float over their plinths (never in Calm mode or with reduced motion) */
+@keyframes rr-bob { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-calm]) .rr-relic:not(:disabled) .rr-relic__gem { animation: rr-bob 2.6s var(--ease-glide) infinite; animation-delay: calc(var(--i) * -0.7s); }
+}
+
+/* The museum clock: the hand sweeps, the elapsed part of the dial darkens */
+.rr-side { display: grid; gap: var(--s-4); align-content: start; justify-items: center; }
+.rr-clock {
+  --turn: 0turn;
+  position: relative; display: grid; place-items: center; width: 8rem; aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(rgba(28, 19, 13, 0.55) 0 var(--turn), transparent 0), var(--light-top), var(--veins), var(--paper-lift);
+  box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 6px var(--paper-lift), inset 0 0 0 7px var(--gold-line), var(--shadow-2);
+}
+.rr-clock__hand {
+  position: absolute; left: calc(50% - 2px); top: 14%; width: 4px; height: 36%;
+  background: var(--walnut-deep); border-radius: 2px; transform-origin: 50% 100%;
+  transform: rotate(var(--turn));
+}
+.rr-clock__t { position: relative; margin-top: 3.2rem; font: 700 var(--t-lg) var(--font-carve); font-variant-numeric: tabular-nums; }
+.rr-clock[data-low="true"] .rr-clock__hand { background: var(--wrong); }
+.rr-clock[data-low="true"] .rr-clock__t { color: var(--wrong); }
+.rr-lamps { display: flex; gap: var(--s-2); }
+.rr-lamp { width: 1.4rem; height: 1.4rem; border-radius: 50%; background: radial-gradient(circle at 40% 35%, var(--gold-bright), var(--gold) 60%, var(--gold-ink)); box-shadow: 0 0 12px var(--gold); }
+.rr-lamp[data-out] { background: var(--walnut-lift); box-shadow: var(--bevel-dark); }
+.rr-level { display: grid; gap: var(--s-2); width: 100%; font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; text-align: center; }
+.rr-level__n { font-family: var(--font-carve); font-size: var(--t-lg); }
+.rr-level__bar { height: 8px; border-radius: 4px; overflow: hidden; background: var(--paper-deep); box-shadow: inset 0 1px 2px rgba(36, 24, 17, 0.35); }
+.rr-level__fill { display: block; width: 0; height: 100%; background: linear-gradient(180deg, var(--gold-bright), var(--gold)); transition: width calc(400ms * var(--motion)) var(--ease-settle); }
+
+@media (max-width: 720px) {
+  .rr-hall { grid-template-columns: minmax(0, 1fr); }
+  .rr-side { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: stretch; order: -1; }
+  .rr-clock { width: 5.5rem; }
+  .rr-clock__t { margin-top: 2rem; font-size: var(--t-md); }
+  .rr-column { order: -1; height: 0.9rem; align-items: center; justify-items: end; }
+  .rr-column__fill { top: 0; right: auto; height: auto; width: calc(var(--fill) * 100%); }
+  .rr-column__n { margin: 0 var(--s-2) 0 0; font-size: var(--t-xs); }
+  .rr-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .rr-relic { padding-top: var(--s-4); }
+  .rr-relic__gem { width: 2.5rem; height: 2.9rem; }
 }
