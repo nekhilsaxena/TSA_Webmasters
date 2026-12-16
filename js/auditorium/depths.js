@@ -130,7 +130,7 @@ export function buildDepths(S) {
       tw.add(instant ? 0 : end, (p) => {
         const z = zAt(p * end);
         sphere.position.z = z; sphere.rotation.x = (z - keys[0][1]) / 2.2; rolling = p < 1;
-        if (!calm()) { sphere.position.x = Math.sin(z * 0.37) * 0.35; sphere.position.y = FLOOR + 2.2 + Math.abs(Math.sin(z * 0.9)) * 0.1; sphere.rotation.z = Math.sin(z * 0.37) * 0.08; } // not a perfect sphere on a perfect floor
+        if (!calm()) { sphere.position.x = Math.sin(z * 0.37) * 0.2; sphere.position.y = FLOOR + 2.2 + Math.abs(Math.sin(z * 0.9)) * 0.1; sphere.rotation.z = Math.sin(z * 0.37) * 0.08; } // not a perfect sphere on a perfect floor
         if (p < 1 && Math.random() < 0.4) emit('dust', new THREE.Vector3((Math.random() - 0.5) * 3, FLOOR + 0.2, z - 1.6), 4, 1);
       }, { always: true });
       idols.forEach((d) => { if (!d.taken) tw.add(instant ? 0 : 1.2, (p) => { d.base.position.y = FLOOR + 0.5 - 1.2 * p; }); });

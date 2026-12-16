@@ -1,19 +1,21 @@
-// The night over the temple: a starfield, a faint nebula, and the map of meaning over the sanctum (a
-// hand-placed sketch, and it says so): every word on it is a floating candle that drifts on the air.
-// The tiles fly up beneath their candles and draw constellations to their neighbours; then they swoop
-// down to become a gallery of mirrors for attention.
+// The night over the temple: a starfield, a faint nebula, and the map of meaning high over the sanctum
+// (a hand-placed sketch, and it says so): every word on it is a floating candle that drifts on the air,
+// in a sea of unlabelled candles four times as wide, tall and deep. The camera flies up into it, the
+// tiles fly up over their candles and draw constellations to their neighbours; then they swoop down
+// to become a gallery of mirrors for attention.
 import * as THREE from 'three';
 import { canvasTex, hex, glow, flame, ease, settle, ramp, glowTex } from './kit.js';
 import { SANCTUM } from './temple.js';
 import { flyTile } from './wings.js';
 
-const R = 36, PHIL = 0.7 * Math.PI, PHI0 = 1.5 * Math.PI - PHIL / 2, TH0 = 0.04 * Math.PI, THL = 0.28 * Math.PI; // above the sanctum walls, in front of the eye
-/** A chart point (u 0..100 across, v 0..50 down) on the dome, at radius r. */
-const onDome = (u, v, r = R) => {
-  const phi = PHI0 + (1 - u / 100) * PHIL, th = TH0 + (v / 50) * THL;
-  return new THREE.Vector3(-r * Math.cos(phi) * Math.sin(th), r * Math.cos(th), r * Math.sin(phi) * Math.sin(th)).add(SANCTUM);
-};
-const EYE_STARS = new THREE.Vector3(0, 2.4, -45), EYE_MIRRORS = new THREE.Vector3(0, 3.0, -42.5);
+/** Where the camera hovers among the candles, and the middle of the word map in front of it. */
+export const HOVER = new THREE.Vector3(0, 34, -44);
+const MID = new THREE.Vector3(0, 36, -72), SPAN = new THREE.Vector3(62, 30, 20); // the word map: 62 wide, 30 tall, 20 deep
+/** A chart point (u 0..100 across, v 0..50 down) in the sky, d -0.5..0.5 front to back. */
+const inSky = (u, v, d = 0) => new THREE.Vector3((u / 100 - 0.5) * SPAN.x, (0.5 - v / 50) * SPAN.y, d * SPAN.z).add(MID);
+const hash = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const EYE_MIRRORS = new THREE.Vector3(0, 3.0, -42.5);
+const NF = 3000; // the sea of candles around the map: four times its width, height and depth
 
 export function buildSky(S) {
   const { scene, C, tw, calm, emit, map } = S;
@@ -46,30 +48,29 @@ export function buildSky(S) {
   });
   let nextMeteor = 2;
 
-  /* ---------- The chart on the dome ---------- */
-  const chartTex = canvasTex(2048, 1024, (c, w, h) => {
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '700 34px Cinzel, serif'; c.fillStyle = hex(C.gold.clone().multiplyScalar(0.8));
-    for (const cl of map.clusters) c.fillText(cl.id, cl.x / 100 * w, cl.y / 50 * h - 58);
-    c.fillStyle = hex(C.giltHi); c.font = 'italic 30px "Libre Caslon Text", serif';
-    c.fillText('A hand-placed sketch, not a real model’s map', w / 2, h - 30);
-  });
-  chartTex.wrapS = THREE.RepeatWrapping; chartTex.repeat.x = -1; // read from inside the dome
-  const chart = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 32, PHI0, PHIL, TH0, THL),
-    new THREE.MeshBasicMaterial({ map: chartTex, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
-  chart.position.copy(SANCTUM); chart.visible = false; dome.add(chart);
+  /* ---------- The chart's cluster names and its disclaimer, hung in the air ---------- */
+  const sign = (text, font, color, w, at) => {
+    const tex = canvasTex(1024, 128, (c) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font; c.fillStyle = hex(color); c.fillText(text, 512, 64); });
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
+    s.scale.set(w, w / 8, 1); s.position.copy(at); dome.add(s); return s;
+  };
+  const chart = new THREE.Group(); chart.visible = false; dome.add(chart);
+  const signs = [...map.clusters.map((cl) => sign(cl.id, '700 64px Cinzel, serif', C.gold.clone().multiplyScalar(0.9), 12, inSky(cl.x, cl.y - 5, -0.5))),
+    sign('A hand-placed sketch, not a real model’s map', 'italic 52px "Libre Caslon Text", serif', C.giltHi, 26, inSky(50, 56))];
+  signs.forEach((s) => { dome.remove(s); chart.add(s); });
+  const chartOpacity = (o) => signs.forEach((s) => { s.material.opacity = o; });
   const mark = flame(C.giltHi, 2.2); mark.visible = false; g.add(mark);
   const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.giltHi.clone().multiplyScalar(4), transparent: true, opacity: 1, // overbright: WebGL lines are 1px, so the bloom gives them their glow
      blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false }));
   lines.visible = false; lines.frustumCulled = false; dome.add(lines);
   let pairs = [], reveal = 0;
 
-  /* ---------- Floating candles: one for every word on the map ---------- */
-  const NW = map.words.length, COLS = 8, ROWS = Math.ceil(NW / COLS), CW = 256, CH = 48;
-  const bodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.19, 1.2, 10).translate(0, -0.72, 0),
-    new THREE.MeshStandardMaterial({ color: C.marble, roughness: 0.5, emissive: C.lamp, emissiveIntensity: 0.3 }), NW);
+  /* ---------- Floating candles: one for every word on the map, then the sea of them around it ---------- */
+  const NW = map.words.length, NC = NW + NF, COLS = 8, ROWS = Math.ceil(NW / COLS), CW = 256, CH = 48;
+  const bodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.19, 1.2, 8).translate(0, -0.72, 0),
+    new THREE.MeshStandardMaterial({ color: C.marble, roughness: 0.5, emissive: C.lamp, emissiveIntensity: 0.3 }), NC);
   bodies.frustumCulled = false; dome.add(bodies);
-  const fp = new Float32Array(NW * 3), fc = new Float32Array(NW * 3), fg = new THREE.BufferGeometry();
+  const fp = new Float32Array(NC * 3), fc = new Float32Array(NC * 3), fg = new THREE.BufferGeometry();
   fg.setAttribute('position', new THREE.BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.BufferAttribute(fc, 3));
   const flames = new THREE.Points(fg, new THREE.PointsMaterial({ size: 1.5, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   flames.frustumCulled = false; dome.add(flames);
@@ -81,8 +82,14 @@ export function buildSky(S) {
     const tex = atlas.clone(); tex.repeat.set(1 / COLS, 1 / ROWS); tex.offset.set((i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / ROWS);
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
     label.scale.set(5.3, 1, 1); label.visible = false; dome.add(label);
-    return { home: onDome(w.x, w.y, R - 2), at: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.4 + (w.x / 100) * 3 + Math.random() * 0.5, lit: 0, flare: 0, word: false, label };
+    return { home: inSky(w.x, w.y, hash(i) - 0.5), at: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.4 + (w.x / 100) * 3 + Math.random() * 0.5, lit: 0, flare: 0, word: false, label, b: 1 };
   });
+  for (let i = 0; candles.length < NC; i++) { // 4x the map in every direction, clear of the camera's climb and the temple below
+    const p = new THREE.Vector3((hash(i * 3 + 1) - 0.5) * 4 * SPAN.x, (hash(i * 3 + 2) - 0.5) * 4 * SPAN.y, (hash(i * 3 + 3) - 0.5) * 4 * SPAN.z).add(MID);
+    p.z += SPAN.z * 1.2; // the sea reaches forward round the camera, not only behind the map
+    if (p.y < 16 || Math.hypot(p.x - HOVER.x, p.z - HOVER.z) < 5) continue;
+    candles.push({ home: p, at: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.6 + (p.x / (4 * SPAN.x) + 0.5) * 3.4 + Math.random() * 0.8, lit: 0, flare: 0, word: false, label: null, b: 0.45 + 0.55 * hash(i + 999) });
+  }
   const candleOf = new Map(map.words.map((w, i) => [w.w, i]));
   let candlesOn = false, dim = 1, sky = 0;
   const cq = new THREE.Quaternion(), ce = new THREE.Euler(), cs = new THREE.Vector3(), cm = new THREE.Matrix4();
@@ -137,21 +144,21 @@ export function buildSky(S) {
   const run = {
     /** The candles light in a wave across the sky, each one bobbing as it catches. */
     stars(c, instant) {
-      chart.visible = true; candlesOn = true; candles.forEach((k) => { k.label.visible = true; });
-      tw.add(instant ? 0 : 4, (q) => { chart.material.opacity = 0.95 * ease(q); });
+      chart.visible = true; candlesOn = true; candles.forEach((k) => { if (k.label) k.label.visible = true; });
+      tw.add(instant ? 0 : 4, (q) => chartOpacity(0.95 * ease(q)));
       sky = instant ? 99 : 0; // update() counts it up
     },
     fly(c, instant) {
       const tiles = S.temple.tiles; pairs = [];
       tiles.forEach((t, i) => {
-        const k = candleOf.get(t.text), to = onDome(star(t).u, star(t).v, R - 2).add(new THREE.Vector3(0, 2.4, 0)); // hovering just over its candle (the rim hides anything lower)
+        const k = candleOf.get(t.text), to = (k != null ? candles[k].home.clone() : inSky(star(t).u, star(t).v)).add(new THREE.Vector3(0, 2.4, 0)); // hovering just over its candle
         if (k != null) candles[k].word = true;
         // up off the floor, once round the sanctum on a rising spiral, then the long climb to its word
         const a = (i / tiles.length) * Math.PI * 2 + 0.6, r = 5 + (i % 3);
         const via = [t.m.position.clone().add(new THREE.Vector3(0, 1.6, 0.6)),
           new THREE.Vector3(Math.cos(a) * r, SANCTUM.y + 4 + i * 0.3, SANCTUM.z + Math.sin(a) * r),
           new THREE.Vector3(Math.cos(a + 2.2) * r * 1.4, SANCTUM.y + 11 + i * 0.4, SANCTUM.z + Math.sin(a + 2.2) * r * 1.4)];
-        flyTile(S, t, to, instant ? 0 : 4.4 + i * 0.26, { via, quat: face(to, EYE_STARS), scale: 4, hover: true, onLand: () => { if (k != null) candles[k].flare = 1; } });
+        flyTile(S, t, to, instant ? 0 : 4.4 + i * 0.26, { via, quat: face(to, HOVER), scale: 4, hover: true, onLand: () => { if (k != null) candles[k].flare = 1; } });
         t.face.emissiveIntensity = 0.8;
         for (const w of near(t, 3)) pairs.push([t, candles[candleOf.get(w.w)]]);
       });
@@ -161,7 +168,7 @@ export function buildSky(S) {
     },
     mirrors(c, instant) {
       const tiles = S.temple.tiles; mark.visible = false;
-      tw.add(instant ? 0 : 3, (q) => { chart.material.opacity = 0.95 - 0.7 * ease(q); lines.material.opacity = 1 - q; dim = 1 - 0.6 * ease(q); });
+      tw.add(instant ? 0 : 3, (q) => { chartOpacity(0.95 - 0.7 * ease(q)); lines.material.opacity = 1 - q; dim = 1 - 0.6 * ease(q); });
       tiles.forEach((t, i) => {
         t.m.material = [mirror, mirror, mirror, mirror, t.face, mirror]; t.face.emissiveIntensity = 0.15;
         // a dive from the sky that pulls out level at the camera, then a turn into its place on the arc
@@ -178,7 +185,7 @@ export function buildSky(S) {
     run, aim, weights: (a) => weights(S.temple.tiles, a), star,
     neighbours: (t) => near(t).map((w) => w.w),
     get asker() { return asker; },
-    showStar(t) { if (!t) { mark.visible = false; return; } mark.visible = true; mark.position.copy(onDome(star(t).u, star(t).v, R - 1.5)); },
+    showStar(t) { if (!t) { mark.visible = false; return; } mark.visible = true; const k = candleOf.get(t.text); mark.position.copy(k != null ? candles[k].at : inSky(star(t).u, star(t).v)); },
     update(dt, t) {
       stars.rotation.y += calm() ? 0 : dt * 0.004;
       dome.visible = S.camera.position.z < -20;
@@ -201,8 +208,9 @@ export function buildSky(S) {
         tp.setXYZ(0, m.at.x, m.at.y, m.at.z); tp.setXYZ(1, m.at.x - m.v.x * 0.3, m.at.y - m.v.y * 0.3, m.at.z - m.v.z * 0.3); tp.needsUpdate = true;
         m.tail.material.opacity = fade; m.head.position.copy(m.at); m.head.material.opacity = fade;
       }
-      if (candlesOn) {
-        sky += dt; const still = calm();
+      if (candlesOn) sky += dt;
+      if (candlesOn && !S.seeking()) { // a seek only needs the clock; the next frame places the candles
+        const still = calm();
         candles.forEach((k, i) => {
           k.lit = still || sky >= 99 ? 1 : ramp(sky, k.wake, k.wake + 0.7); k.flare *= Math.exp(-dt * 2);
           const s = k.lit > 0 ? (still ? 1 : settle(k.lit, 11)) : 0, ts = sky + k.seed;
@@ -211,9 +219,9 @@ export function buildSky(S) {
           if (!still) { k.at.x += Math.sin(ts * 0.31) * 0.7; k.at.y += Math.sin(ts * 0.47 + 1) * 0.5; k.at.z += Math.cos(ts * 0.27) * 0.7; }
           ce.set(still ? 0 : Math.sin(ts * 0.6) * 0.09, 0, still ? 0 : Math.cos(ts * 0.53) * 0.09);
           bodies.setMatrixAt(i, cm.compose(k.at, cq.setFromEuler(ce), cs.setScalar(Math.max(1e-3, s))));
-          const fl = (still ? 1 : 0.8 + 0.2 * Math.sin(ts * 11) * Math.sin(ts * 6.3)) * k.lit * dim * (1 + 1.5 * k.flare);
+          const fl = (still ? 1 : 0.8 + 0.2 * Math.sin(ts * 11) * Math.sin(ts * 6.3)) * k.lit * dim * k.b * (1 + 1.5 * k.flare);
           fp.set([k.at.x, k.at.y + 0.08, k.at.z], i * 3); fc.set([fl * 1.3, fl * 1.05, fl * 0.6], i * 3);
-          k.label.position.set(k.at.x, k.at.y - 1.9, k.at.z); k.label.material.opacity = k.word ? 0 : 0.9 * k.lit * dim;
+          if (k.label) { k.label.position.set(k.at.x, k.at.y - 1.9, k.at.z); k.label.material.opacity = k.word ? 0 : 0.9 * k.lit * dim; }
         });
         bodies.instanceMatrix.needsUpdate = true; fg.attributes.position.needsUpdate = true; fg.attributes.color.needsUpdate = true;
       }

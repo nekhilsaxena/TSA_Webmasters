@@ -60,7 +60,7 @@ html:has(body[data-page="auditorium"]), body[data-page="auditorium"] { height: 1
 .film-beat__out { font-family: var(--font-sign); color: var(--gold-bright); min-width: 2.5em; }
 .film-beat__note { margin: var(--s-2) 0 0; font-size: var(--t-sm); color: var(--marble-deep); }
 
-.au-onward { position: absolute; left: 50%; bottom: calc(5% + 4.5rem); transform: translateX(-50%); }
+.au-onward { position: absolute; left: 50%; bottom: calc(5% + 4.5rem); translate: -50% 0; } /* translate, not transform: .btn:hover sets transform */
 .au-onward[hidden] { display: none; }
 
 /* ---------- End card ---------- */
