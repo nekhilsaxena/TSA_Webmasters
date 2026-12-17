@@ -68,15 +68,12 @@ export function mountDesk3D(el, ctx) {
 
   /* show one letter up close */
   function fill(r, s) {
-    const job = JOBS[r.job] || { name: r.job, verb: '' };
     const row = rowOf(s.served), needs = needsOf(r), ok = unlocked(s.rep), locked = needs.filter((id) => !ok.includes(id));
     card.replaceChildren(...[
       h('p', { class: 'mg-hud__kicker' }, r.client.role),
       h('h2', { class: 'mg-hud__title', id: 'mg-letter-h' }, r.client.name),
       h('p', { class: 'mg-hud__text mg-hall-card__text' }, r.text),
       h('dl', { class: 'mg-hall-facts' },
-        fact('Job', `${job.name}: ${job.verb}`),
-        r.site?.name ? fact('Job site', r.site.name) : null,
         fact('The goal', goalOf(r), true),
         row.par && r.par ? fact('Par', `${r.par.neurons} neurons, ${r.par.energy} energy`) : null),
       r.hints?.length ? h('ul', { class: 'mg-hall-card__hints', 'aria-label': 'Hints' }, r.hints.map((t) => h('li', null, t))) : null,
