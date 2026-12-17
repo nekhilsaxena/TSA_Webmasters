@@ -151,6 +151,23 @@ function idle(g) {
   };
 }
 
+/** A creature peeking over a palm pot's rim. The pointer coming onto it sends it down for a moment; hold still until it
+    peeks back and click it (a tap catches it at once): the shy-creature secret. */
+function shyCreature(g, secret, x, z) {
+  const c = creature('blob', '#C98A3A', 99), y0 = 0.47;
+  c.scale.setScalar(0.7); c.position.set(x, y0, z); g.add(c);
+  let hideUntil = 0, dip = 0, caught = false;
+  c.children[0].onBeforeRender = () => {
+    const still = isCalm() || perf, want = performance.now() < hideUntil ? 1 : 0;
+    dip += (want - dip) * (still ? 1 : want ? 0.35 : 0.06);
+    c.position.y = y0 - dip * 0.25;
+    c.rotation.y = -PI / 2 + (still ? 0 : Math.sin(performance.now() / 1600) * 0.5);
+  };
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), hidden); hit.position.set(x, 0.62, z); g.add(hit);
+  secret(hit, 'shy-creature', () => !caught && performance.now() >= hideUntil && (caught = true));
+  hit.userData.action.hover = () => { if (!caught) hideUntil = performance.now() + 1800; };
+}
+
 /* ---------- A terrarium case on a walnut plinth, front +z in frame Q ---------- */
 function terrarium(hall, B, Q, ry, { w, d, gh, critters, seed }) {
   const r = rng(seed), y0 = 0.9, top = y0 + gh, at = (geo, m, x, y, z) => B.add(geo, m, x, y, z, 0, 0, 0, Q);
@@ -254,6 +271,7 @@ export function menagerieHall(hall, secret, museum) {
     B.add(ball(0.07, 12, 8), MAT.bulb(), 0, 3.52, z);
   }
   for (const s of [-1, 1]) for (const z of [M.z0 - 0.8, M.z1 + 0.8]) palm(B, s * (M.hw - 0.75), z, 11 + s + z);
+  shyCreature(g, secret, M.hw - 0.75 - 0.12, M.z1 + 0.8);
 
   /* ----- The cases: three down each wall, facing the aisle, and the great case at the end ----- */
   const LM = lightMats();

@@ -2,6 +2,7 @@
 // their own speeds as the page scrolls, twenty worn steps with brass nosings go down between timber shoring under
 // flickering miner's lanterns, signs are carved gold on walnut, and each station is a pit strung with a survey grid.
 import { h, isCalm } from '../shell.js';
+import { dust } from '../motion.js';
 import { svg } from './halls.js';
 
 /* ---------- Emblems: each station's 3D object, engraved in line ---------- */
@@ -54,13 +55,25 @@ function passage() {
     <g class="lantern l2"><rect x="244" y="104" width="12" height="16" rx="2"/><circle class="flame" cx="250" cy="112" r="3.5"/></g>`;
 }
 
-let sinking = false, arrived = false;
+let sinking = false, arrived = false, found = false;
 
 export function hero(hero) {
   hero.prepend(h('div', { class: `uc-art${arrived ? ' uc-art--still' : ''}`, 'aria-hidden': 'true' },
     h('div', { class: 'uc-roof' }),
     BANDS.map(([top, color], i) => h('span', { class: 'uc-band', style: `top: ${top}%; --c: ${color}; --i: ${i}; clip-path: ${wave(i)}` }))));
   hero.append(h('div', { class: `uc-passage${arrived ? ' uc-passage--still' : ''}`, 'aria-hidden': 'true' }, svg('0 0 300 260', passage())));
+  // An ammonite in the deepest band of rock, sinking with it: tap it and it shows gold
+  const fossil = h('button', { class: `uc-fossil${found ? ' uc-fossil--found' : ''}`, type: 'button', 'aria-label': 'A curl in the rock' },
+    svg('0 0 40 40', '<path d="M20 20a2.5 2.5 0 1 1 2.5 2.5A5 5 0 1 1 15 17.5 8 8 0 1 1 27.5 26 12 12 0 1 1 12 9"/><path class="ribs" d="M27 12 L31 9 M31 20 L36 20 M27 29 L30 33 M17 32 L16 37 M8 24 L3 26"/>'));
+  fossil.addEventListener('click', () => {
+    if (found) return;
+    found = true;
+    fossil.classList.add('uc-fossil--found');
+    const r = fossil.getBoundingClientRect();
+    dust(hero, r.left + r.width / 2, r.top + r.height / 2, { count: 16, spread: 50 });
+    window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id: 'fossil' } }));
+  });
+  hero.append(fossil);
   arrived = true;
   // The bands sink at their own speeds as the page scrolls, so the dig seems to go deeper
   if (sinking || isCalm()) return;

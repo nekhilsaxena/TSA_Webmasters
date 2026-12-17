@@ -571,6 +571,10 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
   transform: skewY(-24deg); transform-origin: left top;
 }
 
+/* ---------- Every hall's hero: the text layer lets clicks through its empty space to the art (the hidden secrets) ---------- */
+.wing-hero[data-hall] > .wrap { pointer-events: none; }
+.wing-hero[data-hall] > .wrap > * { pointer-events: auto; }
+
 /* ---------- The Workshop: the page's hero ---------- */
 .wing-hero[data-hall="workshop"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-8) + 2.5rem); }
 .wing-hero[data-hall="workshop"] > .wrap { position: relative; z-index: 1; }
@@ -614,6 +618,14 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
 .wk-tool .shadow { fill: none; stroke: color-mix(in srgb, var(--wing) 70%, transparent); stroke-dasharray: 3 2.5; }
 .wk-tool .gilt { fill: var(--gold); stroke: var(--gold-ink); visibility: hidden; }
 .wk-tool[data-hung="true"] .gilt { visibility: visible; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.35)); }
+.wk-screw {
+  /* one screw in the frame's corner sits proud and crooked */
+  position: absolute; top: -1.35rem; right: -1.35rem; width: 2.2rem; height: 2.2rem; padding: 0.6rem; border: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.wk-screw:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 0; }
+.wk-screw .hall-emblem { display: block; width: 100%; height: 100%; }
+.wk-screw svg { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1.6; rotate: 28deg; scale: 1.15; filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.45)); }
+.wk-screw--tight svg { rotate: 40deg; scale: 1; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.3)); }
 @media (max-width: 860px) {
   .wing-hero[data-hall="workshop"] { padding-top: 12rem; }
   .wk-rack { right: 0.75rem; left: 0.75rem; top: 4.5rem; width: auto; padding: 0.9rem 0.8rem 0.6rem; }
@@ -696,6 +708,17 @@ body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem .lit { animation-
 }
 .uc-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--marble) 14%, transparent), transparent 0.8rem); }
 .uc-art--still .uc-band { animation: none; }
+.uc-fossil {
+  /* an ammonite in the deepest band, sinking with it; faint until found */
+  position: absolute; z-index: 2; left: 46%; bottom: 1.4rem; width: 2.8rem; height: 2.8rem; padding: 0.2rem; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  translate: 0 calc(var(--sink, 0px) * 0.215);
+}
+.uc-fossil:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+.uc-fossil .hall-emblem { display: block; width: 100%; height: 100%; }
+.uc-fossil svg { fill: none; stroke: color-mix(in srgb, var(--marble-deep) 45%, transparent); stroke-width: 2; stroke-linecap: round; transition: stroke calc(800ms * var(--motion)) var(--ease-glide), filter calc(800ms * var(--motion)) var(--ease-glide); }
+.uc-fossil:hover svg { stroke: color-mix(in srgb, var(--marble-deep) 70%, transparent); }
+.uc-fossil--found svg, .uc-fossil--found:hover svg { stroke: var(--gold-bright); filter: drop-shadow(0 0 6px var(--lamp)); }
+@media (max-width: 860px) { .uc-fossil { left: 1rem; } }
 .uc-passage { position: absolute; z-index: 0; right: 3%; bottom: 0; width: min(30rem, 42%); aspect-ratio: 300 / 260; }
 .uc-passage .hall-emblem { width: 100%; height: 100%; color: var(--walnut-deep); }
 .uc-passage svg { stroke-width: 1.5; }
@@ -790,6 +813,7 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
   content: ""; position: absolute; inset: 3rem 0 0; pointer-events: none;
   background: linear-gradient(170deg, color-mix(in srgb, var(--marble) 16%, transparent), transparent 45%);
 }
+.mg-cases > li { display: grid; }
 .mg-cases { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-4); position: relative; z-index: 1; }
 .mg-case {
   /* a terrarium case: walnut base, gilt frame, lit from within */
@@ -839,6 +863,33 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
 .mg-case__plate { display: grid; padding: var(--s-2) var(--s-3) var(--s-3); text-align: center; }
 .mg-case__plate strong { font-family: var(--font-carve); color: var(--gold-bright); font-size: 0.95rem; }
 .mg-case__plate small { color: color-mix(in srgb, var(--marble) 80%, transparent); }
+.mg-pot {
+  /* a palm pot at the end of the row, with a shy creature in it */
+  position: relative; width: 5.5rem; height: 6.5rem; margin: var(--s-4) 0 0 auto;
+}
+.mg-pot__palm {
+  position: absolute; left: 50%; bottom: 2rem; width: 6rem; height: 4.5rem; translate: -50% 0;
+  background:
+    radial-gradient(ellipse 0.6rem 2.2rem at 30% 60%, color-mix(in srgb, var(--wing) 55%, var(--marble)) 0 90%, transparent) ,
+    radial-gradient(ellipse 0.6rem 2.2rem at 70% 60%, color-mix(in srgb, var(--wing) 55%, var(--marble)) 0 90%, transparent),
+    radial-gradient(ellipse 0.55rem 2.4rem at 50% 45%, color-mix(in srgb, var(--wing) 40%, var(--marble)) 0 90%, transparent);
+}
+.mg-shy { position: absolute; z-index: 1; left: 50%; bottom: 1.5rem; width: 3.2rem; height: 3rem; translate: -50% 0; padding: 0; border: 0; background: none; cursor: pointer; overflow: hidden; }
+.mg-shy:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+.mg-shy .hall-emblem { display: block; width: 100%; height: 100%; transition: translate calc(220ms * var(--motion)) var(--ease-out); }
+.mg-shy svg { overflow: visible; }
+.mg-shy .body { fill: color-mix(in srgb, var(--wing-5) 55%, var(--gold)); stroke: var(--gold-ink); stroke-width: 1.2; }
+.mg-shy .eye { fill: var(--paper); stroke: var(--ink); stroke-width: 0.8; }
+.mg-shy .pupil, .mg-shy .tip { fill: var(--ink); }
+.mg-shy .stalk { stroke: var(--gold-ink); stroke-width: 1.5; fill: none; }
+.mg-shy--hiding .hall-emblem { translate: 0 105%; transition-duration: calc(160ms * var(--motion)); }
+.mg-shy--caught .body { fill: color-mix(in srgb, var(--wing-3) 40%, var(--gold)); }
+.mg-pot__rim {
+  /* the pot in front, hiding whatever ducks into it */
+  position: absolute; z-index: 2; left: 50%; bottom: 0; width: 4.6rem; height: 2.2rem; translate: -50% 0; pointer-events: none;
+  background: linear-gradient(var(--gold), var(--gold-ink)) 0 0 / 100% 0.35rem no-repeat, linear-gradient(90deg, color-mix(in srgb, var(--wing-5) 70%, var(--walnut-deep)), var(--wing-5) 40%, color-mix(in srgb, var(--wing-5) 60%, var(--walnut-deep)));
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+}
 @media (max-width: 1100px) { .mg-cases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .mg-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); } }
 @media (max-width: 420px) { .mg-case__plate small { display: none; } .mg-case__plate { padding: var(--s-2); } .mg-case__plate strong { font-size: 0.9rem; } }

@@ -39,6 +39,7 @@ const TOOLS = [
 ];
 
 let hung = null; // how many tools were on the rack when the page last drew
+let tight = false; // the loose screw, once turned home, stays home while the page is open
 
 export function hero(hero) {
   const rooms = ['W.1', 'W.2', 'W.3', 'W.4', 'W.5', 'W.6'];
@@ -50,7 +51,18 @@ export function hero(hero) {
     h('div', { class: 'wk-coffers' }),
     [18, 50, 82].map((x, i) => h('span', { class: 'wk-lamp', style: `left: ${x}%; --i: ${i}` })),
     h('div', { class: 'wk-bench' })));
-  hero.append(h('div', { class: 'wk-rack', 'aria-hidden': 'true' }, board));
+  // One screw in the frame sits proud and crooked: turn it home to find a secret
+  const screw = h('button', { class: `wk-screw${tight ? ' wk-screw--tight' : ''}`, type: 'button', 'aria-label': 'A loose screw in the frame' },
+    svg('0 0 20 20', '<circle cx="10" cy="10" r="8.5"/><path d="M4.5 10 H15.5"/>'));
+  screw.addEventListener('click', () => {
+    if (tight) return;
+    tight = true;
+    screw.classList.add('wk-screw--tight');
+    play(screw.firstChild, [{ rotate: '0deg', scale: 1.15 }, { rotate: '-320deg', scale: 1 }], { duration: 700, easing: EASE.thud });
+    window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id: 'loose-screw' } }));
+  });
+  board.setAttribute('aria-hidden', 'true');
+  hero.append(h('div', { class: 'wk-rack' }, board, screw));
   // Tools hung since the last drawing (all of them on arrival) drop onto their pegs one after another
   const before = hung ?? 0;
   hung = done.filter(Boolean).length;

@@ -329,6 +329,7 @@ async function boot() {
       const key = a ? JSON.stringify(a) : null;
       if (key !== hoverAction) {
         hoverAction = key;
+        a?.hover?.(); // e.g. the shy creature in the Menagerie ducks
         for (const ex of exhibits) ex.hovered = ex === previewed || (a?.type === 'exhibit' && a.id === ex.id);
         canvas.style.cursor = a && a.type !== 'floor' ? 'pointer' : '';
       }

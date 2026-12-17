@@ -46,5 +46,29 @@ export function glasshouse() {
     leaveBy(link, () => play(link, [{ transform: 'none' }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 450, easing: EASE.in, fill: 'forwards' }));
     return h('li', {}, link);
   });
-  return h('ol', { class: 'mg-cases', 'aria-label': 'The game, case by case' }, cases);
+  return [h('ol', { class: 'mg-cases', 'aria-label': 'The game, case by case' }, cases), shy()];
+}
+
+let caught = false;
+
+/** A palm pot by the cases with a shy creature peeking over the rim. A mouse coming near sends it down for a
+    moment; hold still until it peeks back, then click. A tap or a key catches it at once. */
+function shy() {
+  const critter = h('button', { class: `mg-shy${caught ? ' mg-shy--caught' : ''}`, type: 'button', 'aria-label': 'Something peeking out of the palm pot' },
+    svg('0 0 40 30', '<path class="stalk" d="M15 10 L11 2 M25 10 L29 2"/><circle class="tip" cx="11" cy="2" r="2"/><circle class="tip" cx="29" cy="2" r="2"/><ellipse class="body" cx="20" cy="22" rx="14" ry="12"/><circle class="eye" cx="15" cy="17" r="3.6"/><circle class="eye" cx="25" cy="17" r="3.6"/><circle class="pupil" cx="15.5" cy="18" r="1.7"/><circle class="pupil" cx="25.5" cy="18" r="1.7"/>'));
+  let back = 0;
+  critter.addEventListener('pointerenter', (e) => {
+    if (caught || e.pointerType === 'touch') return;
+    critter.classList.add('mg-shy--hiding');
+    clearTimeout(back);
+    back = setTimeout(() => critter.classList.remove('mg-shy--hiding'), 1800);
+  });
+  critter.addEventListener('click', () => {
+    if (caught || critter.classList.contains('mg-shy--hiding')) return;
+    caught = true;
+    critter.classList.add('mg-shy--caught');
+    play(critter.firstChild, [{ transform: 'translateY(0)' }, { transform: 'translateY(-30%) scale(1.1, 0.9)' }, { transform: 'translateY(0)' }], { duration: 600, easing: EASE.thud });
+    window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id: 'shy-creature' } }));
+  });
+  return h('div', { class: 'mg-pot' }, h('span', { class: 'mg-pot__palm', 'aria-hidden': 'true' }), critter, h('span', { class: 'mg-pot__rim', 'aria-hidden': 'true' }));
 }

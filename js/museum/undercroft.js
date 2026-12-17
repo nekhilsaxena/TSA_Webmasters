@@ -62,6 +62,20 @@ function lantern(B, x, y, z, s) {
   B.add(new THREE.ConeGeometry(0.1, 0.1, 8), MAT.iron(), x - s * 0.3, y + 0.18, z);
 }
 
+/** An ammonite in the strata of the passage's right wall; clicking it shows it gold (the fossil secret). */
+function fossil(hall, secret, x, y, z) {
+  const g = new THREE.Group(), bone = mat('fossil', { color: '#BFA982', roughness: 0.85 });
+  const pts = [];
+  for (let a = 0; a <= PI * 5; a += 0.2) { const r = 0.012 + a * 0.0085; pts.push(new THREE.Vector3(0, Math.sin(a) * r, Math.cos(a) * r)); }
+  const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, 0.009, 6), bone);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.012, 24).rotateZ(PI / 2), bone);
+  coil.position.x = -0.012; g.add(disc, coil); g.position.set(x, y, z);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); g.add(hit);
+  let found = false;
+  secret(hit, 'fossil', () => { if (found) return false; found = true; coil.material = disc.material = MAT.gold(); return true; });
+  hall.add(g);
+}
+
 export function undercroft(hall, secret, museum) {
   const B = batch();
   const hw = S.hw;
@@ -81,6 +95,7 @@ export function undercroft(hall, secret, museum) {
     B.add(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(x, 0.95, S.z0 + 0.4), new THREE.Vector3(x, F + 0.95, S.z1 - 0.2)), 4, 0.03, 8), MAT.bronze());
   }
   for (const [z, s] of [[-2.8, -1], [-5.2, 1], [-7.6, -1]]) lantern(B, s * hw, stairFloor(z) + 2.1, z, s);
+  fossil(hall, secret, hw - 0.005, stairFloor(-3.2) + 1.25, -3.2);
 
   // Twenty worn steps, each a block down to the dig's floor, with a brass nosing (clicking them walks)
   const steps = batch();
