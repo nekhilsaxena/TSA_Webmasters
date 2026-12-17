@@ -21,15 +21,16 @@ const icon = (id) => (FOODS[id] ? foodIcon(id, 20) : markIcon(MARK[id] || 'thorn
 export const tallyList = (ls) => ls.map((l) => h('li', {}, icon(l.id), h('span', { class: 'mg-raise-card__did' }, did(l)), h('b', { class: 'mg-raise-card__pts' }, sign(l.value))));
 
 export function cards() {
-  const totals = [], lists = [], looks = [], tabs = [], picks = [];
-  const api = { tab: 0, onTab: null, onCloser: null, onPick: null, select, tally, closer, pickable };
+  const totals = [], lists = [], looks = [], tabs = [], picks = [], taughts = [];
+  const api = { tab: 0, onTab: null, onCloser: null, onPick: null, select, tally, closer, pickable, taught, choose };
   // The three cards first, then the Look closer links in a second row: the keyboard meets Pick A, B and C in a row
   const el = h('div', { class: 'mg-raise-cards' }, ABC.map((n, i) => {
     lists[i] = h('ul', { class: 'mg-raise-card__lines' });
     totals[i] = h('strong', { class: 'mg-raise-card__total' }, pointsText(0));
+    taughts[i] = h('span', { class: 'mg-raise-card__taught', hidden: true });
     picks[i] = h('button', { class: 'btn btn--wing btn--small mg-raise-card__pick', type: 'button', disabled: true, onclick: () => api.onPick?.(i) }, `Pick ${n}`);
     return h('section', { class: 'mg-raise-card', id: `mg-raise-card-${n}`, 'aria-labelledby': `mg-raise-card-${n}-h` },
-      h('h3', { class: 'mg-raise-card__name', id: `mg-raise-card-${n}-h` }, `Creature ${n}`), lists[i], totals[i], picks[i]);
+      h('div', { class: 'mg-raise-card__head' }, h('h3', { class: 'mg-raise-card__name', id: `mg-raise-card-${n}-h` }, `Creature ${n}`), taughts[i]), lists[i], totals[i], picks[i]);
   }), ABC.map((n, i) => {
     looks[i] = h('button', { class: 'mg-raise-link mg-raise-card__look', type: 'button', 'aria-pressed': 'false', 'aria-label': `Look closer at creature ${n}`, onclick: () => api.onCloser?.(i) }, 'Look closer');
     return looks[i];
@@ -52,6 +53,7 @@ export function cards() {
     api.tab = i;
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
     el.querySelectorAll('.mg-raise-card').forEach((c, k) => c.classList.toggle('is-tab', k === i));
+    if (el.querySelector('.is-chosen')) el.querySelectorAll('.mg-raise-card').forEach((c, k) => c.classList.toggle('is-chosen', k === i));   // the keyboard leads the open one
     api.onTab?.(i);
   }
   /** Card i: what its points came from ("+3 green berries", "-8 thistles") and its total. */
@@ -59,6 +61,17 @@ export function cards() {
     lists[i].replaceChildren(...tallyList(ls));
     totals[i].textContent = pointsText(total);
     tabs[i].lastChild.textContent = pointsText(total);
+  }
+  /** Card i while it follows you (now), then how many times it was taught this round; 0 clears it. */
+  function taught(i, n, now = false) {
+    taughts[i].hidden = !now && !n;
+    taughts[i].classList.toggle('is-now', now);
+    taughts[i].textContent = now ? 'Following you' : `Taught ${many(n, 'time', 'times')}`;
+  }
+  /** The creature the keyboard leads: its card is marked, and on narrow screens (where the tabs show) its tab opens. */
+  function choose(i) {
+    el.querySelectorAll('.mg-raise-card').forEach((c, k) => c.classList.toggle('is-chosen', k === i));
+    if (getComputedStyle(bar).display !== 'none') select(i);
   }
   /** The Pick buttons work only while the visitor is choosing. */
   function pickable(on) { picks.forEach((b) => { b.disabled = !on; }); }

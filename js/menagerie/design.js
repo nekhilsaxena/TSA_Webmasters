@@ -148,6 +148,7 @@ export default function mount(el, ctx) {
         a.body = final;
         // The brain is resized, keeping what fits (a head start); its scores are void until it is raised again
         if (a.brain) a.brain = toJSON(resize(fromJSON(a.brain), final));
+        if (Array.isArray(a.lessons)) a.lessons = a.lessons.map((l) => ({ ...l, steps: [] })); // the steps fit the old senses; what they preferred stays
         a.train = 0; a.test = null;
       } else if (!moved) return;
       // New body or new grounds: the next practice grows from this brain, and Before and "ready" are measured again; the picks stay

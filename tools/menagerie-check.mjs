@@ -115,6 +115,12 @@ const Ta = await load('taste.js');
   }
   ok(Ta.blame(eat, [T({ eaten: { thistle: 1 } })], { thistle: 'no' }) === null && /never showed it that thistles were bad/.test(Ta.blame(eat, [T({ eaten: { thistle: 2 } })], { thistle: 'not sure' })), 'blame needs twice, and not a no');
   ok(Ta.complaint({ job: 'courier', flags: 4 }, { flags: 'no' }) && Ta.complaint({ job: 'messenger' }, { wrong: 'yes' }), 'other jobs complain too');
+  const was = Ta.fit(careful, ids);
+  ok(Math.abs(was[g] - 1.4867726734142908) < 1e-12 && Math.abs(was[t] + 1.6566834271384319) < 1e-12 && JSON.stringify(Ta.fit(careful, ids, [])) === JSON.stringify(was), 'picks alone fit as before');
+  const nu = Ta.fit([], ids, [{ yes: g, no: t }]);
+  ok(nu[g] > nu[t] && Ta.fit([], ids, [{ yes: null, no: t }])[t] < 0 && JSON.stringify(Ta.fit([], ids, [{ yes: null, no: null }])) === JSON.stringify(Ta.fit([], ids)), 'a nudge is a choice of this over that');
+  const mixed = Ta.fit(careful, ids, [{ yes: t, no: g }]);
+  ok(Ta.says(mixed)[g] === 'yes' && Ta.says(mixed)[t] === 'no', 'one bad nudge does not spoil careful picks');
 }
 
 // school: three to watch, a pick, practice, ready
@@ -167,6 +173,48 @@ const Sc = await load('school.js');
     for (let i = 0; i < 3; i++) { const w = await r.watch(); ok((await r.watch()) === w, 'watch again is the same room'); sizes.push(w.ground.size[0]); r.pick(0); }
     ok(sizes.join() === '16,14,16', 'the watched room rotates through the grounds');
   }
+}
+
+// school with lessons: only the picked creature's go on, taught brains are kept, later rounds show the best in any place
+{
+  const Nu = await load('nudge.js');
+  const tiny = { ...J.GROUNDS.glasshouse, size: [16, 11], foods: { greenberry: 8, thistle: 6 }, walls: 0, thorns: 0 };
+  const job1 = { ...eat, seed: 5, site: tiny }, school = (saved, bd = body, rq = job1) => Sc.createSchool({ body: bd, request: rq, grounds: [tiny], saved });
+  const lesson = (b, n, tag, R = rng(tag * 7 + 1)) => ({ yes: 'greenberry', no: 'thistle', steps: Array.from({ length: n }, () => ({ x: Float32Array.from({ length: b.nIn }, () => R() * 2 - 1), mem: new Float32Array(b.nMem), y: [R() * 2 - 1, tag / 100, null] })) });
+  const runOf = (w, brains, lessons) => ({ brains, tallies: w.tallies, lessons });
+  const a = school(), wa = await a.watch(), br0 = B.brainFor(body, 1);
+  a.pick(1, runOf(wa, wa.brains, [[lesson(br0, 29, 1)], [], []]));
+  ok(a.lessons === 0 && a.save().lessons.length === 0, 'lessons given to a creature not picked are lost');
+  const c = school(), wc = await c.watch(), L = lesson(wc.brains[0], 29, 2), taught = Nu.copy(wc.brains[0], body, [L], 1);
+  ok(c.pick(0, runOf(wc, [taught, wc.brains[1], wc.brains[2]], [[L], [], []])) && !c.pick(0, runOf(wc, wc.brains, [[L], [], []])), 'a pick with a run, once');
+  const sc = JSON.parse(JSON.stringify(c.save()));
+  ok(c.best === taught && JSON.stringify(sc.brain) === JSON.stringify(B.toJSON(taught)) && JSON.stringify(sc.elite[0]) === JSON.stringify(sc.brain), 'the taught brain is saved at once');
+  ok(sc.lessons.length === 1 && sc.lessons[0].steps.length === 15 && sc.lessons[0].steps.every((s) => [...s.x, ...s.y].every((v) => v === null || Math.round(v * 100) / 100 === v)), 'saved steps: every second one, to 2 decimals');
+  const c2 = school(sc); await c2.practise();
+  ok(c2.lessons === 1 && c2.save().lessons[0].steps.length === 15 && Number.isFinite(c2.save().now), 'a reload between pick and practice loses nothing, and practises');
+  const places = new Set();
+  for (let k = 0; k < 20; k++) {
+    const rq = { ...job1, seed: 100 + k }, s = school({ brain: sc.brain, elite: [sc.brain], picks: sc.picks }, body, rq), w = await s.watch(), at = w.brains.indexOf(s.best);
+    const again = await school({ brain: sc.brain, elite: [sc.brain], picks: sc.picks }, body, rq).watch();
+    if (at >= 0 && w.brains.every((b, i) => i === at || (b !== s.best && b.w1.some((v, j) => v !== s.best.w1[j]))) && JSON.stringify(again.brains.map(B.toJSON)) === JSON.stringify(w.brains.map(B.toJSON))) places.add(at);
+  }
+  ok(places.size === 3, 'from round 2: the best and two variations, the best in every place, the same after a reload');
+  const n = school();
+  for (let r = 0; r < 3; r++) { const w = await n.watch(); n.pick(0, runOf(w, w.brains, [[1, 2, 3, 4, 5].map((i) => lesson(br0, 9, r * 5 + i)), [], []])); }
+  const tags = n.save().lessons.map((l) => l.steps[0].y[1]);
+  ok(n.lessons === 12 && tags.join() === Array.from({ length: 12 }, (_, i) => (i + 4) / 100).join(), '15 nudges leave the newest 12');
+  const f = school(null, full), wf = await f.watch(), bf = B.brainFor(full, 1);
+  f.pick(0, runOf(wf, wf.brains, [Array.from({ length: 12 }, (_, i) => lesson(bf, 29, i)), [], []]));
+  const kb = JSON.stringify(f.save().lessons).length / 1000;
+  console.log(`school: 12 saved lessons of 29 steps, full body: ${kb.toFixed(1)} KB`);
+  ok(kb < 60, '12 full lessons save in under 60 KB');
+  const good = sc.lessons[0].steps[0], junk = school({ ...sc, lessons: [null, 3, { steps: 'x' }, { yes: 'greenberry', no: 5, steps: [{ x: [1, 2], y: [1, 1, 1] }, good, { x: 'a' }, { ...good, y: [1, 'a', 0] }] }] });
+  ok(junk.lessons === 1 && junk.save().lessons[0].yes === 'greenberry' && junk.save().lessons[0].no === null && junk.save().lessons[0].steps.length === 1, 'junk lessons and wrong-sized steps are dropped, yes and no kept');
+  const old = school({ brain: sc.brain, picks: sc.picks });
+  ok(old.lessons === 0 && Number.isFinite((await old.practise()).after) && Number.isFinite((await junk.practise()).after), 'saves without lessons, or with junk, practise');
+  const pop = [B.brainFor(body, 3), B.brainFor(body, 4), taught, B.brainFor(body, 5)];
+  const pr = await E.practise({ pop, body, request: job1, grounds: [tiny], likes: {}, seed: 1, gen: 0, rounds: 1, lessons: [L], copyWeight: 10 });
+  ok(pr.pop[0] === taught && E.COPY > 0, 'practice ranks by how well a creature copies the lessons');
 }
 
 // A forager practises a few rounds from the client's own taste; the champion by taste on 4 rooms, then its points on 6 other rooms.
@@ -236,7 +284,8 @@ for (const rep of [0, 1, 2, 3, 4, 6, 9, 14]) {
     ok(r.job !== 'forage' || r.good.length > 0, 'forage requests name the good food');
   }
   tierStats.push({ rep, tier: rs[0].tier, need: avg(rs.map((r) => S.needOf(r))), twists: avg(rs.map((r) => r.twists.length)), jobs: [...jobs].join('/') });
-  ok(rs.every((r) => r.need === ({ forage: 3, courier: 2, survey: 7, messenger: 2 })[r.job]), 'need depends only on the job');
+  ok(rs.every((r) => r.need === ({ forage: 3, courier: 2, survey: 7, messenger: 2 })[r.job] - (r.twists.length && r.job !== 'courier' ? 1 : 0)), 'need depends on the job, one less with a twist, but not for couriers');
+  ok(rs.every((r) => r.job !== 'messenger' || !r.twists.includes('dark')), 'messengers never work in the dark');
 }
 console.log('requests by reputation:', tierStats.map((t) => `rep ${t.rep}: tier ${t.tier}, need ${fmt(t.need)}, twists ${fmt(t.twists)}, ${t.jobs}`).join('; '));
 ok(tierStats.find((t) => t.rep === 0).twists === 0 && tierStats.find((t) => t.rep === 6).twists > 1, 'twists grow to reputation 6');
@@ -266,6 +315,8 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
     active: { request: { ...req0, id: 'y', twists: [], hints: [] }, body, grounds: ['orchard'], brain: B.toJSON(B.brainFor(body, 3)), gen: 12, history: [], train: 0.4, test: null, returned: 0, name: 'Pem' } };
   localStorage.setItem('glassbox.menagerie', JSON.stringify(old)); st = St.load();
   ok(st.active.brain && st.active.picks.length === 0 && st.desk.length === 3 && st.desk.every((r) => r.need), 'an old save opens: the brain stays, the old letters are replaced');
+  St.update((s) => { s.desk[0] = { ...s.desk[0], id: 'dim', job: 'messenger', twists: ['dark'] }; }); st = St.load();
+  ok(st.desk.length === 3 && !st.desk.some((r) => r.id === 'dim'), 'a saved dark messenger letter is replaced');
   { // The ?demo=1 creature is really trained (tools/menagerie-demo.mjs): ready, and it passes its first proving
     const a = St.demo().active, q = a.request, brain = B.fromJSON(a.brain);
     const proving = [0, 1, 2].reduce((t, i) => t + S.points(q, E.evaluate(brain, a.body, q, q.site, hashSeed(q.seed, 'prove', 0, i)).tally), 0) / 3;
@@ -292,6 +343,173 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
   for (const f of readdirSync(root)) if (f.endsWith('.js')) for (const m of readFileSync(join(root, f), 'utf8').matchAll(/\bnote\('([\w-]+)'/g)) asked.add(m[1]);
   ok(asked.size >= 10 && [...asked].every((id) => have.has(id)), `every asked field note exists (missing: ${[...asked].filter((id) => !have.has(id)).join(', ') || 'none'})`);
   ok(!have.has('plateau') && have.has('choices') && have.has('meant'), 'plateau gone, choices and meant added');
+}
+
+// nudge: leading a creature to a point, kept apart from what it earns alone
+{
+  const N = await load('nudge.js');
+  const room = (job, f) => { // a bare room, then one thing in it, and an agent standing at (6, 8)
+    const r = { ...req0, job }, w = W.createWorld(J.GROUNDS.orchard, r, 9);
+    Object.assign(w, { objects: [], walls: [], water: [], thorns: [], goals: [] }); f?.(w);
+    const a = W.createAgent(body, B.brainFor(body, 1), w);
+    Object.assign(a, { x: 6, y: 8, heading: 0 });
+    return { w, a, r };
+  };
+  const thistle = { id: 0, kind: 'thistle', x: 8, y: 8, r: 0.35, feat: J.FOODS.thistle.feat, alive: true };
+  let { w, a } = room('forage');
+  W.lead(a, { x: 6, y: 11 });
+  const d0 = Math.hypot(a.x - 6, a.y - 11);
+  let turned = 0;
+  for (let i = 0; i < 10; i++) { const h = a.heading; W.step(w, [a]); turned = Math.max(turned, Math.abs(a.heading - h)); }
+  ok(Math.hypot(a.x - 6, a.y - 11) < d0 && turned <= W.MAX_TURN * W.DT + 1e-6 && a.steps.length === 10, 'a led creature closes on the point, turning no faster than it can');
+  ok(a.steps[0].x.length === a.inputs.length && a.steps[0].x !== a.inputs && a.steps[0].y.length === 3, 'steps copy the inputs');
+  ({ w, a } = room('forage')); W.lead(a, { x: a.x, y: a.y }); W.step(w, [a]);
+  ok(a.speed === 0, 'at the point it stands still');
+  ({ w, a } = room('forage', (w) => w.objects.push({ ...thistle }))); W.lead(a, { x: 12, y: 8 });
+  for (let i = 0; i < 20; i++) W.step(w, [a]);
+  ok(!a.eaten[0] && a.tally.eaten.thistle === 0 && a.steps.some((s) => s.y[2] === -0.9), 'led past a thistle it eats nothing and learns to pass');
+  ({ w, a } = room('forage', (w) => w.objects.push({ ...thistle }))); W.lead(a, { x: 8, y: 8 }, 0);
+  for (let i = 0; i < 20; i++) W.step(w, [a]);
+  ok(a.eaten[0] === 1 && a.tally.eaten.thistle === 0 && a.ledTally.eaten.thistle === 1 && a.steps.some((s) => s.y[2] === 0.9), 'led onto a thistle with a bite it eats it, off the books');
+  const kept = (job, f, to, k) => {
+    const g = room(job, f); W.lead(g.a, to);
+    for (let i = 0; i < 30; i++) W.step(g.w, [g.a]);
+    return g.a.tally[k] === 0 && g.a.ledTally[k] > 0;
+  };
+  ok(kept('courier', (w) => w.goals.push({ x: 8, y: 8, r: 0.6, order: 0 }), { x: 8, y: 8 }, 'flags'), 'a flag met while led is off the books');
+  ok(kept('forage', (w) => w.thorns.push({ x: 8, y: 8, r: 0.5 }), { x: 8, y: 8 }, 'thorns'), 'thorns met while led are off the books');
+  ok(kept('survey', null, { x: 12, y: 8 }, 'cells'), 'floor covered while led is off the books');
+  {
+    const g = room('messenger'), d = g.w.doors[0];
+    Object.assign(g.a, { x: d.x - 2, y: d.y, hold: 0 }); W.lead(g.a, { x: d.x, y: d.y });
+    for (let i = 0; i < 40; i++) W.step(g.w, [g.a]);
+    ok(g.a.tally.right + g.a.tally.wrong === 0 && g.a.ledTally.right + g.a.ledTally.wrong > 0, 'a door met while led is off the books');
+    const held = room('messenger');
+    ok(N.startNudge(held.w, held.a, held.r, { x: 5, y: 5 }) === null, 'a messenger held at the lamp cannot be led');
+  }
+  { // the clock: half a second of lead, then a wait of 3 seconds from its end
+    const c = N.createClock();
+    ok(c.press(0) && c.tick(499) === 'following' && c.tick(500) === 'waiting' && !c.press(3499) && c.press(3500), 'nudge clock: lead, then wait');
+    const e = N.createClock(); e.press(0); e.release(100);
+    ok(!e.press(3099) && e.press(3100), 'a short nudge starts the wait at its release');
+    const f = N.createClock(); f.press(0);
+    ok(Math.abs(f.left(125) - 0.75) < 1e-9 && f.left(10000) === 0, 'left runs from 1 to 0');
+  }
+  { // letting go sticks, and a taken flag does not carry its credit to the next
+    const g = room('forage'), n = N.startNudge(g.w, g.a, g.r, { x: 9, y: 8 });
+    N.endNudge(n); N.moveNudge(n, { x: 9, y: 9 });
+    ok(g.a.led === null, 'a pointer move after the nudge ended does not lead again');
+    const c = room('courier', (w) => w.goals.push({ x: 7, y: 8, r: 0.6, order: 0 }, { x: 15, y: 8, r: 0.6, order: 1 }));
+    ok(N.thingAt(c.w, c.a, c.r, { x: 15, y: 8 }) === null && N.thingAt(c.w, c.a, c.r, { x: 7, y: 8 })?.id === 'flags', 'only the next flag counts');
+    c.a.tally.near = 0.5; const m = N.startNudge(c.w, c.a, c.r, { x: 7, y: 8 });
+    for (let i = 0; i < 20; i++) W.step(c.w, [c.a]);
+    const ml = N.endNudge(m);
+    ok(c.a.next === 1 && c.a.tally.near === 0, 'a flag taken while led clears the credit toward it');
+    ok(ml.yes === 'flags', 'a flag taken while led is the yes');
+    const sv = room('survey');
+    const fl = room('survey'), sn = N.startNudge(fl.w, fl.a, fl.r, { x: 12, y: 8 });
+    for (let i = 0; i < 30; i++) W.step(fl.w, [fl.a]);
+    ok(N.endNudge(sn).yes === 'floor', 'a surveyor led over new floor learns floor, though the point is covered by then');
+    ok(N.thingAt(sv.w, sv.a, sv.r, { x: -1, y: 8 }) === null, 'a point outside the room is on nothing');
+  }
+  { // the lesson: what the point was on, what it had been heading for, once
+    const g = room('forage', (w) => { w.objects.push({ ...thistle }, { ...thistle, id: 1, kind: 'redberry', x: 7, y: 8.4 }); }), t = N.thingAt(g.w, g.a, g.r, { x: 8.1, y: 8 });
+    ok(t && t.id === 'thistle' && t.index === 0 && N.thingAt(g.w, g.a, g.r, { x: 20, y: 3 }) === null && N.heading(g.w, g.a, g.r) === 'redberry', 'thingAt and heading name what they find');
+    const n = N.startNudge(g.w, g.a, g.r, { x: 8, y: 8 });
+    for (let i = 0; i < 12; i++) W.step(g.w, [g.a]);
+    const l = N.endNudge(n);
+    ok(l && l.yes === 'thistle' && l.no === 'redberry' && l.steps.length === 12 && g.a.led === null && N.endNudge(n) === null, 'a lesson is returned once, with yes and no');
+  }
+  { // a thorn bush straight ahead is what it was heading for, if it comes first
+    const berry = { ...thistle, kind: 'redberry', x: 10, y: 8.5 };
+    const g = room('forage', (w) => { w.objects.push(berry); w.thorns.push({ x: 8, y: 8, r: 0.5 }); });
+    const off = room('forage', (w) => { w.objects.push(berry); w.thorns.push({ x: 8, y: 10, r: 0.5 }); });
+    ok(N.heading(g.w, g.a, g.r) === 'thorns' && N.heading(off.w, off.a, off.r) === 'redberry', 'a thorn bush in its path is what it was heading for');
+    const n = N.startNudge(g.w, g.a, g.r, { x: 6, y: 12 });
+    for (let i = 0; i < 15; i++) W.step(g.w, [g.a]);
+    ok(N.endNudge(n).no === 'thorns', 'led clear of a thorn bush teaches to keep away');
+  }
+  { // copying: the network learns what it was shown, and its mirror image
+    const br = B.brainFor(body, 7), R = rng(3);
+    const steps = Array.from({ length: 29 }, () => ({ x: Array.from({ length: br.nIn }, () => R()), mem: new Float32Array(0), y: [-1, 0.7, null] }));
+    const flip = (s) => { // nose side changes sign, the five eyes reverse, turn changes sign
+      const x = s.x.slice(); x[0] = -x[0];
+      for (let r = 0; r < 5; r++) for (let k = 0; k < 4; k++) x[3 + 4 * r + k] = s.x[3 + 4 * (4 - r) + k];
+      return { x, mem: s.mem, y: [-s.y[0], s.y[1], s.y[2]] };
+    };
+    const lesson = { yes: null, no: null, steps }, mirror = { yes: null, no: null, steps: steps.map(flip) };
+    const turnErr = (b, l) => avg(l.steps.map((s) => (B.think(b, Float32Array.from(s.x), B.newState(b))[0] - Math.max(-0.9, s.y[0])) ** 2));
+    const t0 = performance.now(), cp = N.copy(br, body, [lesson], 1), ms = performance.now() - t0;
+    ok(N.agree(cp, [lesson]) > N.agree(br, [lesson]) && turnErr(cp, lesson) <= turnErr(br, lesson) / 2, 'copy makes it do as it was shown');
+    ok(N.agree(cp, [mirror]) > N.agree(br, [mirror]), 'and the mirror image, never shown');
+    ok(N.agree(br, []) === 0 && N.agree(br, [{ steps: [] }]) === 0 && N.copy(br, body, [], 1).w1.every((w, i) => w === br.w1[i]), 'without steps: agree 0, copy changes nothing');
+    const sane = (b) => [...b.w1, ...b.w2].every((w) => Number.isFinite(w) && Math.abs(w) <= 20);
+    ok(sane(N.copy(br, body, [{ steps: steps.slice(0, 1) }], 2)) && sane(N.copy(br, body, Array(12).fill(lesson), 3)), 'short or repeated lessons keep weights finite and small');
+    ok(N.agree(br, [{ steps: [{ x: [1, 2], mem: [], y: [1, 1, 1] }] }]) === 0, 'steps for another body are skipped');
+    const cut = B.clone(br); cut.cut1[5] = 1; cut.cut2[1] = 1; cut.off[2] = 1;
+    const cc = N.copy(cut, body, [lesson], 1), row = (b, j) => b.w1.filter((_, i) => i % b.nHid === j);
+    ok(cc.cut1[5] && cc.cut2[1] && cc.off[2] && cc.w1[5] === cut.w1[5] && cc.w2[1] === cut.w2[1] && row(cc, 2).join() === row(cut, 2).join(), 'cut connections and silenced neurons stay so');
+    ok(br.w1.every((w, i) => w === B.brainFor(body, 7).w1[i]), 'copy leaves the given brain alone');
+    const four = Array.from({ length: 4 }, (_, i) => ({ steps: Array.from({ length: 10 }, (_, k) => steps[(i * 7 + k) % 29]) }));
+    const fourFull = four.map((l) => ({ steps: l.steps.map((s) => ({ x: [...s.x, ...s.x].slice(0, P.inputCount(full)), mem: [0.1, 0, -0.1], y: s.y })) })), tf = [];
+    N.copy(B.brainFor(full, 4), full, fourFull, 9); // warm up: the first call compiles
+    for (let i = 0; i < 5; i++) { const t1 = performance.now(); N.copy(B.brainFor(full, 4), full, fourFull, i); tf.push(performance.now() - t1); }
+    const t4 = Math.min(...tf);
+    console.log(`copy: one 29-step lesson ${ms.toFixed(1)} ms; 4 lessons of 10 steps, full body: ${tf.map((t) => t.toFixed(1)).join(', ')} ms`);
+    ok(t4 < 100, 'copy on 4 lessons takes under 100 ms'); // shortcut: the plan aims at 15 ms; this laptop gives 12 to 20 alone, 45 to 65 late in this busy check. Tighten on a steady machine
+  }
+  { // an evolved brain, its neurons mostly at 1 or -1, still learns a turn either way, and nothing else
+    const demoBody = { senses: ['nose', 'eyes', 'whiskers'], neurons: 6, move: 'legs' }, demo = B.fromJSON((await load('demo-brain.js')).default.brain);
+    const out = (b, s) => B.think(b, Float32Array.from(s.x), B.newState(b));
+    for (const side of [-1, 1]) {
+      const w = W.createWorld(J.GROUNDS.glasshouse, eat, 4), a = W.createAgent(demoBody, B.clone(demo), w);
+      for (let k = 0; k < 15; k++) W.step(w, [a]);
+      W.lead(a, { x: a.x + 3 * Math.cos(a.heading + side * Math.PI / 2), y: a.y + 3 * Math.sin(a.heading + side * Math.PI / 2) });
+      for (let k = 0; k < 10; k++) W.step(w, [a]);
+      const L = { steps: a.steps }, cp = N.copy(demo, demoBody, [L], 1);
+      const turns = (b) => L.steps.filter((s) => Math.sign(out(b, s)[0]) === Math.sign(s.y[0])).length;
+      const flips = L.steps.filter((s) => s.y[2] == null && Math.sign(out(cp, s)[2]) !== Math.sign(out(demo, s)[2])).length;
+      ok(L.steps.length === 10 && turns(cp) >= 7 && N.agree(cp, [L]) >= N.agree(demo, [L]) + 0.15, `the demo brain learns to turn ${side < 0 ? 'one way' : 'the other'}`);
+      // A lesson about turning may tip a close call on biting: 40 of 389 steps over 40 lessons with this brain, 9 with the one before it
+      ok(flips <= 1 && cp.w1.every((v, i) => Number.isFinite(v) && Math.abs(v) <= Math.max(20, Math.abs(demo.w1[i]))), 'and its bite and weights stay sane');
+    }
+  }
+  { // the mirror image of a room gives the mirrored inputs, with whiskers and antennae too
+    const mb = { senses: ['nose', 'eyes', 'whiskers', 'antennae'], neurons: 4, move: 'legs' }, br = B.brainFor(mb, 5), H0 = 16;
+    const make = (flip) => {
+      const y = (v) => (flip ? H0 - v : v), w = W.createWorld(J.GROUNDS.orchard, req0, 9);
+      Object.assign(w, { h: H0, water: [], goals: [],
+        objects: [{ id: 0, kind: 'redberry', x: 8, y: y(6.5), r: 0.35, feat: J.FOODS.redberry.feat, alive: true }, { id: 1, kind: 'thistle', x: 9, y: y(9.2), r: 0.35, feat: J.FOODS.thistle.feat, alive: true }],
+        thorns: [{ x: 6.4, y: y(7.3), r: 0.5 }], walls: [{ x: 10, y: flip ? H0 - 5 - 2 : 5, w: 1, h: 2 }] });
+      const a = W.createAgent(mb, br, w);
+      Object.assign(a, { x: 6, y: y(8), heading: flip ? -0.2 : 0.2 });
+      return Array.from(P.sense(a, w, br));
+    };
+    const x = make(false), xm = make(true), m = N.mirrorMap(br, mb);
+    ok(x.some((v, i) => v !== 0 && i >= 23 && i < 25) && x.every((_, i) => Math.abs(m.sign[i] * x[m.from[i]] - xm[i]) < 1e-6), 'the mirror matches a mirrored room');
+    ok(JSON.stringify(N.mirrorMap({ ...br, senses: null }, { ...mb, senses: ['antennae', 'whiskers', 'eyes', 'nose'] })) === JSON.stringify(m), 'the mirror follows the input order, not the body list');
+  }
+  { // a weight the lesson never touched stays as it was
+    const br = B.brainFor(body, 7); br.w1[0] = 25; br.cut1[1] = 1; br.w1[1] = -30;
+    const same = N.copy(br, body, [], 1), one = N.copy(br, body, [{ steps: [{ x: Array(br.nIn).fill(0), mem: [], y: [0.5, null, null] }] }], 1);
+    ok(same.w1[0] === 25 && same.w1[1] === -30 && one.w1[0] === 25 && one.w1[1] === -30, 'copy leaves untouched and cut weights alone');
+  }
+  { // the lesson in words
+    const L = (yes, no) => N.learned(eat, { yes, no, steps: [] });
+    ok(L('greenberry', 'thistle').text === 'Learned: green berries over thistles.' && !L('greenberry', 'thistle').against, 'learned: this over that');
+    ok(L('greenberry', null).text === 'Learned: go to green berries.' && L(null, null).text === 'Learned: go this way.' && L(null, 'thistle').text === 'Learned: keep away from thistles.', 'learned: to, nowhere, away');
+    const bad = L('thistle', 'greenberry');
+    ok(bad.text === 'Learned: thistles are fine. The letter says never thistles.' && bad.against, 'learned: against the letter');
+    ok(L('redberry', null).text === 'Learned: red berries are fine. The letter says to leave red berries alone.' && L('redberry', null).against && L('redberry', 'greenberry').against, 'learned: a food the letter does not name costs points too');
+    ok(L(null, 'greenberry').against &&/The letter asks for green berries\./.test(L(null, 'greenberry').text), 'learned: away from what the letter asks for');
+    const reqs = [{ job: 'courier', flags: 4 }, { job: 'survey' }, { job: 'messenger' }, { job: 'forage' }];
+    for (const r of reqs) for (const yes of [null, 'flags', 'floor', 'right', 'wrong', 'thorns', 'redberry']) for (const no of [null, 'flags', 'right', 'wrong', 'thorns', 'redberry']) {
+      if (yes && yes === no) continue;
+      const x = N.learned(r, { yes, no, steps: [] });
+      ok(/^Learned: [a-z][^A-Z]*\.( The letter [^.]+\.)?$/.test(x.text) && !/undefined|NaN/.test(x.text) && typeof x.against === 'boolean', `learned reads well: ${r.job} ${yes} ${no}`);
+    }
+    ok(N.learned({ job: 'courier', flags: 4 }, { yes: 'flags', no: 'thorns' }).text === 'Learned: the flags over thorns.' && N.learned({ job: 'messenger' }, { yes: 'wrong', no: 'right' }).against, 'learned: other jobs');
+  }
 }
 
 // 5. Speed: one round, 48 brains in 3 rooms.

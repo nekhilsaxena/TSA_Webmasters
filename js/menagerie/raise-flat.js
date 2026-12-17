@@ -26,8 +26,10 @@ export function trioFlat(el, body) {
   const box = h('div', { class: 'mg-hud mg-raise-flat' }, rooms);
   el.prepend(box);
   let worlds = [], agents = [[], [], []], ghostly = false, trails = [[], [], []], floats = [], views = [], sees = false, was = '';
-  const api = { show, mark, float, frame, focus, dispose, onPick: null };
-  cans.forEach((c, i) => c.addEventListener('click', () => api.onPick?.(i)));
+  const pts = [null, null, null];
+  const api = { show, mark, float, frame, focus, dispose, roomAt, led, setBrain() {}, surfaces: cans, aiming: false };
+  const onMove = (e) => { e.currentTarget.style.cursor = api.aiming && roomAt(e.clientX, e.clientY) ? 'crosshair' : ''; };
+  cans.forEach((c) => c.addEventListener('pointermove', onMove));
   const refit = () => { views = cans.map((c, i) => (worlds[i] && c.clientWidth ? fit(c, worlds[i]) : null)); };
   const ro = new ResizeObserver(() => { refit(); paint(); });
   cans.forEach((c) => ro.observe(c));
@@ -44,6 +46,12 @@ export function trioFlat(el, body) {
         g.beginPath();
         for (let k = 0; k < trails[i].length; k += 2) (k ? g.lineTo : g.moveTo).call(g, ...P(trails[i][k], trails[i][k + 1]));
         g.stroke(); g.restore();
+      }
+      if (pts[i] && !ghostly) {
+        const [ax, ay] = P(l[0].x, l[0].y), [bx, by] = P(pts[i].x, pts[i].y), u = v.dpr;
+        g.save(); g.lineCap = 'round'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by);
+        g.strokeStyle = pal.walnut; g.lineWidth = 7 * u; g.stroke(); g.strokeStyle = pal.gilt; g.lineWidth = 3.5 * u; g.stroke();
+        g.beginPath(); g.arc(bx, by, 6 * u, 0, 7); g.fillStyle = pal.gilt; g.fill(); g.strokeStyle = pal.walnut; g.lineWidth = 2 * u; g.stroke(); g.restore();
       }
       if (ghostly) for (const a of l) drawCreature(g, a, v, { ghost: true });
       else drawCreature(g, l[0], v, { rays: sees, attention: sees, glow: 1 });
@@ -67,12 +75,27 @@ export function trioFlat(el, body) {
     was = now;
     paint();
   }
+  /** The room under a point of the window and where on its floor, in room units; with i, always room i, kept just inside. */
+  function roomAt(cx, cy, only) {
+    const at = (i) => {
+      const c = cans[i], v = views[i], r = c.getBoundingClientRect();
+      if (!v || !r.width) return null;
+      return { i, x: ((cx - r.left) * (c.width / r.width) - v.ox) / v.scale, y: ((cy - r.top) * (c.height / r.height) - v.oy) / v.scale };
+    };
+    if (only != null) {
+      const p = at(only), w = worlds[only];
+      return p && { i: only, x: Math.min(Math.max(p.x, 0.05), w.w - 0.05), y: Math.min(Math.max(p.y, 0.05), w.h - 0.05) };
+    }
+    for (let i = 0; i < 3; i++) { const p = at(i), w = worlds[i]; if (p && p.x >= 0 && p.x <= w.w && p.y >= 0 && p.y <= w.h) return p; }
+    return null;
+  }
+  function led(i, point) { pts[i] = point ? { x: point.x, y: point.y } : null; paint(); }
   /** One room larger (i), or all three (null). */
   function focus(i) {
     rooms.forEach((r, k) => r.classList.toggle('is-shown', i === k));
     box.classList.toggle('is-one', i != null);
     refit(); paint();
   }
-  function dispose() { ro.disconnect(); box.remove(); }
+  function dispose() { ro.disconnect(); cans.forEach((c) => c.removeEventListener('pointermove', onMove)); box.remove(); }
   return api;
 }

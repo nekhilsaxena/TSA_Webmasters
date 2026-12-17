@@ -89,9 +89,9 @@ const where = (k) => { // 'The market has them.' / 'The market and the glasshous
   return names.length ? `${cap(names.join(' and '))} ${names.length > 1 ? 'have' : 'has'} them.` : '';
 };
 const TWISTS = {
-  dark: { rep: 2, jobs: 'forage courier survey messenger', apply: (s) => { s.light = 0.35; s.name += ' after dark'; },
-    hint: (job) => (job === 'messenger' ? 'It will work in the dark, where the lamp looks dim. The cellar is just as dim, a good place to practise.'
-      : 'It will work in the dark, where eyes see little. The cellar is just as dim; a nose works anywhere.') },
+  // Not for messengers: past the dim lamp they can't see the doors, and 1 player in 10 passed.
+  dark: { rep: 2, jobs: 'forage courier survey', apply: (s) => { s.light = 0.35; s.name += ' after dark'; },
+    hint: () => 'It will work in the dark, where eyes see little. The cellar is just as dim; a nose works anywhere.' },
   newfood: { rep: 2, jobs: 'forage' },
   // Not for messengers: their room clears 4 bushes from the doorway, so 3 more would never show.
   thorns: { rep: 2, jobs: 'forage courier', apply: (s) => { s.thorns += EASE.twists.thorns; },
@@ -108,14 +108,15 @@ const tierOf = (rep) => (rep < 2 ? 0 : rep < 3 ? 1 : rep < 4 ? 2 : rep < 6 ? 3 :
 
 // The tuning, in one place: what each job needs and how its rooms are fitted, set with tools/menagerie-bar.mjs so 4 players in 5 pass.
 // Foragers get the first job's recipe: a small room, 10 of the good food, 6 of the first forbidden food and 4 of any other.
+// off: how many points less a letter with a twist asks for. Couriers pass theirs without it.
 export const EASE = {
-  forage: { need: 3, size: [16, 11], good: 10, bad: [6, 4], walls: 1, ponds: 1 },
+  forage: { need: 3, size: [16, 11], good: 10, bad: [6, 4], walls: 1, ponds: 1, off: 1 },
   courier: { need: 2, scale: 0.8, thorns: 5 },              // couriers and surveyors weigh thorns against the obvious good thing
-  survey: { need: 7, thorns: 5 },
+  survey: { need: 7, thorns: 5, off: 1 },
   messenger: { need: 2 },
   twists: { thorns: 3, ponds: 2 },
 };
-const needFor = (job) => EASE[job].need;
+const needFor = (job, twists = []) => EASE[job].need - (twists.length ? EASE[job].off || 0 : 0);
 
 /** A copy of a ground fitted to a job. A twist's own practice ground keeps what the twist is about (thorns, water). */
 export function fitGround(request, ground) {
@@ -178,7 +179,7 @@ export function generateRequest(seed, rep = 0) {
       site.foods = { redberry: 6, greenberry: 5, redspike: 5, thistle: 4 }; site.light = Math.min(site.light, 0.5);
       good = ['redberry', 'greenberry']; bad = ['redspike', 'thistle'];
       hints.push('In its dim light the spiky food looks almost like the good food. Antennae can feel spikes.');
-    } else { TWISTS[id].apply(site); hints.push(TWISTS[id].hint(job)); }
+    } else { TWISTS[id].apply(site); hints.push(TWISTS[id].hint()); }
     twists.push(id);
   }
   const like = job === 'forage' ? `a small corner of ${lower(base.name)}` : job === 'courier' ? `a smaller part of ${lower(base.name)}` : `like ${lower(base.name)}`;
@@ -203,7 +204,7 @@ export function generateRequest(seed, rep = 0) {
   }
   return {
     id: `req-${hashSeed(seed, rep).toString(36)}`, seed, tier, rep, client: { name: client.name, role: client.role }, job, good, bad,
-    text, hints, site, twists, flags, need: needFor(job), suggest,
+    text, hints, site, twists, flags, need: needFor(job, twists), suggest,
     par: { neurons, energy: energyCost(parBody) },
   };
 }
