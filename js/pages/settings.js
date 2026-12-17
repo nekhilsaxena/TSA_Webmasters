@@ -1,5 +1,5 @@
 // Settings page: native controls bound to js/settings.js, plus save codes and data tools.
-import { h, speak, toast } from '../shell.js';
+import { h, speak, toast, getJSON } from '../shell.js';
 import * as S from '../settings.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
@@ -151,6 +151,11 @@ const actions = {
     announce('Your progress is cleared.');
     toast('Progress cleared.');
   },
+  'shut-latches'() {
+    P.shutLatches();
+    announce('All three latches are shut.');
+    toast('Latches shut. Their scenes will play again.');
+  },
   'leave-trip'() {
     if (!confirm('Leave this field trip? Your progress stays in this browser, but your teacher will stop seeing updates.')) return;
     try { leaveTrip(); } catch {}
@@ -158,6 +163,25 @@ const actions = {
     announce('You left the field trip.');
   },
 };
+
+/* ---------- Showing a judge: open a latch the way its escape room does ---------- */
+const latchList = document.getElementById('set-latches');
+let wings = [];
+function paintLatches() {
+  const open = P.latches();
+  latchList.replaceChildren(...wings.map((w) => {
+    const isOpen = open.includes(w.n);
+    // The museum opens the escape room already solved, over the rotunda; without 3D, its room page does
+    const href = S.get('no3d') ? `room.html?id=${w.escape.id}&solved=1` : `index.html?latch=${w.n}`;
+    return h('li', { class: 'set-latch', 'data-wing': w.n, 'data-open': isOpen ? '' : null },
+      h('span', { class: 'set-latch__name' }, `Wing ${w.numeral} latch`),
+      h('span', { class: 'set-latch__room' }, w.escape.title),
+      h('span', { class: 'set-latch__state' }, isOpen ? 'Open' : 'Shut'),
+      isOpen ? null : h('a', { class: 'btn btn--wing btn--small', href }, `Open latch ${w.numeral}`));
+  }));
+}
+getJSON('data/museum.json').then((m) => { wings = m.wings; paintLatches(); }).catch((err) => console.error(err));
+P.onChange(paintLatches);
 
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');

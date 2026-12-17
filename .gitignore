@@ -11,3 +11,6 @@ __pycache__/
 
 # Room object exports, rebuilt by blender/models/export_rooms.js
 blender/source/
+
+# A copy of another project, kept here only to compare against
+review/Promptly-main/
