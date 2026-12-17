@@ -12,8 +12,22 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "Good fit", "points": ["Brainstorming ideas", "Explaining another way", "Making practice questions"] },
-          "right": { "title": "Use something else", "points": ["Today's school news", "Exact quotes and page numbers", "Health, safety or money decisions"] }
+          "left": {
+            "title": "Good fit",
+            "points": [
+              "Brainstorming ideas",
+              "Explaining another way",
+              "Making practice questions"
+            ]
+          },
+          "right": {
+            "title": "Use something else",
+            "points": [
+              "Today's school news",
+              "Exact quotes and page numbers",
+              "Health, safety or money decisions"
+            ]
+          }
         }
       },
       {
@@ -36,7 +50,11 @@
         ],
         "figure": {
           "type": "steps",
-          "items": ["Ask: what happens if it's wrong?", "Ask: can I check it?", "High stakes and no way to check? Pick another tool."]
+          "items": [
+            "Ask: what happens if it's wrong?",
+            "Ask: can I check it?",
+            "High stakes and no way to check? Pick another tool."
+          ]
         }
       },
       {
@@ -54,9 +72,18 @@
       }
     ],
     "terms": [
-      { "term": "knowledge cutoff", "def": "The date a chatbot's training text ends. It may not know about anything after it." },
-      { "term": "hallucination", "def": "When an AI states something made up as if it were true." },
-      { "term": "high stakes", "def": "When a mistake could really hurt: your health, safety, money or grades." }
+      {
+        "term": "knowledge cutoff",
+        "def": "The date a chatbot's training text ends. It may not know about anything after it."
+      },
+      {
+        "term": "hallucination",
+        "def": "When an AI states something made up as if it were true."
+      },
+      {
+        "term": "high stakes",
+        "def": "When a mistake could really hurt: your health, safety, money or grades."
+      }
     ],
     "deeper": [
       {
@@ -90,54 +117,171 @@
     "summary": "This short lesson from Google's AI Essentials course explains that AI tools are powerful helpers but not perfect. They learn from training data, so they can repeat that data's biases and may not know about recent events. They can also produce answers that sound right but are false. The advice is to keep a human in the loop: check what AI gives you before you rely on it."
   },
   "comic": {
-    "title": "The science fair date",
+    "title": "The open day Geode never saw",
+    "set": "camp",
     "panels": [
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "happy",
+            "pose": "wave",
+            "mark": "desk"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
         "say": [
-          { "who": "maya", "text": "When is our school's science fair this year?" },
-          { "who": "bot", "text": "Your science fair is on Friday, March 14!" }
+          {
+            "who": "pip",
+            "text": "When is our survey's open day this year?"
+          },
+          {
+            "who": "geode",
+            "text": "Your open day is Friday, March 14!"
+          }
         ]
       },
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "parent", "mood": "thinking", "side": "left" }, { "who": "maya", "mood": "surprised", "side": "right" }],
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "pip",
+            "mood": "surprised"
+          }
+        ],
         "say": [
-          { "who": "parent", "text": "How would a chatbot know your school's calendar?" },
-          { "who": "maya", "text": "Huh. Good point." }
+          {
+            "who": "mica",
+            "text": "How would Geode know our camp's calendar? It never saw our notice board."
+          },
+          {
+            "who": "pip",
+            "text": "Huh. Good point."
+          }
         ]
       },
       {
-        "scene": "phone",
-        "cast": [{ "who": "maya", "mood": "worried", "side": "left" }],
+        "shot": "top",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "worried",
+            "pose": "shrug",
+            "mark": "desk"
+          }
+        ],
         "say": [
-          { "who": "maya", "text": "School website says February 6. I would have missed it by five weeks!" }
+          {
+            "who": "pip",
+            "text": "The notice board says February 6. I'd have missed it by five weeks!"
+          }
         ]
       },
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "shot": "over",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "geode",
+            "mood": "happy",
+            "pose": "point"
+          }
+        ],
         "say": [
-          { "who": "maya", "text": "Give me 15 science fair ideas about plants I could test at home." },
-          { "who": "bot", "text": "1. Do plants grow toward colored light? 2. Does salt water slow seed sprouting?..." },
-          { "who": "maya", "text": "Now this is your kind of job." }
+          {
+            "who": "pip",
+            "text": "Give me fifteen tests I could try on the crystal samples at camp."
+          },
+          {
+            "who": "geode",
+            "text": "One: do crystals glow brighter in cold light? Two: does salt water change their color?"
+          }
         ]
       },
       {
-        "scene": "classroom",
-        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "maya", "mood": "proud", "side": "right" }],
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "happy"
+          },
+          {
+            "who": "geode",
+            "mood": "proud"
+          }
+        ],
         "say": [
-          { "who": "teacher", "text": "Before you ask AI anything, ask: what if it's wrong, and can I check it?" },
-          { "who": "maya", "text": "Website for dates. Chatbot for ideas. Me for the final choice." }
+          {
+            "who": "pip",
+            "text": "Now that's your kind of job. A silly idea costs nothing to skip."
+          },
+          {
+            "who": "geode",
+            "text": "And you choose which test to run."
+          }
         ]
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "happy",
+            "pose": "point"
+          },
+          {
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "mica",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Before you ask Geode anything: what if it's wrong, and can I check it?"
+          },
+          {
+            "who": "pip",
+            "text": "Notice board for dates. Geode for ideas. Me for the final choice."
+          }
+        ],
+        "caption": "If a mistake would hurt and you can't check it, pick a different tool or a person."
       }
     ]
   },
   "sources": [
-    { "title": "Does ChatGPT tell the truth?", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth" },
-    { "title": "Google AI Essentials", "publisher": "Grow with Google", "url": "https://grow.google/ai-essentials/", "year": 2024 },
-    { "title": "AI risk assessments", "publisher": "Common Sense Media", "url": "https://www.commonsensemedia.org/ai-ratings" }
+    {
+      "title": "Does ChatGPT tell the truth?",
+      "publisher": "OpenAI Help Center",
+      "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth"
+    },
+    {
+      "title": "Google AI Essentials",
+      "publisher": "Grow with Google",
+      "url": "https://grow.google/ai-essentials/",
+      "year": 2024
+    },
+    {
+      "title": "AI risk assessments",
+      "publisher": "Common Sense Media",
+      "url": "https://www.commonsensemedia.org/ai-ratings"
+    }
   ],
   "docent": {
     "intro": "Chatbots are handy, but not for everything. Let's figure out where they fall short.",
