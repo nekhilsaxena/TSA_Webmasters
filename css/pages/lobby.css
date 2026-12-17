@@ -20,7 +20,7 @@
 .ro-rank :focus-visible { outline-color: var(--gold-bright); }
 /* split your progress across two short lines */
 @media (max-width: 480px) {
-  .ro-rank__next, .ro-rank__links a[href="auditorium.html"] { display: none; }
+  .ro-rank__next { display: none; }
   .ro-rank__links { flex-wrap: nowrap; }
 }
 
