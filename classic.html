@@ -9,53 +9,51 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#2E2018">
   <title>Museum without 3D · Glassbox</title>
-  <meta name="description" content="Glassbox is a museum for opening the black box of AI: three wings of hands-on rooms about how AI works, learning with it and living with it.">
+  <meta name="description" content="Glassbox is a museum for opening the black box of AI: wings of hands-on rooms about how AI works, learning with it and living with it, a Lab upstairs and a dig below.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:ital,wght@0,300..900;1,400..700&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/pages/lobby.css">
+  <link rel="stylesheet" href="css/pages/halls.css">
   <script type="module" src="js/shell.js"></script>
 </head>
 <body data-page="classic">
   <header data-shell></header>
   <main id="main">
-    <section class="lobby-hero" aria-labelledby="lobby-title">
-      <div class="wrap lobby-hero__grid">
-        <div class="lobby-hero__text">
-          <h1 class="display lobby-hero__title" id="lobby-title" data-read>Glassbox</h1>
-          <p class="lobby-hero__purpose" data-read>A museum for opening the black box of AI.</p>
-          <p class="lobby-hero__note" data-read>Three wings of hands-on rooms, each ending in an escape room. No login. Your progress stays in this browser.</p>
-          <div class="btn-row lobby-hero__actions">
-            <a class="btn" href="wing.html?w=1">Start in Wing I</a>
-            <a class="btn btn--ghost" href="#blackbox">See the Black Box</a>
+    <section class="ro-rank" data-rank aria-label="Your rank"></section>
+
+    <section class="ro-hero" aria-labelledby="lobby-title">
+      <div class="wrap ro-hero__grid">
+        <div class="ro-hero__text">
+          <h1 class="ro-hero__title" id="lobby-title" data-read>Glassbox</h1>
+          <p class="ro-hero__purpose" data-read>A museum for opening the black box of AI.</p>
+          <div class="ro-caption" data-caption aria-live="polite"></div>
+          <div class="ro-caption__nav" data-caption-nav></div>
+          <div class="btn-row ro-hero__actions">
+            <a class="btn btn--wing" data-wing="1" href="wing.html?w=1">Start in Wing I</a>
+            <a class="btn btn--ghost" href="#plan">Find your way</a>
           </div>
         </div>
-        <figure class="lobby-map" id="map" aria-label="Museum map">
-          <div class="lobby-map__frame" data-map>
-            <img class="lobby-map__img" src="img/map/museum.webp" alt="Cutaway map of the Glassbox museum: Wing I on the left, Wing II at the back, Wing III on the right and the Black Box in the central hall." decoding="async" fetchpriority="high" width="1600" height="1120">
-          </div>
-          <figcaption class="lobby-map__caption">Choose a wing to walk in.</figcaption>
-        </figure>
+        <div class="ro-stage" data-stage></div>
+      </div>
+    </section>
+
+    <section class="wrap section ro-plan" id="plan" aria-labelledby="plan-title">
+      <div class="ro-plan__head reveal">
+        <h2 class="headline" id="plan-title">Find your way</h2>
+        <p class="ro-plan__intro">Eight areas on three floors, the same as the 3D museum. Pick a floor, then an area.</p>
+      </div>
+      <div class="ro-plan__grid">
+        <figure class="ro-plan__map reveal" data-plan></figure>
+        <div data-floor-list></div>
       </div>
     </section>
 
     <section class="lobby-box section reveal" id="blackbox" aria-labelledby="blackbox-title" data-blackbox></section>
 
     <div id="wings" data-wings></div>
-
-    <section class="wrap section lobby-trip reveal" data-wing="7" aria-labelledby="menagerie-title">
-      <div class="lobby-trip__pass">
-        <div>
-          <h2 class="subhead" id="menagerie-title">The Menagerie</h2>
-          <p class="lobby-trip__text">Raise small creatures with real neural network brains. Choose their senses, pick what they learn from, test them somewhere new and fix them when they fail.</p>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn--wing" href="menagerie.html">Enter the Menagerie</a>
-        </div>
-      </div>
-    </section>
 
     <section class="wrap section lobby-failures" id="failures" aria-labelledby="failures-title">
       <div class="lobby-failures__head reveal">
@@ -95,7 +93,7 @@
     <section class="wrap lobby-judges reveal" aria-labelledby="judges-title">
       <h2 class="lobby-judges__title" id="judges-title">For judges</h2>
       <p class="lobby-judges__text">The <a href="index.html?key=curator">Curator Key</a> opens every room and all three latches in this browser without changing anyone's progress. <a href="index.html?key=off">Turn it off</a> to see what a first-time visitor sees.</p>
-      <p class="lobby-judges__text"><a class="btn btn--small" href="index.html?judge=1">Start the judge tour</a> Eleven stops with sample progress loaded. Your own progress comes back when it ends.</p>
+      <p class="lobby-judges__text"><a class="btn btn--small" href="index.html?judge=1">Start the judge tour</a> Thirteen stops with sample progress loaded. Your own progress comes back when it ends.</p>
       <p class="lobby-judges__text">Or take a three-minute route through the highlights:</p>
       <ol class="lobby-route">
         <li><a href="room.html?id=I.4">I.4 How chatbots write</a></li>

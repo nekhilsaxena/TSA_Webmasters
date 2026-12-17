@@ -8,10 +8,29 @@ import {
   PI, JEWEL, noop, tex, rng, cofferTex, MAT, bx, pl, frame, batch, giltFrame, readingLamp, panel, introTexture, roundelTexture, engraveTexture,
 } from './craft.js';
 import { pools } from './halls.js';
+import { isCalm } from '../shell.js';
 
 const copper = () => mat('copper', { color: '#B0643A', metalness: 0.9, roughness: 0.32 });
 const copperDS = () => mat('copperDS', { color: '#B0643A', metalness: 0.9, roughness: 0.32, side: THREE.DoubleSide });
 const stone = (B, w, h, d, x, y, z) => B.add(bx(w, h, d, 2), MAT.stone(), x, y, z);
+
+/** One screw in the master plan's gilt frame sits proud and crooked; clicking turns it home (the loose-screw secret). */
+function looseScrew(secret) {
+  const holder = new THREE.Group(), s = new THREE.Group();
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.025, 16).rotateX(PI / 2), MAT.gold());
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.01, 0.008), MAT.dark()); slot.position.z = 0.013;
+  s.add(head, slot); s.position.z = 0.03; s.rotation.set(0.3, -0.25, 0.5); holder.add(s);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); holder.add(hit);
+  let tight = false, turn = 0;
+  secret(hit, 'loose-screw', () => !tight && (tight = true));
+  head.onBeforeRender = () => {
+    if (!tight || turn >= 1) return;
+    turn = isCalm() ? 1 : Math.min(1, turn + 0.035);
+    s.position.z = 0.03 - turn * 0.02;
+    s.rotation.set(0.3 * (1 - turn), -0.25 * (1 - turn), 0.5 + turn * 5.6);
+  };
+  return holder;
+}
 
 /* ---------- Blueprints: white line drawings on deep blue paper ---------- */
 const prints = {};
@@ -131,6 +150,7 @@ export function workshop(hall, secret, museum) {
   const end = frame(0, H.z1, 0, F);
   B.add(pl(4.8, 2.4), printM(3), 0, 3.7, 0.02, 0, 0, 0, end);
   giltFrame(B, 4.8, 2.4, 0, 3.7, 0.05, end, 0.12);
+  const screw = looseScrew(secret); screw.applyMatrix4(new THREE.Matrix4().makeTranslation(2.46, 2.44, 0.075).premultiply(end)); hall.add(screw);
   const tz = H.z1 + 1.2;
   B.add(bx(2.6, 0.06, 1.1), MAT.marble(), 0, F + 0.88, tz);
   B.add(bx(2.4, 0.7, 0.9), MAT.walnut(), 0, F + 0.5, tz);

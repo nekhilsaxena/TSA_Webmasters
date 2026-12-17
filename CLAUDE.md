@@ -253,7 +253,7 @@ Visitor opens items, flags some, presses "Close the case", sees what they got ri
 **Achievements**: `js/achievements.js` owns definitions, unlocks, tiers and secret badges. Storage key `glassbox.achievements`. It listens to:
 - `P.onChange` (progress), `glassbox:open` / `glassbox:close` (room panel), `glassbox:settings`, and `museumNav.onArrive` when present.
 - `glassbox:answer` `{ room, correct, source: "room" | "freeplay" }`, dispatched by panel.js and freeplay.js.
-- `glassbox:secret` `{ id }`, dispatched by hidden clickables in the 3D museum. Secret ids: `oculus` (click the light beam in the rotunda), `hidden-duck` (a small rubber duck hidden in the Reading Room), `big-gear` (click the large gear in the Hall of Machines 3 times), `gavel` (click the judge's gavel in the Hall of Justice), `lab-window` (click the window at the top of the Lab stairs).
+- `glassbox:secret` `{ id }`, dispatched by hidden clickables in the 3D museum. Secret ids: `oculus` (click the light beam in the rotunda), `hidden-duck` (a small rubber duck hidden in the Reading Room), `big-gear` (click the large gear in the Hall of Machines 3 times), `gavel` (click the judge's gavel in the Hall of Justice), `lab-window` (click the window at the top of the Lab stairs), `loose-screw` (turn the loose screw on the Workshop's master plan frame, or its pegboard in 2D), `fossil` (click the ammonite in the Undercroft rock), `shy-creature` (catch the creature peeking from a Menagerie palm pot; it ducks when pointed at, so hold still until it peeks back). A clickable's `action.hover()` runs when the pointer first lands on it.
 - `glassbox:train` `{ station, examples }`, dispatched by Lab widgets when a model is trained.
 Unlocks dispatch `glassbox:achievement` `{ id, tier }`.
 
