@@ -2,6 +2,7 @@
   {"id": "body", "title": "A body is a design", "text": "Each sense you give a creature becomes numbers flowing into its brain. Choosing senses is choosing what a model can notice at all."},
   {"id": "neurons", "title": "Bigger is not free", "text": "More neurons can learn more, but every one costs energy to run. Real models face the same trade between size and cost."},
   {"id": "grounds", "title": "Grounds are training data", "text": "A creature learns only from what its grounds show it. Anything it never meets there, it has to guess about."},
+  {"id": "copied", "title": "It copied you.", "text": "It matched what it sensed to what you did, and adjusted its brain to do the same. This is called imitation learning. Some self-driving systems have been taught this way."},
   {"id": "choices", "title": "It learns from your choices", "text": "It learns from your choices. You never wrote a rule. It guessed one from what you picked. Chatbots are tuned from people's choices in the same way."},
   {"id": "evolution", "title": "Random changes, kept when they fit", "text": "Each round copies the creatures that fit your taste best, makes small random changes, and keeps the changes that fit it better. Nobody tells it the rule. It finds one."},
   {"id": "meant", "title": "What you picked, not what you meant", "text": "You got what you picked. It did what your choices taught, not what you meant. Saying what we really want is one of the hard problems in AI."},

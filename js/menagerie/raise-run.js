@@ -2,7 +2,8 @@
 // earn them; the visitor picks the one the others should learn from, sees what the picks taught, and watches them
 // practise. States: watching, picking, learned, practising (or stopped), then watching again. The screen keeps only
 // which state it is in: the truth lives in school.js and the store. 3D in raise-stage.js, 2D in raise-flat.js.
-// Contract: docs/superpowers/specs/2026-12-16-menagerie-taste-design.md ("What the player does")
+// While they run the player may lead one for a moment (input in raise-nudge.js); it learns from that on release.
+// Contract: docs/superpowers/specs/2026-12-16-menagerie-taste-design.md ("What the player does") and 2026-12-17-menagerie-nudge-design.md
 import { h } from '../shell.js';
 import { settleIn } from '../motion.js';
 import { createWorld, createAgent, step, STEPS } from './world.js';
@@ -16,6 +17,8 @@ import { rowOf } from './store.js';
 import { trioScene, gapOf } from './raise-stage.js';
 import { trioFlat } from './raise-flat.js';
 import { cards, thinks } from './raise-cards.js';
+import { startNudge, moveNudge, endNudge, copy, learned } from './nudge.js';
+import { mountNudge } from './raise-nudge.js';
 
 const PLAY = 7000, EVERY = 4, GHOSTS = 8, FAST = 8, PAUSE = 1800;
 const ABC = ['A', 'B', 'C'];
@@ -25,13 +28,14 @@ export function mountRun(el, ctx) {
   const row = rowOf(ctx.store.load().served), pr = runner();
   const school = createSchool({ body, request: req, grounds: homes, saved: a0, run: pr });
   let state = '', alive = true, sees = false, ready = !!a0.ready && school.picks > 0 && ctx.store.taught(a0), change = '', shown = null, picked = 0, practised = (a0.practised || 0) > 0, run = null, timer = 0, last = performance.now();
+  let cur = null, lessons = [[], [], []], nudged = false, warm = false;   // the nudge under way, and this round's lessons for each creature
 
   /* ---------- Layout: the state in a slim banner above the rooms; below them the Before and Now line, a card
      under each room (with its Pick button), and the tools. The rooms (3D or 2D) get the rest ---------- */
   const deck = cards();
   const news = h('p', { class: 'mg-raise-news', 'aria-live': 'polite' });
   const live = h('div', { class: 'mg-raise-state', 'aria-live': 'polite' });
-  const again = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true, onclick: () => watch() }, 'Watch again');
+  const again = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true, onclick: () => { nudge.say(null); watch(); } }, 'Run it again');
   const seeBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', 'aria-pressed': 'false' }, 'Show what it sees');
   const proveBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true, 'aria-describedby': 'mg-raise-why' }, 'Prove it');
   const why = h('span', { class: 'mg-raise-why', id: 'mg-raise-why', hidden: true }, 'Teach it once more first');   // after a fail, until a practice has finished
@@ -45,6 +49,12 @@ export function mountRun(el, ctx) {
   el.append(banner, deckEl);
   const view = ctx.stage ? trioScene(ctx.stage, el, body) : trioFlat(el, body);
   deck.onPick = (i) => pick(i);
+  const nudge = mountNudge({ view, deck, now: () => run.ms, can: () => !calm && state === 'watching' && !!run && !run.done && !run.ghosts,
+    agent: (i) => ({ world: run.worlds[i], agent: run.lists[i][0] }),
+    onStart: (i, p) => { cur = startNudge(run.worlds[i], run.lists[i][0], req, p); if (cur) deck.taught(i, lessons[i].length, true); return !!cur; },
+    onMove: (p) => { if (cur) moveNudge(cur, p); },
+    onEnd: taught });
+  cardbox.after(nudge.el);
 
   // Which room is framed: under 48rem one room at a time (the tabs), else all three unless one is looked at closely
   const narrow = matchMedia('(max-width: 47.99rem)');
@@ -52,7 +62,6 @@ export function mountRun(el, ctx) {
   const frame = () => { const i = narrow.matches ? deck.tab : close; deck.closer(narrow.matches ? null : close); view.focus(i); };
   deck.onTab = frame;
   deck.onCloser = (i) => { close = close === i ? null : i; frame(); };
-  view.onPick = (i) => (narrow.matches ? deck.select(i) : deck.onCloser(i));
   narrow.addEventListener('change', frame);
   const onKey = (e) => { if (e.key === 'Escape' && close != null && !narrow.matches) { close = null; frame(); } };
   document.addEventListener('keydown', onKey);
@@ -62,8 +71,8 @@ export function mountRun(el, ctx) {
   const PANELS = {
     waiting: () => [h('h2', {}, 'Getting the rooms ready'), h('p', {}, 'Three creatures will try the same room.')],
     // From the first pick on, what it learned stays in view: in one short line instead of the instructions, so the rooms keep their size
-    watching: () => [h('h2', {}, 'Watch all three'), school.picks ? thinks(school.says(), true) : h('p', {}, 'Each one tries the same room. Points float up where it earns or loses them. Then you pick one.')],
-    picking: () => [h('h2', {}, 'Which one should the others learn from?'), school.picks ? thinks(school.says(), true) : h('p', {}, 'Pick it on its card below.')],
+    watching: () => [h('h2', {}, 'Watch all three'), school.picks ? thinks(school.says(), true) : calm ? h('p', {}, 'Each one tries the same room. Points float up where it earns or loses them. Then you pick one.') : nudge.hint],
+    picking: () => [h('h2', {}, 'Which one should the others learn from?'), school.picks ? thinks(school.says(), true) : h('p', {}, 'Pick it on its card below. Only the one you pick keeps what you taught it.')],
     learned: () => [h('h2', {}, 'It thinks you want'), thinks(school.says()), complaint(),
       h('div', { class: 'btn-row' }, h('button', { class: 'btn btn--wing btn--small', type: 'button', onclick: () => practise() }, 'Go on'))],
     practising: () => [h('h2', {}, 'Practising what you taught it'), thinks(school.says()),
@@ -100,6 +109,7 @@ export function mountRun(el, ctx) {
   // Field notes only once the player can read them (never while the three run). One shows at a time: the others
   // are not recorded as seen, so they come back at the next chance
   function notes(next) {
+    if (nudged) ctx.note('copied');
     if (school.picks > 0) ctx.note('choices');
     if (['picking', 'learned'].includes(next) && school.picks >= 3 && school.complaint()) ctx.note('meant');
     if (practised) ctx.note('evolution');
@@ -123,7 +133,8 @@ export function mountRun(el, ctx) {
     play(w, move);
   }
   function pick(i) {
-    if (state !== 'picking' || !school.pick(i)) return;   // a second click finds the state already moved on
+    const seen = run && !run.ghosts ? { brains: run.lists.map((l) => l[0].brain), tallies: run.lists.map((l) => l[0].tally), lessons } : undefined;
+    if (state !== 'picking' || !school.pick(i, seen)) return;   // a second click finds the state already moved on
     picked = i; ready = false; change = '';
     save({ ready: false, proveAt: null });   // teaching again answers an earlier "Prove it": Continue follows "ready" now
     set('learned');
@@ -150,7 +161,15 @@ export function mountRun(el, ctx) {
   /* ---------- Playback: the same room, seed and brains watch() used, so the cards add up to its tallies ---------- */
   let plays = 0;
   async function play(w, move) {
+    nudge.reset();   // before the old run goes: a nudge under way ends with it
     const me = ++plays, worlds = ABC.map(() => createWorld(w.ground, req, w.seed)), lists = worlds.map((wd, i) => [createAgent(body, w.brains[i], wd)]);
+    lessons = [[], [], []];
+    ABC.forEach((_, i) => deck.taught(i, 0));
+    if (!warm && !calm) {   // the first copy() is the slow one: do it now, not on the first release
+      const b = lists[0][0].brain;
+      copy(b, body, [{ steps: [{ x: Array(b.nIn).fill(0.5), mem: Array(b.nMem).fill(0), y: [0.5, 0.5, 0.9] }] }]);
+      warm = true;
+    }
     if (ctx.stage) deck.el.style.setProperty('--mg-room-gap', `${(100 * gapOf(worlds[0].w)).toFixed(2)}%`);   // cards under their rooms
     run = null;
     await view.show(worlds, lists, { ghosts: false });   // the 7 seconds start once the rooms are up
@@ -184,7 +203,20 @@ export function mountRun(el, ctx) {
       }
     }
   }
+  // Let go: the network copies what it was shown, and carries on with the changed brain
+  function taught(i) {
+    const l = cur && endNudge(cur);
+    cur = null;
+    if (!l || !alive || !run || !shown) return;
+    const a = run.lists[i][0];
+    lessons[i].push(l); nudged = true;
+    a.brain = copy(a.brain, body, [l], hashSeed(shown.seed, 'copy', i, lessons[i].length));
+    view.setBrain(i, a.brain);
+    deck.taught(i, lessons[i].length);
+    nudge.say(learned(req, l));
+  }
   function end() {
+    nudge.finish();   // a nudge under way ends with the run, and its lesson counts
     run.done = true;
     if (state === 'watching') set('picking', !deckEl.contains(document.activeElement));   // never pull focus off a card or tool
   }
@@ -194,9 +226,10 @@ export function mountRun(el, ctx) {
     if (document.hidden) return;                                             // a hidden tab pauses
     if (run && !run.done && !calm) {
       run.ms += dt * 1000 * (run.ghosts ? FAST : 1);
+      nudge.frame();
       advance(Math.min(STEPS, Math.floor((run.ms / PLAY) * STEPS)));
       if (run.n >= STEPS) { if (run.ghosts) ghosts(); else end(); }
-    }
+    } else nudge.frame();   // hides the wait bar and the ring between runs
     view.frame(calm ? 0 : dt, now / 1000, sees);
   }
 
@@ -211,7 +244,7 @@ export function mountRun(el, ctx) {
   if (school.picks > (a0.practised || 0)) practise(); else watch(false);
 
   return () => {
-    alive = false; clearTimeout(timer);
+    alive = false; clearTimeout(timer); nudge.dispose();
     cancelAnimationFrame(raf); offFrame?.();
     narrow.removeEventListener('change', frame); document.removeEventListener('keydown', onKey);
     pr.dispose(); view.dispose();
