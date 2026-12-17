@@ -260,6 +260,11 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
     ok(!['courier', 'survey'].includes(r.job) || (r.site.thorns >= 5 && J.fitGround(r, J.GROUNDS[r.suggest.grounds[0]]).thorns >= 5), 'couriers and surveyors always have thorns to weigh, at home too');
     ok(r.job !== 'messenger' || W.createWorld(r.site, r, i).rounds >= 2, 'a messenger has time for two doors');
   }
+  for (const rep of [2, 3, 6]) for (let i = 0; i < 40; i++) {
+    const r = J.generateRequest(i, rep), base = J.GROUNDS[r.suggest.grounds[0]];
+    ok(!r.twists.includes('newfood') || r.bad.some((k) => !base.foods[k] && r.site.foods[k]), 'a new food is one the base ground lacks');
+    ok(r.job !== 'forage' || r.suggest.grounds.every((id) => r.good.every((k) => J.fitGround(r, J.GROUNDS[id]).foods[k] > 0)), 'every forage home ground holds each good food');
+  }
 }
 
 // 5. Speed: one round, 48 brains in 3 rooms.

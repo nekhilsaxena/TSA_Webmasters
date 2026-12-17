@@ -121,10 +121,11 @@ const needFor = (job) => EASE[job].need;
 export function fitGround(request, ground) {
   const e = EASE[request.job] || {}, out = { ...ground, size: [...ground.size], foods: { ...ground.foods } }, has = (t) => (request.twists || []).includes(t);
   if (request.job === 'forage') {
-    const good = (request.good || [])[0], others = Object.keys(ground.foods).filter((k) => k !== good);
+    const good = request.good || [], others = Object.keys(ground.foods).filter((k) => !good.includes(k));
     let bad = (request.bad || []).filter((k) => ground.foods[k]);
     if (!bad.length) bad = others.sort((a, b) => ground.foods[b] - ground.foods[a]).slice(0, 1); // nothing forbidden here: its most common other food
-    out.size = [...e.size]; out.foods = good ? { [good]: e.good } : {};
+    out.size = [...e.size]; out.foods = {};
+    good.forEach((k, i) => { out.foods[k] = Math.floor(e.good / good.length) + (i < e.good % good.length ? 1 : 0); }); // every good food, 10 in all
     bad.forEach((k, i) => { out.foods[k] = e.bad[i ? 1 : 0]; });
     out.walls = Math.min(e.walls, ground.walls || 0);
     out.thorns = has('thorns') ? ground.thorns : 0;
@@ -169,7 +170,7 @@ export function generateRequest(seed, rep = 0) {
     pool = pool.filter((x) => x !== id && !(id === 'lookalike' && x === 'newfood') && !(id === 'newfood' && x === 'lookalike'));
     if (id === 'newfood') {
       let k = LOOKALIKE[good[0]];
-      if (!k || site.foods[k]) k = Object.keys(FOODS).find((x) => !site.foods[x] && x !== good[0]);
+      if (!k || base.foods[k]) k = Object.keys(FOODS).find((x) => !base.foods[x] && x !== good[0]); // new to the base ground, not just to the fitted room
       if (!k) continue;
       site.foods[k] = 4; bad.push(k);
       hints.push(`The site also has ${FOODS[k].plural}, which ${lower(base.name)} never shows. ${where(k)}`.trim());
