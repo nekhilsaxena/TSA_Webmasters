@@ -164,6 +164,7 @@
   "js/pages/plaque-inspect.js",
   "js/pages/plaques.js",
   "js/pages/progress-board.js",
+  "js/pages/rotunda.js",
   "js/pages/settings.js",
   "js/pages/trip-student.js",
   "js/pages/trip.js",
