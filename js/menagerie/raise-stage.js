@@ -55,8 +55,9 @@ export function floater(THREE, label) {
 }
 
 /** The led line: per room a dark wide ribbon under a gilt narrow one (readable on any floor), and a mark at the point. In place, nothing per frame. */
+const OFF = 999;   // a hidden mark waits high behind the camera: it draws over everything, so below the ground it would still show
 function ledLine(THREE) {
-  const rib = new Float32Array(72), col = new Float32Array(72), mk = new Float32Array(9).fill(-99), idx = [];
+  const rib = new Float32Array(72), col = new Float32Array(72), mk = new Float32Array(9).fill(OFF), idx = [];
   const dark = new THREE.Color('#1C130D'), gilt = new THREE.Color('#F5CF63');
   for (let q = 0; q < 6; q++) { const v = q * 4; idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); for (let k = 0; k < 4; k++) (q % 2 ? gilt : dark).toArray(col, (v + k) * 3); }
   const g = new THREE.BufferGeometry(), pg = new THREE.BufferGeometry();
@@ -72,7 +73,7 @@ function ledLine(THREE) {
   /** Room i: from (ax, az) to (bx, bz) in world units, or null to hide it. */
   function set(i, a) {
     const o = i * 24;
-    if (!a) { rib.fill(0, o, o + 24); mk[i * 3 + 1] = -99; }
+    if (!a) { rib.fill(0, o, o + 24); mk[i * 3 + 1] = OFF; }
     else {
       const [ax, az, bx, bz] = a, len = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / len, nz = (bx - ax) / len;
       [[0.13, 0.06], [0.06, 0.07]].forEach(([hw, y], l) => {
@@ -139,7 +140,11 @@ export function trioScene(stage, el, body) {
       rooms = [base, base.copy(), base.copy()];
       rooms.forEach((r, i) => { holders[i].add(r.group); r.group.add(mains[i].group, trails[i].line, ...ghosts[i].map((g) => g.group)); });
       frame(0, 0, false);
-      requestAnimationFrame(() => { if (gen === builds) { if (!flown) stage.fly(farOf(poseOf(focused)), 0); flown = true; focus(focused); } done(); });
+      requestAnimationFrame(() => { if (gen === builds) { if (!flown) stage.fly(farOf(poseOf(focused)), 0); flown = true; focus(focused);
+        // The screen may still be turning in like a page, and the cards were measured on the way: frame again once it lies still
+        const turning = el.closest('.mg-view')?.getAnimations() || [];
+        if (turning.length) Promise.allSettled(turning.map((t) => t.finished)).then(() => { if (gen === builds) focus(focused); });
+      } done(); });
     });
     return built;
   }
