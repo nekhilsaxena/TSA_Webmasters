@@ -1,4 +1,4 @@
-// Freeplay: an arcade hall of generated questions. Four games, a mastery board, local XP.
+// Freeplay: an arcade hall of generated questions. Five games and the Menagerie, a mastery board, local XP.
 import { h, getJSON, isCalm, exhibits } from '../shell.js';
 import { generate, rng } from '../learn/generators.js';
 import * as M from '../learn/mastery.js';
@@ -16,6 +16,7 @@ const MODES = {
   daily: { name: 'Daily', line: 'Five questions, same for everyone.', tone: 'lamp' },
   boss: { name: 'Boss round', line: 'Ten fast questions, every wing.', tone: 'ink' },
   relic: { name: 'Relic rush', line: 'Pick the true relic before the gallery closes.', tone: 'gilt' },
+  menagerie: { name: 'The Menagerie', line: 'Raise creatures with real neural network brains.', tone: 'peridot' },
 };
 
 let museum, bank = [];
@@ -65,6 +66,7 @@ function hall() {
       : id === 'review' ? (M.dueRooms(P.finishedAt()).length ? `${M.dueRooms(P.finishedAt()).length} due today` : `Nothing due. Weakest: ${M.reviewQueue(2).join(', ')}`)
       : id === 'daily' ? (doneToday != null ? `Today: ${doneToday} of 5` : 'Not played today')
       : id === 'relic' ? (relicBest ? `Best ${relicBest} points` : noTimer ? 'Three cracks, no clock' : '60-second clock')
+      : id === 'menagerie' ? (({ used, cap }) => `${used} of ${cap} XP today`)(P.practiceToday('menagerie'))
       : noTimer ? 'Timer off' : '20-second timer';
     return h('button', { class: `fp-cab fp-cab--${m.tone}`, type: 'button', 'data-tilt': '', onclick: () => start(id) },
       h('span', { class: 'fp-cab__name' }, m.name),
@@ -113,6 +115,7 @@ function wingPanel(w) {
 
 /* ---------- Games ---------- */
 function start(mode, room = null) {
+  if (mode === 'menagerie') { location.href = 'menagerie.html'; return; }
   if (mode === 'relic') {
     game = null;
     stopArcade = arcade(main, { question: () => questionFor(M.ROOMS[Math.floor(Math.random() * M.ROOMS.length)]), roomOf, back: hall, noTimer });
