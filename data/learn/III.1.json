@@ -133,134 +133,138 @@
     "summary": "ABC News in Australia reports on high school students who say AI detectors wrongly marked their own assignments as AI-written. The students describe having to prove they did the work themselves, and the report asks how much schools should trust a detector's score. The takeaway matches this room: a detector score is a guess, not proof, and real evidence of learning comes from your drafts, your notes and your ability to explain what you wrote."
   },
   "comic": {
-    "title": "The essay that was flagged",
+    "title": "The report the bench flagged",
+    "set": "camp",
     "panels": [
       {
-        "scene": "bedroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "left"
+            "who": "pip",
+            "mood": "confused",
+            "mark": "desk"
           },
           {
-            "who": "bot",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "My Dust Bowl essay is due tomorrow. Can you just write it?"
+            "who": "pip",
+            "text": "The survey report is due tomorrow, Geode. Can you just write it for me?"
           },
           {
-            "who": "bot",
-            "text": "Your teacher allows brainstorming only. Want me to quiz you on the causes instead?"
+            "who": "geode",
+            "text": "Flint allows brainstorming only. I can quiz you on the strata instead."
           }
         ],
         "caption": "The night before the deadline."
       },
       {
-        "scene": "bedroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "worried",
-            "side": "left"
+            "pose": "shrug"
           },
           {
-            "who": "bot",
+            "who": "geode",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Fine. But what if I write it myself and a detector flags it anyway?"
+            "who": "pip",
+            "text": "Fine. But what if I write it myself and a detector says a machine did?"
           },
           {
-            "who": "bot",
+            "who": "geode",
             "text": "Then your notes and drafts show your thinking. Keep them as you go."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "set": "assay",
+        "shot": "over",
         "cast": [
           {
-            "who": "teacher",
-            "mood": "worried",
-            "side": "left"
+            "who": "flint",
+            "mood": "worried"
           },
           {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "right"
+            "who": "pip",
+            "mood": "surprised"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Leo, a detector says your essay is 70 percent AI."
+            "who": "flint",
+            "text": "Pip, the bench detector says your report is 70 percent machine-written."
           },
           {
-            "who": "leo",
-            "text": "I wrote it. Here are my notes and the version history."
+            "who": "pip",
+            "text": "I wrote it! Here are my notes and the draft history."
           }
         ],
         "caption": "Two days later."
       },
       {
-        "scene": "classroom",
+        "set": "assay",
+        "shot": "medium",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold"
           },
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "thinking",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "teacher",
+            "who": "flint",
             "text": "Walk me through your second paragraph."
           },
           {
-            "who": "leo",
+            "who": "pip",
             "text": "Farmers plowed up the grass that held the soil. Then the drought came, and the wind took it."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "top",
         "cast": [
           {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "left"
+            "who": "flint",
+            "mood": "proud",
+            "mark": "desk"
           },
           {
-            "who": "leo",
-            "mood": "proud",
-            "side": "right"
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "That's your thinking. A detector score is a guess, not proof."
+            "who": "flint",
+            "text": "That's your thinking. A detector score is a guess. One famous detector flagged real writing 9 percent of the time."
           },
           {
-            "who": "leo",
-            "text": "And I noted at the end that AI quizzed me. That part was allowed."
+            "who": "pip",
+            "text": "And I noted that Geode quizzed me. That part was allowed."
           }
-        ]
+        ],
+        "caption": "Help is fine when you can explain it yourself. Keep notes and drafts, and say how you used AI."
       }
     ]
   },
