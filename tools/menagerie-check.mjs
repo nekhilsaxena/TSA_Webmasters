@@ -13,6 +13,9 @@ const W = await load('world.js');
 const J = await load('jobs.js');
 const E = await load('evolve.js');
 const S = await load('points.js');
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear() };
+const St = await load('store.js');
 
 const fmt = (x) => x.toFixed(2);
 const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
@@ -218,21 +221,45 @@ for (const rep of [0, 1, 2, 3, 4, 6, 9, 14]) {
   for (const r of rs) {
     const words = r.text.split(/\s+/).length;
     ok(words <= 30 && /^[A-Z]/.test(r.text) && !/[→·]|\p{Extended_Pictographic}/u.test(r.text + r.hints.join(' ')), `request text is short and plain: "${r.text}"`);
-    ok(r.hints.length > 0 && r.target >= 0.5 && r.target <= 0.75 && r.par.neurons >= 2 && r.par.energy > 1, 'hints, target and par');
+    ok(r.hints.length > 0 && Array.isArray(r.twists) && r.target >= 0.5 && r.target <= 0.75 && r.par.neurons >= 2 && r.par.energy > 1, 'hints, target and par');
     ok(rep >= 3 || (r.job !== 'survey' && r.job !== 'messenger'), 'survey and messenger only once memory unlocks');
     ok(r.job !== 'messenger' || (r.hints.some((x) => /lamp/.test(x)) && r.par.energy >= 2), 'messenger requests warn about the lamp');
     ok(rep >= 4 || !r.twists.includes('water'), 'water only once fins unlock');
     ok(rep >= 6 || !r.twists.includes('lookalike'), 'lookalikes only once antennae unlock');
     ok(r.job !== 'forage' || r.good.length > 0, 'forage requests name the good food');
   }
-  tierStats.push({ rep, tier: rs[0].tier, target: avg(rs.map((r) => r.target)), twists: avg(rs.map((r) => r.twists.length)), jobs: [...jobs].join('/') });
+  tierStats.push({ rep, tier: rs[0].tier, need: avg(rs.map((r) => S.needOf(r))), twists: avg(rs.map((r) => r.twists.length)), jobs: [...jobs].join('/') });
+  ok(rs.every((r) => r.need === ({ forage: 3, courier: 2, survey: 7, messenger: 1 })[r.job]), 'need depends only on the job');
 }
-console.log('requests by reputation:', tierStats.map((t) => `rep ${t.rep}: tier ${t.tier}, target ${fmt(t.target)}, twists ${fmt(t.twists)}, ${t.jobs}`).join('; '));
-for (let i = 1; i < tierStats.length; i++) ok(tierStats[i].target >= tierStats[i - 1].target && tierStats[i].twists >= tierStats[i - 1].twists - 0.05, 'harder with reputation');
-ok(tierStats.at(-1).target > tierStats[0].target && tierStats.at(-1).twists > tierStats[0].twists, 'clearly harder at high reputation');
+console.log('requests by reputation:', tierStats.map((t) => `rep ${t.rep}: tier ${t.tier}, need ${fmt(t.need)}, twists ${fmt(t.twists)}, ${t.jobs}`).join('; '));
+ok(tierStats.find((t) => t.rep === 0).twists === 0 && tierStats.find((t) => t.rep === 6).twists > 1, 'twists grow to reputation 6');
+ok(Math.abs(tierStats.find((t) => t.rep === 14).twists - tierStats.find((t) => t.rep === 6).twists) < 0.25 && tierStats.find((t) => t.rep === 14).tier === tierStats.find((t) => t.rep === 6).tier, 'tier stops growing at reputation 6');
 console.log('sample requests:');
 for (const [s, rep] of [[1, 0], [2, 2], [3, 4], [4, 7], [6, 3]]) { const r = J.generateRequest(s, rep); console.log(`  rep ${rep}: ${r.client.name}: "${r.text}" [${r.twists.join(', ') || 'no twist'}] hints: ${r.hints.join(' | ')}`); }
 ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreature(5)), 'creature names');
+
+// 6. The first job, and things arriving one at a time.
+{
+  const f = J.firstRequest(9);
+  ok(f.need === 3 && f.good.join() === 'greenberry' && f.bad.join() === 'thistle' && f.site.size.join() === '16,11', 'the first job');
+  localStorage.clear(); let st = St.load();
+  ok(st.desk.length === 1 && st.desk[0].first, 'a new player gets one letter');
+  St.update((s) => St.start(s, s.desk[0].id, s.desk[0].suggest.body));
+  ok(St.load().active.picks.length === 0 && St.homesOf(St.load().active)[0].size.join() === '16,11', 'raised at a copy of the job site');
+  St.update((s) => St.retire(s, { score: 1, energy: 2 })); st = St.load();
+  ok(st.desk.length === 3 && st.desk.every((r) => r.need && r.suggest) && st.cases[0].seal === false && st.rep === 1, 'then three letters, and no seal yet');
+  ok(JSON.stringify([0, 1, 2, 3].map(St.rowOf)) === JSON.stringify([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]].map(([b, g, p]) => ({ body: !!b, grounds: !!g, par: !!p }))), 'things arrive one at a time');
+  const old = { v: 1, rep: 4, served: 3, issued: 9, desk: [{ id: 'x', job: 'forage', target: 0.5, client: { name: 'A', role: 'B' } }], cases: [], bests: {}, notes: [],
+    active: { request: { ...req0, id: 'y', twists: [], hints: [] }, body, grounds: ['orchard'], brain: B.toJSON(B.brainFor(body, 3)), gen: 12, history: [], train: 0.4, test: null, returned: 0, name: 'Pem' } };
+  localStorage.setItem('glassbox.menagerie', JSON.stringify(old)); st = St.load();
+  ok(st.active.brain && st.active.picks.length === 0 && st.desk.length === 3 && st.desk.every((r) => r.need), 'an old save opens: the brain stays, the old letters are replaced');
+  for (const rep of [0, 3, 6, 14]) for (let i = 0; i < 40; i++) {
+    const r = J.generateRequest(i, rep);
+    ok(r.suggest.body.senses.every((id) => P.unlocked(rep).includes(id)) && r.suggest.grounds.length >= 1 && r.suggest.grounds.length <= 3, 'suggestions can be followed');
+    ok(!['courier', 'survey'].includes(r.job) || (r.site.thorns >= 5 && J.fitGround(r, J.GROUNDS[r.suggest.grounds[0]]).thorns >= 5), 'couriers and surveyors always have thorns to weigh, at home too');
+    ok(r.job !== 'messenger' || W.createWorld(r.site, r, i).rounds >= 2, 'a messenger has time for two doors');
+  }
+}
 
 // 5. Speed: one round, 48 brains in 3 rooms.
 const big = { pop: mk(body, E.SIZE, 2), body, request: req0, grounds: ['orchard', 'market', 'maze'], likes: lk0, seed: 2, gen: 0, rounds: 1 };

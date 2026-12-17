@@ -1,6 +1,6 @@
 // The Menagerie's saved state, one key in localStorage. Brains are stored as brain.toJSON() objects;
 // screens turn them back with brain.fromJSON(). ?demo=1 on the page uses demo() in memory instead, never saving.
-import { generateRequest, nameCreature } from './jobs.js';
+import { generateRequest, firstRequest, fitGround, nameCreature, GROUNDS } from './jobs.js';
 import { createBrain, toJSON } from './brain.js';
 import { inputCount, OUTPUTS } from './parts.js';
 import { hashSeed } from './rng.js';
@@ -17,8 +17,29 @@ export function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
   s = s && s.v === 1 ? { ...fresh(), ...s } : fresh();
-  if (refillDesk(s)) save(s);
+  if (repair(s)) save(s);
   return s;
+}
+
+// Fix what an older or half-broken save lacks. True when anything changed, so storage is written only then.
+function repair(s) {
+  let changed = false;
+  for (const k of ['desk', 'cases', 'notes']) if (!Array.isArray(s[k])) { s[k] = []; changed = true; }
+  if (!s.bests || typeof s.bests !== 'object') { s.bests = {}; changed = true; }
+  if (s.active && (typeof s.active !== 'object' || !s.active.request)) { s.active = null; changed = true; }
+  if (s.active) for (const k of ['picks', 'elite']) if (!Array.isArray(s.active[k])) { s.active[k] = []; changed = true; }
+  const keep = s.desk.filter((r) => r && typeof r.need === 'number' && r.suggest); // letters from before needs are replaced
+  if (keep.length !== s.desk.length) { s.desk = keep; changed = true; }
+  return refillDesk(s) || changed;
+}
+
+/** What each creature gets by how many were served: a body, then grounds, then par for the seal. */
+export const rowOf = (served) => ({ body: served >= 1, grounds: served >= 2, par: served >= 3 });
+
+/** The grounds a creature practises on: its chosen ones fitted to the job, or a copy of the job site. */
+export function homesOf(a) {
+  const homes = (a.grounds || []).filter((id) => GROUNDS[id]).map((id) => fitGround(a.request, GROUNDS[id]));
+  return homes.length ? homes : [a.request.site];
 }
 
 export function save(state) {
@@ -39,6 +60,11 @@ export function onChange(fn) { listeners.add(fn); return () => listeners.delete(
 
 /** Keep three open requests on the desk. Each new request gets a fresh seed from a running counter. */
 export function refillDesk(s) {
+  if (s.served === 0) { // the first letter comes alone, and only when nothing is in progress
+    if (s.active || (s.desk.length === 1 && s.desk[0].first)) return false;
+    s.desk = [firstRequest(hashSeed('desk', 1, 0))];
+    return true;
+  }
   let added = false;
   while (s.desk.length < DESK) {
     s.issued = (s.issued || 0) + 1;
@@ -53,7 +79,7 @@ export function start(s, requestId, body) {
   const request = s.desk.find((r) => r.id === requestId);
   if (!request) return null;
   s.desk = s.desk.filter((r) => r !== request);
-  s.active = { request, body, grounds: [], brain: null, gen: 0, history: [], train: 0, test: null, returned: 0, name: nameCreature(request.seed) };
+  s.active = { request, body, grounds: [], brain: null, elite: [], picks: [], gen: 0, history: [], train: 0, test: null, returned: 0, name: nameCreature(request.seed) };
   refillDesk(s);
   return s.active;
 }
@@ -63,7 +89,7 @@ export function retire(s, { score, energy }) {
   const a = s.active;
   if (!a) return null;
   const par = a.request.par || {};
-  const seal = a.body.neurons <= (par.neurons ?? Infinity) && energy <= (par.energy ?? Infinity);
+  const seal = rowOf(s.served).par && a.body.neurons <= (par.neurons ?? Infinity) && energy <= (par.energy ?? Infinity);
   const creature = {
     id: `c${Date.now().toString(36)}`, name: a.name, body: a.body, brain: a.brain,
     request: a.request,                 // the whole request, so its case can rebuild the job site
@@ -85,6 +111,14 @@ export function abandon(s) {
   s.desk.unshift(s.active.request);
   s.desk = s.desk.slice(0, DESK);
   s.active = null;
+  refillDesk(s); // the first creature's letter comes back
+}
+
+/** An empty menagerie in memory, as a new player sees it. */
+export function demoFirst() {
+  memory = fresh();
+  refillDesk(memory);
+  return memory;
 }
 
 /** A sample menagerie for testing screens: reputation 7, two creatures in cases, one being raised. In memory only. */
@@ -105,7 +139,7 @@ export function demo() {
   });
   const r = generateRequest(hashSeed('demo-active'), s.rep);
   const { body, brain } = make(3, ['nose', 'eyes', 'whiskers'], 6);
-  s.active = { request: r, body, grounds: ['orchard'], brain, gen: 0, history: [], train: 0, test: null, returned: 0, name: nameCreature(r.seed) };
+  s.active = { request: r, body, grounds: ['orchard'], brain, elite: [], picks: [], gen: 0, history: [], train: 0, test: null, returned: 0, name: nameCreature(r.seed) };
   memory = s;
   return s;
 }

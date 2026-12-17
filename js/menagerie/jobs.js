@@ -95,7 +95,7 @@ const TWISTS = {
   newfood: { rep: 2, jobs: 'forage' },
   thorns: { rep: 2, jobs: 'forage courier messenger', apply: (s) => { s.thorns += 6; },
     hint: () => 'The site is thick with thorn bushes. Whiskers feel them, and the sculpture garden has plenty.' },
-  big: { rep: 3, jobs: 'forage courier survey messenger', apply: (s) => { s.size = s.size.map((v) => Math.round(v * 1.35)); for (const k in s.foods) s.foods[k] = Math.round(s.foods[k] * 1.5); },
+  big: { rep: 3, jobs: 'forage courier survey', apply: (s) => { s.size = s.size.map((v) => Math.round(v * 1.35)); for (const k in s.foods) s.foods[k] = Math.round(s.foods[k] * 1.5); },
     hint: () => 'The site is a far bigger room than any it has grown up in.' },
   maze: { rep: 3, jobs: 'forage courier survey', apply: (s) => { s.layout = 'maze'; s.walls = 0; },
     hint: () => 'The site is walled in like a maze. The hedge maze is the place to practise.' },
@@ -103,20 +103,48 @@ const TWISTS = {
     hint: () => 'Much of it sits on ponds. Legs cannot swim but fins can, and the pond garden has water.' },
   lookalike: { rep: 6, jobs: 'forage' },
 };
-const tierOf = (rep) => (rep < 2 ? 0 : rep < 3 ? 1 : rep < 4 ? 2 : rep < 6 ? 3 : rep < 9 ? 4 : Math.min(8, 5 + Math.floor((rep - 9) / 4)));
+const tierOf = (rep) => (rep < 2 ? 0 : rep < 3 ? 1 : rep < 4 ? 2 : rep < 6 ? 3 : 4); // stops growing at reputation 6
+
+// What each job needs to pass, and how a room is eased for it. EASE (size and food multipliers, need) is filled in by tuning.
+const NEED = { forage: 3, courier: 2, survey: 7, messenger: 1 };
+export const EASE = { forage: {}, courier: {}, survey: {}, messenger: {} };
+const needFor = (job) => EASE[job]?.need ?? NEED[job];
+
+/** A copy of a ground fitted to a job: couriers and surveyors always have thorns to weigh; then the job's easing. */
+export function fitGround(request, ground) {
+  const e = EASE[request.job] || {}, out = { ...ground, size: [...ground.size], foods: { ...ground.foods } };
+  if (e.size) out.size = out.size.map((v) => Math.round(v * e.size));
+  if (e.food) for (const k of request.good || []) if (out.foods[k]) out.foods[k] = Math.round(out.foods[k] * e.food);
+  if (request.job === 'courier' || request.job === 'survey') out.thorns = Math.max(5, out.thorns || 0);
+  return out;
+}
+
+const FIRST_BODY = { senses: ['eyes', 'nose'], neurons: 6, move: 'legs' };
+/** The very first letter: a small glasshouse with ten green berries and six thistles. */
+export function firstRequest(seed) {
+  const site = { ...GROUNDS.glasshouse, size: [16, 11], foods: { greenberry: 10, thistle: 6 }, walls: 0, thorns: 0, water: 0, wet: 0 };
+  return {
+    id: `req-first-${seed}`, first: true, seed, tier: 0, rep: 0, client: { name: 'The gardener', role: 'Tends the courtyard beds' }, job: 'forage',
+    good: ['greenberry'], bad: ['thistle'], text: 'The glasshouse is full of fruit. Raise me something that eats green berries and never touches thistles.',
+    hints: [], site, twists: [], flags: 0, need: needFor('forage'), target: 0.5, par: { neurons: 6, energy: energyCost(FIRST_BODY) },
+    suggest: { body: { ...FIRST_BODY, senses: [...FIRST_BODY.senses] }, grounds: [] },
+  };
+}
+
+const TWIST_GROUND = { dark: 'cellar', thorns: 'sculpture', maze: 'maze', water: 'pond', lookalike: 'sculpture' };
 
 export function generateRequest(seed, rep = 0) {
-  const R = rng(hashSeed('request', seed, rep)), tier = tierOf(rep), parts = unlocked(rep);
+  const R = rng(hashSeed('request', seed, rep)), tier = tierOf(rep), parts = unlocked(rep), reach = Math.min(rep, 6); // twists stop growing at 6; parts do not
   const jobs = ['forage', 'forage', 'courier', ...(parts.includes('memory') ? ['messenger', 'messenger', 'survey', 'forage'] : [])];
   const job = pick(R, jobs), client = pick(R, CLIENTS), baseId = pick(R, BASES[job][tier ? 1 : 0]), base = GROUNDS[baseId];
-  const site = JSON.parse(JSON.stringify(base));
   let good = [], bad = [];
   if (job === 'forage') {
     const kinds = Object.keys(base.foods), plain = kinds.filter((k) => !FOODS[k].spiky);
     good = [pick(R, plain)]; bad = kinds.filter((k) => k !== good[0]);
   }
+  const site = fitGround({ job, good }, JSON.parse(JSON.stringify(base))); // base ground, then the job's fit, then twists
   const count = tier === 0 ? 0 : tier < 3 ? 1 : tier < 5 ? 2 : 3;
-  let pool = Object.keys(TWISTS).filter((id) => TWISTS[id].rep <= rep && TWISTS[id].jobs.includes(job) && !(id === 'dark' && base.light < 0.5) && !(id === 'maze' && base.layout === 'maze'));
+  let pool = Object.keys(TWISTS).filter((id) => TWISTS[id].rep <= reach && TWISTS[id].jobs.includes(job) && !(id === 'dark' && base.light < 0.5) && !(id === 'maze' && base.layout === 'maze'));
   const twists = [], hints = [];
   while (twists.length < count && pool.length) {
     const id = pick(R, pool);
@@ -134,7 +162,7 @@ export function generateRequest(seed, rep = 0) {
     } else { TWISTS[id].apply(site); hints.push(TWISTS[id].hint(job)); }
     twists.push(id);
   }
-  if (!twists.length) hints.push(`The job site is just like ${lower(base.name)}.`);
+  if (!twists.length) hints.push(site.thorns > base.thorns ? `The job site is like ${lower(base.name)}, with thorn bushes to steer around.` : `The job site is just like ${lower(base.name)}.`);
   if (job === 'survey') hints.push('Whiskers or eyes help it turn at walls instead of pressing against them.');
   if (job === 'messenger') hints.push('It will only see the lamp for a moment at the start, while it waits. Without a memory loop it can only guess.');
   if (job === 'courier') hints.push('A nose smells the next flag; eyes see it as a pale pennant.');
@@ -145,9 +173,17 @@ export function generateRequest(seed, rep = 0) {
   if (twists.includes('maze') || twists.includes('thorns')) senses.push('whiskers');
   const neurons = 3 + (job === 'forage' || job === 'messenger' ? 1 : 0) + Math.floor(count / 2);
   const parBody = { senses, neurons, move: twists.includes('water') ? 'fins' : 'legs' };
+  const suggest = {
+    body: { senses: senses.filter((id) => parts.includes(id)), neurons: Math.max(6, neurons + 2), move: parBody.move === 'fins' && parts.includes('fins') ? 'fins' : 'legs' },
+    grounds: [baseId],
+  };
+  for (const id of twists) {
+    const to = id === 'newfood' ? Object.keys(GROUNDS).find((x) => x !== baseId && GROUNDS[x].foods[bad[bad.length - 1]]) : TWIST_GROUND[id];
+    if (to && !suggest.grounds.includes(to) && suggest.grounds.length < 3) suggest.grounds.push(to);
+  }
   return {
     id: `req-${hashSeed(seed, rep).toString(36)}`, seed, tier, rep, client: { name: client.name, role: client.role }, job, good, bad,
-    text, hints, site, twists, flags, target: Math.round(Math.min(0.7, 0.5 + 0.03 * tier) * 100) / 100,
+    text, hints, site, twists, flags, need: needFor(job), suggest, target: Math.round(Math.min(0.7, 0.5 + 0.03 * tier) * 100) / 100,
     par: { neurons, energy: energyCost(parBody) },
   };
 }
