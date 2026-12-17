@@ -31,7 +31,7 @@ export default function mount(el, ctx) {
   let brain = who.brain ? fromJSON(who.brain) : brainFor(body, seed);
   if (brain.nIn !== inputCount(body) || brain.nMem !== memoryCells(body) || brain.nHid !== body.neurons) brain = resize(brain, body, rng(seed));
   const original = clone(brain), undo = [], n = names(brain, body), r = reader(brain, n);
-  let sel = null, edited = false;
+  let sel = null, base = clone(brain);   // base: the brain as last saved, to tell a real change from an undone one
   const need = needOf(request), full = Math.max(need * 1.5, need + 2), at = (p) => `${Math.min(100, Math.max(0, (100 * p) / full))}%`;
   ctx.note('bench');
 
@@ -110,7 +110,6 @@ export default function mount(el, ctx) {
     net.mark(sel); net.highlight(r.focus(sel)); insp.show(sel); pk?.show(sel);
   }
   function changed() {
-    edited = true;
     net.refresh(); net.highlight(r.focus(sel)); insp.show(sel); pk?.show(sel);
     undoBtn.disabled = !undo.length;
     resetBtn.disabled = false;
@@ -146,14 +145,21 @@ export default function mount(el, ctx) {
     countUp(nowEl, Math.round(now * 10), { from: Math.round(before * 10), format: (v) => pointsText(v / 10) });
   }
 
+  // Save once if the brain really differs from the saved one; this creature must still be the active one.
+  // A real change voids what the old brain earned, and the next generation then grows from this brain.
+  const same = () => ['w1', 'w2', 'cut1', 'cut2', 'off'].every((k) => brain[k].every((v, i) => v === base[k][i]));
+  function commit() {
+    if (c || same()) return;
+    ctx.store.update((s) => { const a = s.active; if (a && a.request.id === request.id) { a.brain = toJSON(brain); a.elite = []; a.now = null; a.ready = false; } });
+    base = clone(brain);
+  }
   function leave(to) {
-    // Only a real change voids what the old brain earned; the next generation then grows from this brain
-    if (edited) ctx.store.update((s) => { const a = s.active; if (a) { a.brain = toJSON(brain); a.elite = []; a.now = null; a.ready = false; } });
+    commit();
     if (to === 'prove') ctx.store.update(ctx.store.markProve);
     ctx.go(to);
   }
 
   const onResize = () => sim.paint();
   addEventListener('resize', onResize);
-  return () => { sim.stop(); removeEventListener('resize', onResize); net.dispose?.(); };
+  return () => { commit(); sim.stop(); removeEventListener('resize', onResize); net.dispose?.(); };
 }

@@ -59,6 +59,7 @@ async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
   const old = host.firstElementChild;
   await turnPage(old, next, dir, () => {
     cleanup?.(); cleanup = null;
+    notesEl.replaceChildren();   // an open note stays with its screen
     stage?.clear();
     host.replaceChildren(next);
     current = screen;

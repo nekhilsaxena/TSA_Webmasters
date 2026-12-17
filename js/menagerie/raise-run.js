@@ -98,7 +98,7 @@ export function mountRun(el, ctx, { onGrounds }) {
   // are not recorded as seen, so they come back at the next chance
   function notes(next) {
     if (school.picks > 0) ctx.note('choices');
-    if (next === 'learned' && school.picks >= 3 && school.complaint()) ctx.note('meant');
+    if (['picking', 'learned'].includes(next) && school.picks >= 3 && school.complaint()) ctx.note('meant');
     if (practised) ctx.note('evolution');
   }
 
