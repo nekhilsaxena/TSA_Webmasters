@@ -14,14 +14,18 @@ const W = 800, H = 500; // stage units, the frame's 16:10 (comic-stage.js layout
 const DARK = 0x1c130d; // --walnut-deep: the dark gallery around the case
 const low = () => get('performance') === true;
 
-/** A stage for one comic in frame. Rejects with Error('invalid' | 'no-webgl' | 'models'). */
+/**
+ * A stage for one comic in frame. Rejects with Error('invalid' | 'no-webgl' | 'models').
+ * show(i, { animate }) resolves true if it was still the latest show() when it finished, false if overtaken.
+ */
 export async function createDigStage(frame, comic) {
   if (checkComic(comic).length) throw new Error('invalid');
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'low-power' });
   if (!gl) throw new Error('no-webgl');
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
-  const world = await createWorld(comic);
+  // A malformed model (a missing contract node) throws in createWorld: the same text fallback as a missing one
+  const world = await createWorld(comic).catch((err) => { console.warn('Dig comic models are not usable.', err); return null; });
   if (!world) {
     renderer.dispose();
     renderer.forceContextLoss();
@@ -86,8 +90,11 @@ export async function createDigStage(frame, comic) {
     .finished.then((f) => { if (b === 1) f.cancel(); }, () => {});
   const stopFades = () => canvas.getAnimations().forEach((a) => a.cancel()); // anything else lands at full brightness
 
+  // Resolves true if this call is still the latest when it finishes, false if a later show() overtook it
+  // (then the world is staged for that later panel: drop this call's result).
   async function show(i, { animate = true } = {}) {
     const my = ++seq;
+    const latest = () => my === seq && !disposed;
     move?.cancel();
     move = null;
     const calm = isCalm() || low();
@@ -95,7 +102,7 @@ export async function createDigStage(frame, comic) {
     const faded = newSet && current >= 0 && animate && !isCalm();
     if (faded) {
       await fade(1, 0);
-      if (my !== seq || disposed) return;
+      if (!latest()) return false;
     } else stopFades();
     current = i;
     world.stage(i);
@@ -112,13 +119,14 @@ export async function createDigStage(frame, comic) {
       gliding--;
       sync();
       if (!raf && !disposed) draw();
-      return;
+      return latest();
     }
     shotNow = to;
     world.blend(1);
     place(camera, to);
     if (!raf) draw();
     if (faded) await fade(0, 1);
+    return latest();
   }
 
   return {
