@@ -1,17 +1,14 @@
-// A creature in 3D: a soft glass body with its real network inside, lit by what the brain is doing right now.
-// Its parts show its senses (eyes, nose, whiskers, antennae, memory loop, fins). Front is local +x; world
-// (x, y, heading) maps to three.js (x, 0, y) turned by -heading. Ghosts (the rest of a generation) are a faint
-// body and feet only, so a whole population stays cheap.
+// show the working brain through a glass body
 import * as THREE from 'three';
 import { skin, glow, MAT } from './look.js';
 
-const G = {}; // shared geometries
+const G = {}; // reuse these shapes across creatures
 const geo = (k, make) => { if (!G[k]) { G[k] = make(); G[k].userData.shared = true; } return G[k]; };
 const sphere = () => geo('sphere', () => new THREE.SphereGeometry(1, 32, 20));
 const small = () => geo('small', () => new THREE.SphereGeometry(1, 12, 8));
 const mesh = (g, m, shadow = true) => { const o = new THREE.Mesh(g, m); o.castShadow = shadow; o.userData.shared = true; return o; };
 const tube = (pts, r, m) => { const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 16, r, 6), m); o.castShadow = true; return o; };
-/** Free geometry and materials this creature made (never the shared ones). */
+/** clean up only the pieces this creature owns */
 function free(root) {
   root.traverse((o) => {
     if (!o.userData.shared) o.geometry?.dispose();
@@ -20,12 +17,9 @@ function free(root) {
 }
 const TMP = new THREE.Color(), POS = new THREE.Color('#FFE29A'), NEG = new THREE.Color('#9FB8FF'), DIM = new THREE.Color('#5A4A2A');
 
-/**
- * body: { senses: [], neurons, move }. opts: tint, ghost, size (body radius in world units), brain.
- * Returns { group, place(agent), light(act), setBrain(brain), animate(dt, t), speed, dispose() }.
- */
+/** pick the senses, neuron count, movement and glass tint */
 export function createCreature(body, { tint = '#A8C85A', ghost = false, size = 0.62, brain = null } = {}) {
-  const group = new THREE.Group(), rig = new THREE.Group(); // group: placement; rig: the body, which bobs
+  const group = new THREE.Group(), rig = new THREE.Group(); // move the group and let the body bob inside it
   group.add(rig);
   group.scale.setScalar(size);
   const has = (id) => body.senses?.includes(id);
@@ -44,7 +38,7 @@ export function createCreature(body, { tint = '#A8C85A', ghost = false, size = 0
   if (!ghost) dress(parts, has, body);
   if (brain && !ghost) setBrain(brain);
 
-  /* ---------- The network inside ---------- */
+  /* put the brain inside the glass */
   function setBrain(b) {
     if (parts.net) { rig.remove(parts.net); free(parts.net); }
     parts.brain = b;
@@ -62,7 +56,7 @@ export function createCreature(body, { tint = '#A8C85A', ghost = false, size = 0
         net.add(o); beads.push({ o, m, layer: li, k });
       }
     });
-    // Threads for the strongest connections, input to hidden and hidden to output (a few dozen, not hundreds)
+    // show the strongest links as threads
     const of = (li, k) => beads.find((x) => x.layer === li && x.k === k);
     const pairs = [];
     const nRows = b.nIn + b.nMem;
@@ -81,7 +75,7 @@ export function createCreature(body, { tint = '#A8C85A', ghost = false, size = 0
     light(null);
   }
 
-  /** act = brain state's act { in, hid, out } (null: resting). Beads glow with |activation|, warm or cool by sign. */
+  /** light the layers from the latest brain activity */
   function light(act) {
     if (!parts.beads) return;
     const val = (layer, k) => { if (!act) return 0.15; const a = layer === 0 ? act.in : layer === 1 ? act.hid : act.out; return a && k < a.length ? a[k] : 0; };
@@ -99,7 +93,7 @@ export function createCreature(body, { tint = '#A8C85A', ghost = false, size = 0
     col.needsUpdate = true;
   }
 
-  /* ---------- Life ---------- */
+  /* bring the creature to life */
   let blinkAt = 1 + Math.random() * 3, walk = Math.random() * 6;
   function animate(dt, t) {
     const v = parts.speed;
@@ -127,13 +121,13 @@ export function createCreature(body, { tint = '#A8C85A', ghost = false, size = 0
   return {
     group, place, light, setBrain, animate,
     get speed() { return parts.speed; }, set speed(v) { parts.speed = v; },
-    /** A ghost's opacity (fades between generations); 1 = its usual faintness. */
+    /** fade the practice ghosts between generations */
     set opacity(v) { if (ghost) { skinMat.opacity = 0.16 * v; group.visible = v > 0.01; } },
     dispose() { free(group); skinMat.dispose(); footMat.dispose(); },
   };
 }
 
-// Eyes, nose, whiskers, antennae, memory loop and fins: the senses, so a glance tells you what it can perceive
+// attach the senses and memory loop
 function dress(parts, has, body) {
   const { rig } = parts;
   if (has('eyes')) for (const sz of [-1, 1]) {

@@ -1,5 +1,4 @@
-// The request desk, shown at the top of the hall: the creature in progress (if any) and three open requests,
-// pinned like letters to the curator's desk. Picking a letter goes to the body designer.
+// show requests and current work at the desk
 import { h } from '../shell.js';
 import { settleIn, flip, rectOf, sheen } from '../motion.js';
 import { JOBS } from './jobs.js';
@@ -9,18 +8,18 @@ import { rowOf, nextScreen } from './store.js';
 import { goalText } from './points.js';
 import { kindsOf, suggestOf } from './goal.js';
 
-/** The goal in words, the same text the strip shows. */
+/** use the same wording as the goal bar */
 export const goalOf = (r) => goalText(r, kindsOf(r));
 export const picksText = (a) => (a.picks?.length ? `${a.picks.length} ${a.picks.length === 1 ? 'pick' : 'picks'} so far` : 'No picks yet');
 
-/** Take a letter. The first creature skips the workbench: it gets the suggested body and goes to be raised. */
+/** skip the workbench for the first creature */
 export function takeLetter(store, go, r) {
   if (rowOf(store.load().served).body) { go('design', { request: r.id }); return; }
   store.update((s) => store.start(s, r.id, JSON.parse(JSON.stringify(suggestOf(r).body))));
   go('raise');
 }
 
-/** Parts a request probably needs: the job's own needs, plus what its twists call for. */
+/** suggest parts based on the job */
 export function needsOf(r) {
   const out = [...(JOBS[r.job]?.needs || [])];
   if (r.twists?.includes('water')) out.push('fins');
@@ -28,14 +27,14 @@ export function needsOf(r) {
   return [...new Set(out)];
 }
 
-/** In the first-letter demo only: a plain link to the sample menagerie, quieter than the letter. */
+/** give the first demo letter a direct link */
 export const fullGame = (ctx) => (ctx.demo === 'first' ? h('p', { class: 'mg-full' }, h('a', { href: 'menagerie.html?demo=1' }, 'See the full game')) : null);
 
 export { nextScreen };
 export const NEXT = { raise: 'teach it', prove: 'prove it' };
 
 export default function mount(el, ctx) {
-  if (ctx.stage) return mountDesk3D(el, ctx); // the desk in 3D; below is the flat desk for browsers without WebGL
+  if (ctx.stage) return mountDesk3D(el, ctx); // use the flat desk below if 3D doesn't work
   const { store, go } = ctx;
   let confirming = false, key = '', first = true;
 
@@ -88,7 +87,7 @@ export default function mount(el, ctx) {
     const from = rectOf(el.querySelector('.mg-desk-active'));
     confirming = false;
     store.update((s) => store.abandon(s));
-    // The request slides back from the in-progress card onto the desk as the first letter
+    // slide the request back onto the desk
     const back = el.querySelector('.mg-desk-letter');
     if (back) { flip(back, from); back.querySelector('button')?.focus(); }
   }
@@ -96,7 +95,7 @@ export default function mount(el, ctx) {
   function render(force) {
     const s = store.load();
     const k = JSON.stringify([s.rep, s.served, s.desk.map((r) => r.id), s.active && [s.active.request.id, s.active.gen, s.active.test, s.active.returned, !!s.active.body, nextScreen(s.active)]]);
-    if (!force && k === key) return;    // other saves (field notes, gallery) don't redraw the desk
+    if (!force && k === key) return;    // leave the desk alone when unrelated stuff saves
     key = k;
     const busy = !!s.active;
     const list = h('ol', { class: 'mg-desk-letters' }, s.desk.map((r, i) => letter(r, i, busy, s.rep, rowOf(s.served))));

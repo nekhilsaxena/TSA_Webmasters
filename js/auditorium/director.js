@@ -1,6 +1,4 @@
-// The Expedition's director: plays data/expedition.json in the Auditorium. Cues fire on the film's
-// clock (which `slow` cues stretch for bullet time), chapters hold at their end until Onward, and the
-// scrubber seeks anywhere: forward by fast-forwarding cues, backward by rebuilding the stage first.
+// play the cues in data/expedition.json
 import * as THREE from 'three';
 import { isCalm, speak } from '../shell.js';
 import { tokenize } from '../widgets/textgen.js';
@@ -13,7 +11,7 @@ import { runBeat, chances } from './beats.js';
 
 const KIND = /^(why|how|what|who|when|where)$/;
 const YESNO = /^(is|are|can|do|does|did|should|will|would|could|was|were|has|have)$/;
-/** A stand-in token id: a hash of the word into a 50,257-word vocabulary (a real model looks it up). */
+/** fake a token id by hashing the word into 50,257 slots */
 const tokenId = (w) => { let x = 2166136261; for (const c of w) x = Math.imul(x ^ c.charCodeAt(0), 16777619) >>> 0; return x % 50257; };
 const V = (a) => new THREE.Vector3(...a);
 
@@ -27,12 +25,12 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
   const question = { text: data.fallback };
   const tw = createTweens(calm);
   const particles = createParticles(scene, calm, prefs.C);
-  let quiet = false; // while a seek replays the timeline: no sound, no particles
+  let quiet = false; // skip sounds and particles while jumping ahead
   const S = { C: prefs.C, M: prefs.M, tw, calm, camera, renderer, question, map, rig, pointer, score: { cue: (...a) => quiet || score.cue(...a) }, emit: (...a) => quiet || particles.emit(...a), seeking: () => quiet };
   let tokens = null;
   S.tokens = () => tokens || (tokens = (tokenize(question.text).slice(0, 12).length ? tokenize(question.text).slice(0, 12) : ['?']).map((w) => ({ text: w, id: tokenId(w) })));
 
-  /* ---------- The stage: built once, rebuilt for a backward seek ---------- */
+  /* rebuild the stage when we rewind */
   let world = null, sets = [];
   const keep = new Set(Object.values(prefs.M).flatMap((m) => [m, m.map]));
   function build() {
@@ -50,7 +48,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
   }
   build();
   const doCue = (c, instant) => { for (const s of sets) if (s.run[c.do]) return s.run[c.do](c, instant); console.warn('No stage effect', c.do); };
-  // the beats' view of the stage
+  // share the stage with the interactive scenes
   const props = {
     get tiles() { return S.temple.tiles; },
     showStar: (t) => S.sky.showStar(t), neighbours: (t) => S.sky.neighbours(t),
@@ -64,14 +62,14 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     return { kind, words: data.candidates[kind], logits: data.candidates.logits };
   };
 
-  /* ---------- Picture ---------- */
+  /* set up the shot */
   let exposure = 1.15, expTo = 1.15, flash = 0, desat = 0, desatTo = 0, dark = 0;
-  let tense = 0, tenseTo = 0, heart = 0; // a timed beat: the picture greys and closes in, pulsing faster as the sand runs out
+  let tense = 0, tenseTo = 0, heart = 0; // close in and pulse while time runs out
   const grade = post.u;
 
-  /* ---------- Timeline state ---------- */
+  /* remember where the film is */
   let i = 0, t = 0, k = 0, speed = 1, playing = true, held = false, waiting = false, beat = null, sand = null, done = false;
-  /** mode: false plays a cue live; true jumps to its end; 'quiet' plays its motion without sound or beats (seeking). */
+  /** use false to play a cue and true to jump to the end */
   function fire(c, mode) {
     const instant = mode === true;
     if (c.shot) {
@@ -121,19 +119,18 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     window.dispatchEvent(new CustomEvent('glassbox:expedition', { detail: { question: question.text } }));
     onFinish?.();
   }
-  /** Seek to `abs` seconds of the whole film. Earlier chapters jump to their ends; the chapter it lands in
-   *  is replayed silently in film-time steps, so a glide, a flight or the chase stops exactly mid-move. */
+  /** jump to a time measured from the start of the film */
   const STEP = 1 / 30;
   function seek(abs) {
     abs = Math.max(0, Math.min(total - 0.01, abs));
     const n = starts.findLastIndex((s) => s <= abs), at = abs - starts[n];
     beat?.stop(); beat = null; sand = null; waiting = false;
     quiet = true;
-    if (n < i || (n === i && at < t)) { tw.finish(); build(); begin(0); rig.reset(); dark = flash = 0; } // back to the opening: no fade to black left over
+    if (n < i || (n === i && at < t)) { tw.finish(); build(); begin(0); rig.reset(); dark = flash = 0; } // clear the fade when we go back to the start
     if (n > i) { tw.finish(); while (i < n) { for (; k < chapters[i].cues.length; k++) fire(chapters[i].cues[k], true); tw.finish(); begin(i + 1); } }
     const cues = chapters[i].cues, mode = calm() ? true : 'quiet', now = performance.now() / 1000;
     while (t < at) {
-      const dt = Math.min(at - t > 1.5 ? 0.125 : STEP, at - t); t += dt; // coarse far back, fine near the landing
+      const dt = Math.min(at - t > 1.5 ? 0.125 : STEP, at - t); t += dt; // take smaller steps near the spot we want
       for (; k < cues.length && cues[k].at <= t; k++) fire(cues[k], mode);
       tw.update(dt); rig.update(dt);
       for (const s of sets) s.update(dt, now + t);
@@ -146,7 +143,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
   const onward = () => { if (held && i < chapters.length - 1) begin(i + 1); };
   function toggle() { playing = !playing; if (!playing) player.show(); }
 
-  /* ---------- Every frame ---------- */
+  /* keep the film moving */
   let lastCap = '';
   function tick(dt, now) {
     const advancing = playing && !held && !waiting;
@@ -162,7 +159,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     rig.update(!playing ? 0 : advancing ? fdt : dt);
     for (const s of sets) s.update(playing ? (advancing ? fdt : dt) : 0, now);
     particles.update(playing ? dt * (advancing ? speed : 1) : 0, () => (camera.position.y > -20 ? 1.2 : -62));
-    // the picture
+    // draw the scene
     exposure += (expTo - exposure) * Math.min(1, dt * 2);
     flash = Math.max(0, flash - dt * 1.8); desat += (desatTo - desat) * Math.min(1, dt * 3);
     tense += (tenseTo - tense) * Math.min(1, dt * 2.5);
@@ -170,7 +167,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     grade.vignette.value = 0.9 + tense * (1.1 + (calm() ? 0 : 0.5 * Math.pow(Math.max(0, Math.sin(heart)), 8)));
     grade.flash.value = flash; grade.desat.value = Math.max(desat, 0.85 * tense); grade.dark.value = post.passes ? dark : 0;
     renderer.toneMappingExposure = exposure * (post.passes ? 1 : 1 - dark);
-    // titles and captions
+    // put the words over the shot
     const ch = chapters[i];
     player.card(ch.card && t >= ch.card.at && t < ch.card.at + ch.card.hold ? ch.card.lines : null);
     const cap = ch.captions.filter((c) => c.at <= t).at(-1)?.text || '';
@@ -184,6 +181,6 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
     replay() { done = false; seek(0); },
     get held() { return held; }, get playing() { return playing; }, get chapter() { return i; }, get time() { return starts[i] + t; },
     get question() { return question.text; },
-    get touchable() { return sets.filter((s) => s.pickables); }, // sets whose props answer the mouse (touch.js)
+    get touchable() { return sets.filter((s) => s.pickables); }, // tell touch.js which sets can respond
   };
 }

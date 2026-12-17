@@ -1,8 +1,5 @@
-"""Glassbox render entry point.
-
-blender -b --factory-startup --python blender/render.py -- <job> [ids...] [--test]
-jobs: blackbox, objects, rooms, map, cards, seal
-"""
+"""run blender -b --factory-startup --python blender/render.py -- <job> [ids...] [--test]
+pick blackbox, objects, rooms, map, cards or seal for the job"""
 import sys
 import os
 import json
@@ -37,7 +34,7 @@ def do_blackbox():
     for n in states:
         object_scene()
         hero.black_box(n)
-        # one fixed frame for all four states so they swap in place
+        # keep the camera still so the four versions line up
         finish_object('img/map/blackbox-%d.webp' % n, target=(0, 0, 0.4),
                       lo=Vector((-0.38, -0.38, 0)), hi=Vector((0.38, 0.38, 0.78)), margin=0.98)
 

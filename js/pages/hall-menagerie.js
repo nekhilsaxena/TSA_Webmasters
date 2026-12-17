@@ -1,12 +1,9 @@
-// The Menagerie without 3D: its band in the lobby becomes the glasshouse. Six walnut-and-gilt terrarium cases, one
-// per step of the game, each lit from within with moss, a fern, a toadstool and a small creature that bobs, hops,
-// looks round or squashes. Glass catches the light as you point at a case, and tapping it grows the case into the
-// game. The game itself keeps its own 3D stage on menagerie.html.
+// turn the lobby preview into a flat greenhouse
 import { h } from '../shell.js';
 import { play, EASE } from '../motion.js';
 import { svg, leaveBy } from './halls.js';
 
-// [step, what it is, idle, what's in the case beside the creature]
+// pick the creature, its idle move and its surroundings
 const CASES = [
   ['The hall', 'Your creatures in their cases', 'bob', ''],
   ['Choose its senses', 'Each sense is an input to its brain', 'look', 'senses'],
@@ -16,7 +13,7 @@ const CASES = [
   ['Case file', 'A record and field notes', 'bob', '<path class="tag" d="M86 20 H108 V32 H86 L82 26 Z M88 26 H104"/><path class="thread" d="M82 26 Q76 26 76 10"/>'],
 ];
 
-/** A case's inside: moss, a fern, a toadstool, the creature and its step's props. */
+/** put plants and a mushroom beside the creature */
 function inside([, , idle, props], i) {
   const antennae = props === 'senses'
     ? '<path class="stalk" d="M54 46 Q48 26 40 20 M66 46 Q72 26 80 20"/><circle class="sense" cx="40" cy="20" r="4"/><circle class="sense" cx="80" cy="20" r="4"/>'
@@ -42,7 +39,7 @@ export function glasshouse() {
     const link = h('a', { class: 'mg-case', href: 'menagerie.html', style: `--i: ${i}` },
       h('span', { class: 'mg-case__glass' }, inside(c, i)),
       h('span', { class: 'mg-case__plate' }, h('strong', {}, c[0]), h('small', {}, c[1])));
-    // Tapping a case grows it into the game from where it stands
+    // open the game from the case you tapped
     leaveBy(link, () => play(link, [{ transform: 'none' }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 450, easing: EASE.in, fill: 'forwards' }));
     return h('li', {}, link);
   });
@@ -51,8 +48,7 @@ export function glasshouse() {
 
 let caught = false;
 
-/** A palm pot by the cases with a shy creature peeking over the rim. A mouse coming near sends it down for a
-    moment; hold still until it peeks back, then click. A tap or a key catches it at once. */
+/** let the shy one peek over the pot */
 function shy() {
   const critter = h('button', { class: `mg-shy${caught ? ' mg-shy--caught' : ''}`, type: 'button', 'aria-label': 'Something peeking out of the palm pot' },
     svg('0 0 40 30', '<path class="stalk" d="M15 10 L11 2 M25 10 L29 2"/><circle class="tip" cx="11" cy="2" r="2"/><circle class="tip" cx="29" cy="2" r="2"/><ellipse class="body" cx="20" cy="22" rx="14" ry="12"/><circle class="eye" cx="15" cy="17" r="3.6"/><circle class="eye" cx="25" cy="17" r="3.6"/><circle class="pupil" cx="15.5" cy="18" r="1.7"/><circle class="pupil" cx="25.5" cy="18" r="1.7"/>'));

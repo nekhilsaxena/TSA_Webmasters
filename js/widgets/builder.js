@@ -1,23 +1,18 @@
-// Builder widget: a short form checked against a list of rules.
-// config: { task, fields: [{ id, label, type: "textarea"|"text"|"select", options, placeholder }],
-//           rules: [{ field, test, value, pass, hint }], passAt?, example?,
-//           compare?: { weak: { prompt, reply }, strong: { prompt, reply }, note } }  shown side by side after passing
-// Tests: minWords, maxWords, includesAny, excludesAll, regex, filled. Phrase matching ignores case
-// and matches from the start of a word, so "quiz" also matches "quizzes" and "quizzing", but "wait" doesn't match "await".
+// check what you typed against the rules for this activity
 import { h } from '../shell.js';
 
-// Drawn marks, so a met rule and an unmet one differ by shape as well as color.
+// give the checks different shapes so color isn't the only clue
 const MARK_MET = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MARK_NOT = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>';
 
-// Count words the way a reader would: anything between spaces.
+// count chunks of text between spaces
 const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
-// Escape a string so it can sit inside a RegExp as plain text.
+// treat stuff like dots and brackets as regular text
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// A rule value is one term or a list of terms; both come back as a clean array.
+// make one term work the same way as a whole list
 const list = (v) => (Array.isArray(v) ? v : [v]).map((x) => String(x ?? '').trim()).filter(Boolean);
 
-/** Case-insensitive phrase match that starts at a word boundary; any word ending may follow. */
+/** match from the start of a word, ignore caps and allow different endings */
 function hasTerm(text, term) {
   const body = escape(term.toLowerCase()).replace(/\s+/g, '\\s+');
   return new RegExp(`(^|[^\\p{L}\\p{N}])${body}`, 'iu').test(text);
@@ -36,7 +31,7 @@ export function testRule(rule, text) {
   }
 }
 
-// A short form, checked on submit. Nothing leaves the browser.
+// check it right here in the browser when you hit submit
 export default function mount(el, config, ctx) {
   const fields = config.fields || [];
   const rules = config.rules || [];
@@ -80,7 +75,7 @@ export default function mount(el, config, ctx) {
     form, results, example, compare);
   el.replaceChildren(root);
 
-  // The text a rule reads: its field, or every field together if none is named
+  // no field picked? check the whole form
   const valueFor = (rule) => (rule.field && inputs[rule.field]
     ? inputs[rule.field].value
     : Object.values(inputs).map((x) => x.value).join('\n'));

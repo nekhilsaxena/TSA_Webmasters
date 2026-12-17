@@ -1,12 +1,11 @@
-/* Visitor settings. js/settings.js sets these attributes on <html> and adds this file to every page.
-   Custom properties use !important so they win over any later token or page redefinition. */
+/* pick up the choices from settings.js */
 
-/* ---------- OpenDyslexic (SIL OFL 1.1), self-hosted; only downloaded when chosen ---------- */
+/* serve OpenDyslexic locally under SIL OFL 1.1 */
 @font-face { font-family: "OpenDyslexic"; src: url("../fonts/opendyslexic/OpenDyslexic-Regular.woff2") format("woff2"); font-weight: 100 599; font-style: normal; font-display: swap; }
 @font-face { font-family: "OpenDyslexic"; src: url("../fonts/opendyslexic/OpenDyslexic-Bold.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "OpenDyslexic"; src: url("../fonts/opendyslexic/OpenDyslexic-Italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
 
-/* ---------- Reading font ---------- */
+/* use the reader's font choice */
 html[data-font="lexend"], html[data-font="lexend"] * {
   --font-wall: "Lexend", "Helvetica Neue", Arial, sans-serif !important;
   --font-sign: "Lexend", "Helvetica Neue", Arial, sans-serif !important;
@@ -20,16 +19,16 @@ html[data-font="opendyslexic"], html[data-font="opendyslexic"] * {
   --font-sign: "OpenDyslexic", "Comic Sans MS", sans-serif !important;
 }
 html[data-font] body { font-family: var(--font-wall); }
-/* Form controls don't inherit fonts by default */
+/* make inputs pick up the same font */
 html[data-font] :is(button, input, select, textarea) { font-family: inherit; }
-/* Heavy negative tracking was tuned for the default face; relax it for reading faces */
+/* loosen the letter spacing for other fonts */
 html[data-font] :is(h1, h2, h3, h4, .display, .headline, .subhead) { letter-spacing: 0 !important; }
 html[data-font="opendyslexic"] :is(h1, h2, h3, .display, .headline) { line-height: 1.15 !important; }
 
-/* ---------- Text size: scales every rem on the site ---------- */
+/* scale everything sized in rem together */
 html[data-text-size] { font-size: calc(var(--text-scale, 1) * 100%) !important; }
 
-/* ---------- Spacing: British Dyslexia Association style guide, WCAG 1.4.12 values ---------- */
+/* give words and lines more breathing room */
 html[data-spacing="relaxed"], html[data-spacing="relaxed"] * {
   --leading-wall: 1.85 !important;
   --leading-sign: 1.4 !important;
@@ -41,7 +40,7 @@ html[data-spacing="relaxed"] body :is(p, li, dd, dt, td, th, label, blockquote, 
 html[data-spacing="relaxed"] body :is(p, li, dd, blockquote, figcaption, label) { line-height: 1.85 !important; }
 html[data-spacing="relaxed"] body p + p { margin-top: 1.5em; }
 
-/* ---------- High contrast: stronger text and borders, solid panels, no blur ---------- */
+/* make text and edges stand out more */
 html[data-contrast="high"], html[data-contrast="high"] * {
   --ink: #000000 !important;
   --ink-soft: #000000 !important;
@@ -66,8 +65,8 @@ html[data-contrast="high"] :is(input, select, textarea, button, .btn) { border-c
 html[data-contrast="high"] :focus-visible { outline: 4px solid #000 !important; outline-offset: 2px !important; box-shadow: 0 0 0 7px var(--lamp) !important; }
 html[data-contrast="high"] a:not(.btn) { text-decoration-thickness: 2px; }
 
-/* ---------- Color-blind friendly wings: a deuteranopia/protanopia-safe palette plus patterns ---------- */
-/* Blue, orange and reddish purple (after Okabe and Ito) stay apart for red-green color blindness. */
+/* help people tell the wings apart with red-green color blindness */
+/* use blue, orange and reddish purple */
 html[data-cb-wings], html[data-cb-wings] * {
   --wing-1: #0F5A99 !important;
   --wing-2: #A35200 !important;
@@ -79,7 +78,7 @@ html[data-cb-wings] [data-wing="3"] { --wing: #8F2D56 !important; --wing-pattern
 html[data-cb-wings] :is(.gb-footer__wings a, .sign__num, .band, .punch[data-done], .btn--wing, .gbp-btn--wing, .gbp-punch[data-done], .gbp-ticket::before, .fp-meter__fill, .gcard__art) {
   background-image: var(--wing-pattern, none) !important;
 }
-/* Text labels beside color: wing tags on room plates and chips */
+/* spell out the wing beside its color */
 html[data-cb-wings] [data-wing="1"] > .sign__num::after { content: " Wing I"; }
 html[data-cb-wings] [data-wing="2"] > .sign__num::after { content: " Wing II"; }
 html[data-cb-wings] [data-wing="3"] > .sign__num::after { content: " Wing III"; }
@@ -87,7 +86,7 @@ html[data-cb-wings] .mu-chip--w1::after, html[data-cb-wings] .mu-item--w1 .mu-ch
 html[data-cb-wings] .mu-chip--w2::after, html[data-cb-wings] .mu-item--w2 .mu-chip::after { content: "\2261"; margin-left: 0.2em; }
 html[data-cb-wings] .mu-chip--w3::after, html[data-cb-wings] .mu-item--w3 .mu-chip::after { content: "\2215"; margin-left: 0.2em; }
 
-/* ---------- Reading ruler ---------- */
+/* help track the line you're reading */
 .gb-ruler {
   position: fixed;
   inset: 0 0 auto 0;
@@ -101,20 +100,20 @@ html[data-cb-wings] .mu-chip--w3::after, html[data-cb-wings] .mu-item--w3 .mu-ch
 }
 @media print { .gb-ruler { display: none; } }
 
-/* ---------- Underline all links ---------- */
+/* make every link easy to spot */
 html[data-underline-links] a:not(.skip-link) {
   text-decoration-line: underline !important;
   text-decoration-thickness: max(1px, 0.08em) !important;
   text-underline-offset: 0.2em !important;
 }
 
-/* ---------- [perf] Low performance mode: no glass blur over a live 3D canvas (re-blurred every frame) ---------- */
+/* drop glass blur in low performance mode */
 html[data-performance="on"] *, html[data-performance="on"] *::before, html[data-performance="on"] *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-/* ---------- Animations off: punch thud, card flip, pop-ins (Calm mode turns off all motion) ---------- */
+/* skip the flourishes when motion is off */
 html[data-animations="off"], html[data-animations="off"] * { --motion: 0 !important; }
 html[data-animations="off"] *, html[data-animations="off"] *::before, html[data-animations="off"] *::after {
   animation-duration: 0.001ms !important;

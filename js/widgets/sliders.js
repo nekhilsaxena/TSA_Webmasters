@@ -1,15 +1,14 @@
-// Sliders: move knobs and watch a result change live.
-// Models: softmax (next-word picker), neuron (weighted sum), sum (running totals), stages (one knob steps through stages).
+// move a slider and see the result update right away
 import { h } from '../shell.js';
 
-// How many decimals a step asks for, so a value shows the same precision as its knob.
+// match the decimals to the smallest step the knob can take
 const places = (step) => (String(step ?? 1).split('.')[1] || '').length;
 const fmt = (n, step) => Number(n).toFixed(places(step));
-// A probability as a short percentage. The ends say "<1%" or ">99%" rather than 0 or 100.
+// use <1% and >99% so rounding doesn't make a guess look certain
 const pct = (p) => (p < 0.01 ? '<1%' : p > 0.99 ? '>99%' : `${Math.round(p * 100)}%`);
 const withUnit = (k) => `${fmt(k.value, k.step)}${!k.unit ? '' : k.unit === '%' ? '%' : ` ${k.unit}`}`;
 const big = (n) => (Math.abs(n) >= 100 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10));
-// The four models, picked by config.model. A config without one uses sum.
+// config.model picks the demo. fall back to sum if it's missing
 const MODELS = { softmax, neuron, sum, stages };
 
 export default function mount(el, config, ctx) {
@@ -39,7 +38,7 @@ export default function mount(el, config, ctx) {
     return model.metric ? model.metric(goal.knob) : NaN;
   }
 
-  // A goal is reached when its value is in range, any extra test passes, and something has been moved.
+  // check the target range and any extra rules after you've moved a control
   function check() {
     if (!goal) {
       const ready = knobs.every((k) => k.moved);
@@ -57,7 +56,7 @@ export default function mount(el, config, ctx) {
     if (inRange && fires && tried) finish();
   }
 
-  // Complete once, whichever way the visit reaches the end.
+  // give credit only once even if you finish a second way
   function finish() {
     if (reached) return;
     reached = true;
@@ -107,7 +106,7 @@ function knobRow(k, onInput) {
       h('span', {}, k.minLabel || fmt(k.min, k.step)), h('span', {}, k.maxLabel || fmt(k.max, k.step))));
 }
 
-/* ---------- softmax: temperature and the next word ---------- */
+/* see how temperature changes the next word */
 function softmax(config, api) {
   const tokens = config.tokens || [];
   const tk = api.knobs.find((k) => k.id === 'temperature') || api.knobs[0];
@@ -194,7 +193,7 @@ function sayAbout(last) {
   return `${Object.keys(counts).length} different words in your last ${last.length} picks.`;
 }
 
-/* ---------- neuron: weights, inputs, bias, fire ---------- */
+/* see what it takes to make the neuron fire */
 function neuron(config, api) {
   const inputs = (config.inputs || []).map((i) => ({ ...i, on: Number(i.value) !== 0, x: Number(i.value) || 1 }));
   const labels = config.labels || { on: 'Fires', off: "Doesn't fire" };
@@ -242,7 +241,7 @@ function neuron(config, api) {
   return { body, update: update, metric: (id) => (id === 'sum' ? total : NaN), fires: () => total > threshold, touched: () => touched };
 }
 
-/* ---------- sum: outputs that add up knob × times ---------- */
+/* add up what each knob contributes */
 function sum(config, api) {
   const outs = (config.outputs || []).map((o) => {
     const num = h('span', { class: 'sliders-total__num' });
@@ -266,7 +265,7 @@ function sum(config, api) {
   };
 }
 
-/* ---------- stages: one knob steps through a sequence ---------- */
+/* move through the steps with one knob */
 function stages(config, api) {
   const list = [...(config.stages || [])].sort((a, b) => a.at - b.at);
   const k = api.knobs[0];

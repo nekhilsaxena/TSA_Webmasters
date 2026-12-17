@@ -1,12 +1,11 @@
-// Agentloop (U.4 The agent loop): a job runs down a belt of stations: plan, tools, write, check.
-// The writer sometimes invents a claim (seeded). The checker compares every claim with the tool results; switch it off and watch what ships.
+// follow a job from the plan through the tools, draft and fact check
 import { h } from '../shell.js';
 import { rng } from './mlp.js';
 import { tabs, code, challenges } from './undercroft-kit.js';
 
 const STATIONS = [['plan', 'Plan'], ['tools', 'Tools'], ['write', 'Write'], ['check', 'Check']];
 
-/** The writer: states each fact it found and, on an unlucky draw, slips in one that no tool returned. */
+/** sometimes the writer slips in a detail it never looked up */
 export function writeAnswer(job, r) {
   const claims = job.claims.map((c) => ({ ...c }));
   if (r() < 0.7) {
@@ -16,13 +15,13 @@ export function writeAnswer(job, r) {
   return claims;
 }
 
-/** The checker: a claim is supported only if every key detail in it appears in what the tools returned. */
+/** check every key detail against what the tools found */
 export function checkClaims(claims, toolResults) {
   const source = toolResults.join(' ').toLowerCase();
   return claims.map((c) => ({ ...c, supported: c.keys.every((k) => source.includes(k.toLowerCase())) }));
 }
 
-/** One run of the loop. The checker, when on, sends unsupported claims back and only the rest ship. */
+/** run it once and let the checker send shaky claims back for another try */
 export function runJob(job, { checker, seed }) {
   const r = rng(seed);
   const results = job.tools.map((t) => t.result);

@@ -1,13 +1,11 @@
-// Name tags (.mg-label) that follow points in the 3D scene, for the workbench and the brain bench. The tags sit in a
-// box laid exactly over the canvas (on phones the canvas is above the HUD), clipped to it, moved every frame.
-// They repeat what the HUD already says, so they are hidden from screen readers.
+// keep the name tags lined up with the scene
 
 export function tags(stage, host) {
   const v = new stage.THREE.Vector3(), list = [];
   const box = document.createElement('div');
   box.className = 'mg-tags';
   box.setAttribute('aria-hidden', 'true');
-  host.prepend(box); // under the HUD panels
+  host.prepend(box); // stay behind the control panels
   let last = '';
   const off = stage.onFrame(() => {
     const r = stage.canvas.getBoundingClientRect(), o = host.getBoundingClientRect();
@@ -24,9 +22,9 @@ export function tags(stage, host) {
     }
   });
   return {
-    /** Stop following and take the tags away (screens that leave before the stage clears). */
+    /** remove the tags when we stop tracking */
     dispose() { off(); box.remove(); list.length = 0; },
-    /** A tag at a Vector3 (world) or following an Object3D. ax/ay: CSS offsets of the anchor (default centred). remove() takes it away. */
+    /** follow an object or mark one fixed spot */
     add(text, at, { cls = '', ax = '-50%', ay = '-50%' } = {}) {
       const el = document.createElement('span');
       el.className = `mg-label ${cls}`.trim();

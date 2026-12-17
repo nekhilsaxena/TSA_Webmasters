@@ -1,18 +1,16 @@
-// "My progress": one screen that answers "how am I doing?" for the passport page.
-// The three required learning areas, mastery per room, accuracy over the last two weeks,
-// active-day streak and the best next exhibit. Reads progress.js and learn/mastery.js only.
+// put your progress on one screen
 import { h, exhibits } from '../shell.js';
 import * as P from '../progress.js';
 import * as M from '../learn/mastery.js';
 import * as O from '../onboarding.js';
 
-// The design brief's own words for each wing, so a judge can tick them off.
+// reuse the brief's wording so judges can find each area
 const AREAS = { 1: 'Fundamental AI concepts', 2: 'Practical AI tools and techniques', 3: 'Ethical AI usage' };
 const DAY = 86400000;
 const dayKey = (t) => new Date(t).toLocaleDateString('en-CA');
 const pct = (x) => `${Math.round(x * 100)}%`;
 
-// Where the numbers come from: the visitor's own progress, or a sample visitor before they have any.
+// use your progress or a sample for the preview
 const REAL = {
   isDone: P.isDone, latches: P.latches, average: M.average, mastery: M.mastery,
   seen: (id) => M.stats(id).seen, days: M.days,
@@ -20,7 +18,7 @@ const REAL = {
 };
 let S = REAL;
 
-/** A believable visitor a week in: most of Wing I, a start on II and III. Never saved anywhere. */
+/** show roughly a week's worth of sample progress */
 function sampleSource(museum) {
   const done = new Set(['I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'II.1', 'II.2', 'III.1']);
   const ids = museum.wings.flatMap((w) => w.rooms.map((r) => r.id));
@@ -52,7 +50,7 @@ export function progressBoard(museum) {
   return board;
 }
 
-/* ---------- The three required areas ---------- */
+/* cover all three required topics */
 
 function area(w, all) {
   const rooms = all.filter((r) => r.wing === w.n && r.kind !== 'escape');
@@ -73,9 +71,9 @@ function area(w, all) {
       h('div', {}, h('dt', {}, 'Latch'), h('dd', {}, latch ? 'Open' : 'Shut'))));
 }
 
-/* ---------- Streak and next step ---------- */
+/* show your streak and where to go next */
 
-// Days with any activity: a room finished or a question answered.
+// count days when you finished a room or answered something
 function activeDays() {
   const set = new Set(Object.keys(S.days()));
   S.roomDays().forEach((d) => set.add(d));
@@ -85,7 +83,7 @@ function activeDays() {
 function streaks() {
   const days = activeDays();
   let current = 0;
-  // A streak still counts today before today's first answer, so start from yesterday if today is empty.
+  // give people the whole day to keep their streak going
   let t = Date.now();
   if (!days.has(dayKey(t))) t -= DAY;
   while (days.has(dayKey(t))) { current++; t -= DAY; }
@@ -107,7 +105,7 @@ function streakTile() {
     h('p', { class: 'small' }, `Best ${s.best}. Active on ${s.total} ${s.total === 1 ? 'day' : 'days'} in all.`));
 }
 
-// Next: the next room on the visitor's onboarding path, else a room due for review, else the first unfinished exhibit.
+// look along your suggested route for the next room first
 function nextTile(all, museum) {
   const onPath = O.nextOnPath(museum);
   const due = M.reviewQueue(1)[0];
@@ -130,7 +128,7 @@ function nextTile(all, museum) {
       h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => O.ask(museum) }, O.path(museum).length ? 'Change my path' : 'Plan my path')));
 }
 
-/* ---------- Accuracy over the last 14 days ---------- */
+/* check the last two weeks of answers */
 
 function accuracyChart() {
   const log = S.days();
@@ -144,7 +142,7 @@ function accuracyChart() {
   const right = list.reduce((a, d) => a + d.right, 0);
   const label = (d) => new Date(`${d.key}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-  // One series, so no legend; bars carry a tooltip and the table below repeats every value.
+  // put details on the bars and in the table below
   const W = 280, H = 120, pad = 18, bw = (W - 8) / list.length;
   const bars = list.map((d, i) => {
     const x = 4 + i * bw + 1;
@@ -169,7 +167,7 @@ function accuracyChart() {
         h('tbody', {}, list.filter((d) => d.seen).map((d) => h('tr', {}, h('th', { scope: 'row' }, label(d)), h('td', {}, d.right), h('td', {}, d.seen)))))));
 }
 
-/* ---------- Mastery per room ---------- */
+/* break down what you've learned by room */
 
 function masteryGrid(museum) {
   return h('div', { class: 'pb-tile' },

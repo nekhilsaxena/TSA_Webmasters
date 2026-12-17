@@ -1,26 +1,24 @@
-// Per-room mastery and a spaced-review queue, in its own localStorage key.
-// Mastery is a running average of recent answers. Review uses Leitner boxes counted
-// in answers, not days: a miss sends the room back to box 0, so it returns within a few questions.
+// track what you know and when to review it
 const KEY = 'glassbox.mastery';
 export const ROOMS = [
   'I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'I.6',
   'II.1', 'II.2', 'II.3', 'II.4', 'II.5', 'II.6',
   'III.1', 'III.2', 'III.3', 'III.4', 'III.5', 'III.6',
-  'II.T', 'L.1', 'L.2', 'L.3', 'L.4', 'L.5', // no generators: Freeplay draws these from the written bank
+  'II.T', 'L.1', 'L.2', 'L.3', 'L.4', 'L.5', // use the written questions for these rooms
   'W.1', 'W.2', 'W.3', 'W.4', 'W.5', 'W.6',
 ];
-const GAPS = [3, 6, 12, 24, 48]; // answers until a room in each box is due again
-const DAY_GAPS = [1, 2, 4, 8, 16]; // days until a room in each box is due for the daily review
+const GAPS = [3, 6, 12, 24, 48]; // how many answers before it comes up again
+const DAY_GAPS = [1, 2, 4, 8, 16]; // how many days to wait between reviews
 const DAY = 864e5;
-/** A local calendar day as YYYY-MM-DD. */
+/** use today's local date in YYYY-MM-DD format */
 export const dayKey = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA');
-const ALPHA = 0.3;               // weight of the newest answer in the running average
+const ALPHA = 0.3;               // how much the latest answer counts
 
-// A fresh record: no answers yet, no rooms, no XP.
+// start with a blank progress record
 const empty = () => ({ n: 0, rooms: {}, xp: 0, best: 0, daily: {}, days: {} });
 let memory = null;
 
-// Read the record, or use the memory copy when storage is blocked.
+// use the copy in memory if storage is blocked
 function load() {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
@@ -28,13 +26,13 @@ function load() {
   } catch {}
   return memory ?? empty();
 }
-// Write the record, and keep the memory copy in step.
+// keep both copies up to date
 function save(s) {
   memory = s;
   try { globalThis.localStorage?.setItem(KEY, JSON.stringify(s)); } catch {}
 }
 
-/** Log one answer. Returns the room's new mastery (0..1). */
+/** save the answer and return the new mastery score */
 export function record(roomId, correct) {
   if (!roomId) return 0;
   const s = load();
@@ -48,7 +46,7 @@ export function record(roomId, correct) {
   r.dueDay = dayKey(Date.now() + DAY_GAPS[r.box] * DAY);
   r.at = Date.now();
   s.rooms[roomId] = r;
-  // One [right, seen] pair per local day, for the progress chart.
+  // count correct and total answers for each day
   const day = dayKey();
   const d = (s.days ||= {})[day] || [0, 0];
   s.days[day] = [d[0] + (correct ? 1 : 0), d[1] + 1];
@@ -56,15 +54,15 @@ export function record(roomId, correct) {
   return r.score;
 }
 
-// Mastery for one room. A room never seen counts as 0.
+// unseen rooms start at zero
 export const mastery = (roomId) => load().rooms[roomId]?.score ?? 0;
-// Everything recorded for one room, with zeros as the starting point.
+// fill in any missing stats with zeros
 export const stats = (roomId) => load().rooms[roomId] ?? { seen: 0, right: 0, score: 0, box: 0, due: 0 };
 
-/** Average mastery of a list of rooms (a wing). */
+/** average the rooms to get the wing score */
 export const average = (ids) => ids.reduce((a, id) => a + mastery(id), 0) / (ids.length || 1);
 
-/** The n rooms with the lowest mastery; unseen rooms count as 0. */
+/** find the n rooms that need the most practice */
 export function weakest(n = 3) {
   const s = load();
   return ROOMS
@@ -74,7 +72,7 @@ export function weakest(n = 3) {
     .map((x) => x.id);
 }
 
-/** Rooms due for review now (most overdue first), then the weakest rooms to fill up to n. */
+/** put the most overdue rooms first */
 export function reviewQueue(n = 5) {
   const s = load();
   const due = Object.entries(s.rooms)
@@ -85,8 +83,7 @@ export function reviewQueue(n = 5) {
   return [...due, ...rest].slice(0, n);
 }
 
-/** Rooms due for the daily review today, most overdue first. A room finished in the museum
- *  but never practiced is due the day after it was finished. `finished` is { roomId: finishedAt }. */
+/** find what's due today */
 export function dueRooms(finished = {}) {
   const s = load();
   const today = dayKey();
@@ -94,7 +91,7 @@ export function dueRooms(finished = {}) {
   return ROOMS.filter((id) => when(id) && when(id) <= today).sort((a, b) => (when(a) < when(b) ? -1 : 1));
 }
 
-/* XP and bests for Freeplay. Kept here because progress.js has no general XP function. */
+/* keep arcade XP and best scores with mastery */
 export function addXp(points) {
   const s = load();
   s.xp = (s.xp || 0) + Math.max(0, Math.round(points));
@@ -108,7 +105,7 @@ export function setBest(streak) {
   if (streak > (s.best || 0)) { s.best = streak; save(s); return true; }
   return false;
 }
-/** { 'YYYY-MM-DD': [right, seen] } for every day with an answer. */
+/** pair each active day with correct and total attempts */
 export const days = () => load().days || {};
 export const daily = (date) => load().daily?.[date] ?? null;
 export function setDaily(date, score) {

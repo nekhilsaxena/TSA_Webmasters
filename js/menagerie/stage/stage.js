@@ -1,13 +1,11 @@
-// The Menagerie's 3D stage: one three.js renderer behind every screen. A screen builds its set into stage.set,
-// flies the camera to it, registers what can be clicked, and adds per-frame work; the stage clears all of that
-// when the screen changes. Calm mode: the camera cuts instead of flying and tweens land at once.
+// share one Three.js renderer across game screens
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 export { THREE };
 
-/** True when this browser can draw WebGL. */
+/** check whether this browser can draw WebGL */
 export function webgl() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }
   catch { return false; }
@@ -35,7 +33,7 @@ export function createStage(host, { calm = false } = {}) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
 
-  // Lights every set shares: a warm key that casts shadows, and a dim sky fill. Sets add their own lamps.
+  // give every set the same warm main light
   const hemi = new THREE.HemisphereLight('#FFF1D6', '#3A2A1C', 0.9);
   const key = new THREE.DirectionalLight('#FFE7C4', 2.2);
   key.castShadow = true;
@@ -52,10 +50,10 @@ export function createStage(host, { calm = false } = {}) {
   controls.enablePan = false;
   controls.enabled = false;
 
-  const set = new THREE.Group();   // the current screen's scene; cleared on every screen change
+  const set = new THREE.Group();   // clear the current scene when we switch screens
   scene.add(set);
 
-  /* ---------- Size ---------- */
+  /* fit the stage to its space */
   function resize() {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
     renderer.setSize(w, h, false);
@@ -66,8 +64,8 @@ export function createStage(host, { calm = false } = {}) {
   ro.observe(host);
   resize();
 
-  /* ---------- Light and look ---------- */
-  /** Aim the key light (from `from` toward `at`) over a square shadow area `size` wide; set the fill and background. */
+  /* set the mood with lighting */
+  /** point the main light across the set */
   function light({ from = [4, 8, 5], at = [0, 0, 0], size = 12, key: k = 2.2, fill = 0.9, sky = '#FFF1D6', ground = '#3A2A1C', bg = '#1C130D', fog = null, env = 0.55 } = {}) {
     key.position.set(...from); key.target.position.set(...at); key.intensity = k;
     const c = key.shadow.camera; c.left = c.bottom = -size / 2; c.right = c.top = size / 2; c.near = 0.5; c.far = 60; c.updateProjectionMatrix();
@@ -79,15 +77,15 @@ export function createStage(host, { calm = false } = {}) {
     scene.environmentIntensity = env;
   }
 
-  /* ---------- Camera ---------- */
+  /* frame the scene */
   const target = controls.target;
   let flight = null;
-  /** Fly to a pose { pos, look, fov }. Resolves on arrival. In Calm mode it cuts. */
+  /** glide to the new position and finish when we arrive */
   function fly({ pos, look, fov = camera.fov }, ms = 1400) {
     const p0 = camera.position.clone(), t0 = target.clone(), f0 = camera.fov;
     const p1 = new THREE.Vector3(...pos), t1 = new THREE.Vector3(...look);
     flight?.done();
-    // Drag limits belong to the old pose: lift them for the flight, re-centre them on landing
+    // drop the old drag limits while moving
     controls.minDistance = 0; controls.maxDistance = Infinity; controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
     if (calm || ms <= 0) {
       camera.position.copy(p1); target.copy(t1); camera.fov = fov; camera.updateProjectionMatrix(); controls.update();
@@ -95,7 +93,7 @@ export function createStage(host, { calm = false } = {}) {
       return Promise.resolve();
     }
     controls.enabled = false;
-    // Arc up a little on the way, so long flights pass over the furniture rather than through it
+    // arc over the scenery on longer moves
     const lift = Math.min(2.5, p0.distanceTo(p1) * 0.15);
     return new Promise((resolve) => {
       const start = performance.now();
@@ -113,7 +111,7 @@ export function createStage(host, { calm = false } = {}) {
     });
   }
   let orbiting = false, orbitOpts = {};
-  /** Let the visitor drag to look around the current pose, within limits (radians from the pose). */
+  /** drag to look around the current view */
   function orbit(on = true, opts = {}) {
     const { yaw = 0.6, pitch = [0.35, 1.35], dist = null } = opts;
     orbiting = on; orbitOpts = opts;
@@ -125,11 +123,11 @@ export function createStage(host, { calm = false } = {}) {
     controls.minDistance = dist ? dist[0] : d * 0.6; controls.maxDistance = dist ? dist[1] : d * 1.4;
   }
 
-  /* ---------- Things to click ---------- */
-  const picks = new Map();   // object -> { click, hover }
+  /* register the things you can tap */
+  const picks = new Map();   // save the click and hover actions together
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   let hovered = null, downAt = null;
-  /** Make obj (and its children) clickable. hover(on) is called as the pointer enters and leaves. */
+  /** let the whole object respond including its children */
   function pickable(obj, click, hover = null) {
     picks.set(obj, { click, hover });
     return () => { picks.delete(obj); if (hovered === obj) hovered = null; };
@@ -153,16 +151,16 @@ export function createStage(host, { calm = false } = {}) {
   });
   canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
   canvas.addEventListener('click', (e) => {
-    if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return; // that was a drag to orbit
+    if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return; // ignore the click after orbiting
     const o = hit(e);
     if (o) picks.get(o).click?.(e);
   });
 
-  /* ---------- Frames ---------- */
+  /* run the animation loop */
   const jobs = new Set();
-  /** fn(dt, time) runs every frame until the returned off() is called or the screen changes. */
+  /** call this every frame until we unsubscribe */
   function onFrame(fn) { jobs.add(fn); return () => jobs.delete(fn); }
-  /** Run fn(e) for e from 0 to 1 over ms (eased); resolves at the end. Calm: fn(1) at once. */
+  /** ease from 0 to 1 over the requested time */
   function tween(ms, fn, curve = ease) {
     if (calm || ms <= 0) { fn(1); return Promise.resolve(); }
     return new Promise((resolve) => {
@@ -179,7 +177,7 @@ export function createStage(host, { calm = false } = {}) {
     renderer.render(scene, camera);
   });
 
-  /** Empty the set for the next screen: its objects, clicks, frame work and orbit. */
+  /** clear the set before building the next screen */
   function clear() {
     for (const o of [...set.children]) { set.remove(o); dispose(o); }
     picks.clear(); hovered = null; canvas.style.cursor = '';
@@ -188,14 +186,14 @@ export function createStage(host, { calm = false } = {}) {
 
   return {
     THREE, scene, camera, renderer, canvas, set, calm, light, fly, orbit, pickable, onFrame, tween, clear,
-    /** The point the camera looks at (a THREE.Vector3; move it with the camera when driving the camera yourself). */
+    /** where the camera is looking */
     target,
     describe(text) { canvas.setAttribute('aria-label', text); },
     destroy() { renderer.setAnimationLoop(null); ro.disconnect(); clear(); renderer.dispose(); canvas.remove(); },
   };
 }
 
-/** Free what an object made for itself. Shared models (userData.shared) keep their geometry and materials. */
+/** free the object's own stuff and keep shared models */
 export function dispose(root) {
   root.traverse((o) => {
     if (o.userData.shared) return;

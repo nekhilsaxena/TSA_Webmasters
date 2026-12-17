@@ -1,6 +1,4 @@
-// The Auditorium itself: raked rows of velvet seats, gilt boxes, a crystal chandelier, footlights,
-// a gilded proscenium with a velvet curtain that gathers to the sides, and a painted backdrop that
-// flies up to show the world behind the stage. The stage front is at z = 0, its floor at y = 1.2.
+// build the theater around the show
 import * as THREE from 'three';
 import { canvasTex, hex, glow, flame, ease, settle, rate } from './kit.js';
 import { buildProps } from './theatre-props.js';
@@ -20,7 +18,7 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
   }, { repeat: [6, 3] });
   const wall = new THREE.MeshStandardMaterial({ map: damask, roughness: 0.8 });
 
-  /* ---------- House: raked floor, seats, walls, boxes, ceiling ---------- */
+  /* slope the seats so the back row can see */
   const ROWS = 12;
   for (let r = 0; r < ROWS; r++) add(new THREE.BoxGeometry(22, 0.3 * (r + 1), 1.1), M.walnut, 0, 0.15 * (r + 1), 3.6 + r * 1.1);
   add(new THREE.BoxGeometry(22, 0.1, 3.4), M.walnut, 0, 0.05, 1.5);
@@ -51,8 +49,8 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
   });
   add(new THREE.PlaneGeometry(23, 18).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ map: ceil, roughness: 0.7 }), 0, 14, 8.5);
 
-  /* ---------- Chandelier ---------- */
-  // hung from a pivot in the ceiling, so it can sway; crystals twinkle one by one
+  /* hang the main light */
+  // pivot from the ceiling so it can swing
   const chandG = new THREE.Group(); chandG.position.set(0, 14, 8); g.add(chandG);
   const crystals = [];
   for (const [r, y, n] of [[2.2, -2.6, 28], [1.5, -3.2, 20], [0.8, -3.8, 12]]) for (let i = 0; i < n; i++) crystals.push([Math.cos(i / n * Math.PI * 2) * r, y, Math.sin(i / n * Math.PI * 2) * r]);
@@ -67,7 +65,7 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
   const houseLight = new THREE.PointLight(C.lamp, 60, 40, 1.6); houseLight.position.set(0, 10.5, 8); g.add(houseLight);
   const hemi = new THREE.HemisphereLight(C.giltHi, C.walnutDeep, 0.6); g.add(hemi);
 
-  /* ---------- Proscenium, stage, footlights ---------- */
+  /* frame the stage and light the front */
   for (const s of [-1, 1]) {
     add(new THREE.BoxGeometry(3.5, 14, 0.8), wall, s * 9.5, 7, -0.2);
     add(new THREE.BoxGeometry(1.1, 9.6, 1.1), M.gilt, s * 8.05, 5.9, 0.1);
@@ -91,12 +89,12 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
 
   const props = buildProps(g, { C, M, velvet, calm, emit, cue: score.cue }, STAGE_Y);
   let lastT = null;
-  const swing = springs(), chandSwing = swing.add(null, 'z', { k: 1.6, c: 0.3 }); // a long chain: a slow swing
+  const swing = springs(), chandSwing = swing.add(null, 'z', { k: 1.6, c: 0.3 }); // swing slowly on the long chain
   props.pickables.push({ obj: chandG, name: 'Ring the chandelier', poke: () => { chandSwing.kick(0.12); twinkle.fill(1); score.cue('chime'); emit('glint', new THREE.Vector3(0, 11, 8), 30, 2); } });
 
-  /* ---------- Curtain: two velvet halves that gather to the sides ---------- */
+  /* pull the velvet out to either side */
   const W = 8.3, H = 9.4, SEG = 80;
-  const drapeMat = velvet.clone(); drapeMat.side = THREE.DoubleSide; // the right half is mirrored
+  const drapeMat = velvet.clone(); drapeMat.side = THREE.DoubleSide; // flip the left half to get the right
   const halves = [-1, 1].map((s) => {
     const geo = new THREE.PlaneGeometry(W, H, SEG, 1);
     const m = new THREE.Mesh(geo, drapeMat); m.position.set(0, STAGE_Y + H / 2, -0.6); g.add(m);
@@ -110,7 +108,7 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
       const p = geo.attributes.position;
       const gather = W * (1 - 0.84 * open), amp = 0.09 + 0.22 * open;
       for (let i = 0; i < p.count; i++) {
-        const k = (i % (SEG + 1)) / SEG;                       // 0 at the outer edge, 1 at the middle
+        const k = (i % (SEG + 1)) / SEG;                       // count from the edge toward the middle
         p.setX(i, s < 0 ? -8.1 + k * gather : 8.1 - k * gather);
         p.setZ(i, Math.sin(k * gather * 7.5 + (calm() ? 0 : Math.sin(t * 0.7 + k * 3) * 0.15)) * amp);
       }
@@ -119,7 +117,7 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
   }
   drape(0);
 
-  /* ---------- Painted backdrop: dusk over a temple, flown up to open the world ---------- */
+  /* lift the temple painting to start the show */
   const cloth = canvasTex(1024, 640, (c, w, h) => {
     const sky = c.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, hex(C.walnutDeep)); sky.addColorStop(0.7, hex(C.wings[2].clone().multiplyScalar(0.6))); sky.addColorStop(1, hex(C.lamp));
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
@@ -130,7 +128,7 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
   });
   const backdrop = add(new THREE.PlaneGeometry(15.5, 9.6), new THREE.MeshStandardMaterial({ map: cloth, roughness: 0.9 }), 0, STAGE_Y + 4.8, -8.6);
 
-  /* ---------- Cues ---------- */
+  /* time the stage changes */
   let house = 1, houseTo = 1, houseFrom = 1, hT = 1, hLen = 1;
   const run = {
     house(c, instant) { houseFrom = house; houseTo = c.level; hT = instant ? 1 : 0; hLen = c.over || 2; if (instant) house = houseTo; },
@@ -140,10 +138,10 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
     },
     curtain(c, instant) {
       const from = open, to = c.open ? 1 : 0;
-      tw.add(instant ? 0 : (c.len || 4), (p) => { open = from + (to - from) * (0.75 * ease(p) + 0.25 * settle(p, 10)); }); // heavy velvet swings past and falls back
+      tw.add(instant ? 0 : (c.len || 4), (p) => { open = from + (to - from) * (0.75 * ease(p) + 0.25 * settle(p, 10)); }); // let the heavy fabric swing back into place
       if (!instant && c.open) emit('dust', new THREE.Vector3(0, 9.5, -0.6), 120, 14);
     },
-    backdrop(c, instant) { const from = backdrop.position.y, to = STAGE_Y + 4.8 + (c.down ? 0 : 14); tw.add(instant ? 0 : (c.len ?? 5), (p) => { backdrop.position.y = from + (to - from) * ease(p); backdrop.rotation.x = calm() ? 0 : 0.06 * Math.sin(p * Math.PI * 3) * (1 - p); }); }, // it swings a little on its fly lines
+    backdrop(c, instant) { const from = backdrop.position.y, to = STAGE_Y + 4.8 + (c.down ? 0 : 14); tw.add(instant ? 0 : (c.len ?? 5), (p) => { backdrop.position.y = from + (to - from) * ease(p); backdrop.rotation.x = calm() ? 0 : 0.06 * Math.sin(p * Math.PI * 3) * (1 - p); }); }, // sway a bit on the ropes
     pedestal(c) { pedestal.visible = !!c.show; },
   };
 
@@ -151,7 +149,7 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
     run, pedestal, group: g, pickables: props.pickables,
     tabletSpot: new THREE.Vector3(0, STAGE_Y + 1.42, -2.5),
     update(dt, t) {
-      const rdt = Math.min(0.1, Math.max(0, t - (lastT ?? t))); lastT = t; // real time: a touched prop answers even while the film is paused
+      const rdt = Math.min(0.1, Math.max(0, t - (lastT ?? t))); lastT = t; // use real time for taps even on pause
       if (hT < 1) { hT = Math.min(1, hT + dt / hLen); house = houseFrom + (houseTo - houseFrom) * ease(hT); }
       houseLight.intensity = 60 * house; hemi.intensity = 0.05 + 0.55 * house;
       cmat.color.copy(C.giltHi).multiplyScalar(0.3 + 1.7 * house);
@@ -160,10 +158,10 @@ export function buildTheatre(scene, { C, M, tw, calm, emit, score }) {
       drape(t); props.update(dt, t, rdt);
       if (calm()) return;
       swing.update(rdt);
-      chandG.rotation.set(0.012 * Math.sin(t * 0.37), 0, 0.015 * Math.sin(t * 0.29 + 1) + chandSwing.x); // a slow sway on its chain
+      chandG.rotation.set(0.012 * Math.sin(t * 0.37), 0, 0.015 * Math.sin(t * 0.29 + 1) + chandSwing.x); // rock gently on the chain
       for (let i = 0; i < twinkle.length; i++) { twinkle[i] = Math.max(0, twinkle[i] - dt * 3); if (Math.random() < dt * 0.25) twinkle[i] = 1; chand.setColorAt(i, tc.setScalar(1 + 1.8 * twinkle[i])); }
       chand.instanceColor.needsUpdate = true;
-      // dust turning in the spotlight's cone, and in the house light
+      // catch dust in the spotlight
       if (shaft.visible && shaft.material.opacity > 0.005) for (let k = rate(22, dt); k > 0; k--) {
         const u = 0.25 + Math.random() * 0.75, a = Math.random() * 6.3, r = Math.random() * 1.25 * u;
         emit('motes', new THREE.Vector3(Math.cos(a) * r, 13.5 + (2.4 - 13.5) * u + Math.sin(a) * r * 0.3, 7 + (-2.5 - 7) * u), 1, 0);

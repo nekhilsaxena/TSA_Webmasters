@@ -1,8 +1,4 @@
-// The Menagerie page: routes between its screens and shows field notes. Each screen is a module in js/menagerie/
-// whose default export is mount(el, ctx) and returns a cleanup. The URL carries the screen (?screen=raise), so
-// Back works and each screen opens directly; ?demo=1 runs on a sample menagerie in memory, ?demo=first on an empty one
-// (a new player's start). Neither ever writes to the visitor's own save.
-// Contract: docs/superpowers/specs/2026-12-16-menagerie-design.md
+// switch between Menagerie screens and show notes as you go
 import { h, getJSON, isCalm } from '../shell.js';
 import { turnPage, countUp, sheen, play, EASE } from '../motion.js';
 import * as store from '../menagerie/store.js';
@@ -19,13 +15,13 @@ const DEMO = ['1', 'first'].includes(params.get('demo')) ? params.get('demo') : 
 if (DEMO) DEMO === 'first' ? store.demoFirst() : store.demo();
 
 let cleanup = null, current = null, notes = [];
-// The 3D stage behind every screen; without WebGL (or in Low performance mode) it is null and screens show 2D instead
+// use a flat view if 3D is off or unavailable
 const stage = webgl() && getSetting('performance') !== true ? createStage(document.querySelector('[data-stage]'), { calm: isCalm() }) : null;
 if (stage) preload();
-if (stage && DEMO) window.mgStage = stage; // for checking renders while testing
+if (stage && DEMO) window.mgStage = stage; // check the render while testing
 if (!stage) { document.querySelector('[data-stage]').hidden = true; document.querySelector('.mg-play').classList.add('mg-play--flat'); }
 
-/** Load a screen's module. The hall is the desk above the gallery; one case is gallery.js's mountCase. */
+/** load the screen we need when we need it */
 async function loader(screen) {
   if (screen === 'hall') {
     const [desk, gallery] = await Promise.all([import('../menagerie/desk.js'), import('../menagerie/gallery.js')]);
@@ -47,10 +43,10 @@ function urlFor(screen, p = {}) {
   return `${location.pathname}${s ? `?${s}` : ''}`;
 }
 
-/** Show a screen. dir: 1 forward, -1 back (for the page turn). */
+/** use 1 to turn forward and -1 to go back */
 async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
   if (!SCREENS.includes(screen)) screen = 'hall';
-  // Screens that need a creature in progress fall back to the hall without one
+  // head to the hall if there's no active creature
   if (['design', 'raise', 'prove', 'bench'].includes(screen) && !store.load().active && !p.case && !(screen === 'design' && p.request)) screen = 'hall';
   if (push) history.pushState({ screen, p }, '', urlFor(screen, p));
   let mount;
@@ -60,10 +56,10 @@ async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
   const old = host.firstElementChild;
   await turnPage(old, next, dir, () => {
     cleanup?.(); cleanup = null;
-    notesEl.replaceChildren();   // an open note stays with its screen
+    notesEl.replaceChildren();   // leave a note on the screen that opened it
     stage?.clear();
     host.replaceChildren(next);
-    if (current) scrollTo({ top: 0, behavior: 'instant' });   // on a phone the last button pressed may be far down; a new screen starts at its top
+    if (current) scrollTo({ top: 0, behavior: 'instant' });   // start at the top after a switch on phones
     current = screen;
     document.body.dataset.mgScreen = screen;
     showGoal(screen, p);
@@ -72,7 +68,7 @@ async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
 
 }
 
-/* ---------- The goal strip: the client's rules stay on screen while the visitor works ---------- */
+/* keep the client's rules visible while you work */
 const STEP = { design: 'Body', raise: 'Teach', prove: 'Prove', bench: 'Prove' };
 const playEl = document.querySelector('.mg-play');
 let goalRO = null;
@@ -88,7 +84,7 @@ function showGoal(screen, p) {
   goalRO.observe(strip);
 }
 
-/** Screens call ctx.go('raise', { ... }) to move on; going to the hall turns the page back. */
+/** use ctx.go to move between game screens */
 function go(screen, p = {}) { return show(screen, p, { dir: screen === 'hall' ? -1 : 1 }); }
 
 addEventListener('popstate', (e) => {
@@ -96,10 +92,10 @@ addEventListener('popstate', (e) => {
   show(s, e.state?.p || {}, { push: false, dir: -1 });
 });
 
-/* ---------- Field notes: a plaque the first time the visitor causes an idea ---------- */
+/* show a field note when you first see an idea in action */
 async function note(id) {
   const s = store.load();
-  if (s.notes.includes(id) || notesEl.children.length) return;   // one at a time; a waiting note is asked for again later
+  if (s.notes.includes(id) || notesEl.children.length) return;   // show one at a time and try the next one later
   const n = notes.find((x) => x.id === id);
   if (!n) { console.warn(`No field note "${id}"`); return; }
   store.update((st) => { st.notes.push(id); });
@@ -111,12 +107,12 @@ async function note(id) {
     close);
   close.addEventListener('click', () => card.remove());
   notesEl.append(card);
-  // The plaque rises from the bottom edge and catches the lamp, like a label being set in its case
+  // slide the plaque up into the light
   play(card, [{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: EASE.settle });
   sheen(card, 200);
 }
 
-/* ---------- The header stats follow the saved state ---------- */
+/* update the header when the save changes */
 function stats(s, animate) {
   for (const [k, v] of [['rep', s.rep], ['cases', s.cases.length]]) {
     const el = document.querySelector(`[data-stat="${k}"]`);

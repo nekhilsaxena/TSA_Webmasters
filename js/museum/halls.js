@@ -1,12 +1,4 @@
-// The four themed rooms, each built in its own wing frame from layout.js:
-//   I   Hall of Machines: an iron-and-glass nave, a stair down to the server vault
-//   II  Grand Reading Room: a domed rotunda of books, galleries, green reading lamps
-//   III Hall of Justice: a basilica with a colonnade, coffers, garnet drapery and an apse
-//   IV  The Lab: a grand stair hall climbing to a Victorian laboratory under a skylight
-//   V   The Workshop, through an arch in the Lab's side wall (workshop-hall.js)
-//   VI  The Undercroft: a cut stair down to a dig through rock strata (undercroft.js)
-//   VII The Menagerie: a passage off the rotunda to a gallery of glass terrarium cases (menagerie-hall.js)
-// Static parts are merged per material; there are no new lights.
+// build each themed room in its own coordinates
 import * as THREE from 'three';
 import { FONT, mat, archWall } from './scene.js';
 import { HALL, DOOR, SLOTS, FLOOR, LAB_WINDOW } from './layout.js';
@@ -22,7 +14,7 @@ import {
 
 const calm = () => document.documentElement.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stone = (B, w, h, d, x, y, z) => B.add(bx(w, h, d, 2), MAT.stone(), x, y, z);
-/** A glowing arched window, used for clerestories, side lights and doors full of daylight. */
+/** reuse this bright arched window */
 const windowTex = (() => { let t; return () => (t ??= tex(256, 512, (g, w, h) => {
   g.fillStyle = '#FFF6E0';
   g.beginPath(); g.moveTo(0, h); g.lineTo(0, w / 2); g.arc(w / 2, w / 2, w / 2, PI, 0); g.lineTo(w, h); g.closePath(); g.fill();
@@ -44,7 +36,7 @@ function chandelier(B, x, top, y, z) {
     B.add(new THREE.SphereGeometry(0.045, 10, 8), MAT.bulb(), px, y + 0.13, pz);
   }
 }
-/** Light pools under each station, and stands for their signs where no wall is behind them. */
+/** light the floor under the displays */
 export function pools(hall, n, { stands = true, skip = [] } = {}) {
   const LM = lightMats(), L = batch(), B = batch();
   SLOTS[n].forEach((s, i) => {
@@ -56,18 +48,18 @@ export function pools(hall, n, { stands = true, skip = [] } = {}) {
   B.flush(hall, { pick: [MAT.stone()] });
 }
 
-/* ---------- I. Hall of Machines ---------- */
+/* build the machine hall */
 function machines(hall, secret) {
   const H = HALL[1], B = batch();
   const zA = H.z0 - 0.3, zB = H.z1, len = zA - zB, zc = (zA + zB) / 2, W = H.wallH, R = H.nave;
   for (const s of [-1, 1]) {
     stone(B, 0.24, W, len, s * (H.hw + 0.12), W / 2, zc);
-    B.add(bx(H.hw - R + 0.3, 0.22, len), MAT.plaster(), s * (R + (H.hw - R) / 2), W + 0.1, zc);      // aisle ceiling
-    B.add(bx(H.hw - R, 0.2, len), MAT.iron(), s * (R + (H.hw - R) / 2), H.gallery - 0.1, zc);         // gallery floor
+    B.add(bx(H.hw - R + 0.3, 0.22, len), MAT.plaster(), s * (R + (H.hw - R) / 2), W + 0.1, zc);      // cover the side aisle
+    B.add(bx(H.hw - R, 0.2, len), MAT.iron(), s * (R + (H.hw - R) / 2), H.gallery - 0.1, zc);         // lay the gallery floor
     B.add(bx(0.05, 0.06, len), MAT.gold(), s * (R + 0.02), H.gallery - 0.2, zc);
     for (const y of [H.gallery + 0.15, H.gallery + 1.0]) B.add(bx(0.06, 0.06, len), MAT.iron(), s * (R + 0.05), y, zc);
     for (let z = zA - 0.25; z > zB; z -= 0.5) B.add(new THREE.CylinderGeometry(0.014, 0.014, 0.85, 6), MAT.iron(), s * (R + 0.05), H.gallery + 0.575, z);
-    // brass pipes along the aisle wall, with flanges and valve wheels
+    // run pipes along the wall
     for (const [y, r] of [[3.2, 0.07], [3.45, 0.05]]) B.add(new THREE.CylinderGeometry(r, r, len, 12).rotateX(PI / 2), MAT.gold(), s * (H.hw - 0.12), y, zc);
     H.ribs.forEach((z, k) => {
       B.add(new THREE.TorusGeometry(0.09, 0.025, 6, 12).rotateY(PI / 2), MAT.gold(), s * (H.hw - 0.12), 3.2, z);
@@ -76,7 +68,7 @@ function machines(hall, secret) {
         B.add(new THREE.TorusGeometry(0.2, 0.025, 6, 20).rotateY(PI / 2), MAT.bronze(), s * (H.hw - 0.28), 1.5, z - 2);
       }
     });
-    // windows above the gallery and gears below it
+    // put gears below the high windows
     for (let k = 0; k < H.ribs.length - 1; k++) {
       const z = (H.ribs[k] + H.ribs[k + 1]) / 2;
       B.add(pl(1.7, 2.9), windowM(), s * (H.hw - 0.01), 5.95, z, 0, -s * PI / 2, 0);
@@ -85,7 +77,7 @@ function machines(hall, secret) {
         B.add(gearGeo(0.5, 11, 0.08), MAT.bronze(), s * (H.hw - 0.09), 2.35, z - 0.86, 0, -s * PI / 2, 0.15);
       }
     }
-    // cast-iron columns under each rib
+    // support the ribs with iron columns
     for (const z of H.ribs) {
       B.add(bx(0.56, 0.3, 0.56), MAT.iron(), s * R, 0.15, z);
       B.add(new THREE.CylinderGeometry(0.13, 0.15, W - 0.6, 16), MAT.iron(), s * R, 0.3 + (W - 0.6) / 2, z);
@@ -94,7 +86,7 @@ function machines(hall, secret) {
       B.add(new THREE.CylinderGeometry(0.34, 0.15, 0.36, 16), MAT.iron(), s * R, W - 0.18, z);
     }
   }
-  // Glass barrel roof on iron ribs
+  // curve the glass over the iron frame
   const glassT = tex(256, 256, (g, w) => {
     const gr = g.createLinearGradient(0, 0, 0, w); gr.addColorStop(0, '#F4F7F4'); gr.addColorStop(1, '#E4ECEA');
     g.fillStyle = gr; g.fillRect(0, 0, w, w);
@@ -102,7 +94,7 @@ function machines(hall, secret) {
     for (let i = 0; i <= 4; i++) { g.fillRect(i * (w / 4) - 3, 0, 6, w); g.fillRect(0, i * (w / 4) - 3, w, 6); }
   }, { repeat: true });
   glassT.repeat.set(10, len / 2);
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(R, R, len, 48, 1, true, PI / 2, PI).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: glassT, color: new THREE.Color(1.9, 1.85, 1.7), side: THREE.BackSide, fog: false }));   // daylight: bright enough to bloom
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(R, R, len, 48, 1, true, PI / 2, PI).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: glassT, color: new THREE.Color(1.9, 1.85, 1.7), side: THREE.BackSide, fog: false }));   // let the daylight glow
   roof.position.set(0, W, zc); roof.raycast = noop; hall.add(roof);
   for (const z of H.ribs) {
     B.add(new THREE.TorusGeometry(R - 0.05, 0.09, 4, 48, PI), MAT.iron(), 0, W, z);
@@ -110,7 +102,7 @@ function machines(hall, secret) {
     for (let a = 0; a <= 12; a++) { const t = (a / 12) * PI; B.add(bx(0.04, 0.4, 0.04), MAT.iron(), Math.cos(t) * (R - 0.24), W + Math.sin(t) * (R - 0.24), z, 0, 0, t - PI / 2); }
   }
   for (const deg of [12, 35, 58, 82, 98, 122, 145, 168]) { const t = (deg * PI) / 180; B.add(bx(0.06, 0.06, len), MAT.iron(), Math.cos(t) * (R - 0.06), W + Math.sin(t) * (R - 0.06), zc); }
-  // Lunettes: plaster over the entrance, a fan window over the far end
+  // fill in the arches over the doors
   B.add(new THREE.CircleGeometry(R, 40, 0, PI), MAT.plaster(), 0, W, zA - 0.02, 0, PI, 0);
   const fanT = tex(512, 512, (g, w) => {
     const c = w / 2;
@@ -122,13 +114,13 @@ function machines(hall, secret) {
   });
   const fan = new THREE.Mesh(new THREE.CircleGeometry(R, 40, 0, PI), new THREE.MeshBasicMaterial({ map: fanT, color: new THREE.Color(1.3, 1.25, 1.15) }));
   fan.position.set(0, W, zB + 0.01); fan.raycast = noop; hall.add(fan);
-  // End wall with the great arch down to the server vault
+  // open the far wall to the vault
   const end = archWall(H.hw + 0.24, W, 0.24, H.stair.hw, DOOR.h); end.position.z = zB - 0.24; end.raycast = noop; hall.add(end);
   B.add(new THREE.TorusGeometry(H.stair.hw + 0.12, 0.12, 8, 40, PI), MAT.iron(), 0, DOOR.h, zB + 0.06);
   B.add(new THREE.TorusGeometry(H.stair.hw + 0.02, 0.03, 6, 40, PI), MAT.gold(), 0, DOOR.h, zB + 0.16);
   for (const s of [-1, 1]) B.add(bx(0.26, DOOR.h, 0.14), MAT.iron(), s * (H.stair.hw + 0.13), DOOR.h / 2, zB + 0.07);
   B.add(gearGeo(0.9, 16, 0.1), MAT.bronze(), 5.0, 1.7, zB + 0.02, 0, 0, 0.1);
-  // The big gear: click it three times (it turns a little each time)
+  // turn the big gear three times to find the secret
   const big = new THREE.Mesh(gearGeo(1.45, 26, 0.12), mat('bigGear', { color: GOLD, metalness: 1, roughness: 0.3 }));
   big.position.set(-4.75, 4.1, zB + 0.03);
   let clicks = 0, turning = null;
@@ -141,7 +133,7 @@ function machines(hall, secret) {
   });
   hall.add(big);
   B.add(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 16).rotateX(PI / 2), MAT.iron(), -4.75, 4.1, zB + 0.1);
-  // The stair down
+  // head down to the vault
   const S = H.stair, D = S.depth, z0 = zB - 0.24, run = 0.4, n = Math.round(D / 0.25) - 1;
   for (let i = 0; i < n; i++) {
     const top = -(i + 1) * 0.25, h = D + top;
@@ -164,7 +156,7 @@ function machines(hall, secret) {
   });
   const glow = new THREE.Mesh(pl(5.2, 5.2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   glow.position.set(0, -D + 1.75, S.z1 + 0.02); glow.raycast = noop; hall.add(glow);
-  // Floor: emerald inlay lines along the nave and dark borders under the columns
+  // run green lines along the floor
   for (const s of [-1, 1]) {
     B.add(pl(0.06, len - 1).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(1)), s * 1.45, 0.004, zc);
     B.add(pl(0.2, len - 1).rotateX(-PI / 2), MAT.inlay(MAT.dark()), s * 3.6, 0.004, zc);
@@ -173,7 +165,7 @@ function machines(hall, secret) {
   B.flush(hall, { pick: [MAT.stone()] });
 }
 
-/* ---------- II. Grand Reading Room ---------- */
+/* set up the reading room */
 function reading(hall, secret) {
   const H = HALL[2], B = batch(), c = H.c, R = H.R;
   const gap = Math.asin((DOOR.w + 0.2) / R);
@@ -182,14 +174,14 @@ function reading(hall, secret) {
   lower.position.set(0, 3.15, c); hall.add(lower);
   const upper = new THREE.Mesh(uvScale(new THREE.CylinderGeometry(R, R, H.wallH - 6.3, 96, 1, true), (R * PI * 2) / 2, (H.wallH - 6.3) / 1.5), books);
   upper.position.set(0, (H.wallH + 6.3) / 2, c); hall.add(upper);
-  // Two galleries with brass railings, open over the door
+  // wrap brass rails around both galleries
   for (const y of H.galleries) {
     const g2 = Math.asin((DOOR.w + 0.25) / (R - 0.85));
     B.add(new THREE.LatheGeometry([new THREE.Vector2(R - 0.85, y - 0.15), new THREE.Vector2(R + 0.02, y - 0.15), new THREE.Vector2(R + 0.02, y), new THREE.Vector2(R - 0.85, y), new THREE.Vector2(R - 0.85, y - 0.15)], 96, g2, PI * 2 - g2 * 2), MAT.walnutDS(), 0, 0, c);
     for (const ry of [y + 0.95, y + 0.08]) B.add(new THREE.LatheGeometry([new THREE.Vector2(R - 0.9, ry), new THREE.Vector2(R - 0.84, ry), new THREE.Vector2(R - 0.84, ry + 0.05), new THREE.Vector2(R - 0.9, ry + 0.05), new THREE.Vector2(R - 0.9, ry)], 96, g2, PI * 2 - g2 * 2), MAT.goldDS(), 0, 0, c);
     for (let t = g2 + 0.02; t < PI * 2 - g2; t += 0.035) B.add(new THREE.CylinderGeometry(0.011, 0.011, 0.87, 5), MAT.gold(), Math.sin(t) * (R - 0.87), y + 0.5, c + Math.cos(t) * (R - 0.87));
   }
-  // Dome: sapphire coffers, a ring of windows at its foot, a lantern on top
+  // ring the blue dome with windows
   const t0 = Math.asin(2.2 / R);
   const domeT = cofferTex(24, 5, 1024, 512, { inner: '#1E2C66', frame: '#9AA4BC', top: 0.06, bottom: 0.16 });
   const emi = tex(1024, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); });
@@ -208,7 +200,7 @@ function reading(hall, secret) {
   cap.position.set(0, topY + 1.25, c); cap.raycast = noop; hall.add(cap);
   B.add(ringRect(R - 0.45, R + 0.02, H.wallH - 0.2, H.wallH), MAT.plasterDS(), 0, 0, c);
   B.add(ringRect(R - 0.5, R - 0.3, H.wallH - 0.05, H.wallH), MAT.goldDS(), 0, 0, c);
-  // Carpet
+  // roll out the rug
   const carpet = tex(1024, 1024, (g, w) => {
     const k = w / 19.6, cx = w / 2;
     const ring = (r0, r1, col) => { g.fillStyle = col; g.beginPath(); g.arc(cx, cx, r1 * k, 0, PI * 2); g.arc(cx, cx, r0 * k, 0, PI * 2, true); g.fill(); };
@@ -219,7 +211,7 @@ function reading(hall, secret) {
   });
   const cm = new THREE.Mesh(pl(19.6, 19.6).rotateX(-PI / 2), mat('carpet', { map: carpet, transparent: true, roughness: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   cm.position.set(0, 0.004, c); cm.raycast = noop; cm.renderOrder = 1; hall.add(cm);
-  // The superintendent's round desk in the centre, with green lamps
+  // center the round desk
   const [d0, d1] = H.deskR;
   B.add(ringRect(d0, d1, 0, 0.98, 48), MAT.walnutDS(), 0, 0, c);
   B.add(ringRect(d0 - 0.05, d1 + 0.08, 0.98, 1.04, 48), MAT.goldDS(), 0, 0, c);
@@ -228,7 +220,7 @@ function reading(hall, secret) {
   B.add(new THREE.SphereGeometry(0.5, 24, 16), mat('globe', { color: '#2C4A7A', roughness: 0.4, metalness: 0.2 }), 0, 1.55, c);
   B.add(new THREE.TorusGeometry(0.56, 0.02, 6, 32), MAT.gold(), 0, 1.55, c, 0, 0.4, 0.4);
   B.add(new THREE.CylinderGeometry(0.05, 0.18, 0.85, 12), MAT.bronze(), 0, 0.68, c);
-  // Radial reading desks with lamps and chairs
+  // arrange the desks like spokes
   for (const deg of H.spokes) {
     const t = (deg * PI) / 180, [r0, r1] = H.spokeR, rm = (r0 + r1) / 2, L = r1 - r0;
     const at = (r, side) => [Math.sin(t) * r + Math.cos(t) * side, c + Math.cos(t) * r - Math.sin(t) * side];
@@ -245,13 +237,13 @@ function reading(hall, secret) {
       }
     }
   }
-  // A curved reading desk behind each station, lamps at its ends
+  // curve a desk around each exhibit
   SLOTS[2].slice(0, 6).forEach((s) => {
     const t = Math.atan2(s.x, s.z - c);
     B.add(new THREE.LatheGeometry([new THREE.Vector2(7.75, 0), new THREE.Vector2(8.35, 0), new THREE.Vector2(8.35, 0.78), new THREE.Vector2(7.75, 0.78), new THREE.Vector2(7.75, 0)], 12, t - 0.13, 0.26), MAT.walnutDS(), 0, 0, c);
     for (const e of [-0.1, 0.1]) readingLamp(B, Math.sin(t + e) * 8.05, 0.78, c + Math.cos(t + e) * 8.05, t);
   });
-  // A rubber duck on a high shelf (a secret)
+  // hide a duck on a high shelf
   const duck = new THREE.Group();
   const yel = mat('duckYellow', { color: '#F5C518', roughness: 0.5 });
   const body = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), yel); body.scale.set(1.3, 0.85, 1); duck.add(body);
@@ -261,7 +253,7 @@ function reading(hall, secret) {
   duck.position.set(Math.sin(td) * (R - 0.16), 7.78, c + Math.cos(td) * (R - 0.16)); duck.rotation.y = td + PI / 2;
   B.add(bx(0.34, 0.03, 0.22), MAT.gold(), duck.position.x, 7.7, duck.position.z, 0, td, 0);
   duck.traverse((o) => { if (o.isMesh) secret(o, 'hidden-duck'); });
-  // An invisible, larger hit target around the duck: easier to click, no easier to see
+  // give the tiny duck a bigger click area
   const duckHit = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshBasicMaterial({ visible: false }));
   duckHit.position.set(0.03, 0.05, 0); secret(duckHit, 'hidden-duck'); duck.add(duckHit);
   hall.add(duck);
@@ -269,7 +261,7 @@ function reading(hall, secret) {
   B.flush(hall, { pick: [MAT.stone()] });
 }
 
-/* ---------- III. Hall of Justice ---------- */
+/* build the courtroom */
 function justice(hall, secret) {
   const H = HALL[3], B = batch();
   const zA = H.z0 - 0.3, zB = H.z1, len = zA - zB, zc = (zA + zB) / 2, E = H.entH, N = H.nave;
@@ -280,7 +272,7 @@ function justice(hall, secret) {
     B.add(bx(1.04, 0.05, len), MAT.gold(), s * N, E + 0.12, zc);
     B.add(bx(1.2, 0.14, len), MAT.plaster(), s * N, E + 0.95, zc);
     for (const z of H.colZ) column(B, s * N, z, E, 0.33);
-    // garnet drapery drawn back to the columns in every bay, with gilt tiebacks and a swag
+    // pull the curtains back to each column
     for (let k = 0; k < H.colZ.length - 1; k++) {
       const z0 = H.colZ[k], z1 = H.colZ[k + 1], zm = (z0 + z1) / 2;
       for (const e of [-1, 1]) {
@@ -295,7 +287,7 @@ function justice(hall, secret) {
       rope(B, { x: s * (N + 0.3), z: z0 + 0.4 }, { x: s * (N + 0.3), z: z1 - 0.4 }, E - 0.15, 0.22, MAT.velvet(3));
       B.add(pl(1.3, 2.2), windowM(), s * (N - 0.005), 8.4, zm, 0, -s * PI / 2, 0);
     }
-    // pews in the aisles, facing the nave
+    // face the benches toward the middle
     for (const z of [-15, -25]) {
       const x = s * (H.hw - 0.9);
       B.add(bx(0.5, 0.06, 3.0), MAT.walnut(), x, 0.45, z);
@@ -305,13 +297,13 @@ function justice(hall, secret) {
     }
     B.add(pl(H.hw - N - 0.5, len, 0), MAT.plaster(), s * (N + (H.hw - N) / 2 + 0.25), E, zc, PI / 2, 0, 0);
   }
-  // Nave ceiling: garnet coffers
+  // recess red panels in the ceiling
   const ct = cofferTex(4, 4, 512, 512, { inner: JEWEL[3] });
   ct.repeat.set(2, len / 4.3);
   const ceil = new THREE.Mesh(pl(N * 2 + 0.6, len).rotateX(PI / 2), mat('justiceCeil', { map: ct, roughness: 0.75 }));
   ceil.position.set(0, H.clereH, zc); ceil.raycast = noop; hall.add(ceil);
   for (const z of [-10, -20, -30]) chandelier(B, 0, H.clereH, 6.9, z);
-  // Triumphal arch into the apse, the apse hung with garnet damask, a gilt half dome and the scales relief
+  // frame the far end with an arch
   const arch = archWall(H.hw + 0.24, H.clereH, 0.3, H.apseR, E); arch.position.z = zB - 0.3; arch.raycast = noop; hall.add(arch);
   B.add(new THREE.TorusGeometry(H.apseR + 0.12, 0.13, 8, 40, PI), MAT.gold(), 0, E, zB + 0.05);
   const ac = zB - 0.15, AR = H.apseR;
@@ -335,7 +327,7 @@ function justice(hall, secret) {
   });
   const relief = panel(3.0, 2.25, scales, 'scalesRelief', { transparent: true, metal: 0.7 });
   relief.position.set(0, 4.55, ac - AR + 0.25); hall.add(relief);
-  // Floor: a garnet marble runner up the nave
+  // lay a red marble path down the middle
   B.add(pl(2.4, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(3)), 0, 0.004, zc);
   for (const s of [-1, 1]) B.add(pl(0.1, len - 0.6).rotateX(-PI / 2), MAT.inlay(MAT.gold()), s * 1.28, 0.005, zc);
   pools(hall, 3);
@@ -343,13 +335,13 @@ function justice(hall, secret) {
   B.flush(hall, { pick: [MAT.stone()] });
 }
 
-/* ---------- IV. The stair hall and the Lab ---------- */
+/* build the stairs and upstairs Lab */
 function lab(hall, secret, museum) {
   const H = HALL[4], L = H.lab, B = batch(), F = FLOOR[4];
   const z2 = 2.7, sl = z2 - H.landing, sc = (z2 + H.landing) / 2;
   for (const s of [-1, 1]) {
     stone(B, 0.24, H.ceil, sl, s * (H.hw + 0.12), H.ceil / 2, sc);
-    B.add(pl(2.4, 4.6), windowM(), s * (H.hw - 0.01), 2.3, -5.5, 0, -s * PI / 2, 0);          // doors full of daylight
+    B.add(pl(2.4, 4.6), windowM(), s * (H.hw - 0.01), 2.3, -5.5, 0, -s * PI / 2, 0);          // flood the doors with daylight
     for (const z of [-4, -10]) B.add(pl(2.0, 4.4), windowM(), s * (H.hw - 0.01), 9.6, z, 0, -s * PI / 2, 0);
     B.add(bx(0.05, 1.15, sl - 3), MAT.walnut(), s * (H.hw - 0.03), 0.58, sc + 1.5);
     stone(B, H.hw - H.stairHW, F, 0.3, s * (H.stairHW + (H.hw - H.stairHW) / 2), F / 2, H.top - 0.15);
@@ -360,7 +352,7 @@ function lab(hall, secret, museum) {
   const ceil = new THREE.Mesh(pl(H.hw * 2, sl).rotateX(PI / 2), mat('stairCeil', { map: ct, roughness: 0.75 }));
   ceil.position.set(0, H.ceil, sc); ceil.raycast = noop; hall.add(ceil);
   chandelier(B, 0, H.ceil, 10.5, -7);
-  // The grand stair: thirty marble steps, gilt balustrades, newel posts with lamps
+  // climb thirty marble steps beside a gold rail
   const run = (H.foot - H.top) / H.steps, rise = F / H.steps;
   for (let i = 0; i < H.steps; i++) {
     const top = rise * (i + 1);
@@ -374,16 +366,16 @@ function lab(hall, secret, museum) {
     B.add(bx(0.34, 1.25, 0.34), MAT.marble(), x, 0.625, H.foot + 0.15);
     B.add(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), MAT.bronze(), x, 1.5, H.foot + 0.15);
     B.add(new THREE.SphereGeometry(0.16, 16, 12), MAT.bulb(), x, 1.85, H.foot + 0.15);
-    // landing balustrade
+    // guard the landing
     const lx = s * (H.stairHW + (H.hw - H.stairHW) / 2);
     B.add(bx(H.hw - H.stairHW, 0.06, 0.08), MAT.gold(), lx, F + 0.95, H.top - 0.05);
     for (let k = 0; k < 9; k++) B.add(new THREE.CylinderGeometry(0.02, 0.026, 0.9, 8), MAT.gold(), s * (H.stairHW + 0.2 + k * 0.38), F + 0.45, H.top - 0.05);
   }
-  // The Lab arch, and the round window at the head of the stair (a secret)
+  // frame the round window at the top
   const arch = archWall(H.hw + 0.24, H.ceil - F, 0.3, H.arch.w, H.arch.spring); arch.position.set(0, F, H.landing - 0.3); arch.raycast = noop; hall.add(arch);
   B.add(new THREE.TorusGeometry(H.arch.w + 0.14, 0.14, 8, 40, PI), MAT.plaster(), 0, F + H.arch.spring, H.landing + 0.03);
   B.add(new THREE.TorusGeometry(H.arch.w + 0.02, 0.03, 6, 40, PI), MAT.gold(), 0, F + H.arch.spring, H.landing + 0.12);
-  // Big enough to read from the foot of the stair
+  // make it readable from downstairs
   const lt = panel(6.0, 0.56, (() => { const t = tex(1024, 96, (g, w, h) => { g.font = `700 76px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = goldFill(g, 10, 70); g.fillText(museum?.lab?.name || 'The Lab', w / 2, h / 2 + 2); }, { text: true }); return t; })(), 'labTitle', { transparent: true, metal: 0.4 });
   lt.position.set(0, F + H.arch.spring + H.arch.w + 0.6, H.landing + 0.02); hall.add(lt);
   const rose = tex(512, 512, (g, w) => {
@@ -398,17 +390,17 @@ function lab(hall, secret, museum) {
   const win = new THREE.Mesh(new THREE.CircleGeometry(LAB_WINDOW.r, 40), new THREE.MeshBasicMaterial({ map: rose, color: new THREE.Color(1.6, 1.55, 1.5), fog: false }));
   win.position.set(LAB_WINDOW.x, LAB_WINDOW.y, LAB_WINDOW.z); secret(win, 'lab-window'); hall.add(win);
   B.add(new THREE.TorusGeometry(LAB_WINDOW.r + 0.06, 0.08, 8, 48), MAT.gold(), LAB_WINDOW.x, LAB_WINDOW.y, LAB_WINDOW.z + 0.03);
-  // The laboratory gets its own group, so it can be hidden where it can't be seen (decor.js)
+  // group the Lab so we can hide it separately
   B.flush(hall, { pick: [MAT.stone()] });
   const labRoom = new THREE.Group(); labRoom.userData.deepHall = 4; hall.add(labRoom); hall = labRoom;
-  // The laboratory: amethyst panels over glass cabinets, a skylight, an orrery, a blackboard
+  // put purple panels above the glass cases
   const lz = (L.z0 + L.z1) / 2, ll = L.z0 - L.z1, top = F + L.wallH;
   const D = L.door;
   for (const s of [-1, 1]) {
-    for (const [a, b] of [[L.z0, D.z + D.hw], [D.z - D.hw, L.z1]]) stone(B, 0.24, L.wallH, a - b, s * (L.hw + 0.12), F + L.wallH / 2, (a + b) / 2); // the Workshop (+x) and Auditorium (-x) arches go between
+    for (const [a, b] of [[L.z0, D.z + D.hw], [D.z - D.hw, L.z1]]) stone(B, 0.24, L.wallH, a - b, s * (L.hw + 0.12), F + L.wallH / 2, (a + b) / 2); // put the Workshop and Auditorium on opposite sides
     stone(B, L.hw - H.hw, L.wallH, 0.3, s * (H.hw + (L.hw - H.hw) / 2 + 0.12), F + L.wallH / 2, L.z0 - 0.15);
     for (const z of [-20.2, -25, -30.4]) {
-      if (z === -25) continue; // the Workshop and Auditorium arches stand here
+      if (z === -25) continue; // leave space for the side arches
       const x = s * (L.hw - 0.32);
       B.add(bx(0.06, 2.5, 3.2), MAT.walnut(), x + s * 0.27, F + 1.25, z);
       for (const y of [0.06, 2.46]) B.add(bx(0.6, 0.12, 3.2), MAT.walnut(), x, F + y, z);
@@ -445,10 +437,10 @@ function lab(hall, secret, museum) {
   lceil.position.set(0, top, lz); lceil.raycast = noop; hall.add(lceil);
   const skyT = tex(256, 256, (g, w) => { g.fillStyle = '#FBF8F0'; g.fillRect(0, 0, w, w); g.fillStyle = '#3A2A4A'; for (let i = 0; i <= 4; i++) { g.fillRect(i * (w / 4) - 3, 0, 6, w); g.fillRect(0, i * (w / 4) - 3, w, 6); } }, { repeat: true });
   skyT.repeat.set(3, 6);
-  const sky = new THREE.Mesh(pl(5, 12).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: skyT, color: new THREE.Color(1.3, 1.27, 1.2), fog: false }) /* bright, not blown out through the arch */);
+  const sky = new THREE.Mesh(pl(5, 12).rotateX(PI / 2), new THREE.MeshBasicMaterial({ map: skyT, color: new THREE.Color(1.3, 1.27, 1.2), fog: false }) /* keep the view through the arch from washing out */);
   sky.position.set(0, top - 0.02, lz); sky.raycast = noop; hall.add(sky);
   B.add(bx(5.3, 0.25, 0.2), MAT.gold(), 0, top - 0.12, lz + 6.1); B.add(bx(5.3, 0.25, 0.2), MAT.gold(), 0, top - 0.12, lz - 6.1);
-  // Orrery under the skylight
+  // hang the model planets below the skylight
   const oy = F + 4.6;
   B.add(new THREE.CylinderGeometry(0.012, 0.012, top - oy, 6), MAT.bronze(), 0, (top + oy) / 2, lz);
   B.add(new THREE.SphereGeometry(0.28, 20, 14), MAT.bulb(), 0, oy, lz);
@@ -457,7 +449,7 @@ function lab(hall, secret, museum) {
     const a = i * 1.7;
     B.add(new THREE.SphereGeometry(pr, 14, 10), m, Math.cos(a) * r, oy, lz + Math.sin(a) * r);
   });
-  // Brass instruments: a telescope and a globe by the door, amethyst floor inlay
+  // put the telescope and globe together
   for (const s of [-1, 1]) {
     const x = s * 6.2, z = L.z0 - 1.6;
     for (let k = 0; k < 3; k++) { const a = (k / 3) * PI * 2; B.add(new THREE.CylinderGeometry(0.015, 0.015, 1.3, 6), MAT.walnut(), x + Math.cos(a) * 0.22, F + 0.62, z + Math.sin(a) * 0.22, Math.sin(a) * 0.17, 0, -Math.cos(a) * 0.17); }
@@ -470,7 +462,7 @@ function lab(hall, secret, museum) {
   B.flush(hall, { pick: [MAT.stone()] });
 }
 
-/** Build one themed room into its own group inside wing n's frame; returns the group. */
+/** build one hall in its own group */
 export function buildHall(n, museum, halls, { secret }) {
   const g = new THREE.Group();
   g.userData.interior = n;
@@ -478,7 +470,7 @@ export function buildHall(n, museum, halls, { secret }) {
   ({ 1: machines, 2: reading, 3: justice, 4: lab, 5: workshop, 6: undercroft, 7: menagerieHall })[n](g, secret, museum);
   return g;
 }
-/** Build all five themed rooms and the Undercroft into their wing groups. */
+/** put the themed halls and dig together */
 export function buildHalls(scene, museum, halls, { secret }) {
   for (const n of [1, 2, 3, 4, 5, 6, 7]) buildHall(n, museum, halls, { secret });
 }

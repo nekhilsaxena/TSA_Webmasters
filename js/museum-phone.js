@@ -1,6 +1,4 @@
-// Phone HUD for the 3D museum (index.html): folds the exhibit list to a bottom drawer, so the 3D view keeps
-// most of a small screen. Styles: "Phones" in css/museum.css. js/museum/hud.js owns what the list shows and
-// the minimap's own Map toggle. On upright phones the drawer and the open map take turns, so they never stack.
+// fold up the 3D controls on a phone
 const phone = matchMedia('(max-width: 760px), (max-height: 500px)');
 const narrow = matchMedia('(max-width: 760px)');
 
@@ -25,20 +23,20 @@ function start() {
     if (open && narrow.matches) closeMap();
   };
   btn.addEventListener('click', () => setList(list.hasAttribute('data-folded')));
-  // Picking an area tab means "show me that area": open the drawer
+  // open the map when you pick an area
   list.querySelector('[data-hud="tabs"]')?.addEventListener('click', (e) => { if (e.target.closest('button')) setList(true); });
-  // hud.js toggles the map on its own button; by the time the click bubbles here the plan is open
+  // hud.js already opened the map before the click got here
   map?.addEventListener('click', (e) => {
     if (narrow.matches && e.target.closest('.mu-map__toggle') && map.classList.contains('is-open')) setList(false);
   });
 
-  // Folded by default on phones; always open on bigger screens
+  // start folded on phones and open on bigger screens
   const sync = () => setList(!phone.matches);
   sync();
   phone.addEventListener('change', sync);
 }
 
-/* Phones: the top bar's links fold behind a Menu button (like shell.js's compact header) */
+/* tuck the links behind Menu on phones */
 function startMenu() {
   const bar = document.querySelector('.mu-bar');
   const menu = bar?.querySelector('.mu-menu');

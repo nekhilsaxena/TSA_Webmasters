@@ -1,6 +1,5 @@
-// The Hall of Honors: a 3D rotunda with every plaque on a pedestal, guided stops, a description card,
-// an "Inspect" viewer for earned plaques, and an accessible list (the main view when WebGL is missing).
-import { h, isCalm } from '../shell.js';
+// put each award on a stand in the Hall of Honors
+import { h, isCalm, navLinks } from '../shell.js';
 import * as A from '../achievements.js';
 import * as S from '../settings.js';
 import { openInspect, refreshName, isOpen } from './plaque-inspect.js';
@@ -16,14 +15,14 @@ const nameBtn = $('hall-name-btn');
 const nameForm = $('hall-name');
 const nameInput = $('ph-name');
 
-let room = null;      // the 3D hall, when WebGL works
+let room = null;      // use the full hall when WebGL works
 let here = 'overview';
 
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
 
-/* ---------- Header counts ---------- */
+/* count the awards up top */
 function renderCounts() {
   const c = A.counts();
   $('hall-count').replaceChildren(`${c.earned} of ${c.total} plaques, ${c.secrets} of ${c.secretTotal} secrets`,
@@ -31,9 +30,9 @@ function renderCounts() {
   nameBtn.textContent = A.name() ? `Name: ${A.name()}` : 'Your name';
 }
 
-/* ---------- The list (always present for screen readers) ---------- */
+/* keep the list available to screen readers */
 function plaqueButton(st) {
-  // One status line: the hint for a secret, the tier once earned, otherwise the count so far or how to earn it
+  // show a hint or the metal you've earned
   const tierText = st.hidden ? st.def.hint : st.earned ? `${A.TIERS[st.shown]}${st.upgradeReady ? ', upgrade ready' : ''}`
     : (/^\d/.test(st.next?.progress || '') ? st.next.progress : st.def.what);
   const b = h('button', {
@@ -61,7 +60,7 @@ function setList(open) {
   if (open) listEl.focus({ preventScroll: true });
 }
 
-/* ---------- The description card ---------- */
+/* explain the selected award */
 function renderCard(id) {
   if (!id || id === 'overview') { card.hidden = true; return; }
   const st = A.status(id);
@@ -81,7 +80,7 @@ function renderCard(id) {
   card.hidden = false;
 }
 
-/* ---------- Plaques in the room ---------- */
+/* place the awards around the room */
 function lookOf(st) { return st.earned ? { earned: true, tier: st.shown, st, name: A.name() } : { earned: false }; }
 function syncRoom() { if (room) for (const st of A.list()) room.setPlaque(st.id, lookOf(st)); }
 
@@ -98,7 +97,7 @@ function arrive(id) {
   } else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
 
-/** Pick a plaque from the room or the list: glide there (or, with no 3D, inspect earned ones directly). */
+/** move to the plaque you picked from the room or list */
 function choose(id, from) {
   if (!room) {
     if (A.status(id).earned) openInspect(id, { from, onClose: refreshAll });
@@ -125,7 +124,7 @@ function refreshAll() {
   if (!isOpen()) renderCard(here);
 }
 
-/* ---------- Wiring ---------- */
+/* connect the controls */
 listBtn.addEventListener('click', () => setList(!listEl.classList.contains('is-open')));
 $('hall-list-close').addEventListener('click', () => { setList(false); listBtn.focus(); });
 listEl.addEventListener('keydown', (e) => { if (e.key === 'Escape' && room) { setList(false); listBtn.focus(); } });
@@ -154,7 +153,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter' && e.target === canvas && A.status(here)?.earned) inspect();
 });
 window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (A.DEFS.some((d) => d.id === id) && id !== here) choose(id); });
-// Calm mode toggle (settings.js keeps every [data-hud="calm"] button's aria-pressed in step)
+// let settings.js keep all the calm buttons in sync
 const calmBtn = document.querySelector('[data-hud="calm"]');
 calmBtn.setAttribute('aria-pressed', String(root.hasAttribute('data-calm')));
 calmBtn.addEventListener('click', () => {
@@ -165,7 +164,7 @@ calmBtn.addEventListener('click', () => {
 });
 A.onChange(() => { if (!isOpen()) refreshAll(); });
 
-/* ---------- Start ---------- */
+/* open the hall */
 async function start() {
   renderCounts();
   renderList();
@@ -198,3 +197,17 @@ async function start() {
   if (deep) choose(deep, $(`plaque-${deep}`));
 }
 start();
+
+// The site's main links (same list as every other page). Below 1280px they fold behind Menu.
+const bar = document.querySelector('.hall-bar');
+const menuBtn = bar.querySelector('.hall-menu');
+const siteNav = document.getElementById('hall-nav');
+siteNav.append(...navLinks('plaques').map(({ href, label, current }) => h('a', { href, 'aria-current': current && 'page' }, label)));
+const setMenu = (open, focus = false) => {
+  bar.toggleAttribute('data-open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  if (focus) (open ? siteNav.querySelector('a') : menuBtn).focus();
+};
+menuBtn.addEventListener('click', () => setMenu(!bar.hasAttribute('data-open'), true));
+bar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.hasAttribute('data-open')) { e.preventDefault(); setMenu(false, true); } });
+document.addEventListener('pointerdown', (e) => { if (bar.hasAttribute('data-open') && !bar.contains(e.target)) setMenu(false); });

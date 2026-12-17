@@ -1,9 +1,6 @@
-// Comic tab: a short story told one panel at a time, each panel a camera shot of a 3D dig diorama
-// (js/learn/dig/stage.js). Prev and Next, the arrow keys, a swipe, the filmstrip or auto-play move through
-// them. Words are real text over the picture (comic-stage.js), fed the speakers' heads projected from 3D.
-// No WebGL, a missing model or a comic that fails its check: the tab opens on the text version instead.
+// tell the story one panel at a time
 import { h } from '../shell.js';
-import { buildPage, layoutWords } from './comic-stage.js?v=20261217-3'; // ?v= matches LEARN_V in panel.js
+import { buildPage, layoutWords } from './comic-stage.js?v=20261217-3'; // keep this version in sync with panel.js
 import { arrive } from './comic-motion.js?v=20261217-3';
 import { CREW, SETS, setOf, castOf, wordsIn } from './dig/rules.js?v=20261217-3';
 
@@ -21,15 +18,15 @@ function describe(comic, i, n) {
     .filter(Boolean).map((s) => (/[.!?"”]$/.test(s) ? s : `${s}.`)).join(' ');
 }
 
-/* ---------- Public ---------- */
+/* what the rest of the page can call */
 export function renderComic(el, comic, { uid = 'cx' } = {}) {
   const panels = comic.panels || [];
   const n = panels.length;
   if (!n) return null;
-  // at: the panel last asked for; page: the words of the panel on screen; pending: show() calls not yet back
+  // remember the panel you asked for and the words showing now
   let at = -1, page = null, timer = 0, auto = false, stage = null, pending = 0, gone = false;
 
-  const view = h('div', { class: 'cx-view' }); // the stage's 16:10 canvas goes in here
+  const view = h('div', { class: 'cx-view' }); // drop the wide canvas here
   const frame = h('div', { class: 'cx-frame' }, view);
   const box = h('section', { class: 'cx-stage', tabindex: '0', 'aria-roledescription': 'comic', 'aria-label': `${comic.title || 'Comic'}. Use the arrow keys to turn the panels.` }, frame);
   const prev = h('button', { class: 'cx-btn', type: 'button', html: ARROW(-1), 'aria-label': 'Previous panel' });
@@ -40,7 +37,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
     panels.map((p, i) => h('li', {}, h('button', { class: 'cx-thumb', type: 'button', 'aria-label': `Panel ${i + 1}`, onclick: () => go(i) }))));
   const thumbs = [...strip.querySelectorAll('.cx-thumb')];
 
-  // Show panel i: the camera moves there, then its words come in. Words from earlier panels go at once.
+  // move the camera first then show the words
   async function go(i, { animate = true } = {}) {
     i = Math.max(0, Math.min(n - 1, i));
     if (i === at) return;
@@ -53,10 +50,10 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
     next.disabled = i === n - 1;
     thumbs.forEach((t, j) => { if (j === i) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
     thumbs[i].scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    if (!stage) return; // still loading: the first show() asks for whatever at is then
+    if (!stage) return; // wait for loading to finish before the first shot
     pending++;
     const ok = await stage.show(i, { animate }).finally(() => pending--);
-    if (!ok || i !== at || gone) return; // overtaken by a later go(): its own call lays out its words
+    if (!ok || i !== at || gone) return; // let the newer request handle the layout
     page = buildPage(panels[i], i, n, uid, describe(comic, i, n), stage.heads());
     frame.append(page);
     layoutWords(page, view.clientWidth);
@@ -64,7 +61,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
     schedule();
   }
 
-  // Auto-play: each panel stays long enough to read, then the camera moves on.
+  // give people time to read before moving on
   function schedule() {
     clearTimeout(timer);
     if (!auto || !page) return;
@@ -87,7 +84,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
     e.preventDefault();
     go(to);
   });
-  // Swipe: a mostly sideways drag of 40px or more moves on.
+  // change panels after a sideways swipe of at least 40px
   let sx = null, sy = 0;
   box.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
   box.addEventListener('pointerup', (e) => {
@@ -98,8 +95,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
   });
   box.addEventListener('pointercancel', () => { sx = null; });
 
-  // In the expanded panel the stage and its controls fit one view: bring the stage to the top of it.
-  // Wait for the panel's entrance to settle first: only its timed animations that end, and never past 1.5 s.
+  // fit the controls below the expanded picture
   const shown = () => document.body.hasAttribute('data-expanded') && box.offsetParent;
   const frameUp = async () => {
     if (!shown()) return;
@@ -111,7 +107,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
   const onLearn = (e) => { if (e.detail?.format === 'comic') requestAnimationFrame(frameUp); };
   window.addEventListener('glassbox:learn', onLearn);
 
-  // When the picture changes size (the panel expands, the phone turns), set the words again.
+  // line the words back up after resizing
   let lastW = 0;
   const ro = new ResizeObserver(() => {
     const w = view.clientWidth;
@@ -119,7 +115,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
   });
   ro.observe(view);
 
-  // Text version: every panel as lines of dialogue.
+  // make the dialogue readable without 3D
   const transcript = h('ol', { class: 'lx-comic__text', id: `${uid}-text`, hidden: true },
     panels.map((p, i) => h('li', {},
       h('p', { class: 'lx-comic__scene' }, `Panel ${i + 1}. ${SETS[setOf(comic, i)] || 'A dig'}.`),
@@ -143,7 +139,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
     note, body, transcript));
   go(0, { animate: false });
 
-  // The stage loads three.js and the models; until then the frame shows its placeholder.
+  // give the reader something to see while the models load
   import('./dig/stage.js?v=20261217-3')
     .then(({ createDigStage }) => createDigStage(view, comic))
     .then(async (s) => {
@@ -153,7 +149,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
       at = -1;
       await go(first, { animate: false });
       document.fonts?.ready.then(() => page && layoutWords(page, view.clientWidth));
-      // Filmstrip: each panel's shot, small, drawn between camera moves.
+      // draw little previews between camera moves
       for (const [i, t] of thumbs.entries()) {
         while (pending && !gone) await frameOf();
         if (gone) return;
@@ -162,7 +158,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
       }
     })
     .catch((err) => {
-      // Also catches a stage that loaded but broke while drawing a panel.
+      // fall back if drawing fails after loading
       stage?.dispose();
       stage = null;
       if (gone) return;

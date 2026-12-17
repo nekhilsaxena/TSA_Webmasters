@@ -1,18 +1,15 @@
-// The Black Box in the lobby without 3D: the render of the box on its marble pedestal, raised on a gold-banded base, under
-// the oculus beam (brighter for each open latch), inside a colonnade, with its museum placard and a brass plaque per
-// latch for the escape room that opens it. A latch opened since the last visit is shown happening: dust lifts off
-// the box as it changes to its new state, and the new plaque catches the light.
+// show the Black Box in the classic lobby
 import { h, isCalm } from '../shell.js';
 import { play, dust, sheen, EASE } from '../motion.js';
 import * as P from '../progress.js';
 
-const SEEN = 'glassbox.boxSeen'; // how many latches were open when the visitor last saw the box
+const SEEN = 'glassbox.boxSeen'; // remember how many were open on the last visit
 
-/** A latch hasp in line: shut it hangs down over its staple, open it is flipped up. */
+/** draw the clasp hanging down when locked */
 const hasp = (open) => `<svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><rect x="4" y="16" width="16" height="14" rx="2" class="plate"/><circle cx="12" cy="23" r="2" class="hole"/>${
   open ? '<path d="M6 16 V6 Q6 2 12 2 Q18 2 18 6 V16" class="arm"/>' : '<path d="M6 2 H18 V20 Q12 24 6 20 Z" class="arm"/><rect x="10" y="13" width="4" height="3" class="hole"/>'}</svg>`;
 
-/** The box itself: the drawing, swapped for its render; `from` stacks the earlier state's render on top to fade away. */
+/** show the drawing until the rendered box is ready */
 function box(n, from) {
   const open = P.latches();
   const drawing = h('div', { class: 'bbox', 'data-open': n === 3, 'aria-hidden': 'true' },
@@ -67,7 +64,7 @@ export function renderBlackBox(sec, museum) {
     h('ol', { class: 'bb-plaques', 'aria-label': 'The three latches' }, plaques)));
 
   if (!news) { localStorage.setItem(SEEN, n); return; }
-  // Show what just happened once the box is in view: dust lifts as the box changes, and the new plaque is lit
+  // wait until the box is visible to play the unlock
   const watch = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     watch.disconnect();

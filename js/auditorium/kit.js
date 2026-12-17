@@ -1,5 +1,4 @@
-// Shared kit for the Auditorium: colours read from css/tokens.css, timeline tweens, canvas textures,
-// stone and gold materials, and one particle system (dust, grit, sparks, embers) for every set.
+// share the museum colors and scene helpers
 import * as THREE from 'three';
 
 const cssColor = (name, fallback) => new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback);
@@ -13,17 +12,17 @@ export function palette() {
   };
 }
 export const hex = (c) => `#${c.getHexString()}`;
-/** How many to emit this frame for `rate` per second (random rounding, so low rates still happen). */
+/** spread the particles out at the requested rate */
 export const rate = (perSec, dt) => Math.floor(perSec * dt + Math.random());
 export const ease = (p) => p * p * (3 - 2 * p);
 export const easeIn = (p) => p * p * p;
 export const easeOut = (p) => 1 - Math.pow(1 - p, 3);
-/** Runs past the end and swings back to rest, like something heavy on a hinge or a spring. */
+/** swing past the end and settle back */
 export const settle = (p, k = 9) => 1 - (1 - p) * Math.exp(-4 * p) * Math.cos(k * p);
-/** Smooth 0..1 ramp of x between a and b. */
+/** ease from 0 to 1 between a and b */
 export const ramp = (x, a, b) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
 
-/** Tweens on the film's clock: pausing or slowing the film pauses or slows them too. Calm snaps to the end. */
+/** tie the animation to playback speed and pause */
 export function createTweens(calm) {
   const list = [];
   return {
@@ -36,7 +35,7 @@ export function createTweens(calm) {
   };
 }
 
-/** A canvas texture drawn once by `draw(ctx, w, h)`. */
+/** draw the texture once on a canvas */
 export function canvasTex(w, h, draw, { srgb = true, repeat = null } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
@@ -47,14 +46,14 @@ export function canvasTex(w, h, draw, { srgb = true, repeat = null } = {}) {
   t.userData.canvas = c;
   return t;
 }
-/** Veined stone: a pale ground with soft dark veins, tiled. */
+/** run soft dark veins through the stone */
 export function stoneTex(C, { dark = 0.62, repeat = [4, 4] } = {}) {
   return canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = hex(C.deep.clone().multiplyScalar(dark)); g.fillRect(0, 0, w, h);
     for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.06})`; g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 18, 3 + Math.random() * 18); }
     g.strokeStyle = 'rgba(20,12,8,0.35)'; g.lineWidth = 1.5;
     for (let k = 0; k < 14; k++) { g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let s = 0; s < 10; s++) { x += (Math.random() - 0.3) * 60; y += (Math.random() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
-    g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); // block joints
+    g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); // mark the gaps between blocks
   }, { repeat });
 }
 export const glowTex = canvasTex(64, 64, (g) => {
@@ -73,8 +72,7 @@ export const mats = (C) => ({
 export const glow = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 export const flame = (c, s = 1) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); m.scale.setScalar(s); return m; };
 
-/** One Points system for every set: dust drifts, grit falls, sparks spit, embers rise, motes hang and
- *  wander in the light, ash sifts down, glints flash. Calm: none. */
+/** reuse one particle system for dust and grit */
 export function createParticles(scene, calm, C) {
   const N = 3200;
   const pos = new Float32Array(N * 3), col = new Float32Array(N * 4), vel = new Float32Array(N * 3), life = new Float32Array(N), max = new Float32Array(N), grav = new Float32Array(N), wander = new Float32Array(N);
@@ -94,7 +92,7 @@ export function createParticles(scene, calm, C) {
   };
   let next = 0;
   return {
-    /** kind, where, how many, how wide; vel (optional) launches them all the same way. */
+    /** pick the spread and give particles a starting push if needed */
     emit(kind, at, count = 30, spread, v3 = null) {
       if (calm()) return;
       const k = KINDS[kind], s = spread ?? k.spread;
@@ -114,7 +112,7 @@ export function createParticles(scene, calm, C) {
         if (life[i] <= 0) continue;
         life[i] -= dt;
         vel[i * 3 + 1] += grav[i] * dt;
-        if (wander[i]) { const w = wander[i] * dt; vel[i * 3] += (Math.random() - 0.5) * w; vel[i * 3 + 1] += (Math.random() - 0.5) * w * 0.5; vel[i * 3 + 2] += (Math.random() - 0.5) * w; } // air currents
+        if (wander[i]) { const w = wander[i] * dt; vel[i * 3] += (Math.random() - 0.5) * w; vel[i * 3 + 1] += (Math.random() - 0.5) * w * 0.5; vel[i * 3 + 2] += (Math.random() - 0.5) * w; } // let the air carry them
         pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
         const f = floor(pos[i * 3], pos[i * 3 + 2]);
         if (pos[i * 3 + 1] < f) { pos[i * 3 + 1] = f; vel[i * 3 + 1] *= -0.25; vel[i * 3] *= 0.5; vel[i * 3 + 2] *= 0.5; }
@@ -125,7 +123,7 @@ export function createParticles(scene, calm, C) {
   };
 }
 
-/** Wrap words into at most `max` lines that fit `width` pixels. */
+/** fit the words into the available lines and width */
 export function wrap(g, text, width, max = 4) {
   const lines = []; let line = '';
   for (const word of String(text).split(/\s+/)) { const t = line ? `${line} ${word}` : word; if (g.measureText(t).width > width && line) { lines.push(line); line = word; } else line = t; }

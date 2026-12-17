@@ -1,6 +1,4 @@
-// The Auditorium page: a 3D theatre, framed by black bars, where the Expedition plays as a film.
-// Sets up the renderer, picture passes, camera rig, score and player, then hands the timeline to
-// js/auditorium/director.js. ?chapter=N starts at chapter N (judge tour and testing).
+// put the movie inside the 3D theater
 import * as THREE from 'three';
 import { getJSON, isCalm } from '../shell.js';
 import * as Settings from '../settings.js';
@@ -44,17 +42,17 @@ async function boot() {
   let director = null;
   const on = {
     onward: () => director.onward(), seek: (s) => director.seek(s), toggle: () => director.toggle(), skip: () => director.skip(),
-    /** Back to the start of this chapter, or to the one before if you are already near its start. */
+    /** restart this chapter or go back one */
     prev: () => { const i = director.chapter, into = director.time - director.starts[i]; director.seek(director.starts[into > 3 || i === 0 ? i : i - 1]); },
     mute(m) { prefs.muted = m; score.setOn(!m); player.setMuted(m); store('glassbox.film.muted', m ? 1 : 0); },
     volume(v) { prefs.volume = v; score.setVolume(v); store('glassbox.film.volume', v); if (prefs.muted && v > 0) on.mute(false); },
     cc(v) { prefs.cc = v; player.setCC(v); store('glassbox.film.captions', v ? 1 : 0); },
     gentle(v) { prefs.gentle = v; store('glassbox.film.gentle', v ? 1 : 0); if (v) rig.drift(false); },
     read(v) { prefs.read = v; if (!v) speechSynthesis?.cancel(); },
-    exit() { speechSynthesis?.cancel(); score.stop(); location.href = 'index.html?view=auditorium'; }, // back to your seat in the museum's theatre
+    exit() { speechSynthesis?.cancel(); score.stop(); location.href = 'index.html?view=auditorium'; }, // return to your seat in the museum
   };
   const player = createPlayer({ overlay: root.querySelector('.au-overlay'), top: root.querySelector('.au-top'), bottom: root.querySelector('.au-bottom') }, { chapters: data.chapters, starts: data.chapters.map((_, i) => data.chapters.slice(0, i).reduce((a, c) => a + c.duration, 0)), total: data.chapters.reduce((a, c) => a + c.duration, 0), state: prefs, on });
-  const pointer = { x: 0, y: 0, on: false }; // where the mouse is over the picture, for the candles to shy away from
+  const pointer = { x: 0, y: 0, on: false }; // let the candles move away from the pointer
   canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointer.y = 1 - ((e.clientY - r.top) / r.height) * 2; pointer.on = true; });
   canvas.addEventListener('pointerleave', () => { pointer.on = false; });
   director = createDirector({ data, map, scene, camera, renderer, rig, post, score, player, prefs, pointer,
@@ -66,13 +64,13 @@ async function boot() {
   const touch = createTouch({ canvas, camera, overlay: root.querySelector('.au-overlay'), getSets: () => director.touchable, C });
   window.__auditorium = { director, rig, scene, camera, renderer, prefs };
 
-  /* ---------- Size, input, loop ---------- */
+  /* fit the picture and connect the controls */
   const stage = root.querySelector('.au-stage');
   const resize = () => {
-    const w = stage.clientWidth || 1, h = stage.clientHeight || 1; // the picture between the bars
+    const w = stage.clientWidth || 1, h = stage.clientHeight || 1; // keep the picture between the bars
     renderer.setSize(w, h, false); post.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
     camera.aspect = w / h;
-    rig.setBaseFov(w / h < 0.8 ? 72 : 50); // phones see more of the stage
+    rig.setBaseFov(w / h < 0.8 ? 72 : 50); // widen the shot on phones
     camera.updateProjectionMatrix();
   };
   new ResizeObserver(resize).observe(stage); resize();

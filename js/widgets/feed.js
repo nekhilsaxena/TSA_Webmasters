@@ -1,17 +1,15 @@
-// Feed (L.5 The feed): a tiny recommender. Item-item collaborative filtering over made-up students' ratings,
-// blended with a tag match, plus an explore knob and a "filter bubble" autoplay that shows the feed narrowing.
+// guess what you'd watch next from how other students rated the same stuff
 import { h } from '../shell.js';
 
-// Everything above the widget reads plain data and touches no DOM, so the same code runs in Node.
-// The students are made up, so nothing is uploaded and no real taste is stored.
-/* ---------- The model ---------- */
-// Seeded, so a class sees the same students and the same feed on every visit.
-export function rng(seed) { // mulberry32: the same seed always gives the same "other students"
+// keep the math separate so it works without a browser too
+/* figure out what to recommend */
+// start everyone in class with the same feed
+export function rng(seed) { // reuse the seed so we get the same pretend students every time
   let a = seed >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/** Made-up students: each has two favorite tags (from taste groups) and one they dislike, and rates `perStudent` videos 1 to 5. */
+/** give each student two favorite topics and one they don't like */
 export function makeStudents(items, { seed = 7, count = 40, perStudent = 14, groups } = {}) {
   const r = rng(seed);
   const tags = [...new Set(items.flatMap((i) => i.tags))];
@@ -32,7 +30,7 @@ export function makeStudents(items, { seed = 7, count = 40, perStudent = 14, gro
   });
 }
 
-/** Adjusted cosine similarity between every pair of items, over students who rated both (at least 3). */
+/** compare two items using people who rated both and account for how they usually rate stuff */
 export function similarities(items, students) {
   const means = students.map((s) => [...s.values()].reduce((a, b) => a + b, 0) / s.size);
   const sim = new Map(items.map((i) => [i.id, new Map()]));
@@ -51,14 +49,14 @@ export function similarities(items, students) {
   return sim;
 }
 
-// How much two tag lists overlap: 0 for nothing shared, 1 for the same tags.
+// 0 means no tags in common, 1 means a perfect match
 const jaccard = (a, b) => { const s = new Set([...a, ...b]); return a.filter((t) => b.includes(t)).length / s.size; };
 
-/** Score every unrated item. mine: Map<id, rating 1..5>. Returns items sorted best first, each with its reason. */
+/** rank the stuff you haven't rated yet using your 1 to 5 ratings */
 export function recommend(items, sim, mine, { content = 0.3, explore = 0 } = {}) {
   const byId = new Map(items.map((i) => [i.id, i]));
-  const rated = [...mine].map(([id, r]) => ({ it: byId.get(id), d: (r - 3) / 2 })); // love +1, okay 0, not for me -1
-  const seenTags = new Set(rated.filter((x) => x.d > 0).flatMap((x) => x.it.tags)); // topics you loved
+  const rated = [...mine].map(([id, r]) => ({ it: byId.get(id), d: (r - 3) / 2 })); // love adds one, okay does nothing and a dislike takes one away
+  const seenTags = new Set(rated.filter((x) => x.d > 0).flatMap((x) => x.it.tags)); // keep track of your favorites
   return items.filter((j) => !mine.has(j.id)).map((j) => {
     let num = 0; let den = 0; let cNum = 0; let cDen = 0; let best = null;
     for (const { it, d } of rated) {
@@ -75,7 +73,7 @@ export function recommend(items, sim, mine, { content = 0.3, explore = 0 } = {})
   }).sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id));
 }
 
-/** Autoplay: always watch the top pick and count it as liked. Returns the watched items in order. */
+/** see what happens if you keep liking the top pick */
 export function autoplay(items, sim, mine, opts, steps = 12) {
   const m = new Map(mine);
   const watched = [];
@@ -88,8 +86,8 @@ export function autoplay(items, sim, mine, opts, steps = 12) {
   return watched;
 }
 
-/* ---------- The widget ---------- */
-// The widget's own stylesheet, added once however many times the widget mounts.
+/* hook the recommendations up to the page */
+// load the styles once even if we open this again
 function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));

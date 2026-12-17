@@ -1,5 +1,4 @@
-// The hall of glass cases: every creature handed over lives on in a vitrine, running its own brain on its job site.
-// Default export: the hall's cases (mounted below the request desk). mountCase: one case inspected (gallery-case.js).
+// show the creatures you've handed over
 import { h } from '../shell.js';
 import { settleIn } from '../motion.js';
 import { habitat, theatre } from './gallery-sim.js';
@@ -32,10 +31,10 @@ function vitrine(c, ctx) {
 }
 
 export default function mount(el, ctx) {
-  if (ctx.stage) return mountCases3D(el, ctx); // the cases in 3D; below are the flat cases for browsers without WebGL
+  if (ctx.stage) return mountCases3D(el, ctx); // fall back to flat cases without 3D
   const cases = [...ctx.store.load().cases].sort((a, b) => (b.born || 0) - (a.born || 0));
   el.classList.add('mg-gallery');
-  if (!cases.length) { el.hidden = true; return () => {}; } // nothing to show before the first hand-over
+  if (!cases.length) { el.hidden = true; return () => {}; } // wait for the first delivery before showing the gallery
   el.append(h('div', { class: 'mg-gallery__head' },
     h('h2', { class: 'mg-h2', id: 'mg-cases-h' }, 'Your cases'),
     h('p', { class: 'mg-lede' }, `${cases.length} ${cases.length === 1 ? 'creature lives' : 'creatures live'} here, each still doing its job. Open a case to watch it think.`)));

@@ -1,5 +1,4 @@
-// The Black Box: the lobby centerpiece. Three brass latches, one per wing; open all three and the lid slides back.
-// Owns the model, its idle glow, the latch-open moment, the finale, and the click card.
+// connect the lobby's Black Box and its three locks to your progress
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toast, isCalm } from '../shell.js';
@@ -10,9 +9,9 @@ import { dress } from './models/glb.js';
 
 const SEEN_KEY = 'glassbox.latchSeen';
 const ESCAPES = { 1: 'I.E', 2: 'II.E', 3: 'III.E' };
-// Far and high enough that the box's label card clears the walking hint and the tour bar
+// back the camera up so the label fits
 const HERO = { pos: new THREE.Vector3(0.7, 2.05, 4.4), target: new THREE.Vector3(0.35, 1.45, 0) };
-const TOP = 2.02;           // where the lid meets the body
+const TOP = 2.02;           // mark the lid line
 const LATCH_X = [-0.48, 0, 0.48];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -20,11 +19,11 @@ const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const backOut = (x) => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 
-/* ---------- Seen latches (localStorage, or memory for ?latches=) ---------- */
+/* remember which openings you've seen and keep previews separate */
 const params = new URLSearchParams(location.search);
 const forced = params.has('latches') ? [1, 2, 3].slice(0, Math.max(0, Math.min(3, Number(params.get('latches')) || 0))) : null;
 function loadSeen() {
-  // ?latches=N shows that end state at once; add &moment=1 to replay the newest latch's moment
+  // preview the box with ?latches=N
   if (forced) return new Set(params.has('moment') ? forced.slice(0, -1) : forced);
   try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').filter((n) => [1, 2, 3].includes(n))); } catch { return new Set(); }
 }
@@ -33,9 +32,8 @@ function saveSeen(seen) {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen].sort())); } catch {}
 }
 
-/* ---------- Sound: a short synthesized clunk, only after a gesture ---------- */
-// The AudioContext is made on the first actual sound, not on the first gesture: creating one costs
-// a few hundred milliseconds, which used to land as a hitch on the visitor's first click.
+/* play a short clunk once you've interacted */
+// wait till the first sound to start the audio
 let actx = null, gestured = false;
 const arm = () => {
   gestured = true;
@@ -69,7 +67,7 @@ function clunk() {
   } catch {}
 }
 
-/* ---------- Textures ---------- */
+/* paint the surfaces */
 function badgeTexture(n) {
   return canvasTexture(256, 256, (g, w) => {
     const jewel = g.createRadialGradient(w * 0.42, w * 0.38, 6, w / 2, w / 2, w / 2);
@@ -90,7 +88,7 @@ function glowTexture(stops) {
     g.fillStyle = grd; g.fillRect(0, 0, w, w);
   });
 }
-function bandTexture() { // soft horizontal band: light leaking from a seam
+function bandTexture() { // let a little light through the seam
   return canvasTexture(256, 64, (g, w, h) => {
     const v = g.createLinearGradient(0, 0, 0, h);
     v.addColorStop(0, 'rgba(255,190,90,0)'); v.addColorStop(0.5, 'rgba(255,200,110,1)'); v.addColorStop(1, 'rgba(255,190,90,0)');
@@ -136,8 +134,8 @@ function marbleTexture() {
   });
 }
 
-/* ---------- The model ---------- */
-function trimRing(w, d, h, t, m) { // four thin bars around a rectangle
+/* build the box */
+function trimRing(w, d, h, t, m) { // frame it with four thin strips
   const g = new THREE.Group();
   g.add(at(box(w, h, t, m), 0, 0, d / 2), at(box(w, h, t, m), 0, 0, -d / 2), at(box(t, h, d, m), w / 2, 0, 0), at(box(t, h, d, m), -w / 2, 0, 0));
   return g;
@@ -149,11 +147,11 @@ function buildModel(scene) {
   const lacquer = mat('bb-lacquer', { color: '#09090A', roughness: 0.2, metalness: 0, physical: true, clearcoat: 1, clearcoatRoughness: 0.04 });
   const marble = mat('bb-marble', { map: marbleTexture(), roughness: 0.18, metalness: 0 });
 
-  // What the Blender model replaces (models/blackbox.glb, blender/models/blackbox.py); the rest is the rig
+  // swap these pieces for blackbox.glb when it's ready
   const skin = { pedestal: [], body: [], lid: [], hasp: [[], [], []] };
   const as = (list, ...objs) => { list.push(...objs); return objs; };
 
-  // Marble-and-gold pedestal, velvet pad and the museum placard (inside the pedestal's gilt front frame)
+  // sit it on velvet over marble
   root.add(...as(skin.pedestal, at(box(2.0, 0.82, 2.0, marble), 0, 0.47, 0), at(box(2.12, 0.06, 2.12, brass), 0, 0.03, 0), at(box(2.06, 0.03, 2.06, brass), 0, 0.075, 0),
     at(trimRing(2.02, 2.02, 0.035, 0.03, brass), 0, 0.88, 0)), blobShadow(4.2, 4.2));
   root.add(...as(skin.pedestal, at(box(1.66, 0.025, 1.66, M.ink()), 0, 0.912, 0)));
@@ -161,13 +159,13 @@ function buildModel(scene) {
   placard.position.set(0, 0.48, 1.024);
   root.add(placard, at(box(0.9, 0.44, 0.012, M.ink()), 0, 0.48, 1.016));
 
-  // Body with brass trim
+  // trim the edges in brass
   root.add(...as(skin.body, at(new THREE.Mesh(new RoundedBoxGeometry(1.5, TOP - 0.925, 1.5, 4, 0.06), lacquer), 0, (TOP + 0.925) / 2, 0)));
   const lowTrim = trimRing(1.5, 1.5, 0.03, 0.012, brass); lowTrim.position.y = 0.975; root.add(lowTrim);
   const topTrim = trimRing(1.5, 1.5, 0.018, 0.012, brass); topTrim.position.y = TOP - 0.05; root.add(topTrim);
   skin.body.push(lowTrim, topTrim);
 
-  // Seam glow: a thin line plus soft bands that leak onto the lacquer
+  // soften the light on both sides of the crack
   const seamM = new THREE.MeshBasicMaterial({ color: '#FFC46B', transparent: true, opacity: 0.4, toneMapped: false });
   const seam = trimRing(1.502, 1.502, 0.014, 0.006, seamM); seam.position.y = TOP + 0.002; root.add(seam);
   const leakM = new THREE.MeshBasicMaterial({ map: bandTexture(), transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
@@ -178,7 +176,7 @@ function buildModel(scene) {
     root.add(p);
   }
 
-  // Warm interior (hidden under the lid), light shaft and lamp for the finale
+  // hide the warm glow under the lid
   const inner = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.36), new THREE.MeshBasicMaterial({ map: glowTexture([[0, '#FFF3D6'], [0.55, '#FFC25C'], [1, '#C77A18']]), toneMapped: false }));
   inner.rotation.x = -Math.PI / 2; inner.position.y = TOP + 0.004; inner.visible = false;
   root.add(inner);
@@ -190,7 +188,7 @@ function buildModel(scene) {
   lamp.position.set(0, TOP + 0.6, 0.3);
   root.add(lamp);
 
-  // The glass lattice inside: a small glowing neural network
+  // put a glowing network inside
   const lattice = new THREE.Group();
   lattice.position.y = 1.45; lattice.visible = false;
   const cube = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), new THREE.MeshStandardMaterial({ color: '#EAF3F5', transparent: true, opacity: 0.1, roughness: 0.05, depthWrite: false }));
@@ -214,7 +212,7 @@ function buildModel(scene) {
   lattice.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#E8A317', transparent: true, opacity: 0.75 })));
   root.add(lattice);
 
-  // Lid with three brass latches hinged on its front edge
+  // hinge all three locks on the lid
   const lid = new THREE.Group();
   lid.position.y = TOP;
   lid.add(...as(skin.lid, at(new THREE.Mesh(new RoundedBoxGeometry(1.54, 0.2, 1.54, 4, 0.06), lacquer), 0, 0.1, 0)));
@@ -234,7 +232,7 @@ function buildModel(scene) {
     const badge = at(new THREE.Mesh(new THREE.CircleGeometry(0.068, 40), enamelM), 0, -0.19, 0.056);
     pivot.add(bezel, badge);
     lid.add(pivot);
-    // Keeper on the body: the hasp drops over it
+    // give the clasp something to hook onto
     root.add(...as(skin.body, at(box(0.12, 0.045, 0.04, brass), x, TOP - 0.25, 0.765)));
     const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     puff.position.set(x, TOP, 0.86); puff.visible = false;
@@ -249,21 +247,21 @@ function buildModel(scene) {
     { node: 'bb_body', parent: root, hide: skin.body },
     { node: 'bb_lid', parent: lid, hide: skin.lid },
     ...latches.map((l, i) => ({ node: 'bb_hasp', parent: l.pivot, hide: skin.hasp[i] })),
-  ], { action: { type: 'blackbox' }, tune: { bb_lacquer: { envMapIntensity: 0.22, clearcoatRoughness: 0.08 } }, eager: true }); // black, not a mirror of the gilt dome
+  ], { action: { type: 'blackbox' }, tune: { bb_lacquer: { envMapIntensity: 0.22, clearcoatRoughness: 0.08 } }, eager: true }); // keep the box dark under the gold dome
   return { root, lid, latches, seamM, leakM, inner, shaft, shaftM, lamp, lattice, nodes };
 }
 
-/* ---------- Box: model + moments ---------- */
+/* connect the model to each reveal */
 export function buildBlackBox(scene) {
   const mdl = buildModel(scene);
   const seen = loadSeen();
   let effective = [];
-  const shown = new Set();       // latches drawn open
-  let lidAmt = 0;                // 0 closed, 1 slid back
-  let burst = 0;                 // extra light during the finale
+  const shown = new Set();       // how many locks look open
+  let lidAmt = 0;                // go from shut at 0 to slid back at 1
+  let burst = 0;                 // brighten the big reveal
   let t = 0;
   let playing = false;
-  let ctx = null;                // { nav, hud, goTo } from main.js
+  let ctx = null;                // connect to the controls from main.js
   const tweens = [];
   const toasted = new Set();
   let introFinale = forced?.length === 3 && !params.has('moment');
@@ -281,7 +279,7 @@ export function buildBlackBox(scene) {
     lidAmt = shown.size === 3 ? 1 : 0;
   }
 
-  /* ----- Animations ----- */
+  /* get the parts moving */
   async function flip(l) {
     let fired = false;
     await tween(0.95, (p) => {
@@ -291,12 +289,12 @@ export function buildBlackBox(scene) {
     l.amt = 1;
   }
   async function openLid(dur = 2.8) {
-    window.dispatchEvent(new CustomEvent('glassbox:blackbox-open')); // the rotunda's oculus beam may answer this
+    window.dispatchEvent(new CustomEvent('glassbox:blackbox-open')); // let the light overhead react too
     await tween(dur, (p) => { lidAmt = easeInOut(p); burst = Math.sin(Math.PI * clamp01(p * 1.2)); });
     lidAmt = 1; burst = 0;
   }
 
-  /* ----- Cards and text ----- */
+  /* show the progress messages */
   function finaleCard({ focus } = {}) {
     ctx?.hud.showBoxCard({
       tone: 'finale', focus,
@@ -320,7 +318,7 @@ export function buildBlackBox(scene) {
   }
   const leftText = (k) => (k === 0 ? 'All three are open.' : k === 1 ? 'One latch to go.' : 'Two latches to go.');
 
-  /* ----- The latch-open moment ----- */
+  /* play the unlock */
   async function playMoment() {
     const list = pending().sort();
     if (!list.length) return;
@@ -352,7 +350,7 @@ export function buildBlackBox(scene) {
     try {
       await ctx.nav.glide(HERO.pos, HERO.target);
       if (shown.size === 3) {
-        if (!isCalm()) { // short replay: the lid settles back, then slides open again
+        if (!isCalm()) { // close it briefly before replaying the slide
           await tween(0.5, (p) => { lidAmt = 1 - 0.75 * easeOut(p); });
           clunk();
           await openLid(1.6);
@@ -362,7 +360,7 @@ export function buildBlackBox(scene) {
     } finally { playing = false; }
   }
 
-  // In a wing, after the escape panel closes: point the visitor back to the lobby
+  // guide them back to the box after the escape closes
   window.addEventListener('glassbox:close', () => {
     setTimeout(() => {
       const n = pending().find((k) => !toasted.has(k));
@@ -376,7 +374,7 @@ export function buildBlackBox(scene) {
   return {
     root: mdl.root,
     hero: HERO,
-    /** main.js passes the real latch list; ?latches=N overrides it for screenshots. */
+    /** let ?latches=N override the real list for previews */
     setLatches(open) {
       effective = forced ?? [...open];
       for (const n of [...shown]) if (!effective.includes(n)) shown.delete(n);
@@ -394,7 +392,7 @@ export function buildBlackBox(scene) {
         tw.fn(p);
         if (p >= 1) { tweens.splice(i, 1); tw.resolve(); }
       }
-      // Latches and badges
+      // match the locks to the badges
       for (const l of mdl.latches) {
         l.pivot.rotation.x = -2.55 * l.amt;
         l.flash = calm ? 0 : Math.max(0, l.flash - dt * 1.6);
@@ -410,11 +408,11 @@ export function buildBlackBox(scene) {
           if (q >= 1) l.puffT = -1;
         }
       }
-      // Lid: lift, slide back, then tip down to lean on the back of the box
+      // lift the lid, slide it back and lean it down
       const lift = 0.4 * easeOut(clamp01(lidAmt / 0.3)) - 1.02 * easeInOut(clamp01((lidAmt - 0.6) / 0.4));
       mdl.lid.position.set(0, TOP + lift, -1.05 * easeInOut(clamp01((lidAmt - 0.2) / 0.5)));
       mdl.lid.rotation.x = -1.2 * easeInOut(clamp01((lidAmt - 0.55) / 0.45));
-      // Light: idle seam pulse, brighter for each open latch; full spill when open
+      // brighten the pulsing seam with each unlock
       const k = shown.size;
       const pulse = calm ? 1 : 0.72 + 0.28 * Math.sin(t * 1.7);
       mdl.seamM.opacity = Math.min(1, (0.28 + 0.24 * k) * pulse) * (1 - lidAmt);
@@ -423,7 +421,7 @@ export function buildBlackBox(scene) {
       mdl.shaft.visible = lidAmt > 0.01;
       mdl.shaftM.opacity = 0.42 * lidAmt + 0.25 * burst;
       mdl.lamp.intensity = 2.2 * k * (1 - lidAmt) * pulse + 16 * lidAmt + 18 * burst;
-      // The lattice rises out of the box and turns slowly
+      // raise the network and spin it slowly
       const rise = easeOut(clamp01((lidAmt - 0.35) / 0.65));
       mdl.lattice.visible = lidAmt > 0.3;
       mdl.lattice.position.y = 1.45 + 1.2 * rise;
@@ -435,7 +433,7 @@ export function buildBlackBox(scene) {
         nd.mesh.material.color.setRGB(1, 0.78 + 0.2 * w, 0.42 + 0.5 * w);
       }
       if (introFinale && ctx && started()) { introFinale = false; finaleCard(); }
-      // Moments start on entering the lobby, once nothing else is moving
+      // wait until the lobby view is clear before playing the reveal
       if (ctx && !playing && started() && !panelOpen() && pending().length && !ctx.nav.busy && zoneOf(ctx.nav.pos) === 'lobby') playMoment();
       else if (ctx && !playing && zoneOf(ctx.nav.pos) !== 'lobby') ctx.hud.hideBoxCard();
     },

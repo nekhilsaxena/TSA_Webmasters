@@ -1,31 +1,29 @@
-// The Lab without 3D: a grand marble stair climbs, a step at a time, to the round window at its head (click it for
-// the secret), under a skylight where an orrery turns. Stations stand in glass cabinets over amethyst panels, the
-// floor plan's heading is chalk on a blackboard, and two arches at the end lead to the Workshop and the Auditorium.
+// build the stairs to the classic Lab
 import { h } from '../shell.js';
 import { play, EASE } from '../motion.js';
 import { svg } from './halls.js';
 
-/* ---------- Emblems: each station's 3D object, engraved in line ---------- */
+/* draw each lab station as a little icon */
 
 export const EMBLEMS = {
-  // a bellows camera on a tripod
+  // stand the camera on three legs
   'L.1': '<rect x="6" y="12" width="14" height="22" rx="1"/><path d="M20 14 L24 18 L28 14 L32 18 L36 14 L40 18 V30 L36 34 L32 30 L28 34 L24 30 L20 34"/><circle class="lit" cx="48" cy="23" r="7"/><path d="M40 18 L44 18 M40 30 L44 30 M26 34 L18 58 M28 34 V58 M30 34 L38 58"/>',
-  // a balance with a pile of cat weights on one pan
+  // weigh the scale down with cats
   'L.2': '<path d="M32 8 V54 M22 56 H42 M10 24 L54 12"/><path d="M10 24 L4 40 H18 Z M54 12 L48 28 H60 Z"/><path class="lit" d="M5 38 L7 32 L9 35 L11 35 L13 32 L15 38 Z M7 32 L7 28 L9 30 L11 30 L13 28 L13 32"/>',
-  // a typewriter, its paper printed with glowing words
+  // light up the words on the paper
   'L.3': '<path d="M14 6 H50 V30 H14 Z"/><path class="lit" d="M19 13 H40 M19 19 H45 M19 25 H34"/><path d="M8 30 H56 L60 48 H4 Z M10 54 H54 M14 38 H18 M22 38 H26 M30 38 H34 M38 38 H42 M46 38 H50 M18 43 H46"/>',
-  // a neuron box with a bias knob and a glowing bulb
+  // connect the neuron controls to a bulb
   'L.4': '<rect x="6" y="26" width="34" height="26" rx="2"/><circle cx="18" cy="39" r="6"/><path d="M18 39 L21 35 M30 33 H36 M30 39 H36 M30 45 H36 M40 39 H46"/><path class="lit" d="M52 26 Q44 26 44 34 Q44 39 48 42 V46 H56 V42 Q60 39 60 34 Q60 26 52 26 Z"/><path d="M48 50 H56"/>',
-  // film reels, and a beam of light lifting a column of cards
+  // project the cards up from the reels
   'L.5': '<circle cx="14" cy="16" r="9"/><circle cx="14" cy="16" r="2"/><circle cx="14" cy="38" r="9"/><circle cx="14" cy="38" r="2"/><path class="lit" d="M24 28 L48 12 V56 Z"/><rect x="44" y="14" width="14" height="9" rx="1"/><rect x="44" y="27" width="14" height="9" rx="1"/><rect x="44" y="40" width="14" height="9" rx="1"/>',
 };
 
-/* ---------- The hero: skylight, orrery and the grand stair ---------- */
+/* put the planets and stairs below the skylight */
 
 const STEPS = 12;
 let climbed = false, looked = false;
 
-/** The stair, its gilt balustrade, the newel lamps and the round window at its head, in one drawing. */
+/** add gold rails, lamps and the round window */
 function stairArt() {
   const steps = Array.from({ length: STEPS }, (_, i) => {
     const x = 30 + i * 22, y = 276 - i * 16;

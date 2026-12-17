@@ -1,13 +1,13 @@
-// Class goal bar and leaderboard, shared by the student trip pass (join.html) and the teacher desk (trip.html).
+// share the class goal and scoreboard between both trip pages
 import { h } from '../shell.js';
 import * as S from '../supabase.js';
 
-/** Renders into `box` and returns a refresh function. `me` marks the student's own row. */
+/** draw the board and return a way to refresh it */
 export function classBoard(box, tripId, { title = 'Class board', onToggleShow = null, showing = true } = {}) {
   const goalEl = h('div', { class: 'cb-goal' });
   const listEl = h('ol', { class: 'cb-list' });
   const note = h('p', { class: 'small cb-note', role: 'status' });
-  const mine = h('p', { class: 'cb-mine' }); // the student against their own last look, not against classmates
+  const mine = h('p', { class: 'cb-mine' }); // compare your progress to the last time you checked
 
   let toggle = null;
   if (onToggleShow) {
@@ -21,7 +21,7 @@ export function classBoard(box, tripId, { title = 'Class board', onToggleShow = 
     toggle = h('label', { class: 'cb-toggle' }, input, ' Show my nickname on the class board');
   }
 
-  // replaceChildren() prints null as the text "null", so leave empty slots out.
+  // skip empty spots so replaceChildren() won't print null
   box.replaceChildren(...[
     h('h2', { class: 'subhead cb-title' }, title),
     goalEl,

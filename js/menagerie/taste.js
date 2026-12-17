@@ -1,11 +1,11 @@
-// What the player's picks taught: counts per creature, a softmax choice model fitted to the picks, and plain sentences about it.
+// learn what matters from the player's choices
 import { FOODS, GROUNDS } from './jobs.js';
 import { lines } from './points.js';
 
 const SPECIAL = { courier: ['flags'], survey: ['floor'], messenger: ['right', 'wrong'] };
 const asGround = (g) => (typeof g === 'string' ? GROUNDS[g] : g) || {};
 
-// What a creature's tally is measured in. grounds: ground ids or ground objects the job is practised on.
+// decide what to count for each creature
 export function idsFor(request, grounds = []) {
   const homes = [...grounds.map(asGround), request.site || {}];
   const ids = request.job === 'forage' || !SPECIAL[request.job]
@@ -15,7 +15,7 @@ export function idsFor(request, grounds = []) {
   return ids;
 }
 
-// Sized so one unit of each weighs about the same.
+// balance the units so they're worth about the same
 export function counts(request, t) {
   const n = (x) => x || 0, out = {};
   if (request.job === 'courier') out.flags = n(t.flags) + n(t.near);
@@ -26,10 +26,10 @@ export function counts(request, t) {
   return out;
 }
 
-export const LEAN = 0.3, SLIP = 0.25, NUDGE = 2;             // a mild liking for every food; 1 pick in 4 may be a slip; a nudge counts double
-const lean = (id) => (FOODS[id] ? LEAN : 0);                // only foods are worth a try; flags, floor, doors and thorns start at 0
-// nudges: { yes, no } each a choice of yes over no over nothing, trusted like a pick.
-export function fit(picks, ids, nudges = []) {               // softmax choice model, by gradient ascent
+export const LEAN = 0.3, SLIP = 0.25, NUDGE = 2;             // start with a small interest in each food
+const lean = (id) => (FOODS[id] ? LEAN : 0);                // try out foods and leave the other goals alone
+// compare what you steered toward with what you avoided
+export function fit(picks, ids, nudges = []) {               // adjust the softmax scores to fit your picks
   const u = Object.fromEntries(ids.map((id) => [id, lean(id)])), one = (id) => (id ? { [id]: NUDGE } : {});
   const all = [...picks, ...nudges.filter((n) => n.yes || n.no).map((n) => ({ xs: [one(n.yes), one(n.no), {}], c: 0 }))];
   for (let it = 0; it < 400; it++) {
@@ -44,30 +44,30 @@ export function fit(picks, ids, nudges = []) {               // softmax choice m
   }
   return u;
 }
-export function likes(u) {                                   // what practice selects on: dislikes weigh double
+export function likes(u) {                                   // count dislikes twice during practice
   const m = Math.max(0.01, ...Object.values(u).map(Math.abs)), out = {};
   for (const id in u) { const k = Math.tanh((3 * u[id]) / m); out[id] = k > 0 ? k : 2 * k; }
   return out;
 }
-export function says(u) {                                    // 'yes' | 'no' | 'not sure'
+export function says(u) {                                    // decide if it likes something, dislikes it or isn't sure
   const k = likes(u), out = {};
   for (const id in u) out[id] = Math.abs(u[id] - lean(id)) < 0.05 ? 'not sure' : k[id] < -0.2 ? 'no' : u[id] > lean(id) && k[id] > 0.2 ? 'yes' : 'not sure';
   return out;
 }
 
-// Three different indexes to show: the most single-minded, the biggest eater, then the best ranked left.
+// choose three different things to highlight
 export function trio(list, rank) {
   const all = list.map((_, i) => i).sort((a, b) => rank[b] - rank[a] || a - b);
   const sum = (i) => Object.values(list[i]).reduce((s, v) => s + v, 0), max = (i) => Math.max(0, ...Object.values(list[i]));
   const active = all.filter((i) => sum(i) > 0), pool = active.length >= 3 ? active : all;
-  const best = (left, f) => left.reduce((b, i) => (f(i) > f(b) ? i : b));      // first of equals keeps the better rank
+  const best = (left, f) => left.reduce((b, i) => (f(i) > f(b) ? i : b));      // keep the first one in a tie
   const out = [best(pool, (i) => 2 * max(i) - sum(i))];
   out.push(best(pool.filter((i) => !out.includes(i)), sum));
   out.push(pool.find((i) => !out.includes(i)));
   return out;
 }
 
-// How each thing reads in a sentence: plural name, and what the creature does to it.
+// give each item a name that works in a sentence
 const THING = {
   flags: { name: 'the flags', ask: 'the flags', them: 'them', act: 'reaches them', plural: true },
   floor: { name: 'covering the floor', ask: 'the whole floor covered', them: 'that', act: 'covers more of it', plural: false },
@@ -78,7 +78,7 @@ const THING = {
 const food = (k) => ({ name: FOODS[k].plural, them: 'them', act: 'eats them', plural: true });
 export const thing = (id) => (FOODS[id] ? food(id) : THING[id]);
 
-// What can happen at all, and which of it costs points; read from lines() so the rules live in one place.
+// check what's possible and what loses points
 export function kinds(request, ids) {
   const t = { eaten: {}, flags: 1, thorns: 1, cells: 20, open: 100, right: 1, wrong: 1 };
   for (const id of ids) if (FOODS[id]) t.eaten[id] = 1;
@@ -86,7 +86,7 @@ export function kinds(request, ids) {
   return { cost, all: lines(request, t).map((l) => l.id) };
 }
 
-// What the letter says about a thing that costs points, or one it asks for.
+// match the warning to the client's wording
 export function forbids(request, id) {
   const w = thing(id), lead = (request.bad || []).includes(id) ? `never ${w.name}` : id === 'thorns' ? 'no thorns' : id === 'wrong' ? 'never wrong doors' : `to leave ${w.name} alone`;
   return `The letter says ${lead}.`;
