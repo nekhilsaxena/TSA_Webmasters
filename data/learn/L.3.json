@@ -137,132 +137,133 @@
     "summary": "This video shows how Claude Shannon made a machine write text that looks like English using Markov chains. It starts with random letters, then picks letters by how often they appear, then by which letter usually follows the one before, and each step looks more like the original. Shannon then does the same with whole words, picking each next word from the words that tend to follow it. The result has the shape of English but no meaning, because the machine only copies patterns of what follows what."
   },
   "comic": {
-    "title": "Auto-reply",
+    "title": "The counting scribe",
+    "set": "camp",
     "panels": [
       {
-        "scene": "bedroom",
+        "shot": "top",
         "cast": [
           {
-            "who": "leo",
+            "who": "geode",
+            "mood": "thinking",
+            "pose": "hold",
+            "mark": "desk"
+          }
+        ],
+        "say": [
+          {
+            "who": "geode",
+            "text": "I read the field notes once and counted. After \"the\", \"library\" came next one time in four."
+          }
+        ],
+        "caption": "That table of counts is the whole model."
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "confused"
+          },
+          {
+            "who": "geode",
+            "mood": "happy",
+            "pose": "point"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "So how do you write a sentence?"
+          },
+          {
+            "who": "geode",
+            "text": "One word at a time. I check my table for the last word, pick by the counts, then repeat."
+          }
+        ]
+      },
+      {
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "happy",
+            "pose": "point"
+          },
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "Temperature changes the pick. Low takes the most common word every time. High gives rare words a chance."
+          },
+          {
+            "who": "pip",
+            "text": "Safe and dull, or surprising and wrong."
+          }
+        ]
+      },
+      {
+        "shot": "low",
+        "cast": [
+          {
+            "who": "geode",
+            "mood": "worried",
+            "pose": "shrug"
+          },
+          {
+            "who": "pip",
+            "mood": "surprised"
+          }
+        ],
+        "say": [
+          {
+            "who": "geode",
+            "text": "Now I look back two words. Most pairs appear only once, so I copy long runs."
+          },
+          {
+            "who": "pip",
+            "text": "That is just the notes again!"
+          }
+        ]
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "flint",
             "mood": "proud",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "I trained a next-word model on all my texts. Now it can answer Mom for me."
+            "who": "flint",
+            "text": "More text gives it choices again. A chatbot is this idea at huge scale, with a neural network."
           },
           {
-            "who": "maya",
-            "text": "What could possibly go wrong."
-          }
-        ]
-      },
-      {
-        "scene": "phone",
-        "cast": [
-          {
-            "who": "parent",
-            "mood": "confused",
-            "side": "left"
+            "who": "pip",
+            "text": "So it still picks one likely word after another?"
           },
           {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "right"
+            "who": "geode",
+            "text": "Yes. Just with a lot more practice."
           }
         ],
-        "say": [
-          {
-            "who": "parent",
-            "text": "I asked if you finished your homework. It said 'yeah lol on my way pizza.'"
-          },
-          {
-            "who": "leo",
-            "text": "That's not what I meant to say."
-          }
-        ]
-      },
-      {
-        "scene": "bedroom",
-        "cast": [
-          {
-            "who": "leo",
-            "mood": "confused",
-            "side": "left"
-          },
-          {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "leo",
-            "text": "It only uses words I've typed. Why is it so random?"
-          },
-          {
-            "who": "maya",
-            "text": "It only looks at the last word. After 'my', you usually type 'way'."
-          }
-        ]
-      },
-      {
-        "scene": "lab",
-        "cast": [
-          {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "teacher",
-            "text": "Look back two words and it copies more. Feed it more text and it gets choices back."
-          },
-          {
-            "who": "leo",
-            "text": "So chatbots do this with way more text and a neural network?"
-          }
-        ]
-      },
-      {
-        "scene": "bedroom",
-        "cast": [
-          {
-            "who": "leo",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "maya",
-            "mood": "happy",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "leo",
-            "text": "Still next-word guessing. Just with a lot more practice."
-          },
-          {
-            "who": "maya",
-            "text": "Also, maybe answer your mom yourself."
-          }
-        ]
+        "caption": "However smart it sounds, it picks a likely next word."
       }
     ]
   },
