@@ -123,12 +123,16 @@ const NAV = [
   ['museum', 'index.html', 'Museum'],
   ['passport', 'passport.html', 'Passport'],
   ['freeplay', 'freeplay.html', 'Freeplay'],
+  ['plaques', 'plaques.html', 'Plaques'],
   ['join', 'join.html', 'Field trips'],
   ['desk', 'desk.html', 'Visitor Desk'],
   ['settings', 'settings.html', 'Settings'],
 ];
 // these pages all count as the museum
 const IN_MUSEUM = ['museum', 'lobby', 'classic', 'wing', 'room', 'menagerie'];
+// the same main links on every page, including the 3D museum and the Hall of Honors bars
+export const navLinks = (page) => NAV.map(([key, href, label]) => ({ key, href, label,
+  current: key === page || (key === 'museum' && IN_MUSEUM.includes(page)) || (key === 'join' && page === 'trip') }));
 // just the three downstairs wings in this menu
 const WINGS = [
   [1, 'I', 'How It Works'],
@@ -145,10 +149,8 @@ function buildHeader(el) {
     <div class="wrap gb-header__bar">
       <a class="gb-mark" href="index.html">${markSVG}<span>Glassbox</span></a>
       <nav class="gb-nav" id="gb-nav" aria-label="Main">
-        <ul>${NAV.map(([key, href, label]) => {
-          const current = key === page || (key === 'museum' && IN_MUSEUM.includes(page)) || (key === 'join' && page === 'trip');
-          return `<li><a href="${href}"${current ? ' aria-current="page"' : ''}${key === 'freeplay' ? ' data-due' : ''}>${label}</a></li>`;
-        }).join('')}</ul>
+        <ul>${navLinks(page).map(({ key, href, label, current }) =>
+          `<li><a href="${href}"${current ? ' aria-current="page"' : ''}${key === 'freeplay' ? ' data-due' : ''}>${label}</a></li>`).join('')}</ul>
       </nav>
       <div class="gb-tools">
         <button class="gb-tool" type="button" data-tool="read" aria-pressed="false">${speakSVG}<span class="gb-tool__text">Read aloud</span></button>

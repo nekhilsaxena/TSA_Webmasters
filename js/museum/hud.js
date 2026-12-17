@@ -1,5 +1,5 @@
 // keep the map and controls over the 3D view
-import { h, isCalm, toast } from '../shell.js';
+import { h, isCalm, toast, navLinks } from '../shell.js';
 import { NUMERAL } from './scene.js';
 import { ROT, VEST, HALL, hallToWorld } from './layout.js'; // draw the map from the same plan we walk through
 import * as S from '../settings.js'; // read the graphics preferences
@@ -13,8 +13,7 @@ const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag)
 
 export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump, onTour, onWalk }) {
   const root = document.documentElement;
-  document.querySelector('.mu-bar .mu-links')?.append(h('a', { href: 'settings.html' }, 'Settings'));
-  document.querySelector('.mu-bar .mu-links')?.append(h('a', { href: 'plaques.html' }, 'Plaques')); // add a shortcut to your awards
+  document.querySelector('.mu-bar .mu-links')?.prepend(...navLinks('museum').map(({ href, label, current }) => h('a', { href, 'aria-current': current && 'page' }, label)));
 
   /* set up calm mode */
   // keep the switch matched to the current choice
@@ -44,10 +43,6 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     toast(on ? 'Low performance mode on.' : 'Low performance mode off.');
   };
   perfBtn.addEventListener('click', () => turnPerf(!S.get('performance')));
-  // open the guided film on its own page
-  const stage = s('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
-  stage.append(s('path', { d: 'M1.5 2.5h13M2 2.5v11M14 2.5v11M2 2.5c1.5 3 3 4.5 4.2 5M14 2.5c-1.5 3-3 4.5-4.2 5M1.5 13.5h13', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round' }));
-  perfBtn.after(h('a', { class: 'mu-tool', href: 'auditorium.html', title: 'The Auditorium: a guided film' }, stage, h('span', {}, 'Auditorium')));
 
   const PERF_HINT_KEY = 'glassbox.perfHint';
   let perfHint = null;
