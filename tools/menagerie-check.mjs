@@ -294,6 +294,66 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
   ok(!have.has('plateau') && have.has('choices') && have.has('meant'), 'plateau gone, choices and meant added');
 }
 
+// nudge: leading a creature to a point, kept apart from what it earns alone
+{
+  const N = await load('nudge.js');
+  const room = (job, f) => { // a bare room, then one thing in it, and an agent standing at (6, 8)
+    const r = { ...req0, job }, w = W.createWorld(J.GROUNDS.orchard, r, 9);
+    Object.assign(w, { objects: [], walls: [], water: [], thorns: [], goals: [] }); f?.(w);
+    const a = W.createAgent(body, B.brainFor(body, 1), w);
+    Object.assign(a, { x: 6, y: 8, heading: 0 });
+    return { w, a, r };
+  };
+  const thistle = { id: 0, kind: 'thistle', x: 8, y: 8, r: 0.35, feat: J.FOODS.thistle.feat, alive: true };
+  let { w, a } = room('forage');
+  W.lead(a, { x: 6, y: 11 });
+  const d0 = Math.hypot(a.x - 6, a.y - 11);
+  let turned = 0;
+  for (let i = 0; i < 10; i++) { const h = a.heading; W.step(w, [a]); turned = Math.max(turned, Math.abs(a.heading - h)); }
+  ok(Math.hypot(a.x - 6, a.y - 11) < d0 && turned <= W.MAX_TURN * W.DT + 1e-6 && a.steps.length === 10, 'a led creature closes on the point, turning no faster than it can');
+  ok(a.steps[0].x.length === a.inputs.length && a.steps[0].x !== a.inputs && a.steps[0].y.length === 3, 'steps copy the inputs');
+  ({ w, a } = room('forage')); W.lead(a, { x: a.x, y: a.y }); W.step(w, [a]);
+  ok(a.speed === 0, 'at the point it stands still');
+  ({ w, a } = room('forage', (w) => w.objects.push({ ...thistle }))); W.lead(a, { x: 12, y: 8 });
+  for (let i = 0; i < 20; i++) W.step(w, [a]);
+  ok(!a.eaten[0] && a.tally.eaten.thistle === 0 && a.steps.some((s) => s.y[2] === -0.9), 'led past a thistle it eats nothing and learns to pass');
+  ({ w, a } = room('forage', (w) => w.objects.push({ ...thistle }))); W.lead(a, { x: 8, y: 8 }, 0);
+  for (let i = 0; i < 20; i++) W.step(w, [a]);
+  ok(a.eaten[0] === 1 && a.tally.eaten.thistle === 0 && a.ledTally.eaten.thistle === 1 && a.steps.some((s) => s.y[2] === 0.9), 'led onto a thistle with a bite it eats it, off the books');
+  const kept = (job, f, to, k) => {
+    const g = room(job, f); W.lead(g.a, to);
+    for (let i = 0; i < 30; i++) W.step(g.w, [g.a]);
+    return g.a.tally[k] === 0 && g.a.ledTally[k] > 0;
+  };
+  ok(kept('courier', (w) => w.goals.push({ x: 8, y: 8, r: 0.6, order: 0 }), { x: 8, y: 8 }, 'flags'), 'a flag met while led is off the books');
+  ok(kept('forage', (w) => w.thorns.push({ x: 8, y: 8, r: 0.5 }), { x: 8, y: 8 }, 'thorns'), 'thorns met while led are off the books');
+  ok(kept('survey', null, { x: 12, y: 8 }, 'cells'), 'floor covered while led is off the books');
+  {
+    const g = room('messenger'), d = g.w.doors[0];
+    Object.assign(g.a, { x: d.x - 2, y: d.y, hold: 0 }); W.lead(g.a, { x: d.x, y: d.y });
+    for (let i = 0; i < 40; i++) W.step(g.w, [g.a]);
+    ok(g.a.tally.right + g.a.tally.wrong === 0 && g.a.ledTally.right + g.a.ledTally.wrong > 0, 'a door met while led is off the books');
+    const held = room('messenger');
+    ok(N.startNudge(held.w, held.a, held.r, { x: 5, y: 5 }) === null, 'a messenger held at the lamp cannot be led');
+  }
+  { // the clock: half a second of lead, then a wait of 3 seconds from its end
+    const c = N.createClock();
+    ok(c.press(0) && c.tick(499) === 'following' && c.tick(500) === 'waiting' && !c.press(3499) && c.press(3500), 'nudge clock: lead, then wait');
+    const e = N.createClock(); e.press(0); e.release(100);
+    ok(!e.press(3099) && e.press(3100), 'a short nudge starts the wait at its release');
+    const f = N.createClock(); f.press(0);
+    ok(Math.abs(f.left(125) - 0.75) < 1e-9 && f.left(10000) === 0, 'left runs from 1 to 0');
+  }
+  { // the lesson: what the point was on, what it had been heading for, once
+    const g = room('forage', (w) => { w.objects.push({ ...thistle }, { ...thistle, id: 1, kind: 'redberry', x: 7, y: 8.4 }); }), t = N.thingAt(g.w, g.a, g.r, { x: 8.1, y: 8 });
+    ok(t && t.id === 'thistle' && t.index === 0 && N.thingAt(g.w, g.a, g.r, { x: 20, y: 3 }) === null && N.heading(g.w, g.a, g.r) === 'redberry', 'thingAt and heading name what they find');
+    const n = N.startNudge(g.w, g.a, g.r, { x: 8, y: 8 });
+    for (let i = 0; i < 12; i++) W.step(g.w, [g.a]);
+    const l = N.endNudge(n);
+    ok(l && l.yes === 'thistle' && l.no === 'redberry' && l.steps.length === 12 && g.a.led === null && N.endNudge(n) === null, 'a lesson is returned once, with yes and no');
+  }
+}
+
 // 5. Speed: one round, 48 brains in 3 rooms.
 const big = { pop: mk(body, E.SIZE, 2), body, request: req0, grounds: ['orchard', 'market', 'maze'], likes: lk0, seed: 2, gen: 0, rounds: 1 };
 let cur = await E.practise(big);
