@@ -286,13 +286,185 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
   border-bottom: 0.45rem solid var(--walnut);
 }
 
+/* ---------- The Hall of Justice: the wing page's hero ---------- */
+.hall-emblem .gavel { transform-box: fill-box; transform-origin: 100% 100%; }
+.wing-hero[data-hall="justice"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-7) + 5rem); }
+.wing-hero[data-hall="justice"] > .wrap { position: relative; z-index: 1; }
+.js-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.js-coffers {
+  /* garnet coffers over the nave, each a sunken gilt-edged square */
+  position: absolute; left: 0; right: 0; top: 0; height: 4.5rem;
+  background:
+    linear-gradient(var(--gold-line), var(--gold-line)) 0 100% / 100% 2px no-repeat,
+    linear-gradient(135deg, color-mix(in srgb, var(--walnut-deep) 60%, transparent), transparent 60%) 0.5rem 0.5rem / 3.5rem 3.5rem,
+    repeating-linear-gradient(90deg, var(--gold-ink) 0 0.5rem, transparent 0.5rem 4rem),
+    repeating-linear-gradient(0deg, var(--gold-ink) 0 0.5rem, transparent 0.5rem 4rem),
+    color-mix(in srgb, var(--walnut-deep) 30%, var(--wing));
+  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
+}
+.js-apse {
+  /* garnet damask under a gilt half dome, the scales in relief at its heart */
+  position: absolute; right: 6%; top: 3.5rem; bottom: 4rem; width: min(26rem, 38%);
+  border-radius: 13rem 13rem 0 0;
+  background:
+    radial-gradient(circle at 50% 13rem, transparent 0 11rem, var(--gold-bright) 11rem 11.4rem, var(--gold-ink) 11.4rem 12rem, transparent 12rem),
+    radial-gradient(ellipse 13rem 13rem at 50% 13rem, color-mix(in srgb, var(--gold) 70%, var(--walnut-deep)) 0 99%, transparent) 0 0 / 100% 13rem no-repeat,
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gold) 22%, transparent) 0 0.35rem, transparent 0.4rem) 0 0 / 1.8rem 1.8rem,
+    color-mix(in srgb, var(--walnut-deep) 25%, var(--wing));
+  box-shadow: inset 0 0 0 0.4rem var(--gold-ink), inset 0 0 4rem color-mix(in srgb, var(--walnut-deep) 60%, transparent);
+}
+.js-scales { position: absolute; left: 50%; top: 2.5rem; width: 9rem; height: 9rem; translate: -50% 0; color: var(--gold-bright); }
+.js-scales svg { stroke-width: 2.6; }
+.js-scales .lit { fill: var(--gold-bright); }
+.js-scales .beam { transform-box: view-box; transform-origin: 32px 18px; animation: js-settle calc(3.2s * var(--motion)) var(--ease-settle) calc(1.2s * var(--motion)) both; }
+.js-column {
+  /* fluted marble columns either side of the apse */
+  position: absolute; top: 4.5rem; bottom: 3rem; width: 2.4rem;
+  background: repeating-linear-gradient(90deg, var(--marble) 0 0.3rem, var(--marble-deep) 0.3rem 0.45rem), var(--marble);
+  border-top: 1rem solid var(--marble-deep); border-bottom: 1.2rem solid var(--marble-deep);
+  box-shadow: inset -0.6rem 0 1rem color-mix(in srgb, var(--walnut-deep) 35%, transparent);
+}
+.js-column--a { right: calc(6% + min(26rem, 38%) + 1rem); }
+.js-column--b { right: calc(6% - 3.4rem); }
+.js-floor {
+  /* marble floor with the garnet runner up the nave to the apse */
+  position: absolute; left: 0; right: 0; bottom: 0; height: 4rem;
+  background:
+    linear-gradient(90deg, transparent calc(50% + 6rem), var(--gold) calc(50% + 6rem) calc(50% + 6.3rem), color-mix(in srgb, var(--walnut-deep) 20%, var(--wing)) calc(50% + 6.3rem) calc(100% - 10rem), var(--gold) calc(100% - 10rem) calc(100% - 9.7rem), transparent calc(100% - 9.7rem)),
+    var(--veins), var(--marble-deep);
+  border-top: 0.3rem solid var(--gold-ink);
+}
+.js-bench {
+  /* the judge's bench, walnut with a gilt rail, the gavel resting on it */
+  position: absolute; z-index: 1; right: calc(6% + min(26rem, 38%) / 2); bottom: 1.5rem; width: 15rem; height: 4.5rem; translate: 50% 0;
+  background: linear-gradient(var(--gold-bright), var(--gold-ink)) 0 0 / 100% 0.35rem no-repeat, repeating-linear-gradient(90deg, transparent 0 2.4rem, var(--walnut-deep) 2.4rem 2.6rem), linear-gradient(var(--walnut-lift), var(--walnut-deep));
+  box-shadow: var(--shadow-2);
+}
+.js-gavel { position: absolute; right: 1.5rem; top: -2rem; width: 5rem; height: 3.1rem; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 95% 50%; }
+.js-gavel .hall-emblem { width: 100%; height: 100%; color: var(--walnut-deep); }
+.js-gavel svg { stroke-width: 1.5; }
+.js-gavel .head, .js-gavel .handle { fill: var(--walnut-lift); }
+.js-gavel .band { stroke: var(--gold-bright); stroke-width: 2.5; }
+.js-gavel:hover .head { fill: var(--walnut-hover); }
+.js-gavel:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+.js-drapes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.js-drape {
+  /* garnet velvet, its folds in light and shadow, held back by a gilt tieback */
+  position: absolute; top: 0; bottom: 0; width: 3rem;
+  background:
+    linear-gradient(var(--gold-bright), var(--gold-ink)) 0 62% / 100% 0.6rem no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 55%, var(--wing)) 0 0.4rem, var(--wing) 0.4rem 1rem, color-mix(in srgb, var(--wing-ink) 18%, var(--wing)) 1rem 1.3rem, var(--wing) 1.3rem 1.8rem);
+  animation: js-part calc(1.6s * var(--motion)) var(--ease-unfold) calc(250ms * var(--motion)) backwards;
+}
+.js-drape--l { left: 0; clip-path: polygon(0 0, 100% 0, 45% 62%, 100% 100%, 0 100%); }
+.js-drape--r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 62%); }
+.js-swag {
+  /* the swag across the top: scallops of garnet with a gilt hem */
+  position: absolute; left: 0; right: 0; top: 0; height: 1.6rem;
+  background: radial-gradient(ellipse 1.7rem 1.4rem at 50% 0, var(--wing) 0 92%, var(--gold) 92% 100%, transparent) 0 0 / 3.2rem 100% repeat-x;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+}
+.js-drapes--still .js-drape { animation: none; }
+@media (max-width: 860px) {
+  .js-apse { right: 0.75rem; width: 14rem; bottom: auto; height: 17rem; opacity: 0.8; }
+  .js-column { display: none; }
+  .js-bench { right: 7.75rem; width: 11rem; height: 3.5rem; bottom: 0.75rem; }
+  .js-drape { width: 1rem; }
+}
+
+/* ---------- The Hall of Justice: the floor plan ---------- */
+/* Signs are engraved brass name plates */
+body[data-hall="justice"] .sign {
+  color: var(--walnut-deep); border-color: var(--gold-ink);
+  background: linear-gradient(170deg, var(--gold-bright), var(--gold) 45%, var(--gold-ink));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wing-ink) 55%, transparent), 0 2px 0 var(--walnut-deep), var(--shadow-1);
+}
+body[data-hall="justice"] .sign__text { text-shadow: 0 1px 0 color-mix(in srgb, var(--wing-ink) 45%, transparent); }
+body[data-hall="justice"] .sign__text small { color: var(--walnut); }
+body[data-hall="justice"] .wing-floor__head::after {
+  /* a gilt swag rail for the section rule */
+  content: ""; display: block; height: 1rem; margin-top: var(--s-2);
+  background: radial-gradient(ellipse 1.7rem 1rem at 50% 0, var(--wing) 0 90%, var(--gold) 90% 100%, transparent) 0 0 / 3.2rem 100% repeat-x;
+}
+body[data-hall="justice"] .wing-plan__corridor {
+  /* the garnet runner up the nave between rows of pews */
+  background: linear-gradient(90deg, transparent 28%, var(--gold) 28% 31%, var(--wing) 31% 69%, var(--gold) 69% 72%, transparent 72%),
+    repeating-linear-gradient(transparent 0 1.6rem, var(--walnut) 1.6rem 2.2rem) 0 0 / 22% 100% no-repeat,
+    repeating-linear-gradient(transparent 0 1.6rem, var(--walnut) 1.6rem 2.2rem) 100% 0 / 22% 100% no-repeat;
+  -webkit-mask: none;
+}
+/* Every room opens between two fluted pilasters */
+body[data-hall="justice"] .wing-room:not(.wing-room--escape) .wing-room__door {
+  padding-inline: calc(var(--s-5) + 0.9rem) calc(var(--s-6) + 0.9rem);
+  background:
+    repeating-linear-gradient(90deg, var(--marble) 0 0.25rem, var(--marble-deep) 0.25rem 0.35rem) left / 0.9rem 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--marble) 0 0.25rem, var(--marble-deep) 0.25rem 0.35rem) right / 0.9rem 100% no-repeat,
+    var(--veins), var(--paper-lift);
+}
+body[data-hall="justice"] .wing-room__door[data-done] .wing-room__state::before { background: var(--gold); box-shadow: inset 0 0 0 2px var(--gold-ink); }
+
+/* The Hall of Failures: a framed board on the aisle wall, its labels in brass, one case read at a time */
+.js-failures__lede { margin-top: var(--s-2); font-family: var(--font-wall); font-style: italic; color: var(--ink-soft); }
+.js-board {
+  display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: var(--s-5); margin-top: var(--s-5);
+  padding: var(--s-5); background: var(--grain), var(--walnut-deep); color: var(--wing-ink);
+  border: 0.7rem solid var(--gold-ink); box-shadow: inset 0 0 0 2px var(--gold-bright), inset 0 0 0 0.6rem var(--walnut-deep), inset 0 0 0 calc(0.6rem + 1px) var(--gold-line), var(--shadow-2);
+}
+.js-board__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); max-height: 26rem; overflow-y: auto; }
+.js-board__item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); width: 100%; padding: var(--s-2) var(--s-3);
+  text-align: left; font: 600 var(--t-sm) / 1.3 var(--font-sign); color: var(--walnut-deep); cursor: pointer;
+  background: linear-gradient(170deg, var(--gold-bright), var(--gold) 50%, var(--gold-ink)); border: 1px solid var(--gold-ink); border-radius: 2px;
+  transition: transform calc(200ms * var(--motion)) var(--ease-settle), filter calc(200ms * var(--motion));
+}
+.js-board__item:hover { transform: translateX(calc(4px * var(--motion))); filter: brightness(1.08); }
+.js-board__item[aria-pressed="true"] { background: var(--veins), var(--paper-lift); color: var(--ink); box-shadow: inset 4px 0 0 var(--wing); }
+.js-board__year { font-family: var(--font-carve); font-weight: 700; }
+.js-label { padding: var(--s-5) var(--s-6); background: var(--veins), var(--paper-lift); color: var(--ink); font-family: var(--font-wall); line-height: 1.55; display: grid; gap: var(--s-3); align-content: start; box-shadow: var(--shadow-1); }
+.js-label__year { font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft); }
+.js-label__title { font-family: var(--font-carve); font-size: var(--t-lg); line-height: 1.2; }
+.js-label__lesson { padding-left: var(--s-3); border-left: 3px solid var(--wing); font-style: italic; }
+.js-label__source { font-size: var(--t-sm); color: var(--ink-soft); }
+.js-reader { display: grid; align-content: start; gap: var(--s-3); background: var(--veins), var(--paper-lift); box-shadow: var(--shadow-1); }
+.js-reader .js-label { box-shadow: none; background: none; }
+.js-label__nav { padding: 0 var(--s-6) var(--s-5); }
+@media (max-width: 720px) {
+  .js-board { grid-template-columns: 1fr; padding: var(--s-3); border-width: 0.45rem; }
+  .js-board__list { display: flex; overflow-x: auto; max-height: none; padding-bottom: var(--s-2); }
+  .js-board__list li { flex: 0 0 13rem; }
+  .js-board__item { height: 100%; }
+  .js-label { padding: var(--s-4); }
+  .js-label__nav { padding: 0 var(--s-4) var(--s-4); }
+}
+
+/* ---------- The Hall of Justice: Wing III's band in the lobby ---------- */
+.lobby-wing[data-hall="justice"] { position: relative; overflow: hidden; isolation: isolate; }
+.lobby-wing[data-hall="justice"] > .wrap { position: relative; z-index: 1; }
+.lobby-wing[data-hall="justice"]::before {
+  /* the swag across the top of the band */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.4rem;
+  background: radial-gradient(ellipse 1.7rem 1.2rem at 50% 0, color-mix(in srgb, var(--walnut-deep) 40%, var(--wing)) 0 90%, var(--gold) 90% 100%, transparent) 0 0 / 3.2rem 100% repeat-x;
+}
+.lobby-wing[data-hall="justice"]::after {
+  /* velvet drapes tied back at both sides */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(var(--gold-bright), var(--gold-ink)) 0 60% / 2.2rem 0.5rem no-repeat,
+    linear-gradient(var(--gold-bright), var(--gold-ink)) 100% 60% / 2.2rem 0.5rem no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 55%, var(--wing)) 0 0.35rem, var(--wing) 0.35rem 0.9rem, color-mix(in srgb, var(--wing-ink) 18%, var(--wing)) 0.9rem 1.1rem) 0 0 / 2.2rem 100% no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 55%, var(--wing)) 0 0.35rem, var(--wing) 0.35rem 0.9rem, color-mix(in srgb, var(--wing-ink) 18%, var(--wing)) 0.9rem 1.1rem) 100% 0 / 2.2rem 100% no-repeat;
+}
+
 @keyframes mx-spin { to { rotate: 360deg; } }
 @keyframes mx-steam { 0%, 50% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
 @keyframes mx-blink { 50% { opacity: 0.25; } }
+@keyframes js-part { from { width: 50.5%; clip-path: polygon(0 0, 100% 0, 100% 62%, 100% 100%, 0 100%, 0 62%); } }
+@keyframes js-settle { 0% { rotate: 9deg; } 30% { rotate: -6deg; } 55% { rotate: 3deg; } 80% { rotate: -1deg; } 100% { rotate: 0deg; } }
 @keyframes rd-on { from { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0.4; } to { opacity: 1; } }
 
 html[data-calm] .mx-pipes::after, html[data-calm] .hall-emblem .blink, html[data-calm] .wing-room__door .wheel,
-html[data-calm] .lobby-wing[data-hall="machines"]::before, html[data-calm] .rd-lamp::after { animation: none; }
+html[data-calm] .lobby-wing[data-hall="machines"]::before, html[data-calm] .rd-lamp::after,
+html[data-calm] .js-drape, html[data-calm] .js-scales .beam { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after { animation: none; }
+  .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after, .js-drape, .js-scales .beam { animation: none; }
 }

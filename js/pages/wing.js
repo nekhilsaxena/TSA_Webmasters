@@ -2,7 +2,7 @@
 import { h, getJSON, observeReveals } from '../shell.js';
 import * as P from '../progress.js';
 import { capstoneSection } from './capstone.js';
-import { HALL, emblem, dressHero, dressDoors } from './halls.js';
+import { HALL, emblem, dressHero, dressDoors, hallSection } from './halls.js';
 
 const main = document.getElementById('main');
 // The wing number from ?w=. The page checks it before it draws anything.
@@ -41,7 +41,7 @@ function notFound(message) {
 
 function render(museum, wing) {
   const top = hero(wing);
-  main.replaceChildren(...[top, plan(museum, wing), capstoneSection(wing)].filter(Boolean));
+  main.replaceChildren(...[top, plan(museum, wing), hallSection(wing.n), capstoneSection(wing)].filter(Boolean));
   dressHero(top, wing.n);
   dressDoors(main, wing.n);
   observeReveals(main);
