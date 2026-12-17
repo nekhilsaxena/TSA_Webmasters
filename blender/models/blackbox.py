@@ -1,14 +1,5 @@
-"""The Black Box, the rotunda centerpiece: models/blackbox.glb.
-
-Four nodes dress the code model in js/museum/blackbox.js (which keeps the animation and the glow):
-  bb_pedestal  statuary marble plinth: gilt base, framed panels, cornice, oxblood velvet cushion  (slot: root)
-  bb_body      black lacquer chest: fielded panels in brass frames, brass bands, corner beads, keepers (slot: root)
-  bb_lid       stepped lacquer lid, brass lip, an aperture medallion, three hinge barrels          (slot: the lid group, y = TOP)
-  bb_hasp      one brass latch plate with a raised border, badge bezel and catch                   (slot: each latch pivot)
-Sizes are three.js units and match the code model (TOP = 2.02, latches at x = -0.48, 0, 0.48).
-
-Run: D:/Blender/blender.exe -b --python blender/models/blackbox.py
-"""
+"""build blackbox.glb with blender -b --python blender/models/blackbox.py
+keep bb_pedestal, bb_body, bb_lid and bb_hasp lined up with js/museum/blackbox.js so the lid and locks still move"""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +14,7 @@ MARBLE = marble('bb_marble', '#F2EDE3', '#A89F90', scale=2.4, rough=0.16)
 LACQUER = principled('bb_lacquer', '#050506', rough=0.2, coat=1.0, coat_rough=0.03)
 VELVET = principled('bb_velvet', '#3A1016', rough=0.9, sheen=1.0)
 
-# ---------------------------------------------------------------- pedestal (root origin, floor at y = 0)
+# start the stand at floor level
 ped = [
     block('base1', (2.16, 0.06, 2.16), (0, 0.03, 0), GOLD, 0.012),
     block('base2', (2.09, 0.035, 2.09), (0, 0.0775, 0), GOLD, 0.008),
@@ -40,7 +31,7 @@ for sx in (-1, 1):
         ped.append(cylinder(f'bead{sx}{sz}', 0.02, 0.6, (sx * 0.998, 0.4775, sz * 0.998), 'y', GOLD, 16))
 pedestal = join('bb_pedestal', ped)
 
-# ---------------------------------------------------------------- body (root origin, from y = 0.925 to TOP)
+# sit the box at 0.925
 body = [
     block('core', (1.48, TOP - 0.925, 1.48), (0, (TOP + 0.925) / 2, 0), LACQUER, 0.03, 4),
     block('plinth', (1.52, 0.06, 1.52), (0, 0.955, 0), LACQUER, 0.016, 3, 0.7),
@@ -57,7 +48,7 @@ for x in LATCH_X:
     body.append(block(f'keeper{x}', (0.12, 0.045, 0.04), (x, TOP - 0.25, 0.765), GOLD, 0.008))
 body_node = join('bb_body', body)
 
-# ---------------------------------------------------------------- lid (lid-group origin: y = 0 is TOP)
+# measure the lid from TOP
 lid = [
     block('slab', (1.54, 0.16, 1.54), (0, 0.08, 0), LACQUER, 0.04, 4, 0.6),
     block('lip', (1.555, 0.026, 1.555), (0, 0.022, 0), GOLD, 0.005),
@@ -72,7 +63,7 @@ for x in LATCH_X:
         lid.append(cylinder(f'knuckle{x}{e}', 0.038, 0.03, (x + e * 0.145, 0.13, 0.79), 'x', GOLD, 20, 0.004))
 lid_node = join('bb_lid', lid)
 
-# ---------------------------------------------------------------- hasp (pivot origin: the hinge line)
+# swing the clasp around this hinge
 hasp = [
     block('plate', (0.19, 0.42, 0.028), (0, -0.2, 0.022), GOLD, 0.012, 3),
     cylinder('bezel', 0.086, 0.022, (0, -0.19, 0.044), 'z', GOLD, 40, 0.005),
@@ -80,7 +71,7 @@ hasp = [
 ]
 hasp += frame('hb', 0.15, 0.38, 0.01, 0.008, (0, -0.2, 0.038), GOLD, bevel=0.003)
 hasp_node = join('bb_hasp', hasp)
-# Bake with every part where it sits on the closed box, so each one gets the others' shade
+# bake the shadows with the box closed
 lid_node.location = P(0, TOP, 0)
 hasp_node.location = P(0, TOP + 0.13, 0.79)
 for o in (pedestal, body_node, lid_node, hasp_node):

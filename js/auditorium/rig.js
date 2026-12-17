@@ -1,6 +1,4 @@
-// The Auditorium's camera rig: glides along CatmullRom curves while the eye eases between targets,
-// plus dolly-zoom (field of view), impact shake, handheld drift, and a free look while a chapter holds
-// (WASD or arrows turn and step, a drag looks around). Calm mode cuts instead of gliding, behind a short dip to dark.
+// guide the camera along smooth curves
 import * as THREE from 'three';
 import { ease, easeIn, easeOut } from './kit.js';
 
@@ -12,12 +10,12 @@ export function createRig(camera, { calm, gentle, dip }) {
   let move = null, t = 0;
   let shake = 0, shakeT = 0, shakeLen = 0, drift = 0;
   let fovBase = camera.fov, fov = 1, fovFrom = 1, fovTo = 1, fovT = 1, fovLen = 1;
-  // free look while held
+  // look around during a hold
   const free = { on: false, yaw: 0, pitch: 0, fwd: 0, keys: new Set() };
   const lean = () => !gentle() && !calm();
 
   function set(p, target) { pos.copy(p); look.copy(target); move?.resolve(); move = null; }
-  /** Glide to `to`, looking at `target`. via: points to pass; lookVia: where to look half way. */
+  /** glide through the waypoints while watching the target */
   function glide({ to, target, via = [], lookVia = null, duration = 3000, curve = 'inout', fovTo: f = null }) {
     if (f) zoom(f, duration);
     if (calm()) { return dip(() => set(to, target)); }
@@ -44,7 +42,7 @@ export function createRig(camera, { calm, gentle, dip }) {
       } else look.lerpVectors(move.from, move.to, e);
       if (p >= 1) { const r = move.resolve; move = null; r(); }
     }
-    // Free look: turn, tilt and step a little from the held pose; it eases back when the film goes on
+    // give the viewer a bit of room to move
     const k = 1 - Math.exp(-dt * 6);
     if (free.on) {
       const turn = (free.keys.has('l') - free.keys.has('r')) * 1.3 * dt;
@@ -60,7 +58,7 @@ export function createRig(camera, { calm, gentle, dip }) {
       tmp.y += free.pitch * tmp.length();
     }
     camera.lookAt(camera.position.clone().add(tmp));
-    // Field of view
+    // how wide the shot is
     if (fovT < 1) { fovT = Math.min(1, fovT + dt / fovLen); fov = fovFrom + (fovTo - fovFrom) * ease(fovT); }
     const want = fovBase * (lean() ? fov : 1);
     if (Math.abs(camera.fov - want) > 1e-3) { camera.fov = want; camera.updateProjectionMatrix(); }
@@ -83,7 +81,7 @@ export function createRig(camera, { calm, gentle, dip }) {
     shake(a, len = 0.5) { if (a > shake * (1 - shakeT / Math.max(shakeLen, 1e-3))) { shake = a; shakeT = 0; shakeLen = len; } },
     drift(on) { drift = on ? 1 : 0; },
     zoom,
-    /** Free look while a chapter holds. Returns true when a key was used. */
+    /** return true when a look control used the key */
     freeLook(on) { free.on = on; if (!on) free.keys.clear(); },
     key(e, down) { const k = KEYS[e.code]; if (!k || !free.on) return false; if (down) free.keys.add(k); else free.keys.delete(k); return true; },
     drag(dx, dy) { if (!free.on) return; free.yaw = THREE.MathUtils.clamp(free.yaw - dx * 0.004, -1.4, 1.4); free.pitch = THREE.MathUtils.clamp(free.pitch - dy * 0.004, -0.6, 0.6); },

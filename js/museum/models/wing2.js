@@ -1,4 +1,4 @@
-// Wing II objects: Learning With It.
+// build the learning tools for wing II
 import {
   THREE, C, WING, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, lathe, tube, rod, extrude, picFrame, plane, picMat, textTexture, roundRect, wrap,
 } from './kit.js';
@@ -32,22 +32,22 @@ export const W2 = {
     for (const [x, z] of [[-0.38, -0.2], [0.38, -0.2], [-0.38, 0.2], [0.38, 0.2]]) g.add(at(rbox(0.05, 0.34, 0.05, 0.01, leg), x, 0.17, z));
     g.add(at(rbox(0.78, 0.025, 0.4, 0.008, leg), 0, 0.08, 0));
     g.add(at(box(0.76, 0.05, 0.02, leg), 0, 0.31, 0.21), at(box(0.76, 0.05, 0.02, leg), 0, 0.31, -0.21));
-    // Bench vise on the right end
+    // clamp a vise to the right
     const vise = G(); vise.position.set(0.36, 0.385, 0.2);
     vise.add(rbox(0.12, 0.07, 0.06, 0.008, MX.wingMetal(n)), at(rbox(0.12, 0.07, 0.03, 0.008, MX.wingMetal(n)), 0, 0, 0.07));
     vise.add(at(rot(cyl(0.008, 0.008, 0.14, MX.chrome(), 8), PI / 2, 0, 0), 0, -0.01, 0.12), at(rot(cyl(0.006, 0.006, 0.1, MX.chrome(), 8), 0, 0, PI / 2), 0, -0.01, 0.19));
     g.add(vise);
-    // Tools on a back pegboard
+    // hang tools behind the bench
     const board = at(rbox(0.8, 0.34, 0.02, 0.006, MX.matte('#D9C7A6', 0.85)), 0, 0.57, -0.24); g.add(board);
     for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) g.add(at(rot(cyl(0.006, 0.006, 0.004, MX.ink(), 8), PI / 2, 0, 0), -0.33 + i * 0.11, 0.47 + j * 0.1, -0.229));
     const ruler = at(rbox(0.36, 0.035, 0.006, 0.003, MX.matte('#E8D9A8', 0.6)), -0.12, 0.66, -0.225); g.add(ruler);
     for (let i = 0; i < 12; i++) g.add(at(box(0.002, i % 2 ? 0.01 : 0.018, 0.002, MX.ink()), -0.29 + i * 0.03, 0.672, -0.221));
     const hang = pencil(0.22); hang.rotation.z = PI / 2 - 0.1; hang.position.set(0.18, 0.56, -0.215); g.add(hang);
-    // The prompt card and a big pencil on the bench
+    // set out the prompt and pencil
     const card = plane(0.36, 0.225, picMat(cardTex('My prompt', ['Role: a patient tutor', 'Task: quiz me on cells', 'Format: 5 questions'], WING[n]))); card.rotation.set(-0.75, 0, 0.04); card.position.set(-0.1, 0.46, 0.04); g.add(card);
     g.add(rot(at(rbox(0.3, 0.02, 0.1, 0.006, MX.darkWood()), -0.1, 0.395, -0.01), 0, 0.04, 0), at(rbox(0.3, 0.014, 0.02, 0.004, MX.brass()), -0.1, 0.392, 0.11));
     const p = pencil(0.36); p.rotation.set(PI / 2, 0, -1.0); p.position.set(0.16, 0.405, 0.05); g.add(p);
-    // Shavings
+    // scatter pencil shavings
     for (let i = 0; i < 5; i++) { const s = torus(0.012, 0.004, MX.matte('#E7D2AE', 0.9), 4, 10, PI * 1.3); s.rotation.set(-PI / 2, 0, i); s.position.set(0.25 + (i % 3) * 0.025, 0.39, 0.12 + i * 0.012); g.add(s); }
     g.userData.motion = 'sway';
     return g;
@@ -55,7 +55,7 @@ export const W2 = {
 
   'II.2'(n) {
     const g = G();
-    // Slate on a little stand
+    // prop up the slate
     const slate = textTexture(512, 384, (c, w, h) => {
       c.fillStyle = '#26302C'; c.fillRect(0, 0, w, h);
       for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,255,${0.02 + Math.random() * 0.04})`; c.fillRect(Math.random() * w, Math.random() * h, 60 + Math.random() * 120, 6 + Math.random() * 10); }
@@ -70,7 +70,7 @@ export const W2 = {
     g.add(rot(at(rbox(0.04, 0.42, 0.03, 0.008, MX.darkWood()), -0.06, 0.2, -0.16), -0.3, 0, 0));
     g.add(at(rbox(0.56, 0.03, 0.05, 0.006, MX.darkWood()), -0.06, 0.2, 0.0));
     g.add(at(rbox(0.06, 0.016, 0.016, 0.006, MX.white()), -0.2, 0.222, 0.0), at(rbox(0.09, 0.028, 0.04, 0.006, MX.matte('#7A5A3A', 0.9)), 0.1, 0.228, 0.0));
-    // Big brass key with an "Answers" tag, extruded bow
+    // tag the brass key Answers
     const key = G();
     const bow = new THREE.Shape(); bow.absarc(0, 0, 0.07, 0, PI * 2, false);
     const hole = new THREE.Path(); hole.absarc(0, 0, 0.035, 0, PI * 2, true); bow.holes.push(hole);
@@ -116,7 +116,7 @@ export const W2 = {
       g.add(book);
       y += hgt;
     });
-    // A ribbon bookmark hanging from the top book
+    // hang a ribbon out of the top book
     g.add(at(rbox(0.012, 0.12, 0.004, 0.002, MX.wingMatte(3)), -0.1, y - 0.02, 0.17));
     g.userData.motion = 'sway';
     return g;
@@ -148,7 +148,7 @@ export const W2 = {
   'II.5'(n) {
     const g = G();
     const yel = MX.plastic('#F6C21C'), org = MX.plastic('#EE7A1A');
-    // Water ripple puddle
+    // ripple the puddle
     g.add(at(cyl(0.3, 0.3, 0.012, mat2('#8CC8E8'), 40), 0, 0.006, 0));
     for (const r of [0.2, 0.26]) g.add(rot(at(torus(r, 0.004, MX.plastic('#D7EEF8'), 4, 40), 0, 0.013, 0), PI / 2, 0, 0));
     const body = lathe([[0, 0], [0.12, 0.01], [0.19, 0.06], [0.2, 0.12], [0.17, 0.18], [0.09, 0.22], [0, 0.23]], yel, 28);
@@ -163,7 +163,7 @@ export const W2 = {
       g.add(at(sph(0.017, MX.inkGloss(), 10, 8), s * 0.06, 0.372, 0.226));
       g.add(at(sph(0.005, MX.white(), 6, 4), s * 0.065, 0.38, 0.24));
     }
-    // A tiny laptop beside it, screen in the wing color: the code it's listening to
+    // match the little laptop screen to the wing
     const lap = G(); lap.position.set(0.25, 0.012, 0.2); lap.rotation.y = -0.7;
     lap.add(at(rbox(0.16, 0.012, 0.11, 0.004, MX.steel()), 0, 0.006, 0));
     const scr = G(); scr.position.set(0, 0.012, -0.055); scr.rotation.x = -0.25;
@@ -185,20 +185,20 @@ export const W2 = {
     g.add(at(rbox(0.62, 0.22, 0.32, 0.02, bm), 0, 0.11, 0));
     g.add(at(box(0.6, 0.012, 0.302, steel), 0, 0.22, 0));
     for (const x of [-0.24, 0.24]) g.add(at(rbox(0.06, 0.04, 0.02, 0.005, MX.chrome()), x, 0.2, 0.165));
-    // Lid tipped open behind
+    // tilt the lid back
     const lid = G(); lid.position.set(0, 0.22, -0.16);
     lid.add(at(rbox(0.62, 0.04, 0.32, 0.015, bm), 0, 0.02, 0.16)); lid.rotation.x = -1.9; g.add(lid);
-    // Cantilever tray lifted out
+    // lift the tool tray out
     const tray = G(); tray.position.set(0, 0.3, 0.02);
     tray.add(at(rbox(0.56, 0.07, 0.14, 0.01, bm), 0, 0, 0));
     tray.add(at(box(0.54, 0.004, 0.12, MX.ink()), 0, 0.034, 0));
     for (const x of [-0.25, 0.25]) { g.add(rod(V(x, 0.2, -0.05), V(x, 0.3, 0.02), 0.008, steel), rod(V(x, 0.2, 0.08), V(x, 0.3, 0.02), 0.008, steel)); }
     g.add(tray);
-    // Extruded carry handle
+    // give the handle some depth
     const hs = new THREE.Shape(); hs.moveTo(-0.14, 0); hs.lineTo(-0.14, 0.07); hs.quadraticCurveTo(-0.14, 0.1, -0.1, 0.1); hs.lineTo(0.1, 0.1); hs.quadraticCurveTo(0.14, 0.1, 0.14, 0.07); hs.lineTo(0.14, 0);
     hs.lineTo(0.115, 0); hs.lineTo(0.115, 0.065); hs.quadraticCurveTo(0.115, 0.077, 0.1, 0.077); hs.lineTo(-0.1, 0.077); hs.quadraticCurveTo(-0.115, 0.077, -0.115, 0.065); hs.lineTo(-0.115, 0); hs.lineTo(-0.14, 0);
     const handle = extrude(hs, 0.03, MX.ink(), 0.004); handle.position.set(0, 0.335, 0.02); g.add(handle);
-    // Tools: hammer, wrench, screwdriver, and one glowing AI chip that doesn't belong
+    // lay out the tools with one glowing
     const hammer = G();
     hammer.add(at(rbox(0.032, 0.34, 0.032, 0.01, MX.wood()), 0, 0.17, 0), at(rbox(0.16, 0.05, 0.05, 0.012, steel), 0.02, 0.35, 0), at(cyl(0.022, 0.022, 0.04, MX.ink(), 12), 0, 0.03, 0));
     hammer.position.set(-0.2, 0.18, -0.06); hammer.rotation.z = 0.35; g.add(hammer);

@@ -1,8 +1,4 @@
-"""Dig comics art kit: the survey's palette and the parts the crew are built from (the sets add dig_set_kit.py).
-
-Everything here takes three.js coordinates (y up, +z the front) like common.py; P() turns them into Blender's.
-Figurine look: matte painted parts with soft bevels, flat-ish colour, a little gloss on the hard hat and eyes.
-"""
+"""shared colors and shapes for the dig crew"""
 import bpy
 import bmesh
 import math
@@ -17,7 +13,7 @@ MATS = {}
 
 
 def mat(name, color, rough=0.62, metal=0.0, coat=0.0, emit=None, strength=1.0):
-    """One material per name, shared by every part that uses it."""
+    """reuse the same material wherever the name matches"""
     if name not in MATS:
         m = glow(name, color, emit, strength, rough=rough) if emit else principled(name, color, metal=metal, rough=rough, coat=coat)
         m.name = name
@@ -25,17 +21,17 @@ def mat(name, color, rough=0.62, metal=0.0, coat=0.0, emit=None, strength=1.0):
     return MATS[name]
 
 
-# The survey's palette: warm earth with jewel accents (no turquoise: that is the Undercroft's)
-INK = '#2B1C14'        # eyes and brows on light skin
-MOUTH = '#6A2A22'      # the inside of an open mouth
-SHINE = '#FFF8EC'      # the bead highlight in each eye
+# mix earthy colors with bright gems
+INK = '#2B1C14'        # keep the eyes and brows easy to see
+MOUTH = '#6A2A22'      # shade inside the mouth
+SHINE = '#FFF8EC'      # tiny dot of light in each eye
 AMETHYST = '#8E5AC8'
 AMETHYST_GLOW = '#B98AF2'
 GEODE_GOLD = '#F2C14E'
 
 
 def rbox(name, size, at, m, r=0.04, segs=2):
-    """A rounded box: a figurine block with soft edges."""
+    """round off the hard corners"""
     return block(name, size, at, m, bevel=r, segments=segs)
 
 
@@ -47,7 +43,7 @@ def tube(name, a, b, r, m, verts=12):
     return rod(name, a, b, r, m, verts=verts)
 
 
-# ---------------------------------------------------------------- flat face marks
+# draw the expressions
 
 def ellipse(cx, cy, rx, ry, n=18, a0=0.0, a1=360.0):
     return [(cx + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a)))
@@ -55,14 +51,14 @@ def ellipse(cx, cy, rx, ry, n=18, a0=0.0, a1=360.0):
 
 
 def arc(cx, cy, r, a0, a1, w, n=12, sy=1.0):
-    """A curved band (brow, closed eye, smile) along a circle from angle a0 to a1 (degrees)."""
+    """bend a strip into a brow or smile"""
     out = ellipse(cx, cy, r + w / 2, (r + w / 2) * sy, n, a0, a1)
     inner = ellipse(cx, cy, r - w / 2, (r - w / 2) * sy, n, a0, a1)
     return out + inner[::-1]
 
 
 def bar(cx, cy, length, w, deg=0.0):
-    """A straight band with rounded-off corners (a brow, a flat mouth), turned by deg."""
+    """round off the ends of a straight mark"""
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     pts = [(-length / 2, -w / 2), (length / 2 - w / 3, -w / 2), (length / 2, 0), (length / 2 - w / 3, w / 2),
            (-length / 2 + w / 3, w / 2), (-length / 2, 0)]
@@ -70,7 +66,7 @@ def bar(cx, cy, length, w, deg=0.0):
 
 
 def wave(cx, cy, length, amp, w, n=16, deg=0.0):
-    """A wobbly band (a confused or worried mouth)."""
+    """make the mouth wobble when they're worried"""
     top, bot = [], []
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     for i in range(n + 1):
@@ -82,16 +78,16 @@ def wave(cx, cy, length, amp, w, n=16, deg=0.0):
 
 
 def flat(name, outline, z, m, depth=0.012):
-    """A thin painted-on mark: the outline in the three.js front plane, its face at three.js depth z."""
+    """lay the mark flat against the face"""
     o = prism(name, outline, depth, m)
     o.location = P(0, 0, z - depth / 2)
     return o
 
 
-# ---------------------------------------------------------------- nodes
+# group the pieces
 
 def node(name, objs, origin=(0, 0, 0)):
-    """Join parts into one mesh node whose origin is the three.js point `origin` (a pivot)."""
+    """join the parts where we want them to pivot"""
     o = join(name, objs)
     v = Vector(P(*origin))
     o.data.transform(Matrix.Translation(-v))
@@ -108,8 +104,8 @@ def empty(name, at):
 
 
 def attach(child, parent):
-    """Parent without moving: both carry world locations and no turn, so the offset is the difference."""
-    bpy.context.view_layer.update()  # the parent's matrix_world must include its latest location
+    """attach it without moving it in the scene"""
+    bpy.context.view_layer.update()  # update the parent position first
     w = child.matrix_world.translation.copy()
     child.parent = parent
     child.matrix_parent_inverse = Matrix.Identity(4)
@@ -118,15 +114,14 @@ def attach(child, parent):
 
 
 def unpose(o, pivot, rx):
-    """Tool built where the hand is in a pose that turns the arm by rx about three.js x: turn it back
-    about the shoulder so it rides the hanging arm and lands in place when code poses the arm."""
-    c = Vector(P(*pivot)) - o.location  # the pivot in the node's own frame
+    """fit the tool where the hand ends up"""
+    c = Vector(P(*pivot)) - o.location  # find the pivot relative to this piece
     o.data.transform(Matrix.Translation(c) @ Matrix.Rotation(-rx, 4, 'X') @ Matrix.Translation(-c))
     return o
 
 
 def posed_hand(shoulder, length, rx):
-    """Where the hand is when the arm (hanging `length` below the shoulder) is turned by rx about three.js x."""
+    """work out where the hand lands after the turn"""
     x, y, z = shoulder
     return (x, y - length * math.cos(rx), z - length * math.sin(rx))
 
@@ -138,8 +133,7 @@ def shade_flat(o):
 
 
 def jagged_rock(name, r, at, m, seed=3, scale=(1, 1, 1), cut=None, subdiv=2):
-    """A faceted rock: an icosphere with its points pushed in and out; `cut` removes the faces whose
-    centre's three.js z is above it, opening the rock toward the front."""
+    """push the points around to make uneven rocks"""
     import random
     rnd = random.Random(seed)
     me = bpy.data.meshes.new(name)
@@ -150,7 +144,7 @@ def jagged_rock(name, r, at, m, seed=3, scale=(1, 1, 1), cut=None, subdiv=2):
     sx, sy, sz = scale
     bmesh.ops.scale(bm, vec=(sx, sz, sy), verts=bm.verts)
     if cut is not None:
-        gone = [f for f in bm.faces if -f.calc_center_median().y > cut]  # Blender -y is three.js +z
+        gone = [f for f in bm.faces if -f.calc_center_median().y > cut]  # negative y here points forward on the site
         bmesh.ops.delete(bm, geom=gone, context='FACES')
     bmesh.ops.translate(bm, vec=P(*at), verts=bm.verts)
     bm.to_mesh(me)
@@ -162,7 +156,7 @@ def jagged_rock(name, r, at, m, seed=3, scale=(1, 1, 1), cut=None, subdiv=2):
 
 
 def crystal(name, base, tip, r, m, sides=6):
-    """A pointed hexagonal crystal from three.js point base toward tip."""
+    """grow a six-sided crystal between two points"""
     a, b = Vector(P(*base)), Vector(P(*tip))
     d = b - a
     me = bpy.data.meshes.new(name)

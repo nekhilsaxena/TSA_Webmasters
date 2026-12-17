@@ -1,4 +1,4 @@
-// Body parts: each is an input (a sense) or a brain structure. sense() turns the world into the brain's input numbers.
+// each part gives it a sense or changes the brain
 
 export const PARTS = {
   nose: { name: 'Nose', unlock: 0, cost: 0.2, inputs: 3,
@@ -17,13 +17,13 @@ export const PARTS = {
 export const SENSE_ORDER = ['nose', 'eyes', 'whiskers', 'antennae', 'memory'];
 export const OUTPUTS = ['Turn', 'Speed', 'Eat'];
 export const NEURONS = { min: 2, max: 16, cost: 0.1 };
-export const RAYS = [-1.0472, -0.5236, 0, 0.5236, 1.0472]; // eye directions, left to right, 120 degrees in all
+export const RAYS = [-1.0472, -0.5236, 0, 0.5236, 1.0472]; // spread the eyes across 120 degrees
 export const MEMORY_CELLS = 3;
 const RC = RAYS.map(Math.cos), RS = RAYS.map(Math.sin);
 
 const has = (body, id) => body.senses.includes(id);
 
-// Sensor inputs only. The memory loop's 3 cells live inside the brain (brain.nMem), after the inputs.
+// keep the three memory cells separate from the senses
 export function inputCount(body) {
   let n = 0;
   for (const id of body.senses) if (id !== 'memory' && PARTS[id]) n += PARTS[id].inputs;
@@ -31,7 +31,7 @@ export function inputCount(body) {
 }
 export const memoryCells = (body) => (has(body, 'memory') ? MEMORY_CELLS : 0);
 
-// One label per row of the brain's first layer except the bias: sensor inputs, then memory cells.
+// label the first layer's input rows
 export function inputLabels(body) {
   const out = [];
   for (const id of SENSE_ORDER) {
@@ -53,7 +53,7 @@ export function energyCost(body) {
 
 export const unlocked = (rep) => Object.keys(PARTS).filter((id) => PARTS[id].unlock <= rep);
 
-// Collision helpers shared with world.js.
+// share the collision checks with world.js
 export function inRect(x, y, r, b) {
   const cx = x < b.x ? b.x : x > b.x + b.w ? b.x + b.w : x;
   const cy = y < b.y ? b.y : y > b.y + b.h ? b.y + b.h : y;
@@ -83,9 +83,9 @@ function rayRect(ox, oy, dx, dy, b, best) {
 }
 
 const WALL = 0.5, THORN = [0.3, 0.35, 0.18], FLAG = [0.95, 0.95, 0.9];
-// Scratch lists, reused every step: the circles (food, thorns, the next flag) and walls an eye ray could hit.
+// reuse the lists each step to avoid making new ones
 const CX = new Float64Array(1024), CY = new Float64Array(1024), CR = new Float64Array(1024), CC = new Float64Array(3072), WI = new Int32Array(1024);
-function add(nc, fx, fy, r, col, R, ch, sh) { // keep a circle if it is in front and in range of the eyes
+function add(nc, fx, fy, r, col, R, ch, sh) { // only keep what's ahead and close enough
   const rr = R + r;
   if (fx * ch + fy * sh <= -r || fx * fx + fy * fy >= rr * rr) return nc;
   CX[nc] = fx; CY[nc] = fy; CR[nc] = r; CC[3 * nc] = col[0]; CC[3 * nc + 1] = col[1]; CC[3 * nc + 2] = col[2];
@@ -99,7 +99,7 @@ function look(agent, world, inp, k, ch, sh) {
   for (let i = 0; i < world.thorns.length; i++) { const t = world.thorns[i]; nc = add(nc, t.x - ax, t.y - ay, t.r, THORN, R, ch, sh); }
   const g = world.goals[agent.next];
   if (g) nc = add(nc, g.x - ax, g.y - ay, g.r, FLAG, R, ch, sh);
-  if (world.lamp) { // messenger: the doors always; the lamp only while it is lit
+  if (world.lamp) { // show doors all the time and the lamp while waiting
     for (let i = 0; i < world.doors.length; i++) { const d = world.doors[i]; nc = add(nc, d.x - ax, d.y - ay, d.r, d.feat, R, ch, sh); }
     if (agent.hold > 0) nc = add(nc, world.lamp.x - ax, world.lamp.y - ay, world.lamp.r, world.lampColors[world.cues[agent.round % world.cues.length]], R, ch, sh);
   }
@@ -128,7 +128,7 @@ function look(agent, world, inp, k, ch, sh) {
   }
 }
 
-// Fills agent.inputs in SENSE_ORDER (memory excluded) and returns it. Antennae also fill agent.attn.
+// fill in the senses in SENSE_ORDER
 export function sense(agent, world, brain = agent.brain) {
   const inp = agent.inputs, s = agent.body.senses, H = agent.heading, ch = Math.cos(H), sh = Math.sin(H);
   const objs = world.objects, eaten = agent.eaten, ax = agent.x, ay = agent.y;
@@ -139,7 +139,7 @@ export function sense(agent, world, brain = agent.brain) {
       const g = world.goals[agent.next];
       if (g) { tx = g.x; ty = g.y; found = true; }
     } else {
-      let bd = Infinity; // the nearest food not behind it: what it has walked past no longer pulls it back
+      let bd = Infinity; // find the closest food that isn't behind it
       for (let i = 0; i < objs.length; i++) {
         if (eaten[i]) continue;
         const dx = objs[i].x - ax, dy = objs[i].y - ay, d = dx * dx + dy * dy;
@@ -164,7 +164,7 @@ export function sense(agent, world, brain = agent.brain) {
 }
 
 const SCORES = new Float32Array(1024);
-// Real softmax attention: score each object within 5 units by q . features - 0.3 distance.
+// use softmax to decide how much attention each object gets
 function attend(agent, objs, q, ch, sh, inp, k) {
   const eaten = agent.eaten, attn = agent.attn, pool = agent._pool || (agent._pool = []);
   let max = -Infinity, sum = 0, m = 0;

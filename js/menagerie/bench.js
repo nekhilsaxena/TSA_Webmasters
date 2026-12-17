@@ -1,9 +1,4 @@
-// Screen: the brain bench. The visitor heals a creature by looking inside it: every connection is a real weight,
-// every bead a real neuron lit by what it computes right now. Cut, flip, strengthen, silence, and watch the
-// creature change at once in the arena beside it. On the 3D stage the network hangs big in a glass case above the
-// creature on its plinth (bench-3d.js) and the HUD holds the inspector, the lists that reach every part by
-// keyboard, the arena and the quick test; without WebGL it is the flat SVG case (bench-net.js). Edits the active creature's brain (store active.brain);
-// with ctx.params.case it opens a cased creature's brain instead, for looking only (nothing is saved).
+// open the brain bench to find and fix what went wrong
 import { h } from '../shell.js';
 import { countUp } from '../motion.js';
 import { fromJSON, toJSON, clone, brainFor, resize } from './brain.js';
@@ -18,7 +13,7 @@ import { reader, inspector, picker } from './bench-inspect.js';
 import { preview } from './bench-preview.js';
 
 const snap = (b) => ({ w1: b.w1.slice(), w2: b.w2.slice(), cut1: b.cut1.slice(), cut2: b.cut2.slice(), off: b.off.slice() });
-// Write a snapshot back into the same arrays, so the running creature (which holds this brain) feels it at once
+// reuse the arrays so the running creature sees the change
 const restore = (b, s) => { b.w1.set(s.w1); b.w2.set(s.w2); b.cut1.set(s.cut1); b.cut2.set(s.cut2); b.off.set(s.off); };
 
 export default function mount(el, ctx) {
@@ -30,11 +25,11 @@ export default function mount(el, ctx) {
   let brain = who.brain ? fromJSON(who.brain) : brainFor(body, seed);
   if (brain.nIn !== inputCount(body) || brain.nMem !== memoryCells(body) || brain.nHid !== body.neurons) brain = resize(brain, body, rng(seed));
   const original = clone(brain), undo = [], n = names(brain, body), r = reader(brain, n);
-  let sel = null, base = clone(brain);   // base: the brain as last saved, to tell a real change from an undone one
+  let sel = null, base = clone(brain);   // compare with the last save to spot real edits
   const need = needOf(request), full = Math.max(need * 1.5, need + 2), at = (p) => `${Math.min(100, Math.max(0, (100 * p) / full))}%`;
   ctx.note('bench');
 
-  /* ---------- Layout ---------- */
+  /* set up the bench */
   const button = (text, cls, onclick, extra = {}) => h('button', { class: `btn ${cls}`, type: 'button', onclick, ...extra }, text);
   const undoBtn = button('Undo', 'btn--ghost btn--small', () => { if (undo.length) { restore(brain, undo.pop()); changed(); } }, { disabled: true });
   const resetBtn = button('Put it back as it was', 'btn--ghost btn--small', () => { undo.push(snap(brain)); restore(brain, snap(original)); changed(); }, { disabled: true });
@@ -54,7 +49,7 @@ export default function mount(el, ctx) {
     h('p', { class: 'mg-bench-say' }, 'Three fixed days at the job site, before your changes and now, as averages.'),
     button('Run the quick test', 'btn--wing btn--small', quick), quickOut];
   const caseNote = c ? h('p', { class: 'mg-bench-note' }, 'Changes here are only a test. Its case keeps it as it was.') : null;
-  // After a fail it can be proved again only once it was taught: here, by a real change to its brain
+  // require a change before another try after a failure
   const proveBtn = button('Save and prove it', 'btn--ghost', () => leave('prove'), { 'aria-describedby': 'mg-bench-why' });
   const why = h('p', { class: 'small', id: 'mg-bench-why', hidden: true }, 'It was sent back: change something in its brain first, or teach it more.');
   const leaveEl = h('div', { class: 'mg-bench-leave' }, c
@@ -97,7 +92,7 @@ export default function mount(el, ctx) {
       leaveEl));
   }
 
-  /* ---------- The network and the inspector ---------- */
+  /* pair the brain with its inspector */
   const hooks = { select(next) { pick(next); }, trace(o) { net.highlight(o == null ? r.focus(sel) : r.trace(o)); } };
   const net = ctx.stage ? createNet3D(ctx.stage, el, brain, body, hooks) : createNet(caseBox, brain, body, hooks);
   const pk = ctx.stage ? picker(pickEl, brain, n, r, (next) => pick(next)) : null;
@@ -125,7 +120,7 @@ export default function mount(el, ctx) {
   }
   insp.show(null); pk?.show(null);
 
-  /* ---------- The live arena ---------- */
+  /* show the creature trying it out */
   let tick = 0;
   const sim = preview(canvas, {
     brain, body, request, calm: ctx.calm,
@@ -135,7 +130,7 @@ export default function mount(el, ctx) {
     },
   });
 
-  /* ---------- Quick test: the same three days, before and now ---------- */
+  /* compare the old and new brains on the same three days */
   const days = [0, 1, 2].map((i) => hashSeed(request.seed ?? request.id, 'quick', i));
   const testOf = (b) => days.map((d) => evaluate(b, body, request, request.site, d));
   const mean = (rs) => rs.reduce((a, x) => a + points(request, x.tally), 0) / rs.length;
@@ -152,8 +147,7 @@ export default function mount(el, ctx) {
     countUp(nowEl, Math.round(now * 10), { from: Math.round(before * 10), format: (v) => pointsText(v / 10) });
   }
 
-  // Save once if the brain really differs from the saved one; this creature must still be the active one.
-  // A real change voids what the old brain earned, and the next generation then grows from this brain. It counts as teaching.
+  // only save if something actually changed
   const same = () => ['w1', 'w2', 'cut1', 'cut2', 'off'].every((k) => brain[k].every((v, i) => v === base[k][i]));
   gate();
   function commit() {

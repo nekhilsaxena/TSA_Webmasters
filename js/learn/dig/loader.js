@@ -1,15 +1,14 @@
-// Loads the dig comic models (models/dig-<name>.glb) once each. Its own small GLTF + Draco loader:
-// importing js/museum/models/glb.js would pull most of the museum onto room.html.
+// load each dig model once
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
-// Draco geometry decoder, same three.js version as the importmap (listed on the Visitor Desk)
+// match Draco to our Three.js version
 const DRACO = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/';
-export const DIG_V = '20261217b'; // cache key: bump when a dig model changes
+export const DIG_V = '20261217b'; // bump this when a model changes
 let loader = null;
 const files = new Map();
 
-/** The scene of models/dig-<name>.glb, cached; null (and one warning) if it can't load. Clone before changing it. */
+/** reuse the loaded scene or return null if it fails */
 export function loadModel(name) {
   if (!files.has(name)) {
     loader ||= new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(DRACO));

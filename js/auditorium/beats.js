@@ -1,11 +1,9 @@
-// The Expedition's interactive beats: the question, tapping tiles, reading the star map, aiming the
-// beam, the temperature lever and the timed "spot the made-up claim". Each returns { done, stop }.
-// A wrong pick in the trap is a near miss, never a fail.
+// handle the parts of the film you can play with
 import { h } from '../shell.js';
 import { gild, crack, play, EASE } from '../motion.js';
 
 const pct = (p) => `${Math.round(p * 100)}%`;
-/** Chances for the candidate first words at a temperature (softmax over hand-set scores). */
+/** work out the first word odds at this temperature */
 export function chances(words, logits, temp) {
   const t = Math.max(0.05, temp), e = logits.map((l) => Math.exp(l / t)), s = e.reduce((a, b) => a + b, 0);
   return words.map((word, i) => ({ word, p: e[i] / s }));
@@ -80,7 +78,7 @@ export function runBeat(name, ctx) {
         say(`"${probs[k].word}" is taken. It had a ${pct(probs[k].p)} chance at temperature ${temp.toFixed(1)}.`);
         setTimeout(() => { finish(); resolve(); }, 2600);
       } }, 'Take an idol');
-      // the lever in the chamber works too: drag it to set the temperature, click it to take an idol
+      // drag the lever in the scene to change it too
       ctx.props.bindLever?.({ get temp() { return temp; }, set: (v) => { if (!range.disabled) setTemp(v); }, take: () => { if (!take.disabled) take.click(); } });
       el.append(h('div', { class: 'film-beat__lever' },
         h('label', { class: 'film-beat__label', for: 'film-temp' }, 'Temperature'), range, out, take),
@@ -110,7 +108,7 @@ export function runBeat(name, ctx) {
         h('div', { class: 'film-beat__timer', 'aria-hidden': 'true' }, bar));
       el.querySelector('.film-claim')?.focus({ preventScroll: true });
       play(el, [{ transform: 'translateY(1rem)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: EASE.settle });
-      // The sand runs on the film's clock, so pausing the film pauses it too
+      // pause the sand when the movie pauses
       ctx.every((left) => { bar.style.transform = `scaleX(${Math.max(0, left)})`; if (left <= 0) settle(null, null); });
       resolve();
     },

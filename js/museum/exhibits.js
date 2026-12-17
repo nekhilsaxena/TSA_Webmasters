@@ -1,9 +1,9 @@
-// One detailed object per room (models in ./models/), set on palace pedestals along each wing hall.
+// give every room its own display piece
 import * as THREE from 'three';
 import {
   C, at, canvasTexture, signTexture, signMesh, blobShadow,
 } from './scene.js';
-import { SLOTS, ESCAPES, hallToWorld } from './layout.js'; // every position comes from the plan
+import { SLOTS, ESCAPES, hallToWorld } from './layout.js'; // take all the positions from the plan
 import { W1 } from './models/wing1.js';
 import { W2 } from './models/wing2.js';
 import { W3 } from './models/wing3.js';
@@ -29,12 +29,10 @@ function badgeTexture() {
   });
 }
 
-/* ---------- Position-agnostic builders (the hall layout places them) ----------
-   Every builder returns a THREE.Group with its origin at the floor (or pedestal top) center and its
-   front facing +z. Nothing here sets click actions or world positions. */
+/* let the hall decide where to put each model */
 export const PLINTH_W = 0.92, PLINTH_H = 1.0;
 const VITRINE = new Set(['I.4', 'I.6', 'II.3', 'II.4', 'III.5']);
-const ROOM_GLB = new Set([1, 2, 3, 4]); // wings whose objects have a Blender remaster, models/rooms-<n>.glb (blender/models/rooms.py)
+const ROOM_GLB = new Set([1, 2, 3, 4]); // use Blender versions where we have them
 let shared = null;
 function parts() {
   if (shared) return shared;
@@ -44,23 +42,18 @@ function parts() {
   return shared;
 }
 
-/** The object alone (no pedestal), sitting on y = 0. userData.motion is 'turn' or 'sway'. */
+/** start the object at ground level without its base */
 export function buildModel(id, n) {
   return mergeStatic((MODELS[id] || MODELS['I.1'])(n));
 }
-/** The hall-styled pedestal alone, y = 0 to PLINTH_H. Wing I iron and brass, II walnut desk, III marble and garnet,
- *  4 (The Lab) dark wood and brass with amethyst panels and glowing glass corner tubes. */
+/** build the stand up to PLINTH_H */
 export function buildPedestal(n) {
   const g = pedestal(n, PLINTH_H);
-  if (ROOM_GLB.has(n)) dress(`pedestal-${n}`, [{ node: 'pedestal', parent: g, hide: [...g.children] }]); // models/pedestal-<n>.glb (none yet for the Workshop or the Undercroft)
+  if (ROOM_GLB.has(n)) dress(`pedestal-${n}`, [{ node: 'pedestal', parent: g, hide: [...g.children] }]); // look for the wing's pedestal file
   return g;
 }
 
-/**
- * A full exhibit station: pedestal, turntable, object, glass case where it suits, brass plaque and done badge.
- * Returns { root, obj, badge, motion, focus }. Put `root` where the layout says; `obj` is what animateExhibits moves;
- * `focus` is the local point (on the object) a camera stop should look at.
- */
+/** put the stand, moving base, object and case together */
 export function buildStation(room, n) {
   if (room.id === 'II.T') return buildGallery(room, n);
   const { badgeM } = parts();
@@ -81,15 +74,11 @@ export function buildStation(room, n) {
   return { root, obj, badge, motion: inner.userData.motion || 'sway', baseY: PLINTH_H, focus: new THREE.Vector3(0, PLINTH_H + Math.min(hgt, 0.9) * 0.45, 0) };
 }
 
-/**
- * II.T Tool Gallery: a glass-fronted walnut wall cabinet (1.8 m wide, about 2.7 m to the crest, 0.5 m deep)
- * holding eight tool emblems, with the brass plaque on its base. Origin at floor center, back at z = 0.
- * Same return shape as buildStation; `obj` is the tools group, which lifts a little on hover.
- */
+/** mount the Tool Gallery in a glass front cabinet */
 export function buildGallery(room = { id: 'II.T', title: 'The tool gallery', hook: '' }, n = 2) {
   const { badgeM } = parts();
   const { cabinet, tools } = buildGalleryCabinet(n);
-  dress('piece-II_T', [{ node: 'II_T', parent: cabinet, hide: solidParts(cabinet) }]); // models/piece-II_T.glb
+  dress('piece-II_T', [{ node: 'II_T', parent: cabinet, hide: solidParts(cabinet) }]); // load the detailed tool cabinet
   const root = G();
   root.add(cabinet, tools, at(blobShadow(2.4, 1.2), 0, 0, CAB.d / 2));
   const pl = plaque(room, n); pl.position.set(0, CAB.base / 2, CAB.d + 0.045); pl.scale.setScalar(0.85);
@@ -100,25 +89,20 @@ export function buildGallery(room = { id: 'II.T', title: 'The tool gallery', hoo
   return { root, obj: tools, badge, motion: 'still', baseY: 0, focus: new THREE.Vector3(0, 1.25, CAB.d) };
 }
 
-/**
- * The escape-room piece for wing n: server vault door (1), rare-books cage (2), judge's bench (3).
- * Origin at floor center, back at z = 0 (stands against a wall), front +z.
- * Returns { root, obj, badge, motion, focus }: `obj` spins ('spin') or rocks ('rock') in animateExhibits.
- */
+/** pick the escape prop that belongs to this wing */
 export function buildEscape(n) {
   const { badgeM } = parts();
   const root = buildEscapeObject(n);
   const u = root.userData;
   const node = `${['', 'I', 'II', 'III'][n]}_E`;
-  dress(`piece-${node}`, [{ node, parent: root, hide: solidParts(root, u.moving) }]); // the moving part stays in code
+  dress(`piece-${node}`, [{ node, parent: root, hide: solidParts(root, u.moving) }]); // keep the moving piece under JS control
   const badge = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), badgeM);
   badge.position.set(...u.badgeAt); badge.visible = false;
   root.add(badge);
   return { root, obj: u.moving, badge, motion: u.motion, focus: new THREE.Vector3(0, u.focusY, 0.5) };
 }
 
-/** Place every station, the Tool Gallery, the Lab, the Workshop and the escape pieces at their layout.js slots.
- *  Returns the records navigation and the HUD share. */
+/** put the exhibits in their assigned spots */
 export function buildExhibits(scene, museum, halls) {
   const list = [];
   const world = (n, slot, local) => {
@@ -149,7 +133,7 @@ export function buildExhibits(scene, museum, halls) {
     const n = wing.n;
     wing.rooms.forEach((room, i) => place(room, n, SLOTS[n][i], i * 1.3));
     if (n === 2 && museum.toolGallery) place(museum.toolGallery, 2, SLOTS[2][6], 0);
-    // Escape piece against its wall
+    // back the puzzle up against the wall
     const e = wing.escape, slot = ESCAPES[n];
     const es = buildEscape(n);
     const v = es.root; v.position.set(slot.root.x, slot.root.y, slot.root.z); v.rotation.y = slot.root.ry;
@@ -161,7 +145,7 @@ export function buildExhibits(scene, museum, halls) {
     v.traverse((o) => { if (o.isMesh) o.userData.action = action; });
     esign.userData.action = action;
     if (n === 3) {
-      // The judge's gavel: an invisible hit box over it opens III.E and also counts as a secret find
+      // make the gavel easier to click with an invisible target
       const hit = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.42), new THREE.MeshBasicMaterial({ visible: false }));
       hit.position.set(0.82, 1.54, 1.12); hit.userData.action = { ...action, secret: 'gavel' };
       v.add(hit);
@@ -175,21 +159,16 @@ export function buildExhibits(scene, museum, halls) {
       meshes: [v, esign],
     });
   }
-  // The Lab upstairs
+  // go upstairs for the Lab
   (museum.lab?.stations || []).forEach((room, i) => { if (SLOTS[4][i]) place(room, 4, SLOTS[4][i], i * 1.1); });
-  // The Workshop, through the arch in the Lab's side wall
+  // find the Workshop through the side arch
   (museum.workshop?.rooms || []).forEach((room, i) => { if (SLOTS[5][i]) place(room, 5, SLOTS[5][i], i * 1.2); });
-  // The Undercroft below
+  // put the dig downstairs
   (museum.undercroft?.stations || []).forEach((room, i) => { if (SLOTS[6][i]) place(room, 6, SLOTS[6][i], i * 0.9); });
   return list;
 }
 
-/**
- * Per frame. Records need { kind: 'room'|'escape', obj, motion, phase, hover, hovered } and, for rooms, baseY
- * (from buildStation; defaults to PLINTH_H). Rooms: slow turntable ('turn') or gentle sway ('sway') plus the hover
- * lift; the Tool Gallery ('still') only lifts its tools slightly.
- * Escapes: the wheel or dial spins ('spin'), the scales rock ('rock'); hovering speeds them up.
- */
+/** update the moving parts of each display every frame */
 export function animateExhibits(list, t, dt, calm) {
   for (const ex of list) {
     const k = Math.min(1, dt * 8);

@@ -1,9 +1,4 @@
-// Ask tab: the docent, a scripted Socratic tutor. It never gives the answer. It asks one question at a time,
-// offers a smaller question when the student is stuck, then asks the student to explain the idea in their own words.
-// It ends by handing over the tutor prompt, so the student can get the same kind of help from any chatbot.
-// Runs fully offline from the lesson's `docent` field:
-// { intro, steps: [{ ask, hint, replies: [{ text, ok?, say }] }],
-//   explain: { ask, ideas: [{ any: [], nudge }], good }, prompt }
+// the guide walks through prewritten questions with you
 import { h, toast } from '../shell.js';
 import { testRule } from '../widgets/builder.js';
 import * as P from '../progress.js';
@@ -33,7 +28,7 @@ export function renderDocent(el, d, { room } = {}) {
     offer(s, [...s.replies], false);
   }
 
-  // Reply chips for one question. A wrong pick stays on the same question with that chip gone.
+  // keep a wrong pick visible so you can try again
   function offer(s, left, hinted) {
     const chips = left.map((r) => h('button', { class: 'lx-dc__chip', type: 'button', onclick: () => pick(s, left, r, hinted) }, r.text));
     const hint = !hinted && s.hint
@@ -50,7 +45,7 @@ export function renderDocent(el, d, { room } = {}) {
     offer(s, left.filter((x) => x !== r), hinted);
   }
 
-  // The student explains the idea; each missing idea gets a question back, never the wording to copy.
+  // check which ideas your explanation still needs
   function explain() {
     const e = d.explain;
     if (!e) return finish();

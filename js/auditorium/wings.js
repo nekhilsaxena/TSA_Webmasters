@@ -1,16 +1,13 @@
-// Wings for the token tiles. Each tile grows a pair of feathered wings (an inner and an outer half, so
-// the tip whips behind the stroke) and flies along a swooping curve: its word stays upright and turned
-// to the camera, it leans into the way it is going and banks through turns, beats hard on the climb and
-// glides on the way down, then folds its wings and springs to rest where it lands. Hoverers beat slowly.
+// give the word tiles little feathered wings
 import * as THREE from 'three';
 import { canvasTex, hex, ramp } from './kit.js';
 
 const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3(0, 0, 1), SPLIT = 0.42, INNER = 0.34, OUTER = 0.46;
 
-/** The shared feather texture and the two wing halves, made once per stage build. */
+/** share the feathers and wing shapes */
 export function wingKit(C) {
   const tex = canvasTex(256, 192, (g, w, h) => {
-    const low = (x) => 96 + 84 * Math.pow(x / w, 0.8); // feathers lengthen toward the tip
+    const low = (x) => 96 + 84 * Math.pow(x / w, 0.8); // use longer feathers at the tips
     g.beginPath(); g.moveTo(0, 18); g.quadraticCurveTo(w * 0.55, 2, w - 4, 30);
     for (let i = 10; i >= 0; i--) { const x = (i / 10) * (w - 10); g.quadraticCurveTo(x + 9, low(x) + 10, x, low(x) - 8); }
     g.closePath();
@@ -32,10 +29,10 @@ export function wingKit(C) {
   return { mat, inner: half(INNER, 0, SPLIT), outer: half(OUTER, SPLIT, 1) };
 }
 
-/** Give tile t a folded pair of wings. */
+/** start each tile with its wings folded */
 export function addWings(t, kit) {
   const pair = [-1, 1].map((s) => {
-    const root = new THREE.Group(); root.position.set(s * 0.3, 0, -0.035); root.scale.x = s; // the left wing is the mirror image
+    const root = new THREE.Group(); root.position.set(s * 0.3, 0, -0.035); root.scale.x = s; // flip one wing to get the other
     root.add(new THREE.Mesh(kit.inner, kit.mat));
     const tip = new THREE.Group(); tip.position.x = INNER; tip.add(new THREE.Mesh(kit.outer, kit.mat)); root.add(tip);
     root.visible = false; t.m.add(root);
@@ -47,10 +44,7 @@ export function addWings(t, kit) {
 const pos = new THREE.Vector3(), tan = new THREE.Vector3(), tan2 = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(),
   m4 = new THREE.Matrix4(), qf = new THREE.Quaternion(), qr = new THREE.Quaternion();
 
-/**
- * Fly tile t to `to` through `via` over len seconds. quat and scale are its pose on landing.
- * hover: stays aloft with wings beating; burst: leaves fast, as if thrown; onLand: called on arrival.
- */
+/** fly through via to the target in len seconds */
 export function flyTile(S, t, to, len, { via = [], quat = null, scale = null, hover = false, burst = false, floor = null, onLand = null } = {}) {
   const from = t.m.position.clone(), q0 = t.m.quaternion.clone(), q1 = quat || q0.clone(), s0 = t.m.scale.x, s1 = scale ?? s0;
   t.home = null; t.kick = null; t.floor = floor;
@@ -61,7 +55,7 @@ export function flyTile(S, t, to, len, { via = [], quat = null, scale = null, ho
   S.tw.add(len, (p) => {
     const e = pace(p);
     path.getPointAt(e, pos); t.m.position.copy(pos);
-    // the flying pose: the word upright and turned to the camera, leaning toward where it goes and into turns
+    // keep the word facing the camera in flight
     path.getTangentAt(e, tan); path.getTangentAt(Math.min(1, e + 0.02), tan2);
     Z.subVectors(S.camera.position, pos).normalize();
     Y.copy(UP).addScaledVector(Z, -Z.dot(UP)).normalize(); X.crossVectors(Y, Z);
@@ -70,19 +64,19 @@ export function flyTile(S, t, to, len, { via = [], quat = null, scale = null, ho
     qf.multiply(qr.setFromAxisAngle(FWD, roll));
     t.m.quaternion.copy(q0).slerp(qf, ramp(p, 0, 0.14)).slerp(q1, ramp(p, 0.8, 1));
     t.m.scale.setScalar(s0 + (s1 - s0) * ramp(p, 0, 1));
-    // wings: open at take-off, fold for landing (unless it hovers); beat harder climbing than diving
+    // spread the wings on takeoff and tuck them in to land
     t.wing.spread = ramp(p, 0, 0.1) * (hover ? 1 - 0.3 * ramp(p, 0.85, 1) : 1 - ramp(p, 0.82, 0.97));
     t.wing.beat = THREE.MathUtils.clamp(0.45 + tan.y * 0.9, 0.12, 1);
     if (p >= 1) {
       t.home = to.clone();
-      // arrive with momentum: a spring carries the overshoot back to rest
+      // let it coast a little past the target
       if (len > 0 && !S.calm()) t.kick = { o: new THREE.Vector3(), v: tan.clone().multiplyScalar((L / len) * 0.2) };
       onLand?.(t);
     }
   });
 }
 
-/** Every frame: beat the wings, bob the hovering tiles, settle the ones that just landed. */
+/** flap, hover and settle the tiles each frame */
 export function updateWings(tiles, dt, clock, calm) {
   for (const t of tiles) {
     const w = t.wing; if (!w) continue;
@@ -93,15 +87,15 @@ export function updateWings(tiles, dt, clock, calm) {
       root.visible = s > 0.03;
       if (!root.visible) continue;
       root.scale.set(side * (0.35 + 0.65 * s), 0.35 + 0.65 * s, 1);
-      // y folds the wing back behind the card (and sweeps it a little); z is the stroke, up and down
+      // fold the wing behind the card around y
       root.rotation.y = side * ((1 - s) * 2.7 + 0.3);
       root.rotation.z = side * (0.15 + amp * Math.sin(w.phase));
-      tip.rotation.set(0, (1 - s) * 2.5, 0.6 * amp * Math.sin(w.phase - 0.9)); // inside the mirrored root, so no side sign
+      tip.rotation.set(0, (1 - s) * 2.5, 0.6 * amp * Math.sin(w.phase - 0.9)); // the parent already flips this side
     }
     if (!t.home) continue;
     let ox = 0, oy = 0, oz = 0;
     if (t.kick) {
-      const k = t.kick; // a damped spring
+      const k = t.kick; // slow the bounce down each time
       k.v.addScaledVector(k.o, -60 * dt).multiplyScalar(Math.exp(-7 * dt)); k.o.addScaledVector(k.v, dt);
       ox = k.o.x; oy = k.o.y; oz = k.o.z;
       if (k.o.lengthSq() + k.v.lengthSq() < 1e-6) t.kick = null;

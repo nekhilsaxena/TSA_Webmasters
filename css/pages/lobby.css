@@ -1,6 +1,6 @@
-/* Lobby: map hero, the Black Box, wing bands, audio guide, field trips, judges */
+/* put the map, box and halls together */
 
-/* ---------- Rank strip: the 3D museum's level bar, as a walnut bar under the header ---------- */
+/* bring the museum level bar into the lobby */
 .ro-rank { background: var(--light-top-dark), var(--walnut); color: var(--walnut-ink); border-bottom: 2px solid var(--gold); font-family: var(--font-sign); font-size: var(--t-sm); }
 .ro-rank__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-5); padding-block: var(--s-2); }
 .ro-rank__me { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0; flex: 1 1 18rem; }
@@ -18,13 +18,13 @@
 .ro-rank__links .ro-rank__walk { background: var(--gold-bright); color: var(--walnut-deep); font-weight: 700; border-color: var(--gold); }
 .ro-rank__links .ro-rank__walk:hover { background: var(--marble); color: var(--walnut-deep); }
 .ro-rank :focus-visible { outline-color: var(--gold-bright); }
-/* On a phone the strip keeps to two short rows: the Auditorium has its own band further down */
+/* split your progress across two short lines */
 @media (max-width: 480px) {
   .ro-rank__next, .ro-rank__links a[href="auditorium.html"] { display: none; }
   .ro-rank__links { flex-wrap: nowrap; }
 }
 
-/* ---------- Hero: the rotunda, the dome seen from below with the beam landing on the Black Box ---------- */
+/* look up at the rotunda dome */
 .ro-hero {
   position: relative;
   overflow: hidden;
@@ -59,7 +59,7 @@
 .ro-dot:focus-visible, .ro-hero :focus-visible { outline-color: var(--gold-bright); }
 .ro-hero__actions { margin-top: var(--s-5); }
 
-/* The stage: every piece is drawn with gradients; its edges fade into the walnut */
+/* draw the scene with CSS gradients */
 .ro-stage {
   --beam: 0.4;
   position: relative; overflow: hidden; isolation: isolate; min-height: 33rem;
@@ -132,7 +132,7 @@
   .ro-banner[data-wing="2"] { left: 66%; }
 }
 
-/* ---------- The plan: three floors drawn as stacked marble plates ---------- */
+/* stack up all three floors */
 .ro-plan__head { display: grid; gap: var(--s-2); margin-bottom: var(--s-6); }
 .ro-plan__intro { max-width: 52ch; color: var(--ink-soft); }
 .ro-plan__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-6); align-items: start; }
@@ -188,11 +188,11 @@
   .ro-plan__map { padding: var(--s-4); }
 }
 
-/* Calm mode and reduced motion: the rotunda holds still */
+/* keep the rotunda still if motion is off */
 html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__seam, .ro-mote, .ro-stairs, .ro-here--ring, .ro-plate) { animation: none; }
 @media (prefers-reduced-motion: reduce) { :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__seam, .ro-mote, .ro-stairs, .ro-here--ring, .ro-plate) { animation: none; } }
 
-/* ---------- Floor markers between the bands ---------- */
+/* mark the floor as you scroll */
 .lobby-floor {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--s-1) var(--s-4);
   margin: 0; padding: var(--s-4) var(--s-4);
@@ -202,9 +202,9 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 .lobby-floor__name { font-family: var(--font-carve); font-size: var(--t-lg); font-weight: 700; color: var(--gold-bright); }
 .lobby-wing--auditorium { background: radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--gold-bright) 22%, transparent), transparent 70%), repeating-linear-gradient(90deg, var(--wing-3) 0 1.25rem, color-mix(in srgb, var(--wing-3) 78%, black) 1.25rem 2rem); }
 
-/* ---------- The Black Box ---------- */
+/* set up the lobby puzzle */
 .lobby-box {
-  /* the rotunda's colonnade frames the box: fluted columns either side under a gilt frieze */
+  /* frame the box with columns */
   position: relative; overflow: hidden; isolation: isolate; padding-block: calc(var(--s-8) + 1.5rem) var(--s-8);
   background:
     linear-gradient(var(--gold-ink), var(--gold-ink)) 0 1.4rem / 100% 2px no-repeat,
@@ -217,7 +217,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 }
 .lobby-box__inner { position: relative; display: grid; justify-items: center; }
 .bb-beam {
-  /* the oculus beam falling on the box, brighter for each open latch */
+  /* shine a beam through the roof */
   position: absolute; z-index: -1; left: 50%; top: calc(-1 * var(--s-8)); width: min(36rem, 80%); height: 34rem; translate: -50% 0; pointer-events: none;
   background: linear-gradient(color-mix(in srgb, var(--lamp) calc(14% + var(--open, 0) * 10%), transparent), transparent 85%);
   clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
@@ -227,7 +227,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 .bb-display .bbox-stage { position: relative; z-index: 1; margin-top: 0; margin-bottom: -11%; }
 .bbox-photo--was { position: absolute; inset: 0; }
 .bb-plinth {
-  /* the base the render's pedestal stands on: marble banded in gold */
+  /* give the stand a base */
   width: 52%; height: 4.5rem;
   background:
     linear-gradient(var(--gold-bright), var(--gold-ink)) 0 0.9rem / 100% 0.35rem no-repeat,
@@ -237,7 +237,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   box-shadow: var(--shadow-plinth);
 }
 .bb-placard {
-  /* the museum placard: ivory card, gilt edge, small type */
+  /* put the explanation on an ivory card */
   max-width: 34rem; margin-top: var(--s-5); padding: var(--s-4) var(--s-5); text-align: center;
   background: var(--paper-lift); border: 1px solid var(--gold-line); box-shadow: inset 0 0 0 4px var(--paper-lift), inset 0 0 0 5px var(--gold-line), var(--shadow-1);
 }
@@ -245,7 +245,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 .bb-placard__what { font-style: italic; color: var(--ink-soft); margin-bottom: var(--s-2); }
 .bb-plaques { list-style: none; margin: var(--s-6) 0 0; padding: 0; width: min(100%, 52rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
 .bb-plaque {
-  /* a brass plaque per latch, its hasp in the wing's jewel */
+  /* give each latch a brass label */
   position: relative; overflow: hidden; display: grid; justify-items: center; gap: var(--s-1); padding: var(--s-4) var(--s-3); text-align: center; border-radius: 3px;
   background: linear-gradient(170deg, var(--gold-bright), var(--gold) 45%, var(--gold-ink)); color: var(--walnut-deep);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--walnut-deep) 40%, transparent), inset 0 0 0 4px color-mix(in srgb, var(--gold-bright) 60%, transparent), var(--shadow-1);
@@ -275,8 +275,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 .bbox-stage--photo { width: min(100%, 34rem); margin-top: var(--s-5); }
 .bbox-photo {
   width: 100%;
-  /* The render's studio background is near white: multiply turns it into the paper,
-     keeps the shadows, and the radial mask fades the frame edges away */
+  /* blend the pale background into the page */
   mix-blend-mode: multiply;
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 54%, #000 62%, transparent 100%);
           mask-image: radial-gradient(ellipse 50% 50% at 50% 54%, #000 62%, transparent 100%);
@@ -289,7 +288,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   margin-inline: auto;
 }
 .bbox__top {
-  /* the top face, seen from just above */
+  /* let us see a bit of the top */
   position: absolute;
   left: 0; right: 0; top: 0;
   height: 16%;
@@ -311,7 +310,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   box-shadow: var(--shadow-plinth);
 }
 .bbox__body::before {
-  /* the seam under the lid */
+  /* mark where the lid opens */
   content: "";
   position: absolute;
   left: 0; right: 0; top: -3px;
@@ -328,7 +327,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 .bbox__feet::before { left: 5%; }
 .bbox__feet::after { right: 5%; }
 
-/* Latches straddle the seam at one sixth, one half and five sixths */
+/* line the locks up across the gap */
 .latch {
   position: absolute;
   top: 26%;
@@ -348,7 +347,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--paper-lift) 14%, transparent);
 }
 .latch__plate::after {
-  /* keyhole */
+  /* cut out the keyhole */
   content: "";
   position: absolute;
   left: 50%; top: 52%;
@@ -367,7 +366,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   transform-origin: 50% 8%;
 }
 .latch__hasp::after {
-  /* the slot the staple goes through */
+  /* leave room for the loop */
   content: "";
   position: absolute;
   left: 32%; right: 32%; bottom: 14%;
@@ -382,7 +381,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 }
 .latch[data-open] .latch__plate { box-shadow: inset 0 0 0 2px var(--wing); }
 
-/* All three open: the lid lifts and lamp light shows through */
+/* lift the lid and let the light out after all three open */
 .bbox[data-open] .bbox__top,
 .bbox[data-open] .bbox__lid { translate: 0 -9%; rotate: -2.5deg; transform-origin: 0 100%; }
 .bbox[data-open] .latch { top: 17%; }
@@ -391,7 +390,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 .lobby-box__actions { margin-top: var(--s-5); }
 
 
-/* ---------- Wing bands ---------- */
+/* give each wing a row */
 .lobby-wing { padding-block: var(--s-8); }
 .lobby-wing__grid {
   display: grid;
@@ -400,7 +399,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   align-items: center;
 }
 .lobby-wing__numeral {
-  /* Carved in gold like the wing page's numeral, not a heavy sans slab */
+  /* match the gold numbers on the wing page */
   font-family: var(--font-carve);
   font-size: clamp(3.5rem, 2rem + 5vw, 6.5rem);
   font-weight: 700;
@@ -424,12 +423,12 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 .lobby-wing__walk:hover { background: var(--paper); }
 .lobby-wing__object img {
   width: 100%;
-  /* The render carries its own shadow plane; fade its square edges into the wing color */
+  /* soften the square edges around the shadow */
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%);
           mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%);
 }
 
-/* On a wing band, the wing color is the floor, so punches and sign numbers switch to paper */
+/* use the wing color as the floor */
 .band .punch { border-color: color-mix(in srgb, var(--paper-lift) 50%, transparent); color: color-mix(in srgb, var(--paper-lift) 78%, transparent); }
 .band .punch[data-done] { background: var(--paper-lift); color: var(--wing); }
 
@@ -464,7 +463,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   .lobby-wing__object { max-width: 11rem; }
 }
 
-/* ---------- Hall of Failures: object labels on a wall, one row per year ---------- */
+/* hang the failure stories on the wall */
 .lobby-failures__head { display: grid; gap: var(--s-3); margin-bottom: var(--s-7); }
 .lobby-failures__intro { max-width: 52ch; color: var(--ink-soft); }
 
@@ -496,7 +495,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   list-style: none;
 }
 
-/* A label is a small mounted plaque: title, what happened, the lesson, the credit line */
+/* give each story its own plaque */
 .failure {
   display: grid;
   align-content: start;
@@ -531,7 +530,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
   .failure { padding: var(--s-4); }
 }
 
-/* ---------- Audio guide, field trips, judges ---------- */
+/* links for tours, classes and judges */
 .lobby-guide { padding-bottom: var(--s-7); }
 .lobby-guide__inner { display: grid; gap: var(--s-3); justify-items: start; max-width: 46rem; }
 .lobby-guide__text { color: var(--ink-soft); }
@@ -573,7 +572,7 @@ html[data-calm] :is(.ro-hero__text, .ro-dome, .ro-banner, .ro-beam, .ro-box__sea
 .lobby-route li { padding-left: var(--s-1); }
 .lobby-route li::marker { font-weight: 700; color: var(--ink); }
 
-/* ---------- Phones: thumb-sized map plates and latch links ---------- */
+/* make the map and locks easy to tap */
 @media (max-width: 640px), (pointer: coarse) {
   .bb-plaque__room { display: inline-flex; align-items: center; min-height: 2.75rem; }
 }

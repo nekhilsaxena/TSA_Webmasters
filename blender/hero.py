@@ -1,4 +1,4 @@
-"""Hero objects: the Black Box (four latch states) and the three wing objects."""
+"""make the main props and the four latch stages"""
 import math
 from mathutils import Matrix, Vector
 from gallery import M, open_box, box, cyl, cone, sphere, torus, rod, group, plinth, spot
@@ -7,40 +7,39 @@ PI = math.pi
 
 
 def black_box(n_open, x=0.0, y=0.0, z=0.0):
-    """Matte black cube with three brass latches; n_open latches flipped up.
-    At 3 the lid lifts and warm light and a glass structure show inside."""
+    """n_open decides how many latches to undo"""
     top = plinth((x, y, z), w=0.76, d=0.76, h=0.16)
     S, lid_h, t = 0.5, 0.1, 0.024
     body_h = S - lid_h
     fy = y - S / 2
     zb = top
     ink = M('ink')
-    # Hollow body so the inside can glow when the lid opens.
+    # leave room for the glow inside
     open_box((S, S, body_h), (x, y, zb + body_h / 2), ink, t=t, bevel=0.008)
-    zs = zb + body_h  # seam
+    zs = zb + body_h  # where the lid meets the box
     lid = [box((S + 0.012, S + 0.012, lid_h), (x, y, zs + lid_h / 2), ink, bevel=0.012)]
-    # Brass trim band at the lid's lower edge
+    # line the lid with brass
     lid.append(box((S + 0.016, S + 0.016, 0.008), (x, y, zs + 0.004), M('brass_dull'), bevel=0.002))
     hasps = []
     for i, lx in enumerate((-0.15, 0.0, 0.15)):
         is_open = i < n_open
-        # catch on the body
+        # attach the catch to the box
         box((0.05, 0.006, 0.03), (x + lx, fy - 0.003, zs - 0.03), M('brass'), bevel=0.002)
         torus(0.011, 0.0035, (x + lx, fy - 0.009, zs - 0.03), M('brass'), rot=(PI / 2, 0, 0))
-        # plate and hinge on the lid
+        # put the hinge on the lid
         lid.append(box((0.07, 0.006, 0.05), (x + lx, fy - 0.009, zs + 0.05), M('brass'), bevel=0.002))
         hz = zs + 0.034
         lid.append(cyl(0.008, 0.056, (x + lx, fy - 0.016, hz), M('brass'), rot=(0, PI / 2, 0), bevel=0.001))
         hasp = box((0.042, 0.006, 0.085), (x + lx, fy - 0.016, hz - 0.0425), M('brass'), bevel=0.002)
         g = group([hasp], pivot=(x + lx, fy - 0.016, hz), rot=(math.radians(-158) if is_open else 0, 0, 0))
         lid.append(g)
-        # a small lamp-colored jewel on each hasp shows the wing it belongs to
+        # light up the little gems to show progress
         jewel = sphere(0.009, (x + lx, fy - 0.022, hz - 0.068), M(('w1', 'w2', 'w3')[i]))
         jewel.parent = g
         jewel.matrix_parent_inverse = Matrix.Translation(Vector((x + lx, fy - 0.016, hz))).inverted()
         hasps.append(g)
     if n_open >= 3:
-        # inside: warm core and a small glass lattice rising above the rim
+        # let the glass and light peek out
         sphere(0.05, (x, y + 0.02, zs - 0.05), M('glow'))
         for (px, py, pz) in ((-0.12, 0.0, 0.0), (0.12, 0.04, 0.02), (0.0, -0.1, 0.03), (-0.04, 0.12, 0.05), (0.1, -0.12, 0.0)):
             p = (x + px, y + py, zs + pz)
@@ -53,7 +52,7 @@ def black_box(n_open, x=0.0, y=0.0, z=0.0):
 
 
 def lattice(x=0.0, y=0.0, z=0.0, layers=(3, 4, 2), w=0.46, h=0.34, base=True, r=0.034):
-    """Wing I: a glass neural net sculpture on a black base."""
+    """put the glass network on its base"""
     zc = z + 0.06 + h / 2 + 0.04
     if base:
         box((w + 0.06, 0.2, 0.03), (x, y, z + 0.015), M('ink'), bevel=0.006)
@@ -111,19 +110,19 @@ def desk_lamp(x, y, z, target, cone_len=0.1):
     sh.rotation_mode = 'QUATERNION'
     sh.rotation_quaternion = Vector((0, 0, -1)).rotation_difference(d)
     sh.modifiers.new('solid', 'SOLIDIFY').thickness = 0.003
-    # remove the open end cap so the bulb shows: use a glow disc instead
+    # leave the shade open so the bulb shows
     sphere(0.024, head + d * (cone_len * 0.75), M('glow'))
     spot('lamp', head + d * 0.05, target, 25, angle=70, blend=0.6, color='#FFC27A', radius=0.03)
 
 
 def lamp_notebook(x=0.0, y=0.0, z=0.0):
-    """Wing II: a brass desk lamp over an open notebook."""
+    """light the notebook with a brass lamp"""
     notebook(x - 0.06, y - 0.03, z, rot=math.radians(-8))
     desk_lamp(x + 0.2, y + 0.1, z, (x - 0.06, y - 0.03, z))
 
 
 def scale(x=0.0, y=0.0, z=0.0, left='glass', right='paper', span=0.24):
-    """Wing III: a balance scale, a glass cube on one pan and a paper stack on the other."""
+    """balance a glass cube on the scale"""
     cyl(0.1, 0.022, (x, y, z + 0.011), M('brass'), bevel=0.005)
     cyl(0.06, 0.02, (x, y, z + 0.032), M('brass'), bevel=0.004)
     H = 0.46

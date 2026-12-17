@@ -1,6 +1,4 @@
-// The request desk in 3D, at the front of the hall: a walnut desk under a brass lamp with an inkwell and a quill,
-// and the open requests lying on it as sealed letters (hall-letter.js). Clicking a letter, or its button in the
-// HUD, opens it and shows its card. Mounted by desk.js when the page has a 3D stage.
+// build the request desk by the entrance
 import { h } from '../shell.js';
 import { prop, glow } from './stage/look.js';
 import { dispose } from './stage/stage.js';
@@ -11,7 +9,7 @@ import { rowOf } from './store.js';
 import { makeLetter } from './hall-letter.js';
 import { room, walk, view, tell, TOP, DESK_Z } from './hall-room.js';
 
-const SPOTS = [[-1.0, 0.3, 0.07], [0, 0.2, -0.04], [1.0, 0.32, 0.05]]; // x, z (from the desk's middle), turn
+const SPOTS = [[-1.0, 0.3, 0.07], [0, 0.2, -0.04], [1.0, 0.32, 0.05]]; // place and turn it relative to the desk center
 const fact = (term, value, wide) => h('div', wide ? { class: 'mg-hall-facts__wide' } : null, h('dt', null, term), h('dd', null, value));
 const forWhom = (r) => `${JOBS[r.job]?.name || r.job} for ${r.client.name.replace(/^The /, 'the ')}`;
 
@@ -21,7 +19,7 @@ function furnish(stage) {
   desk.position.set(0, TOP, DESK_Z);
   const lamp = prop('lamp');
   lamp.position.set(-1.7, 0, -0.6); lamp.rotation.y = -0.6;
-  // A warm bulb under the green shade, lighting the letters
+  // light the desk under the green shade
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 10), glow('#FFD58A', 4));
   bulb.position.set(0.8, 0.96, -0.5);
   const light = new THREE.PointLight('#FFC57E', 2.2, 3.5, 1.6);
@@ -50,17 +48,17 @@ export function mountDesk3D(el, ctx) {
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   el.append(panel, card, h('p', { class: 'mg-hint' }, store.load().cases.length ? 'Click a letter to open it, or a case to visit its creature.' : 'Open the letter to start.'));
 
-  /* ---------- The letters on the desk ---------- */
+  /* lay the letters out */
   function build(s, drop) {
     const had = new Set(letters.map((L) => L.r.id));
     for (const L of letters) { stage.set.remove(L.group); dispose(L.group); }
     picks.forEach((off) => off());
     letters = s.desk.map((r, i) => {
-      const L = makeLetter(stage, r), [x, z, turn] = SPOTS[s.desk.length === 1 ? 1 : i % SPOTS.length]; // a lone letter sits in the middle
+      const L = makeLetter(stage, r), [x, z, turn] = SPOTS[s.desk.length === 1 ? 1 : i % SPOTS.length]; // center the first letter
       L.r = r; L.restY = TOP + 0.012;
       L.group.position.set(x, L.restY, DESK_Z + z); L.group.rotation.y = turn;
       stage.set.add(L.group);
-      // A request that comes back to the desk drops onto it from above
+      // drop returned requests back on the desk
       if (drop && !had.has(r.id)) { L.state = 'moving'; stage.tween(600, (e) => { L.group.position.y = L.restY + (1 - e) * 0.6; }).then(() => { L.state = 'rest'; }); }
       return L;
     });
@@ -68,7 +66,7 @@ export function mountDesk3D(el, ctx) {
   }
   stage.onFrame((dt) => letters.forEach((L) => L.frame(dt)));
 
-  /* ---------- One letter open: its card ---------- */
+  /* show one letter up close */
   function fill(r, s) {
     const job = JOBS[r.job] || { name: r.job, verb: '' };
     const row = rowOf(s.served), needs = needsOf(r), ok = unlocked(s.rep), locked = needs.filter((id) => !ok.includes(id));
@@ -115,7 +113,7 @@ export function mountDesk3D(el, ctx) {
     await L.close();
   }
 
-  /* ---------- The HUD panel: the creature in progress, then the letters ---------- */
+  /* put your current creature above the requests */
   function activeBlock(s) {
     const a = s.active;
     if (confirming) {
@@ -138,7 +136,7 @@ export function mountDesk3D(el, ctx) {
   function render(force) {
     const s = store.load();
     const k = JSON.stringify([s.rep, s.served, s.desk.map((r) => r.id), s.active && [s.active.request.id, s.active.gen, s.active.test, s.active.returned, !!s.active.body, nextScreen(s.active)]]);
-    if (!force && k === key) return;    // other saves (field notes, the gallery) leave the desk alone
+    if (!force && k === key) return;    // ignore saves that don't change the desk
     key = k;
     busy = !!s.active;
     const dk = s.desk.map((r) => r.id).join();

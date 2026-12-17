@@ -9,8 +9,8 @@ node_modules/
 __pycache__/
 *.pyc
 
-# Room object exports, rebuilt by blender/models/export_rooms.js
+# rebuild these room exports with blender/models/export_rooms.js
 blender/source/
 
-# A copy of another project, kept here only to compare against
+# leave the reference project out of git
 review/Promptly-main/

@@ -1,9 +1,4 @@
-// Proving decides. Three rooms the creature has never seen, one after another; their average points against what
-// the client needs is the whole result. All three are worked out first and the visitor watches those very rooms
-// replayed, points floating up where they are earned, so what is shown is what decides. Nothing is saved until the
-// client answers, once: reloading before that proves again in the same rooms. Pass: a glass case. Fail: back to
-// teaching with picks, brain and body kept, and the next proving uses new rooms.
-// Contract: docs/superpowers/specs/2026-12-16-menagerie-taste-design.md ("Proving and handing over become one step")
+// test it on three rooms it's never practiced in
 import { h, toast } from '../shell.js';
 import { addPracticeXp } from '../progress.js';
 import { settleIn, gild, crack, countUp, dust } from '../motion.js';
@@ -25,7 +20,7 @@ import { resultParts, arrived } from './prove-result.js';
 const ROOMS = 3, PLAY = 5000, EVERY = 4, PAUSE = 800;
 const groundOf = (g) => (typeof g === 'string' ? GROUNDS[g] : g);
 
-/** It ate a bad kind its grounds never showed it, or a bad kind the same color as a good one: a shortcut. */
+/** check if it ran into food it never saw in practice */
 function biased(req, grounds, tallies) {
   if (!req.bad?.length) return false;
   const seen = new Set(grounds.flatMap((g) => Object.keys(groundOf(g)?.foods || {})));
@@ -43,9 +38,9 @@ export default function mount(el, ctx) {
   }
   const req = a.request, brain = fromJSON(a.brain), row = rowOf(s0.served), need = needOf(req), calm = ctx.calm;
   let rooms = [], avg = 0, pass = false, dead = false, skip = false, answered = false, left = false, timer = 0, stopEp = null;
-  const go = (to) => { if (!left) { left = true; ctx.go(to); } };   // the first click wins
+  const go = (to) => { if (!left) { left = true; ctx.go(to); } };   // ignore extra clicks after the first
 
-  /* ---------- Layout: the state in the banner above, a card per room below it, as on the raising screen ---------- */
+  /* put the status above the room cards */
   const live = h('div', { class: 'mg-raise-state', 'aria-live': 'polite' });
   const banner = h('section', { class: 'mg-hud mg-hud--top mg-raise-banner mg-prove-banner', 'aria-label': 'Proving' }, live);
   const cards = Array.from({ length: ROOMS }, (_, i) => {
@@ -65,9 +60,9 @@ export default function mount(el, ctx) {
   if (canvas) resize.observe(canvas);
 
   function say(all, move = true) {
-    const parts = all.filter(Boolean), head = parts[0];   // a result part may be null (no news, no seal)
+    const parts = all.filter(Boolean), head = parts[0];   // leave out parts with nothing to show
     head.className = 'mg-hud__title'; head.tabIndex = -1;
-    if (move) live.removeAttribute('aria-live');   // the result is carried by focus, once
+    if (move) live.removeAttribute('aria-live');   // let focus announce the result once
     live.replaceChildren(...parts);
     if (!calm) settleIn(parts.slice(1));
     if (move) head.focus({ preventScroll: true });
@@ -75,7 +70,7 @@ export default function mount(el, ctx) {
   const intro = (i) => say([h('h2', {}, 'Three rooms it has never seen'),
     h('p', {}, `Room ${i + 1} of ${ROOMS}. ${a.name} needs ${pointsText(need)} on average to pass. Points float up where it earns or loses them.`)], false);
 
-  /* ---------- The replay: the very room that was worked out, in real time or at once ---------- */
+  /* replay the exact test it took */
   function show(i, ls, total) {
     cards[i].list.replaceChildren(...tallyList(ls));
     cards[i].total.textContent = pointsText(total);
@@ -99,7 +94,7 @@ export default function mount(el, ctx) {
       }
     };
     return new Promise((done) => {
-      const finish = () => { show(i, lines(req, r.tally), r.pts); view.draw(false); done(); };   // the numbers that decide
+      const finish = () => { show(i, lines(req, r.tally), r.pts); view.draw(false); done(); };   // use these scores for the verdict
       if (calm) { advance(STEPS); finish(); return; }
       const frame = () => {
         const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000);
@@ -119,9 +114,9 @@ export default function mount(el, ctx) {
 
   async function run() {
     intro(0);
-    await new Promise((r) => setTimeout(r, 30));   // let the first paint happen before the rooms are worked out
+    await new Promise((r) => setTimeout(r, 30));   // draw the page before doing the heavy work
     if (dead) return;
-    // The three results first; the replay plays these very rooms again, step for step
+    // work out all three results before the replay
     rooms = Array.from({ length: ROOMS }, (_, i) => {
       const seed = hashSeed(req.seed, 'prove', a.returned || 0, i), r = evaluate(brain, a.body, req, req.site, seed);
       return { seed, tally: r.tally, pts: points(req, r.tally), score: r.score };
@@ -140,12 +135,12 @@ export default function mount(el, ctx) {
     answer();
   }
 
-  /* ---------- The client answers: the one place anything is saved ---------- */
+  /* save the outcome when the client answers */
   function answer() {
     if (answered) return;
     answered = true;
     const ours = (st) => st.active?.request.id === req.id;
-    if (!ours(store.load())) {   // another tab handed it over, or it was given up: nothing is saved, nothing is announced
+    if (!ours(store.load())) {   // stop if another tab already finished the job
       tools.hidden = sofar.hidden = true;
       say([h('h2', {}, 'This creature was already handed over.'), h('div', { class: 'btn-row' },
         h('button', { type: 'button', class: 'btn btn--wing btn--small', onclick: () => go('hall') }, 'Back to the hall'))]);
@@ -173,17 +168,17 @@ export default function mount(el, ctx) {
     if (pass) {
       gild(plaque);
       if (won?.creature.seal) { const r = plaque.getBoundingClientRect(); dust(plaque, r.right - 40, r.top + 40); ctx.note('seal'); }
-      // Endless game, so its XP has a daily cap of its own; the demos never save
+      // give this game its own daily XP limit and skip XP in the demo
       const xp = won && !ctx.demo ? addPracticeXp(won.creature.seal ? 60 : 40, 'menagerie') : 0;
       if (xp) toast(`+${xp} XP for ${a.name}`);
       window.dispatchEvent(new CustomEvent('glassbox:menagerie', { detail: { type: 'handover', success: true, seal: !!won?.creature.seal, rep: won?.rep } }));
     } else {
       crack(plaque);
       window.dispatchEvent(new CustomEvent('glassbox:menagerie', { detail: { type: 'handover', success: false } }));
-      if (blamed) ctx.note('meant');   // the more specific one first; 'returned' comes at the next return
+      if (blamed) ctx.note('meant');   // show the more specific message first
       ctx.note('returned');
     }
-    // Home against somewhere new: only once the visitor chooses grounds
+    // compare home with a new place when it makes sense
     if (row.grounds && home != null) {
       if (!pass && home - avg >= 2) ctx.note('overfit');
       else if (pass && Math.abs(home - avg) <= 1) ctx.note('generalize');

@@ -1,20 +1,16 @@
-// Relic rush: Freeplay's arcade mode. Each answer is a relic on a plinth in a lit gallery; pick the true one.
-// Right: the relic is gilded and bursts into gold dust, the streak column fills and the museum clock winds back.
-// Wrong: the relic cracks and the true one is gilded. Every 5 right answers raise the level (more points each).
-// The clock runs 60 seconds. Without it (Calm mode or the Boss-timer switch), three cracks close the gallery.
-// Answers count toward mastery, practice XP and achievements like every other Freeplay answer.
+// pick the relic with the right answer in Freeplay
 import { h } from '../shell.js';
 import * as M from '../learn/mastery.js';
 import * as P from '../progress.js';
 import { gild, crack, dust, countUp, play, EASE } from '../motion.js';
 
-const KEY = 'glassbox.relic';       // localStorage: { best, chain } (achievements.js reads `best`)
+const KEY = 'glassbox.relic';       // save the high score where achievements.js can find it
 const SECONDS = 60, WIND = 3, LIVES = 3, PER_LEVEL = 5, COLUMN = 10;
 
 export const record = () => { try { return { best: 0, chain: 0, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { best: 0, chain: 0 }; } };
 const save = (r) => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch {} };
 
-/** Runs one game in `main`. `question()` returns a Freeplay question; `back()` returns to the hall. */
+/** start one round using questions from Freeplay */
 export function run(main, { question, roomOf, back, noTimer }) {
   let g = null, timer = null;
   const best = record();
@@ -24,7 +20,7 @@ export function run(main, { question, roomOf, back, noTimer }) {
 
   intro();
 
-  /* ---------- Before the clock starts ---------- */
+  /* get everything ready before starting the clock */
   function intro() {
     const go = h('button', { class: 'btn btn--wing', type: 'button', onclick: begin }, 'Open the gallery');
     main.replaceChildren(h('section', { class: 'wrap fp rr rr--intro' },
@@ -41,7 +37,7 @@ export function run(main, { question, roomOf, back, noTimer }) {
     go.focus({ preventScroll: true });
   }
 
-  /* ---------- The gallery ---------- */
+  /* set up the relic gallery */
   function begin() {
     g = { score: 0, chain: 0, top: 0, right: 0, cracks: 0, left: SECONDS * 1000, busy: false, xp: 0 };
     g.score$ = h('strong', { class: 'rr-score__n' }, '0');
@@ -74,7 +70,7 @@ export function run(main, { question, roomOf, back, noTimer }) {
       let last = performance.now();
       timer = setInterval(() => {
         const now = performance.now();
-        if (!g.busy) g.left -= now - last; // the clock stops while a verdict shows
+        if (!g.busy) g.left -= now - last; // pause the timer while you see how you did
         last = now;
         tick();
         if (g.left <= 0) finish();
@@ -95,7 +91,7 @@ export function run(main, { question, roomOf, back, noTimer }) {
     const q = question();
     g.q = q; g.busy = false;
     const room = roomOf(q.room);
-    if (room) document.body.dataset.wing = room.wing; // the relics take the colour of the wing the question comes from
+    if (room) document.body.dataset.wing = room.wing; // match the relics to the wing the question came from
     g.plate.textContent = `${q.room} ${room?.title || ''}`;
     g.q$.textContent = q.q;
     g.note.textContent = '';
@@ -104,7 +100,7 @@ export function run(main, { question, roomOf, back, noTimer }) {
       h('span', { class: 'rr-relic__key', 'aria-hidden': 'true' }, String(i + 1)),
       h('span', { class: 'rr-relic__text' }, text)));
     g.gallery.replaceChildren(...g.relics);
-    // The relics rise onto their plinths one after another
+    // raise the relics one at a time
     g.relics.forEach((r, i) => play(r, [{ transform: 'translateY(1.5rem)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, delay: i * 70, easing: EASE.settle, fill: 'backwards' }));
     g.relics[0]?.focus({ preventScroll: true });
   }
@@ -137,7 +133,7 @@ export function run(main, { question, roomOf, back, noTimer }) {
       g.note.textContent = `A fake. The true relic: ${q.options[q.answer]}.`;
       if (noTimer) g.lamps.children[g.cracks - 1]?.setAttribute('data-out', '');
     }
-    // Keep the record current before achievements hear about this answer
+    // save the record before checking awards
     const rec = record();
     if (g.score > rec.best || g.top > rec.chain) save({ best: Math.max(rec.best, g.score), chain: Math.max(rec.chain, g.top) });
     window.dispatchEvent(new CustomEvent('glassbox:answer', { detail: { room: q.room, correct: right, source: 'freeplay' } }));
@@ -152,7 +148,7 @@ export function run(main, { question, roomOf, back, noTimer }) {
     setTimeout(() => { if (!g) return; if (over) finish(); else ask(); }, right ? 750 : 1700);
   }
 
-  /* ---------- The gallery closes ---------- */
+  /* close out the round */
   function finish() {
     if (!g) return;
     off();

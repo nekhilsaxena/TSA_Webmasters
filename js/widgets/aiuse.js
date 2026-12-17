@@ -1,8 +1,7 @@
-// AI-use widget (III.6): three short parts on using AI honestly in class.
-//   1. Set the light: sort assignments red / yellow / green (the sorter widget, from config.sort)
-//   2. Write the house rules (the builder widget, from config.rules)
-//   3. Say how you used it: an AI-use note plus MLA and APA citations, built from the student's answers
-// Completes once all three parts are done. config: { sort, rules, tools: [{ name, publisher, url }] }
+// how to be upfront about using AI for school
+// sort the assignments by what the teacher allows
+// pick the class rules from config.rules
+// use their answers to write the note and cite the tool
 import { h, toast } from '../shell.js';
 import mountSorter from './sorter.js';
 import mountBuilder from './builder.js';
@@ -57,7 +56,7 @@ export default function mount(el, config, ctx) {
   return () => cleanups.forEach((fn) => { try { fn(); } catch {} });
 }
 
-/* ---------- Part 3: the AI-use note and its citations ---------- */
+/* here's where we put that note and the citations together */
 
 function note(box, tools, onDone) {
   const id = (s) => `aiuse-${s}-${Math.random().toString(36).slice(2, 7)}`;

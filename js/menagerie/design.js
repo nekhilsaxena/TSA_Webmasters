@@ -1,7 +1,4 @@
-// Choose the body. On the 3D stage it is a workbench: the creature on a gilt turntable and a tray of six parts;
-// click a part to fit it (it flies onto the body), click a fitted part to take it off. The HUD has the same parts
-// as buttons, the neuron count, the energy tally and par. Without WebGL: tiles, a slider and 2D canvases.
-// Body parts are brain parts: every sense adds inputs and costs energy.
+// put together a body at the workbench
 import { h } from '../shell.js';
 import { sheen } from '../motion.js';
 import { PARTS, SENSE_ORDER, OUTPUTS, NEURONS, inputCount, memoryCells, energyCost, unlocked } from './parts.js';
@@ -16,7 +13,7 @@ import { workbench, TRAY } from './workbench-scene.js';
 const ordered = (senses) => SENSE_ORDER.filter((id) => senses.includes(id));
 const same = (a, b) => !!b && a.neurons === b.neurons && a.move === b.move && ordered(a.senses).join() === ordered(b.senses).join();
 const sum = (ids) => ids.reduce((n, id) => n + PARTS[id].cost, 0);
-// The most a body can cost, for the energy meter's scale
+// set the top of the energy scale
 const MAX_ENERGY = 1 + NEURONS.max * NEURONS.cost + sum(SENSE_ORDER) + PARTS.fins.cost;
 const LEGS = { name: 'Legs', teach: 'Legs walk anywhere dry and cost nothing extra, but they cannot cross water.', cost: 0 };
 
@@ -31,16 +28,16 @@ export default function mount(el, ctx) {
   }
   const open = unlocked(s.rep), was = active?.body;
   const row = rowOf(s.served), suggest = suggestOf(request);
-  // The body starts as the client suggests it; the grounds likewise (only from the third creature)
+  // start with the body the client suggested
   const body = was ? { senses: ordered(was.senses), neurons: was.neurons, move: was.move || 'legs' }
     : { senses: ordered(suggest.body.senses), neurons: suggest.body.neurons, move: suggest.body.move || 'legs' };
   const chosen = ((active?.grounds || []).filter((id) => GROUNDS[id]).length ? active.grounds.filter((id) => GROUNDS[id]) : suggest.grounds.filter((id) => GROUNDS[id])).slice(0, 3);
   const raised = !!(active?.brain && active.gen);
   let touchedNeurons = false;
   note('body');
-  if (row.grounds) note('grounds');   // one note shows at a time: if body's is up, this one comes at the next visit
+  if (row.grounds) note('grounds');   // wait for the other note to close
 
-  /* ---------- Controls (the same in the HUD and the flat page) ---------- */
+  /* share the controls between 3D and flat views */
   const say = h('p', { class: 'mg-design-say', role: 'status' });
   const meta = (id) => {
     const p = PARTS[id];
@@ -55,7 +52,7 @@ export default function mount(el, ctx) {
     b.addEventListener('click', () => toggle(id));
     return b;
   };
-  // On the stage the six tray parts (fins among them); on the flat page five senses, then legs or fins
+  // lay the six parts out on the tray
   const tiles = (stage ? TRAY : SENSE_ORDER).map(tile);
   const moveTile = (id) => {
     const p = id === 'fins' ? PARTS.fins : LEGS;
@@ -87,7 +84,7 @@ export default function mount(el, ctx) {
     h('div', { class: 'mg-meter__label' }, h('span', null, 'Energy per step'), energyLabel),
     h('div', { class: 'mg-meter__bar' }, fill, parMark));
   const parLine = h('p', { class: 'mg-design-parline' });
-  if (!row.par) { energy.hidden = true; parLine.hidden = true; } // energy and par arrive with the third creature
+  if (!row.par) { energy.hidden = true; parLine.hidden = true; } // introduce energy and par on the third creature
   const warn = h('p', { class: 'mg-design-warn', hidden: true },
     'Changing the body means raising it again. Its brain keeps the connections that still fit; the new ones start small and random.');
   const raise = h('button', { class: 'btn btn--wing', type: 'button' }, stage ? 'Into the glasshouse' : 'Raise it');
@@ -146,24 +143,24 @@ export default function mount(el, ctx) {
       if (row.grounds) a.grounds = [...chosen];
       if (!same(final, a.body)) {
         a.body = final;
-        // The brain is resized, keeping what fits (a head start); its scores are void until it is raised again
+        // keep as much of the old brain as we can
         if (a.brain) a.brain = toJSON(resize(fromJSON(a.brain), final));
-        if (Array.isArray(a.lessons)) a.lessons = a.lessons.map((l) => ({ ...l, steps: [] })); // the steps fit the old senses; what they preferred stays
+        if (Array.isArray(a.lessons)) a.lessons = a.lessons.map((l) => ({ ...l, steps: [] })); // keep the preferences learned with the old senses
         a.train = 0; a.test = null;
       } else if (!moved) return;
-      // New body or new grounds: the next practice grows from this brain, and Before and "ready" are measured again; the picks stay
+      // start the next practice with the new setup
       a.elite = []; a.now = null; a.ready = false;
     });
     go('raise');
   }
 
-  /* ---------- Layout ---------- */
+  /* lay out the parts and practice choices */
   const names = suggest.body.senses.map((id) => PARTS[id].name.toLowerCase());
   const lede = `The client suggests ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}.`;
-  // Where it practises: one to three grounds, from the third creature on
+  // choose up to three places to practice
   const groundTiles = row.grounds ? Object.values(GROUNDS).map((g) => {
     const b = h('button', { class: `mg-design-tile mg-design-tile--ground${stage ? ' mg-design-tile--hud' : ''}`, type: 'button', 'aria-pressed': String(chosen.includes(g.id)), 'data-ground': g.id },
-      h('span', { class: 'mg-design-tile__name' }, g.name), h('span', { class: stage ? 'visually-hidden' : 'mg-design-tile__meta' }, g.blurb)); // short tiles on the stage; the blurb is still read aloud
+      h('span', { class: 'mg-design-tile__name' }, g.name), h('span', { class: stage ? 'visually-hidden' : 'mg-design-tile__meta' }, g.blurb)); // keep the tiles short but read the whole description aloud
     b.addEventListener('click', () => {
       const i = chosen.indexOf(g.id);
       if (i >= 0 && chosen.length > 1) chosen.splice(i, 1);
@@ -173,7 +170,7 @@ export default function mount(el, ctx) {
     });
     return b;
   }) : [];
-  const gsay = h('p', { class: 'mg-design-say', role: 'status' }); // its own line, next to the tiles it answers
+  const gsay = h('p', { class: 'mg-design-say', role: 'status' }); // put the answer next to its tiles
   const groundSet = row.grounds ? h('div', { class: stage ? 'mg-design-grounds' : 'mg-design-set' },
     h('h3', { class: 'mg-design-n__label', id: 'mg-design-gl' }, 'Where it practises'),
     h('div', { class: 'mg-design-tiles mg-design-tiles--hud', role: 'group', 'aria-labelledby': 'mg-design-gl' }, groundTiles), gsay) : null;
@@ -217,7 +214,7 @@ export default function mount(el, ctx) {
   return () => view.dispose();
 }
 
-/* ---------- Without WebGL: the creature on a small marble floor, and a tiny brain diagram ---------- */
+/* show a small flat preview without WebGL */
 function flat(body, calm) {
   const world = createWorld({ size: [6, 4], foods: {}, floor: 'marble', light: 1 }, {}, 7);
   const stage = h('canvas', { class: 'mg-arena mg-design-stage', role: 'img', 'aria-label': '' });
@@ -238,7 +235,7 @@ function flat(body, calm) {
   function tick(now) {
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now; t += dt;
-    // A gentle look around, as if the creature were trying out its new senses
+    // let the creature look around a bit
     heading = -Math.PI / 2 + Math.sin(t * 0.7) * 0.9 + Math.sin(t * 0.23) * 0.5;
     agent.heading = heading;
     agent.x = world.w / 2 + Math.sin(t * 0.4) * 0.6;

@@ -1,7 +1,4 @@
-// The Auditorium's player: the picture sits between two black bars, like a film in a cinema. The top
-// bar carries the name, the chapter and the gentler-motion and exit buttons; the bottom bar is the
-// player: play and pause, time, a scrubber with chapter marks, previous and next chapter, captions (CC),
-// volume, full screen and more (chapters, read aloud). Titles, captions and beats float over the picture.
+// fit the show between the player bars
 import { h } from '../shell.js';
 import { play, EASE } from '../motion.js';
 
@@ -33,7 +30,7 @@ export function createPlayer({ overlay: root, top, bottom }, { chapters, starts,
   const onward = h('button', { class: 'btn au-onward', type: 'button', hidden: true, onclick: () => on.onward() }, 'Onward');
   const end = h('div', { class: 'au-end', hidden: true, role: 'dialog', 'aria-label': 'The end' });
 
-  /* ---------- Scrubber ---------- */
+  /* drag to jump through the film */
   const range = h('input', { class: 'au-scrub__range', type: 'range', min: '0', max: String(total), step: '0.5', value: '0', 'aria-label': 'Film time',
     oninput: () => { fill.style.width = `${(range.value / total) * 100}%`; time.textContent = `${fmt(range.value)} / ${fmt(total)}`; },
     onchange: () => on.seek(Number(range.value)) });
@@ -47,7 +44,7 @@ export function createPlayer({ overlay: root, top, bottom }, { chapters, starts,
     tip.textContent = `${chapters[k].label}, ${fmt(x)}`; tip.style.left = `${((x / total) * 100).toFixed(2)}%`;
   });
 
-  /* ---------- Buttons ---------- */
+  /* hook up playback controls */
   const playBtn = btn('pause', 'Pause', () => on.toggle());
   const skipBtn = btn('skip', 'Next chapter', () => on.skip());
   const prevBtn = btn('prev', 'Previous chapter', () => on.prev());
@@ -72,7 +69,7 @@ export function createPlayer({ overlay: root, top, bottom }, { chapters, starts,
     playBtn, time, scrub, prevBtn, skipBtn, h('span', { class: 'au-controls__rule', 'aria-hidden': 'true' }), ccBtn, h('div', { class: 'au-vol' }, muteBtn, vol), fullBtn, h('div', { class: 'au-more' }, moreBtn, menu));
   bottom.append(bar);
   root.append(card, caption, beat, status, onward, end);
-  const show = () => {}; // the bars are always there
+  const show = () => {}; // keep both bars visible
 
   let lastCap = '', lastCard = null;
   return {

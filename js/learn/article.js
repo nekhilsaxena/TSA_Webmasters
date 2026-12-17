@@ -1,12 +1,11 @@
-// Read tab: an illustrated article. Sections with figures, key terms as tappable definitions,
-// "Go deeper" as a disclosure, and Read aloud through the shell's speak(). Returns { pause, destroy }.
+// build the illustrated lesson for Read
 import { h, speak } from '../shell.js';
 
-// Read aloud needs plain text, so tags come off first.
+// strip the tags before reading it out loud
 const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, '');
-// A figure value as a whole percentage, kept inside 0 to 100.
+// round to a percent between 0 and 100
 const pct = (v) => `${Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 100)}%`;
-let openTerm = null; // only one definition open at a time
+let openTerm = null; // close the last definition first
 
 export function renderArticle(el, art, { uid }) {
   const terms = (art.terms || []).filter((t) => t && t.term && t.def);
@@ -42,7 +41,7 @@ export function renderArticle(el, art, { uid }) {
       h('div', { class: 'lx-deeper__body' }, art.deeper.map((s) => section(s, termCtx, 'h5'))))
     : null;
 
-  // Every key term, listed once at the end, so terms that only appear inside Go deeper are still easy to find.
+  // list each term once at the end
   const glossary = terms.length
     ? h('aside', { class: 'lx-gloss', 'aria-labelledby': `${uid}-gloss` },
       h('p', { class: 'lx-gloss__head', id: `${uid}-gloss` }, 'Key terms'),
@@ -58,7 +57,7 @@ export function renderArticle(el, art, { uid }) {
   return { pause, destroy: pause };
 }
 
-// The article as one stretch of speech: title, headings, body, and any callout.
+// read the whole article in order
 function spoken(art) {
   const parts = [art.title];
   for (const s of art.sections || []) {
@@ -68,7 +67,7 @@ function spoken(art) {
   return parts.filter(Boolean).join('. ').replace(/([.!?])\./g, '$1');
 }
 
-// One section: heading, paragraphs with key terms marked, then its figure.
+// put the heading and paragraphs together
 function section(s, termCtx, tag) {
   const paras = (s.body || []).map((p) => {
     const el = h('p', { html: p });
@@ -81,8 +80,7 @@ function section(s, termCtx, tag) {
     s.figure ? figure(s.figure) : null);
 }
 
-/* ---------- Key terms: the first match of each, in the core or in Go deeper (whichever comes first),
-   becomes a button with a small definition. Core sections are wrapped before deeper ones. ---------- */
+/* link the first time each term shows up */
 
 function wrapTerms(p, { terms, used, next }) {
   for (const t of terms) {
@@ -100,7 +98,7 @@ function wrapTerms(p, { terms, used, next }) {
       after.data = after.data.slice(m[0].length);
       const wrap = termButton(m[0], t, next());
       after.parentNode.insertBefore(wrap, after);
-      // Keep trailing punctuation with the term, or a comma can wrap onto the next line by itself.
+      // don't leave punctuation hanging on a new line
       const punct = /^[,.;:!?)’'"]+/.exec(after.data);
       if (punct) { wrap.append(punct[0]); after.data = after.data.slice(punct[0].length); }
       used.add(key);
@@ -109,7 +107,7 @@ function wrapTerms(p, { terms, used, next }) {
   }
 }
 
-// A key term becomes a button with a small definition of its own.
+// tap a word to see what it means
 function termButton(text, t, id) {
   const pop = h('span', { class: 'lx-pop', id, role: 'note', hidden: true },
     h('span', { class: 'lx-pop__term' }, t.term), ' ', h('span', { class: 'lx-pop__def' }, t.def));
@@ -139,7 +137,7 @@ function termButton(text, t, id) {
   return wrap;
 }
 
-/** Keep the definition inside the reading leaf. */
+/** keep the popup inside the page */
 function place(pop, wrap) {
   pop.style.left = '0px';
   const leaf = wrap.closest('.lx-leaf') || document.body;
@@ -151,7 +149,7 @@ function place(pop, wrap) {
   pop.style.left = `${shift}px`;
 }
 
-/* ---------- Figures ---------- */
+/* add the pictures */
 
 function figure(f) {
   const cap = (text) => (text ? h('figcaption', { class: 'lx-fig__cap' }, text) : null);
@@ -198,7 +196,7 @@ function figure(f) {
             h('p', { class: 'lx-chat__who' }, 'Chatbot'),
             h('p', { class: 'lx-chat__bubble lx-chat__bubble--bot', html: f.response || '' }))),
         f.note ? h('p', { class: 'lx-chat__note', html: f.note }) : null);
-    case 'code': // the Undercroft's lessons: a few real lines, printed as text (never as HTML)
+    case 'code': // show real code from the downstairs labs
       return h('figure', { class: 'lx-fig lx-code' }, cap(f.label),
         h('pre', { class: 'lx-code__src', tabindex: '0', 'aria-label': `${f.lang || 'Code'} example` }, h('code', {}, (f.lines || []).join('\n'))),
         f.note ? h('p', { class: 'lx-chat__note', html: f.note }) : null);

@@ -1,4 +1,4 @@
-// Poses and faces for the dig crew. Pure data, no three.js: Euler radians applied to <who>-arm-l, -arm-r and -head.
+// keep the crew's poses separate from the 3D code
 export const POSE_RIG = {
   idle: { armL: [0, 0, 0.08], armR: [0, 0, -0.08], head: [0, 0, 0], tool: null },
   wave: { armL: [0, 0, 0.08], armR: [0, 0, -2.6], head: [0, 0.15, 0.05], tool: null },
@@ -14,7 +14,7 @@ export const TOOLS = {
   flint: { hold: 'flint-loupe', dig: 'flint-hammer' },
 };
 
-// Geode is a floating crystal with one gold eye: mood is its eye colour, glow and tilt.
+// show Geode's mood through its one eye
 const GEODE = {
   happy: { eye: 0xf2c14e, glow: 0.8, tilt: 0.1 },
   confused: { eye: 0xf2c14e, glow: 0.5, tilt: 0.35 },

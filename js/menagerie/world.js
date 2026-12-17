@@ -1,12 +1,12 @@
-// Arenas and physics: build a museum space from a ground spec, then step creatures through it.
+// build the rooms and work out how creatures move
 import { rng } from './rng.js';
 import { sense, blocked, inputCount, memoryCells, energyCost } from './parts.js';
 import { think, newState, resize } from './brain.js';
 import { FOODS } from './jobs.js';
 
 export const DT = 0.05, STEPS = 400, RADIUS = 0.45, MAX_SPEED = 3, MAX_TURN = 3, CELL = 2;
-export const HOLD = 30; // messenger: steps it waits at the start while the lamp shows (1.5 s)
-const LAMP_COLORS = [FOODS.redberry.color, FOODS.blueberry.color]; // cue 0 is red, cue 1 is blue
+export const HOLD = 30; // wait at the start while the messenger sees the lamp
+const LAMP_COLORS = [FOODS.redberry.color, FOODS.blueberry.color]; // use 0 for red and 1 for blue
 
 const dist2 = (a, b, x, y) => (a - x) * (a - x) + (b - y) * (b - y);
 
@@ -15,7 +15,7 @@ function maze(world, R) {
   const cw = world.w / cols, ch = world.h / rows, T = 0.5;
   const seen = new Uint8Array(cols * rows), open = new Set(), stack = [0];
   seen[0] = 1;
-  while (stack.length) { // recursive backtracker
+  while (stack.length) { // carve a path and backtrack at dead ends
     const c = stack[stack.length - 1], x = c % cols, y = (c / cols) | 0;
     const next = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < cols && b < rows && !seen[b * cols + a]);
     if (!next.length) { stack.pop(); continue; }
@@ -29,7 +29,7 @@ function maze(world, R) {
   }
 }
 
-// A free spot: inside the room, off walls and thorns, off water unless wet, apart from other things.
+// find space away from walls and thorns
 function spot(world, R, r, { wet = false, gap = 0.9, tries = 80 } = {}) {
   for (let i = 0; i < tries; i++) {
     let x, y;
@@ -45,7 +45,7 @@ function spot(world, R, r, { wet = false, gap = 0.9, tries = 80 } = {}) {
 
 export function createWorld(ground, request = {}, seed = 1) {
   const R = rng(seed), [gw, gh] = ground.size || [24, 16], msg = request.job === 'messenger';
-  // A messenger works in one end of the room: a start by a lamp, and two doors on the far wall.
+  // keep the messenger's route at one end
   const w = msg ? Math.max(12, Math.round(gw * 0.65)) : gw, h = msg ? Math.max(8, Math.round(gh * 0.65)) : gh;
   const world = { w, h, light: ground.light ?? 1, seed, objects: [], walls: [], water: [], thorns: [], goals: [], cells: null, t: 0, ground, start: null, avail: 0, job: request.job || 'forage',
     doors: [], lamp: null, cues: null, rounds: 0, lampColors: LAMP_COLORS };
@@ -54,8 +54,8 @@ export function createWorld(ground, request = {}, seed = 1) {
     world.lamp = { x: 3.2, y: h / 2, r: 0.45 };
     world.doors = [{ x: w - 1, y: 1.6, r: 0.9, cue: 0, feat: LAMP_COLORS[0] }, { x: w - 1, y: h - 1.6, r: 0.9, cue: 1, feat: LAMP_COLORS[1] }];
     const far = Math.sqrt(dist2(world.start.x, world.start.y, world.doors[0].x, world.doors[0].y));
-    world.rounds = Math.max(1, Math.floor((STEPS * DT) / (HOLD * DT + far / (MAX_SPEED * 0.8) + 0.5))); // rounds a brisk messenger fits in
-    world.cues = new Uint8Array(16); // shuffled pairs: every two rounds show one red and one blue
+    world.rounds = Math.max(1, Math.floor((STEPS * DT) / (HOLD * DT + far / (MAX_SPEED * 0.8) + 0.5))); // how many trips a quick messenger can make
+    world.cues = new Uint8Array(16); // mix up each pair so there's one of each color
     for (let k = 0; k < 8; k++) { const c = R() < 0.5 ? 0 : 1; world.cues[2 * k] = c; world.cues[2 * k + 1] = 1 - c; }
   }
   if (ground.layout === 'maze' && !msg) maze(world, R);
@@ -71,9 +71,9 @@ export function createWorld(ground, request = {}, seed = 1) {
     const r = 0.45 + R() * 0.35, p = spot(world, R, r + 0.5);
     if (p) world.thorns.push({ x: p.x, y: p.y, r });
   }
-  if (msg) { // keep the ground around the start, the lamp and the doors clear of thorns
+  if (msg) { // keep the lamp and starting area clear
     const keep = (o) => [world.start, world.lamp, ...world.doors].every((p) => dist2(o.x, o.y, p.x, p.y) > 9);
-    world.walls = []; world.water = []; // an open floor; only a thorny ground (5 or more bushes) keeps a few in the way
+    world.walls = []; world.water = []; // leave the floor open unless it's a thorny room
     world.thorns = world.thorns.filter(keep).slice(0, Math.max(0, (ground.thorns || 0) - 4));
   } else {
     const s = spot(world, R, 1) || { x: w / 2, y: h / 2 };
@@ -95,7 +95,7 @@ export function createWorld(ground, request = {}, seed = 1) {
     for (let i = 0; i < (request.flags || 3); i++) {
       const wet = world.water.length > 0 && R() < (ground.wet || 0) * 0.5;
       let p = null;
-      for (let k = 0; k < 40 && !p; k++) { // spread the flags out
+      for (let k = 0; k < 40 && !p; k++) { // leave space between flags
         const q = spot(world, R, 0.6, { wet, tries: 1 }), prev = world.goals[i - 1] || world.start;
         if (q && dist2(q.x, q.y, prev.x, prev.y) > 36) p = q;
       }
@@ -131,16 +131,16 @@ export function createAgent(body, brain, world, rand) {
   };
 }
 
-// Lead an agent to a point { x, y } (null lets go); it may bite only world.objects[bite]. What it earns goes to ledTally, never to tally.
+// guide it to a point or pass null to let go
 export function lead(a, point, bite = null) {
-  if (!point) { if (a.led && (a.next !== a.led.next || a.round !== a.led.round)) a.tally.near = 0; a.led = null; return; } // a taken flag or door leaves no credit for the next
+  if (!point) { if (a.led && (a.next !== a.led.next || a.round !== a.led.round)) a.tally.near = 0; a.led = null; return; } // don't carry guided credit over to the next target
   if (!a.led) { a.led = { px: 0, py: 0, bite: null, bit: null, y: [0, 0, 0], next: a.next, round: a.round }; a.steps = []; a.ledTally = newTally({ avail: 0, goals: [], cells: { n: 0 } }); }
   a.led.px = point.x; a.led.py = point.y; a.led.bite = bite;
 }
 
 function act(world, a, out) {
   const fins = a.body.move === 'fins', t = a.led ? a.ledTally : a.tally;
-  if (a.hold > 0) { a.hold--; a.speed = 0; a.energy += a.cost * DT; t.energy = a.energy; return; } // held still while the lamp shows
+  if (a.hold > 0) { a.hold--; a.speed = 0; a.energy += a.cost * DT; t.energy = a.energy; return; } // hold still while the lamp is on
   a.heading += out[0] * MAX_TURN * DT;
   let v = (out[1] + 1) * 0.5 * MAX_SPEED;
   if (fins) { let wet = false; for (const p of world.water) if (dist2(a.x, a.y, p.x, p.y) < p.r * p.r) wet = true; v *= wet ? 0.5 : 0.8; }
@@ -150,7 +150,7 @@ function act(world, a, out) {
   let bump = false;
   if (!blocked(world, nx, ny, RADIUS, fins, false)) { a.x = nx; a.y = ny; }
   else {
-    bump = true; // slide along whatever is in the way
+    bump = true; // slide along obstacles
     if (!blocked(world, nx, a.y, RADIUS, fins, false)) a.x = nx;
     else if (!blocked(world, a.x, ny, RADIUS, fins, false)) a.y = ny;
   }
@@ -166,9 +166,9 @@ function act(world, a, out) {
     for (let i = 0; i < objs.length; i++) {
       if (a.eaten[i]) continue;
       const o = objs[i], dx = o.x - a.x, dy = o.y - a.y, d = dx * dx + dy * dy, reach = o.r + RADIUS + 0.15;
-      // it bites what is in front of its mouth (within about 35 degrees), which is what its eyes see
+      // only bite what's in reach of its mouth
       if (!(d < reach * reach && (d < 0.04 || dx * ch + dy * sh > 0.8 * Math.sqrt(d)))) continue;
-      if (a.led && i !== a.led.bite) pass = true; // led: only the one it was told to bite
+      if (a.led && i !== a.led.bite) pass = true; // when guided, bite just the chosen target
       else if (d < bd) { bd = d; best = i; }
     }
     if (best >= 0) { a.eaten[best] = 1; t.eaten[objs[best].kind]++; }
@@ -184,7 +184,7 @@ function act(world, a, out) {
     } else t.near = Math.max(t.near, Math.min(1, Math.max(0, 1 - d / a.d0)));
   }
   if (world.lamp) messenger(world, a, t);
-  if (world.job !== 'survey') { a.energy += a.cost * DT; t.energy = a.energy; return; } // only surveyors map the floor
+  if (world.job !== 'survey') { a.energy += a.cost * DT; t.energy = a.energy; return; } // let surveyors track the floor they've covered
   const c = world.cells, R2 = 4, cx0 = Math.max(0, Math.floor((a.x - 2) / CELL)), cx1 = Math.min(c.cols - 1, Math.floor((a.x + 2) / CELL));
   const cy0 = Math.max(0, Math.floor((a.y - 2) / CELL)), cy1 = Math.min(c.rows - 1, Math.floor((a.y + 2) / CELL));
   for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) {
@@ -195,7 +195,7 @@ function act(world, a, out) {
   a.energy += a.cost * DT; t.energy = a.energy;
 }
 
-// At a door: right or wrong for this round's lamp, then back to the start for the next round.
+// compare the door to this round's light
 function messenger(world, a, t) {
   let near = Infinity;
   for (const d of world.doors) {
@@ -209,7 +209,7 @@ function messenger(world, a, t) {
   t.near = Math.max(t.near, Math.min(1, Math.max(0, 1 - near / a.d0)));
 }
 
-// A led step: head for the point (brisk, turning no faster than usual, still when there), and record it as a lesson.
+// turn toward the spot you're guiding it to
 function follow(world, a, mem) {
   const L = a.led, dx = L.px - a.x, dy = L.py - a.y, still = dx * dx + dy * dy < 0.09, y = L.y, rec = a.hold === 0;
   let turn = 0;
@@ -222,7 +222,7 @@ function follow(world, a, mem) {
 
 export function step(world, agents) {
   for (let i = 0; i < agents.length; i++) {
-    const a = agents[i], mem = a.led ? a.state.mem.slice() : null; // memory as the brain read it, for the lesson
+    const a = agents[i], mem = a.led ? a.state.mem.slice() : null; // keep the memory it actually used for the lesson
     sense(a, world, a.brain);
     a.out = think(a.brain, a.inputs, a.state);
     if (a.led) follow(world, a, mem); else act(world, a, a.out);

@@ -1,4 +1,4 @@
-"""Isometric cutaway of the museum (lobby, three wings) and the certificate seal."""
+"""cut the museum open so you can see inside"""
 import json
 import math
 import os
@@ -10,7 +10,7 @@ import hero
 
 PI = math.pi
 ROOMS = {
-    # name: (cx, cy, w, d, accent, doors)
+    # give each room a center, size, accent and doors
     'lobby': (0.0, -2.5, 4.2, 2.6, 'ink_soft', 'n'),
     'wing-1': (-3.1, 0.7, 3.4, 3.6, 'w1', 'e'),
     'wing-3': (3.1, 0.7, 3.4, 3.6, 'w3', 'w'),
@@ -44,10 +44,10 @@ def room(cx, cy, w, d, accent, doors):
     box((w, d, 0.01), (cx, cy, 0.3), M('paper_lift'), bevel=0.003)
     rug = 'paper_deep' if accent == 'ink_soft' else accent
     box((w - 0.9, d - 0.9, 0.012), (cx, cy, 0.306), M(rug), bevel=0.004)
-    side((x0, y1), (x1, y1), 1.1, accent, 'n' in doors)          # back walls tall
+    side((x0, y1), (x1, y1), 1.1, accent, 'n' in doors)          # keep the back walls tall
     side((x0, y0), (x0, y1), 0.7, accent, 'w' in doors)
     side((x1, y0), (x1, y1), 0.7, accent, 'e' in doors)
-    side((x0, y0), (x1, y0), 0.16, accent, 'n' not in doors or True)  # front walls cut low
+    side((x0, y0), (x1, y0), 0.16, accent, 'n' not in doors or True)  # lower the front so we can see in
 
 
 def scaled(fn, loc, s, *a):
@@ -65,7 +65,7 @@ def render(test=False):
     G.use_cycles(samples=64, res=(800, 550) if test else (1600, 1100), transparent=True)
     G.world('#CFC9BE', 0.5, diffuse=False)
     G.shadow_catcher(40)
-    # base slab and the central hall
+    # lay the foundation and lobby
     box((2.8, 4.2, 0.3), (0, 0.7, 0.15), M('paper_deep'), bevel=0.01)
     box((2.8, 4.2, 0.01), (0, 0.7, 0.3), M('paper_lift'), bevel=0.003)
     for name, r in ROOMS.items():
@@ -77,7 +77,7 @@ def render(test=False):
         cx, cy = ROOMS[name][:2]
         top = G.plinth((cx, cy + 0.1, z), w=1.1, d=0.8, h=0.22)
         scaled(fn, (cx, cy + 0.1, top), k)
-    # six small plinths per wing: its rooms
+    # give each room a little stand
     small = {
         'wing-1': [(-4.15, 1.85), (-3.1, 2.0), (-2.05, 1.85), (-4.15, -0.55), (-3.1, -0.7), (-2.05, -0.55)],
         'wing-3': [(2.05, 1.85), (3.1, 2.0), (4.15, 1.85), (2.05, -0.55), (3.1, -0.7), (4.15, -0.55)],
@@ -88,7 +88,7 @@ def render(test=False):
         for (px, py) in spots:
             G.plinth((px, py, z), w=0.34, d=0.34, h=0.36)
             sphere(0.08, (px, py, z + 0.44), M(look[name]))
-    # benches in the lobby
+    # put some seats in the lobby
     for bx in (-1.3, 1.3):
         box((0.9, 0.32, 0.2), (bx, -3.0, z + 0.1), M('ink_soft'), bevel=0.02)
     lo, hi = Vector((-5.0, -4.0, 0)), Vector((5.0, 6.1, 1.5))
@@ -112,7 +112,7 @@ def seal(test=False):
     G.use_cycles(samples=64, res=(400, 400) if test else (800, 800), transparent=True)
     G.world('#CFC9BE', 0.5, diffuse=False)
     G.shadow_catcher()
-    # wax puddle under a brass medallion
+    # let wax spread under the brass seal
     for k in range(9):
         a = k * 2 * PI / 9
         sphere(0.07, (0.2 * math.cos(a), 0.2 * math.sin(a), 0.01), M('w3'), scale=(1.2, 1.2, 0.22))

@@ -1,9 +1,9 @@
-// Shared page shell: header, footer, Calm Mode, Read Aloud, fade-up observer, small helpers.
-import * as Settings from './settings.js'; // first, so fonts, size and contrast apply before anything draws
-import * as P from './progress.js'; // also reads ?key=curator on every page
+// the header, footer and controls every page shares
+import * as Settings from './settings.js'; // set the type and contrast before the first draw
+import * as P from './progress.js'; // check for the curator key on each page
 import { dueRooms } from './learn/mastery.js';
-import './achievements.js'; // plaques, secret badges and the unlock banner on every page
-import './motion.js'; // cards that follow the pointer, on every page
+import './achievements.js'; // let badges pop up anywhere
+import './motion.js'; // make the cards tilt toward the pointer
 
 Settings.apply();
 Settings.redirectIfNo3D();
@@ -17,9 +17,9 @@ function readCalm() {
 }
 if (readCalm()) root.setAttribute('data-calm', '');
 
-/* ---------- Helpers other modules import ---------- */
+/* little helpers for the other pages */
 
-/** Create an element. h('a', { href: '#', class: 'btn' }, 'Text', childNode) */
+/** build a tag with its attributes and whatever goes inside */
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -38,7 +38,7 @@ export function h(tag, attrs = {}, ...children) {
 }
 
 const jsonCache = new Map();
-/** Fetch a JSON file once per page. Throws with a readable message if missing. */
+/** share one request per file and say which file failed */
 export function getJSON(path) {
   if (!jsonCache.has(path)) {
     jsonCache.set(path, fetch(path).then((r) => {
@@ -49,11 +49,10 @@ export function getJSON(path) {
   return jsonCache.get(path);
 }
 
-/** Where an exhibit's file lives: Lab stations in data/lab, Undercroft stations in data/undercroft, the rest in data/rooms. */
+/** pick the right data folder for this exhibit */
 export const roomPath = (id) => `data/${id.startsWith('L.') ? 'lab' : id.startsWith('U.') ? 'undercroft' : 'rooms'}/${id}.json`;
 
-/** Every exhibit in visiting order: each wing's rooms (plus the Tool Gallery in its wing), its escape room, then the Lab (wing 4),
-    the Workshop (wing 5) and the Undercroft (wing 6). Each item: { id, title, hook, wing, kind: 'room' | 'escape' | 'gallery' | 'lab' | 'workshop' | 'undercroft' }. */
+/** list the exhibits in the order you'd walk through them */
 export function exhibits(museum) {
   const tool = museum.toolGallery;
   return [
@@ -69,10 +68,10 @@ export function exhibits(museum) {
 }
 
 export const isCalm = () => root.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Page-to-page doors (css/site.css @view-transition): none in Calm Mode
+// skip the door effect in Calm mode
 for (const type of ['pageswap', 'pagereveal']) addEventListener(type, (e) => { if (isCalm()) e.viewTransition?.skipTransition(); });
 
-/** Read text aloud with the browser's built-in voice. Returns false if unsupported. */
+/** let the browser read it and return false if it can't */
 export function speak(text, { onend } = {}) {
   if (!('speechSynthesis' in window)) return false;
   speechSynthesis.cancel();
@@ -87,7 +86,7 @@ export function speak(text, { onend } = {}) {
 }
 
 let toastTimer;
-/** A short message at the bottom of the page. It leaves on its own after a few seconds. */
+/** show a quick message that clears itself */
 export function toast(message) {
   document.querySelector('.gb-toast')?.remove();
   const t = h('div', { class: 'gb-toast', role: 'status' }, message);
@@ -96,7 +95,7 @@ export function toast(message) {
   toastTimer = setTimeout(() => t.remove(), 3200);
 }
 
-/** Watch .reveal elements and fade them up once. Call again after adding new ones. */
+/** fade each .reveal in once and check again when we add more */
 let observer;
 export function observeReveals(scope = document) {
   const els = scope.querySelectorAll('.reveal:not([data-shown])');
@@ -112,14 +111,14 @@ export function observeReveals(scope = document) {
   els.forEach((el) => observer.observe(el));
 }
 
-/* ---------- Icons ---------- */
-// The mark: a glass box (outline) with a solid black box inside, lit by the lamp color.
+/* the little drawings in the toolbar */
+// a dark box inside the lit glass outline
 const markSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="8" width="8" height="8" fill="currentColor"/><rect x="8" y="8" width="8" height="2.6" style="fill:var(--lamp)"/></svg>`;
 const calmSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z" fill="currentColor"/></svg>`;
 const speakSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 const menuSVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
-// The header nav in reading order, with the page key that marks each link current.
+// nav links in order with a key to highlight the current one
 const NAV = [
   ['museum', 'index.html', 'Museum'],
   ['passport', 'passport.html', 'Passport'],
@@ -128,16 +127,16 @@ const NAV = [
   ['desk', 'desk.html', 'Visitor Desk'],
   ['settings', 'settings.html', 'Settings'],
 ];
-// Pages that count as "in the museum" for the nav highlight.
+// these pages all count as the museum
 const IN_MUSEUM = ['museum', 'lobby', 'classic', 'wing', 'room', 'menagerie'];
-// The three wings of the ground floor. The Lab is upstairs, so it is not in the nav.
+// just the three downstairs wings in this menu
 const WINGS = [
   [1, 'I', 'How It Works'],
   [2, 'II', 'Learning With It'],
   [3, 'III', 'Living With It'],
 ];
 
-// Write the header into the page, then wire the phone menu, Calm mode and Read aloud.
+// build the header before hooking up its buttons
 function buildHeader(el) {
   const page = document.body.dataset.page;
   el.className = 'gb-header';
@@ -158,7 +157,7 @@ function buildHeader(el) {
       <button class="gb-tool gb-menu" type="button" aria-expanded="false" aria-controls="gb-nav">${menuSVG}<span class="gb-menu__text">Menu</span></button>
     </div>`;
 
-  // Rooms due for the daily review, as a small count on the Freeplay link.
+  // show how many rooms are due beside Freeplay
   const dueLink = el.querySelector('[data-due]');
   const showDue = () => {
     const n = dueRooms(P.finishedAt()).length;
@@ -169,11 +168,10 @@ function buildHeader(el) {
   P.onChange(showDue);
   window.addEventListener('glassbox:answer', showDue);
 
-  // Phones: the nav is a disclosure under the bar. Opening it moves focus to the first link;
-  // Escape, a tap outside, or tabbing out of the header closes it.
+  // on phones, put focus on the first link when the menu opens
   const menu = el.querySelector('.gb-menu');
   const nav = el.querySelector('.gb-nav');
-  // Open or close the phone menu, and move focus with it when asked.
+  // move focus along with the menu if needed
   const setOpen = (open, { focus = false } = {}) => {
     el.toggleAttribute('data-open', open);
     menu.setAttribute('aria-expanded', String(open));
@@ -218,9 +216,7 @@ function buildHeader(el) {
   });
 }
 
-/* The header steps down when its contents don't fit, measured rather than set by screen width, so a
-   bigger text size, a wider reading font or relaxed spacing never pushes it off the page.
-   Each step keeps the ones before it. Tablets and phones start at the menu step, as before. */
+/* measure the links so bigger fonts can trigger the small layout too */
 const FIT_STEPS = ['icons', 'menu', 'tight', 'markonly'];
 function fitHeader(el, closeMenu) {
   const bar = el.querySelector('.gb-header__bar');
@@ -282,7 +278,7 @@ function buildFooter(el) {
     </div>`;
 }
 
-// Unlock banners (js/achievements.js) go away on a tap; their own timer still removes them.
+// tap to dismiss a badge early
 document.addEventListener('click', (e) => {
   const t = e.target.closest?.('.ach-toast');
   if (t && !e.target.closest('a')) t.classList.add('is-dismissed');
@@ -292,15 +288,15 @@ function mountShell() {
   document.querySelectorAll('header[data-shell]').forEach(buildHeader);
   document.querySelectorAll('footer[data-shell]').forEach(buildFooter);
   observeReveals();
-  // Only visitors on a field trip load the backend, so the museum never waits on it.
+  // only load Supabase when we're on a trip
   let onTrip = false;
   try { onTrip = !!localStorage.getItem('glassbox.trip'); } catch {}
   if (onTrip) import('./supabase.js').then((m) => m.startAutoSync()).catch(() => {});
-  // The judge tour (js/judge.js) loads only while one is running or asked for.
+  // load the judges' tour only when someone uses it
   let judging = /[?&]judge=/.test(location.search);
   try { judging ||= sessionStorage.getItem('glassbox.judge') != null || localStorage.getItem('glassbox.judge.backup') != null; } catch {}
   if (judging) import('./judge.js').catch((err) => console.error(err));
-  // Offline support (sw.js). Not on file:// pages, where service workers can't run.
+  // service workers need a server, so skip file://
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
