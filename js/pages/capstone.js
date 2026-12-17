@@ -1,12 +1,8 @@
-// Wing capstone: one make-and-reflect task per wing, from museum.json wings[].capstone:
-// { title, task, link?: { href, label }, levels?: [], fields: [{ id, label, type: 'text' | 'textarea' | 'step', placeholder }] }
-// A 'step' field is a short text plus a level picked from `levels` (the AI-use light).
-// The finished capstone is saved as a notebook note with a fixed prefix, so it travels in save codes
-// and the certificate can find it without new storage.
+// end each wing with something to make and think about
 import { h, toast } from '../shell.js';
 import * as P from '../progress.js';
 
-const MAX = 110; // per field, so the whole note fits the notebook's 400-character limit
+const MAX = 110; // split the notebook's 400 characters across the fields
 const prefix = (wing) => `Capstone, Wing ${wing.numeral}: `;
 
 export function capstoneText(wing) {

@@ -1,11 +1,11 @@
-// Wing page: wing intro on its color, then the wing drawn as a corridor of rooms ending at the escape room.
+// introduce the wing before showing the hallway
 import { h, getJSON, observeReveals } from '../shell.js';
 import * as P from '../progress.js';
 import { capstoneSection } from './capstone.js';
 import { HALL, emblem, dressHero, dressDoors, hallSection } from './halls.js';
 
 const main = document.getElementById('main');
-// The wing number from ?w=. The page checks it before it draws anything.
+// check ?w= before drawing the wing
 const n = Number(new URLSearchParams(location.search).get('w'));
 
 init().catch((err) => {
@@ -13,10 +13,10 @@ init().catch((err) => {
   notFound("The wing didn't load. Reload the page.");
 });
 
-// Load the index, find this wing, then redraw on every saved change.
+// find the wing in the index and keep up with saves
 async function init() {
   const museum = await getJSON('data/museum.json');
-  // The Lab and the Workshop upstairs and the Undercroft below get pages of their own too: arches end them, not an escape room
+  // give the upstairs and downstairs areas their own layouts
   const area = [museum.lab, museum.workshop, museum.undercroft].find((a) => a?.n === n);
   const wing = museum.wings.find((w) => w.n === n)
     ?? (area ? { ...area, rooms: area.stations ?? area.rooms, area: true } : null);
@@ -31,12 +31,12 @@ async function init() {
   P.onChange(() => render(museum, wing));
 }
 
-// The ticket stub of an upstairs hall, where a wing's says whether its latch is open
+// show a ticket stub for the upstairs halls too
 const STUB = { 4: ['Stays here', 'Every model trains in your browser'], 5: ['Your toolkit', 'Each room hangs a tool on the rack'], 6: ['Expert dig', 'Code and math by every picture'] };
 
 const named = (w) => (w.area ? w.name : `Wing ${w.numeral}: ${w.name}`);
 
-// A wrong wing number still leaves a way back to the museum.
+// leave a way home even if the wing number is wrong
 function notFound(message) {
   document.title = 'Wing not found · Glassbox';
   main.replaceChildren(h('section', { class: 'wrap section wing-missing' },
@@ -55,9 +55,9 @@ function render(museum, wing) {
   observeReveals(main);
 }
 
-/* ---------- Intro band ---------- */
+/* introduce the hall */
 
-// The intro band: numeral, name, the wing ticket and the wing's object.
+// pair the wing name and number with the ticket
 function hero(wing) {
   const done = wing.rooms.filter((r) => P.isDone(r.id)).map((r) => r.id);
   const latch = P.latches().includes(wing.n);
@@ -92,9 +92,9 @@ function hero(wing) {
       object));
 }
 
-/* ---------- The corridor ---------- */
+/* lay out the hallway */
 
-// The corridor: six rooms, then the escape room that opens the latch.
+// put the escape lock after all six rooms
 function plan(museum, wing) {
   const latch = P.latches().includes(wing.n);
   const doors = wing.rooms.map((r, i) => {
@@ -144,8 +144,7 @@ function plan(museum, wing) {
         h('span', { class: 'sign__text' }, museum.workshop.name)) : null));
 }
 
-// The end of an upstairs or downstairs hall: the Lab's arches to the Workshop and the Auditorium, the Workshop's back to
-// the Lab, the Undercroft's back up its stair to the rotunda.
+// where you can go from the end of each hall
 function arches(museum, wing, row, mrow) {
   const arch = (href, n, numeral, title, hook) => h('a', { class: 'wing-room__door wing-arch', href, 'data-wing': n },
     h('span', { class: 'sign wing-room__sign' }, numeral ? h('span', { class: 'sign__num' }, numeral) : null, h('span', { class: 'sign__text' }, title, h('small', {}, 'Through the arch'))),

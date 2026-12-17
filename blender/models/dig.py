@@ -1,7 +1,5 @@
-"""Dig comics models: models/dig-crew.glb and models/dig-<set>.glb. Node contracts in dig_crew.py and dig_sets.py.
-
-Run: blender -b --python blender/models/dig.py -- crew trench cave fossils camp drill assay
-"""
+"""rebuild the crew and sets from the project folder with this command
+blender -b --python blender/models/dig.py -- crew trench cave fossils camp drill assay"""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

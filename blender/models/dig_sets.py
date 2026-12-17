@@ -1,15 +1,4 @@
-"""The dig comics sets: models/dig-<set>.glb, one diorama each (entry point: dig.py -- trench).
-
-Node contract (tools/dig-models-check.mjs checks it), three.js metres, the floor at y = 0, the front toward +z:
-  set-<name>                root at the origin; every other node is its child
-  mark-left/-center/-right  where a figure's origin stands, turned the way it faces; plus mark-<named>
-  cam-wide/-low/-top        camera position, looking down its own -z (fov: wide 40, low 44, top 36)
-  light-1 ... light-n       lantern flames, n >= 2 (each lantern's glass uses material 'lantern-glass')
-  glow-<n> (optional)       coloured glTF point lights (crystal glow), loaded by three.js as they are
-  plinth, case              meshes: the walnut plinth (its top is the floor) and the case's gilt edges (cameras stay inside)
-The crew are about 1.5 m tall; Geode floats 1.3 m above its mark. The space in front of the marks is
-left open: the stage places the medium, close and over cameras there, inside the case.
-"""
+"""give each dig scene its own dig-<set>.glb"""
 import math
 import os
 import random
@@ -20,7 +9,7 @@ import dig_set_kit as K  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from common import reset, bake, export, block, lathe, torus, join  # noqa: E402
 
-CASE = (-4.2, 4.2, -2.4, 5.8, 5.0)  # plinth x0, x1, z0, z1 and the case's height
+CASE = (-4.2, 4.2, -2.4, 5.8, 5.0)  # set the base edges and case height
 
 
 def node(name, objs, ao=0):
@@ -32,24 +21,23 @@ def node(name, objs, ao=0):
 
 def world(distance=0.5):
     w = bpy.data.worlds.new('w')
-    w.light_settings.distance = distance  # AO from nearby contact only
+    w.light_settings.distance = distance  # only shade spots close together
     bpy.context.scene.world = w
 
 
 def finish(name, nodes, lights=False):
-    """Parent everything to set-<name> and export (nodes and empties are built unturned at world places);
-    lights: also export Blender point lights among the nodes as glTF lights."""
+    """group everything under set-<name> before saving"""
     root = K.empty(f'set-{name}', (0, 0, 0))
     for o in nodes:
         K.attach(o, root)
     export(f'dig-{name}', [root] + nodes, lights=lights)
 
 
-# ---------------------------------------------------------------- the trench
+# dig out the trench
 
 def trench():
     reset()
-    K.MATS.clear()  # reset() wiped bpy.data: cached materials from an earlier build are dead
+    K.MATS.clear()  # reload materials since reset() cleared them
     world()
     rnd = random.Random(11)
     m = lambda n, c, r=0.88: K.mat(n, c, rough=r)  # noqa: E731
@@ -64,7 +52,7 @@ def trench():
     rock += K.strata('left', bands, -2.35, 0.9, left, 0.55, 6, top=slope)
     rock += K.strata('right', bands, -2.35, 0.9, right, 0.55, 7, top=slope)
 
-    # Fossils and a crystal seam in the raw (right) part of the wall
+    # leave fossils and crystals in the rough rock
     bone = K.mat('bone', K.BONE, 0.7)
     on = lambda cx, cy: (lambda u, y, w: back(cx + u, cy + y, w))  # noqa: E731
     rock += K.spiral('ammonite-1', 0.22, on(0.35, 1.36), bone)
@@ -96,7 +84,7 @@ def trench():
             crystals.append(K.crystal(f'crystal-{len(crystals)}', (cx, cy, cz), (cx + d.x, cy + d.y, cz + d.z),
                                       rnd.uniform(0.045, 0.065) * size, ame))
 
-    # Ground: the trench floor, fallen stones, a spoil heap, grass along the cut tops
+    # scatter rubble on the trench floor
     dirt, umber = m('dirt', K.DIRT), m('umber', K.UMBER)
     ground = [block('floor', (8.36, 0.06, 8.16), (0, -0.03, 1.7), dirt, bevel=0.01)]
     for k, (cx, cz, rx, rz, c) in enumerate(((-1.6, 2.6, 1.3, 0.8, K.DIRT_DARK), (1.9, 1.3, 1.1, 0.6, K.DIRT_DARK),
@@ -104,7 +92,7 @@ def trench():
                                              (2.6, 4.9, 1.2, 0.5, K.DIRT_DARK))):
         out = [(u * rnd.uniform(0.85, 1.1), v * rnd.uniform(0.85, 1.1)) for u, v in K.ellipse(0, 0, rx, rz, 14)]
         ground.append(K.slab(f'patch-{k}', out, lambda u, y, w, cx=cx, cz=cz: (cx + u, w, cz + y), 0.008, -0.01, m(c, c)))
-    for k in range(22):  # along the foot of the walls
+    for k in range(22):  # follow the bottom of the walls
         x, z = (rnd.uniform(-3.4, 3.4), rnd.uniform(-1.72, -1.3)) if k < 13 else (rnd.choice((-1, 1)) * rnd.uniform(3.15, 3.5), rnd.uniform(-1.3, 0.7))
         ground.append(K.jagged_rock(f'stone-{k}', rnd.uniform(0.05, 0.13), (x, 0.02, z), rnd.choice(bands[:5])[0],
                                     seed=k, scale=(1.2, 0.6, 1.0), subdiv=1))
@@ -119,7 +107,7 @@ def trench():
             ground.append(K.crystal(f'tuft-{k}-{b}', (x, y - 0.02, z), (x + 0.12 * math.cos(a), y + 0.22 + 0.05 * (b % 2), z + 0.12 * math.sin(a)),
                                     0.022, grass, sides=3))
 
-    # Timber: shoring on the left of the wall, a strut across the trench, the ladder, crates, a bucket, stakes
+    # brace the wall with wood
     tim, dark, rope = K.mat('timber', K.TIMBER, 0.7), K.mat('timber-dark', K.TIMBER_DARK, 0.7), K.mat('rope', K.ROPE, 0.9)
     wood = [K.beam('post-1', (-3.42, 0, -1.68), (-3.42, 3.3, -1.68), 0.17, 0.15, tim),
             K.beam('post-2', (-0.95, 0, -1.68), (-0.95, 3.3, -1.68), 0.17, 0.15, tim),
@@ -130,7 +118,7 @@ def trench():
             K.beam('strut', (-3.62, 2.95, -1.05), (3.62, 2.95, -1.05), 0.16, 0.16, tim),
             K.beam('side-post-l', (-3.5, 0, -0.35), (-3.5, 1.9, -0.35), 0.13, 0.13, tim),
             K.beam('side-post-r', (3.5, 0, -0.35), (3.5, 1.9, -0.35), 0.13, 0.13, tim)]
-    foot, top = (0, -1.02), (3.75, -1.92)  # the ladder leans from the floor to above the cut, toward daylight
+    foot, top = (0, -1.02), (3.75, -1.92)  # lean the ladder past the top
     lz = lambda y: foot[1] + (top[1] - foot[1]) * y / top[0]  # noqa: E731
     for k, x in enumerate((2.02, 2.56)):
         wood.append(K.beam(f'ladder-rail-{k}', (x, 0, foot[1]), (x, top[0], top[1]), 0.07, 0.06, tim))
@@ -158,7 +146,7 @@ def trench():
     sky = block('daylight', (8.4, 1.6, 0.04), (0, 3.95, -2.38), K.mat('daylight', K.DAYLIGHT, emit=K.DAYLIGHT, strength=1.2))
     plinth, edges = K.case(*CASE)
 
-    # Bake each node's ambient occlusion over a floor-less scene (the plinth is the floor)
+    # bake the soft shadows against a floor
     nodes = [node('trench-rock', rock, ao=512), node('trench-ground', ground, ao=256),
              node('trench-timber', wood, ao=384), node('plinth', plinth, ao=256),
              node('case', edges), node('trench-crystals', crystals), node('trench-sky', [sky])]

@@ -1,7 +1,4 @@
-// The brain bench's live arena: the creature works a fresh day at its job site with the brain on the bench.
-// The brain object is shared, so an edit changes the creature mid-stride; each edit replays the same day,
-// with the path it took before the edit left behind as a faint trail, so cause and effect sit side by side.
-// Calm: nothing runs on its own; run() plays a whole day at once and draws its path.
+// let the creature try out the brain as you edit it
 import { createWorld, createAgent, step, STEPS } from './world.js';
 import { points } from './points.js';
 import { rng, hashSeed } from './rng.js';
@@ -33,7 +30,7 @@ export function preview(canvas, { brain, body, request, calm, onStep }) {
     ctx.restore();
   };
   function paint() {
-    if (!view || canvas.clientWidth !== width) { view = fit(canvas, world); width = canvas.clientWidth; } // fit() sizes the pixels too
+    if (!view || canvas.clientWidth !== width) { view = fit(canvas, world); width = canvas.clientWidth; } // fit() takes care of pixel size too
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawWorld(ctx, world, view, { agent });
@@ -50,18 +47,18 @@ export function preview(canvas, { brain, body, request, calm, onStep }) {
     report();
     raf = requestAnimationFrame(frame);
   }
-  // A whole day at once, for Calm mode and for replays there
+  // skip to the end of the day for a still replay
   function whole() { while (n < STEPS) advance(); paint(); report(); }
 
   reset();
   if (calm) whole(); else raf = requestAnimationFrame(frame);
 
   return {
-    /** The brain changed: replay this same day from the start, keeping the old path as a trail. */
+    /** restart the same day with the edited brain */
     replay() { if (path.length > 10) ghost = path; reset(); if (calm) whole(); },
-    /** Calm mode's "Run once": the next day, played at once. */
+    /** Run once jumps through the next day in calm mode */
     next() { ghost = []; day++; reset(); whole(); },
-    /** Window resized: draw again at the new size. */
+    /** redraw to fit the new window */
     paint() { if (calm) paint(); },
     stop() { cancelAnimationFrame(raf); raf = 0; },
   };

@@ -1,8 +1,8 @@
-// Room page: the same glass panel as the 3D museum, shown full page for direct links and the no-3D path.
+// direct links reuse the 3D room panel as a full page
 import { openRoom } from './panel.js';
 
 const params = new URLSearchParams(location.search);
 const id = params.get('id') || 'I.4';
 const main = document.getElementById('main');
 main.replaceChildren();
-openRoom(id, { mode: 'page', mount: main, solved: params.has('solved') }); // ?solved=1: Settings' latch buttons without 3D
+openRoom(id, { mode: 'page', mount: main, solved: params.has('solved') }); // let Settings replay the solution in 2D

@@ -1,50 +1,49 @@
-// The Menagerie's hall in 3D, shared by the desk, the cases and one case inspected: the floor and walls, the
-// light, the vitrine slots along the aisle behind the desk, and the camera poses the screens fly between.
+// share one hall between the desk and gallery
 import { MAT, floorTexture } from './stage/look.js';
 import { hashSeed } from './rng.js';
 
-export const TOP = 0.85;                 // the desk top's height (its legs are 0.85 long)
-export const DESK_Z = 2.2;               // the desk's middle, at the front of the hall
-// Vitrines face each other across an aisle that runs away from the desk: nearest pair first
+export const TOP = 0.85;                 // account for the 0.85 legs
+export const DESK_Z = 2.2;               // place the desk near the front
+// leave a walkway between the cases
 export const SLOTS = [-1.6, -4.4, -7.2].flatMap((z) => [{ x: -2.5, z, ry: Math.PI / 2 }, { x: 2.5, z, ry: -Math.PI / 2 }]);
-export const PLINTH = [0, -4.4];         // where one case inspected is set out, in the middle of the aisle
+export const PLINTH = [0, -4.4];         // set the selected case in the middle
 const POSES = {
   desk: { pos: [0, 2.35, 4.75], look: [0, 0.85, 1.5], fov: 42, fit: 1.2 },
   gallery: { pos: [0, 2.9, 2.2], look: [0, 0.9, -4.6], fov: 50, fit: 1.4 },
 };
 
-/** Which pose the hall is at, so the case screen can send the visitor back to the gallery. */
+/** remember where the camera stopped */
 export const view = { at: 'desk', on: new Set(), n: 0 };
 
-/** Step a pose back along its line of sight on tall screens, so the same width still shows. */
+/** back up a bit on tall screens */
 export function fit(stage, { pos, look, fov }, aspect = 1.6) {
   const k = Math.min(2.2, Math.max(1, aspect / stage.camera.aspect));
   return { pos: pos.map((v, i) => look[i] + (v - look[i]) * k), look, fov };
 }
 
-/** Fly the camera to a pose (stage.fly turns the camera toward the look point on the way). */
+/** fly to the chosen view */
 export const fly = (stage, pose, ms = 1400) => stage.fly(pose, stage.calm ? 0 : ms);
 
-/** Fly to the desk or the gallery. Listeners (the HUD's walk button) hear where. */
+/** switch between the desk and gallery */
 export function walk(stage, where, ms = 1600) {
-  const n = ++view.n; // a later flight (or leaving the hall) cancels this one's orbit
+  const n = ++view.n; // stop circling if we leave or start another move
   view.at = where;
   view.on.forEach((f) => f(where));
   stage.orbit(false);
   return fly(stage, fit(stage, POSES[where], POSES[where].fit), ms).then(() => { if (n === view.n && where === 'gallery') stage.orbit(true, { yaw: 0.5, pitch: [1.0, 1.5] }); });
 }
 
-/** The camera pose close in front of a vitrine slot. */
+/** look straight at one case */
 export function casePose(slot) {
   const n = -Math.sign(slot.x);
   return { pos: [slot.x + n * 2.1, 1.75, slot.z], look: [slot.x, 1.15, slot.z], fov: 45 };
 }
 
-/** A creature's glass tint, steady for its id. */
+/** keep a creature's color tied to its id */
 const TINTS = ['#A8C85A', '#7FC4B8', '#E0A65A', '#C98BB9', '#8FB3E0', '#E58C7A'];
 export const tintOf = (c) => TINTS[hashSeed(c.id) % TINTS.length];
 
-/** Build the hall's floor, walls and light into the stage's set (once per screen). */
+/** put the room and lights together */
 export function room(stage) {
   const { THREE } = stage;
   if (stage.set.getObjectByName('mg-hall-room')) return;
@@ -57,7 +56,7 @@ export function room(stage) {
   floor.rotation.x = -Math.PI / 2; floor.position.z = -3; floor.receiveShadow = true;
   g.add(floor);
   const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.receiveShadow = true; g.add(o); };
-  // Walnut panelling on three sides with a gilt dado rail and a marble skirting
+  // line three walls with wood and gold
   for (const s of [-1, 1]) {
     box(0.2, 4.2, 15, MAT.walnut, s * 4.6, 2.1, -3);
     box(0.06, 0.06, 15, MAT.gilt, s * 4.48, 1.05, -3);
@@ -69,7 +68,7 @@ export function room(stage) {
   stage.light({ from: [2.5, 9, 6], at: [0, 0, -2], size: 20, key: 1.15, fill: 0.5, env: 0.35, bg: '#1C130D', fog: [10, 22] });
 }
 
-/** The hall's aria description is the desk's part and the cases' part together. */
+/** describe the desk and gallery for screen readers */
 const said = {};
 export function tell(stage, part, text) {
   said[part] = text;

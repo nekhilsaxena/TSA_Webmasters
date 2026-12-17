@@ -1,8 +1,8 @@
--- Team quests and student exhibits.
--- The class board becomes opt-in: a new student is hidden until they choose to show their nickname.
--- (Public rankings can discourage low scorers, so nobody is ranked by default.)
+-- add team challenges and let students make exhibits
+-- keep new students off the board until they say yes
+-- a low rank can feel rough so showing up is their call
 alter table public.visitors alter column show_on_board set default false;
 
--- Student exhibits are small: a title, a question, a short explanation and one quiz question.
+-- each exhibit gets a title, a question, a quick explanation and a quiz question
 alter table public.exhibits drop constraint if exists exhibits_data_size;
 alter table public.exhibits add constraint exhibits_data_size check (octet_length(data::text) <= 4000);

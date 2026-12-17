@@ -1,13 +1,10 @@
-// Judge tour: ?judge=1 on any page walks a judge through the museum in about five minutes.
-// It saves the visitor's own progress, loads sample progress so every screen has something to show,
-// and puts the real progress back when the tour ends (or the next time a page loads, if the tab closed).
-// shell.js loads this file only when a tour is running or ?judge= is in the URL.
+// add ?judge=1 to start the judges' tour
 import { h, toast } from './shell.js';
 import * as P from './progress.js';
 import * as M from './learn/mastery.js';
 
-const SESSION = 'glassbox.judge';         // sessionStorage: the stop this tab is on
-const BACKUP = 'glassbox.judge.backup';   // localStorage: the visitor's own progress while the tour runs
+const SESSION = 'glassbox.judge';         // remember the stop just for this tab
+const BACKUP = 'glassbox.judge.backup';   // keep the visitor's own progress safe during the tour
 const KEYS = ['glassbox.v1', 'glassbox.mastery', 'glassbox.achievements'];
 
 const STOPS = [
@@ -42,7 +39,7 @@ const STOPS = [
 const read = (store, key) => { try { return store.getItem(key); } catch { return null; } };
 const write = (store, key, value) => { try { if (value == null) store.removeItem(key); else store.setItem(key, value); } catch {} };
 
-/* ---------- Start and end ---------- */
+/* enter and leave the tour */
 
 function start() {
   if (!read(localStorage, BACKUP)) write(localStorage, BACKUP, JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, read(localStorage, k)]))));
@@ -69,7 +66,7 @@ function go(i) {
   location.href = STOPS[i].url;
 }
 
-// Sample progress: most of Wing I with its latch, a few rooms in each other wing, two weeks of practice.
+// start the demo with most of wing I done
 function seed() {
   KEYS.forEach((k) => write(localStorage, k, null));
   const rooms = [['I.1', 1, 1], ['I.2', 1, 1], ['I.3', 0, 1], ['I.4', 1, 1], ['I.5', 1, 0], ['I.6', 0, 1], ['II.1', 1, 1], ['II.2', 0, 1], ['II.T', 1, 1], ['III.1', 1, 0], ['III.5', 0, 1], ['L.1', 1, 1]];
@@ -78,13 +75,13 @@ function seed() {
   P.earnCard('I.E');
   P.addNote('A chatbot picks one likely word at a time. Temperature decides how often it takes a less likely one.');
   P.addNote('Ask for a hint, not the answer, or the AI gets the practice instead of me.');
-  // Answers spread over the last 12 days, a little better each day.
+  // spread the sample answers over 12 days
   const answers = ['I.1', 'I.2', 'I.4', 'I.6', 'II.1', 'II.2', 'III.1', 'III.5', 'I.3', 'I.5'];
   answers.forEach((id, i) => { M.record(id, i % 4 !== 0); M.record(id, true); });
   try {
     const m = JSON.parse(localStorage.getItem('glassbox.mastery'));
     for (let d = 1; d <= 12; d++) {
-      if (d === 5 || d === 9) continue; // a couple of days off, like a real student
+      if (d === 5 || d === 9) continue; // leave a couple gaps so it looks realistic
       const seen = 4 + (d % 3);
       m.days[new Date(Date.now() - d * 86400000).toLocaleDateString('en-CA')] = [Math.round(seen * (0.55 + (12 - d) * 0.03)), seen];
     }
@@ -92,7 +89,7 @@ function seed() {
   } catch {}
 }
 
-/* ---------- The tour card ---------- */
+/* put the tour steps on a card */
 
 function card(i) {
   const stop = STOPS[i];
@@ -109,7 +106,7 @@ function card(i) {
       h('p', { class: 'judge__count' }, `Judge tour, stop ${i + 1} of ${STOPS.length}`),
       h('button', { class: 'judge__hide', type: 'button', onclick: () => toggle(body.hidden) })),
     body);
-  // Smaller screens start folded so the card never covers a room's Continue button.
+  // fold it up on small screens so it stays out of the way
   const toggle = (open) => {
     body.hidden = !open;
     const btn = box.querySelector('.judge__hide');
@@ -127,7 +124,7 @@ function card(i) {
   document.body.append(box);
 }
 
-/* ---------- On every page load ---------- */
+/* check for the tour whenever a page opens */
 
 const param = new URLSearchParams(location.search).get('judge');
 const at = read(sessionStorage, SESSION);
@@ -135,8 +132,7 @@ if (param === 'off') end();
 else if (param === '1' && at == null) start();
 else if (at != null && STOPS[Number(at)]) card(Number(at));
 else if (read(localStorage, BACKUP)) {
-  // The tab running the tour was closed: put the visitor's own progress back.
-  // shortcut: a second tab opened during a tour also ends it; track the tour's tab id if judges use two tabs.
+  // restore the visitor's save if the tour tab closed
   restore();
   toast('The judge tour ended. Your own progress is back.');
   setTimeout(() => location.reload(), 1200);

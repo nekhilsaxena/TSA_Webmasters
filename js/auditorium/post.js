@@ -1,6 +1,4 @@
-// The Auditorium's picture: bloom on torches, gold and beams, then a film grade with vignette,
-// a little grain, desaturation (the slow-motion beat) and a flash (impacts, the fall).
-// Low performance mode draws straight to the screen with no passes.
+// give the bright parts of the show a glow
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -42,7 +40,7 @@ export function createPost(renderer, scene, camera, { perf }) {
     u,
     setSize(w, h) { composer?.setSize(w, h); bloom?.setSize(w / 2, h / 2); },
     render(t) { u.time.value = t % 100; if (composer) composer.render(); else renderer.render(scene, camera); },
-    /** Without the passes, darkness has to come from the exposure instead. */
+    /** use exposure to darken the scene if effects are off */
     get passes() { return !!composer; },
   };
 }

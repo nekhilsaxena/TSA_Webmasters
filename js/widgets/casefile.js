@@ -1,10 +1,10 @@
-// Case file: evidence on a desk. Open each item to inspect it, flag the suspicious ones, then close the case.
+// look through the evidence and flag anything that seems off
 import { h } from '../shell.js';
 
-// Each kind of evidence, in the words shown on the card.
+// what to call each kind of evidence on the card
 const KIND_NAMES = { quote: 'Quote', citation: 'Citation', post: 'Social post', image: 'Photo', chat: 'Chat', text: 'Document' };
 
-// A desk of evidence: open each item, flag the doubtful ones, close the case.
+// lay out the clues and let you make the call
 export default function mount(el, config, ctx) {
   const flagLabel = config.flagLabel || 'Flag';
   const items = (config.items || []).map((it) => ({ ...it, kind: KIND_NAMES[it.kind] ? it.kind : 'text', flagged: false, opened: false }));
@@ -15,7 +15,7 @@ export default function mount(el, config, ctx) {
   const closeBtn = h('button', { class: 'btn btn--wing', type: 'button' }, 'Close the case');
   const results = h('div', { class: 'casefile-results', hidden: true });
 
-  /* Desk */
+  /* set up the desk */
   const desk = h('ul', { class: 'casefile-desk' });
   items.forEach((it, i) => {
     it.flagBtn = h('button', { class: 'casefile-flag', type: 'button', 'aria-pressed': 'false' });
@@ -28,7 +28,7 @@ export default function mount(el, config, ctx) {
     desk.append(it.card);
   });
 
-  /* Inspect dialog */
+  /* open a clue up close */
   const dlgBody = h('div', { class: 'casefile-dialog__body' });
   const dlgFlag = h('button', { class: 'casefile-flag casefile-flag--big', type: 'button', 'aria-pressed': 'false' });
   const dlgClose = h('button', { class: 'btn btn--ghost btn--small', type: 'button' }, 'Back to the desk');
@@ -41,7 +41,7 @@ export default function mount(el, config, ctx) {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { current?.openBtn.focus(); current = null; });
 
-  // Inspect one item in a dialog. After the case closes, the same dialog shows the truth.
+  // once the case is over you can come back here to see the answer
   function open(it) {
     current = it;
     it.opened = true;
@@ -62,7 +62,7 @@ export default function mount(el, config, ctx) {
     paint();
   }
 
-  // Keep the flag buttons, the stamps and the tally in step with the items.
+  // keep the stamps and count in sync with what you flagged
   function paint() {
     items.forEach((it) => {
       it.flagBtn.setAttribute('aria-pressed', String(it.flagged));
@@ -78,7 +78,7 @@ export default function mount(el, config, ctx) {
     tally.textContent = closed ? '' : `${f} flagged. ${o} of ${items.length} opened.`;
   }
 
-  // What this item really is, and whether the call was right.
+  // show what it was and whether you got it right
   function truth(it) {
     const label = it.flag ? flagLabel.toLowerCase() : (config.okLabel || `not ${flagLabel.toLowerCase()}`);
     return `${it.flagged === !!it.flag ? 'Right call.' : 'Missed.'} This one is ${label}. ${it.why || ''}`;
@@ -132,7 +132,7 @@ export default function mount(el, config, ctx) {
   return () => { if (dialog.open) dialog.close(); };
 }
 
-/** Each kind of evidence gets its own look. full=false is the desk preview. */
+/** use full=false for the little version on the desk */
 function render(it, full) {
   const body = h('p', { class: 'casefile-body' }, it.body || '');
   const meta = it.meta ? h('p', { class: 'casefile-meta' }, it.meta) : null;

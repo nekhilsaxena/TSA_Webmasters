@@ -1,7 +1,4 @@
-// The brain bench's network in 3D, drawn big in a gilt-framed glass case above the creature on its plinth: every
-// input (grouped by sense), neuron and action is a bead, every connection a thread, gilt when it pushes up, silver
-// when it holds back, thicker when stronger, dark when cut. Beads and threads glow with what flows through them
-// while the creature works. Same interface as bench-net.js's createNet, so bench.js drives either one.
+// show the brain inside a big gold frame
 import { inputLabels, OUTPUTS } from './parts.js';
 import { GROUPS } from './bench-net.js';
 import { MAT } from './stage/look.js';
@@ -19,8 +16,8 @@ export function createNet3D(stage, el, brain, body, on) {
   root.position.set(0, 0.95, -0.25);
   stage.set.add(root);
 
-  // The case: dark glass in a gilt frame. It is also what the pointer hits; picks are found on screen from there.
-  const W = 2.9, H = HIGH + 0.36, CX = 0.15; // wider on the right, for the actions' names
+  // put dark glass behind the network
+  const W = 2.9, H = HIGH + 0.36, CX = 0.15; // leave extra space for action names
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ color: '#0D0907', roughness: 0.7, transparent: true, opacity: 0.78 }));
   pane.position.set(CX, HIGH / 2 + 0.04, -0.04);
   root.add(pane);
@@ -30,13 +27,13 @@ export function createNet3D(stage, el, brain, body, on) {
     root.add(bar);
   }
 
-  /* ---------- Beads, laid out like the flat bench: inputs grouped by sense, the always-on row last ---------- */
+  /* group the inputs by sense like the flat version */
   const units = [], groups = [];
   let u = 0, group = null;
   for (let i = 0; i <= nIn; i++) {
     const g = i < nIn ? GROUPS[labels[i].split(/[ :]/)[0]] || '' : 'Always on';
     if (g !== group) { if (i) u += 1.2; groups.push({ name: g, from: u }); group = g; }
-    else if (g === 'Eyes' && /: near$/.test(labels[i])) u += 0.35; // a breath between eye rays
+    else if (g === 'Eyes' && /: near$/.test(labels[i])) u += 0.35; // space the sight lines out
     units.push(u); groups[groups.length - 1].to = u; u += 1;
   }
   const step = Math.min(0.075, HIGH / u), top = (HIGH + (u - 1) * step) / 2;
@@ -58,7 +55,7 @@ export function createNet3D(stage, el, brain, body, on) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 8, 40), MAT.gilt);
   ring.visible = false; root.add(ring);
 
-  /* ---------- Threads: one instanced cylinder each ---------- */
+  /* reuse one cylinder shape for all the threads */
   const wires = [];
   for (let i = 0; i <= nIn; i++) for (let j = 0; j < nH; j++) wires.push({ layer: 1, k: i * nH + j, a: cols.in[i], b: cols.hid[j] });
   for (let j = 0; j <= nH; j++) for (let o = 0; o < nO; o++) wires.push({ layer: 2, k: j * nO + o, a: cols.hid[j], b: cols.out[o] });
@@ -73,7 +70,7 @@ export function createNet3D(stage, el, brain, body, on) {
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false }), wires.length);
   root.add(threads);
 
-  /* ---------- Name tags ---------- */
+  /* label the parts */
   const tag = tags(stage, el), world = (x, y) => root.localToWorld(new THREE.Vector3(x, y, 0));
   for (const g of groups) tag.add(g.name, world(X.in - 0.07, top - ((g.from + g.to) / 2) * step), { ax: '-100%', cls: 'mg-bench-tag3d' });
   [['Senses', X.in], ['Neurons', X.hid], ['Actions', X.out]].forEach(([t, x]) => tag.add(t, world(x, HIGH + 0.1), { cls: 'mg-bench-tag3d is-head' }));
@@ -81,7 +78,7 @@ export function createNet3D(stage, el, brain, body, on) {
   const hoverTag = tag.add('', new THREE.Vector3(), { ay: '-160%', cls: 'mg-bench-tag3d is-hover' });
   hoverTag.el.hidden = true;
 
-  /* ---------- Painting ---------- */
+  /* draw the network */
   const M = new THREE.Matrix4(), S = new THREE.Vector3(), C = new THREE.Color();
   let picked = null, hotW = new Set(), hotN = new Set(), focus = false;
   const isPicked = (w) => picked?.kind === 'wire' && picked.layer === w.layer && picked.k === w.k;
@@ -111,7 +108,7 @@ export function createNet3D(stage, el, brain, body, on) {
     }
   }
 
-  /** Light with one step's activations: beads glow, threads carry what flows through them; the creature too. */
+  /** light up what fired on this step */
   function light(act, mem, agent) {
     if (!act) return;
     const val = (i) => (i < brain.nIn ? act.in[i] || 0 : i < nIn ? mem?.[i - brain.nIn] || 0 : 1);
@@ -138,7 +135,7 @@ export function createNet3D(stage, el, brain, body, on) {
     refresh();
   }
 
-  /* ---------- Picking on screen: the nearest bead, else the nearest thread ---------- */
+  /* try the closest bead before looking for a wire */
   const v = new THREE.Vector3();
   function nearest(e) {
     const r = stage.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;

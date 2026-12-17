@@ -1,6 +1,4 @@
-// The goal strip: what the client wants, in words and pictures, kept on screen above the working screens.
-// Each rule is a picture, words and signed points; the step list ends the strip. Points are always a sign and a
-// number, so nothing here is told by color alone.
+// keep the client's request in view
 import { h } from '../shell.js';
 import { FOODS } from './jobs.js';
 import { goal, pointsText } from './points.js';
@@ -9,10 +7,10 @@ import { foodIcon, markIcon } from './draw.js';
 export { stepNames } from './store.js';
 import { stepNames } from './store.js';
 
-/** The foods at home, so a food that is neither wanted nor forbidden gets its own rule. */
+/** check what foods actually show up at home */
 export const kindsOf = (request) => Object.keys(request.site?.foods || {});
 
-/** What the client suggests. A request saved before suggestions had none: use the plain default body and no grounds. */
+/** use the client's suggestions when the save has them */
 export function suggestOf(request) {
   if (request.suggest) return request.suggest;
   const n = (request.par?.neurons || 4) + 2;
@@ -20,13 +18,13 @@ export function suggestOf(request) {
 }
 
 const food = (k) => h('span', { class: 'mg-goal__food' }, foodIcon(k, 22), h('span', null, FOODS[k].plural));
-// A picture for each rule that is not about food; the door stands for both right and wrong doors
+// give each non-food rule a picture too
 const MARK = { flags: 'flag', floor: 'floor', right: 'door', wrong: 'door', thorns: 'thorn' };
-// "Eat green berries", "Never red spikes or blue berries": a verb, then the foods with pictures, joined in words
+// turn the food rules into short instructions
 const foods = (verb, list, joiner) => [`${verb} `, ...list.flatMap((k, i) => [i ? ` ${joiner} ` : '', food(k)])];
 const split = (text) => { const m = /^(.*) \(([^()]*)\)$/.exec(text); return m ? [m[1], m[2]] : [text, '']; };
 
-/** request: the job. served: creatures handed over. current: the name of the step the visitor is on. */
+/** pass in the job and how many creatures you've delivered */
 export function goalStrip(request, { served = 0, current = '', kinds = kindsOf(request) } = {}) {
   const g = goal(request, kinds);
   const rules = g.rules.map((r) => {

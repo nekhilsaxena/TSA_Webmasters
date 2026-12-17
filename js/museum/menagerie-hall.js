@@ -1,8 +1,4 @@
-// VII The Menagerie: the Undercroft's door mirrored in the rotunda's north-west wall, a short vaulted passage, then
-// a glasshouse gallery on the rotunda's own floor. Walnut-and-gilt terrarium cases line both walls, each lit from
-// within, with moss, ferns and a small creature that idles (held still in Calm mode, reduced motion and Low
-// performance). A great case and a carved sign close the far end. Clicking a case or the sign opens menagerie.html.
-// Built in wing 7's frame (layout.js); its floors are in scene.js, its walk plan in walkmap.js.
+// mirror the dig entrance to get to the Menagerie
 import * as THREE from 'three';
 import { mat, archWall, FONT } from './scene.js';
 import { HALL } from './layout.js';
@@ -17,7 +13,7 @@ const WALK = { chip: '', cls: 'box', title: 'The Menagerie', note: 'Glass cases 
 const enter = { type: 'secret', tip: ENTER, click: () => { location.href = 'menagerie.html'; } };
 const hidden = new THREE.MeshBasicMaterial({ visible: false });
 
-/* ---------- Textures and materials: botanical wallpaper, glasshouse glazing, painted case backdrops ---------- */
+/* draw the leaves and greenhouse surfaces */
 function sprig(g, x, y, a) {
   g.save(); g.translate(x, y); g.rotate(a);
   g.strokeStyle = 'rgba(214,180,90,0.65)'; g.lineWidth = 2;
@@ -31,7 +27,7 @@ function sprig(g, x, y, a) {
 }
 const paperTex = once(() => tex(256, 256, (g, w) => {
   g.fillStyle = '#2F3A15'; g.fillRect(0, 0, w, w);
-  for (const dx of [-w, 0, w]) for (const dy of [-w, 0, w]) {      // drawn nine times so the repeat has no seams
+  for (const dx of [-w, 0, w]) for (const dy of [-w, 0, w]) {      // repeat it nine times to hide the seams
     sprig(g, 64 + dx, 112 + dy, -0.3); sprig(g, 192 + dx, 240 + dy, 0.3);
     g.fillStyle = 'rgba(214,180,90,0.7)';
     for (const [x, y] of [[192, 70], [64, 198]]) { g.beginPath(); g.arc(x + dx, y + dy, 3, 0, PI * 2); g.fill(); }
@@ -47,7 +43,7 @@ const backTex = once(() => tex(512, 256, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#F8E6B8'); gr.addColorStop(0.55, '#D1B872'); gr.addColorStop(1, '#5A6624');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   const r = rng(5);
-  for (let i = 0; i < 34; i++) {                                    // a far-off jungle in silhouette
+  for (let i = 0; i < 34; i++) {                                    // silhouette the distant jungle
     const x = r() * w, y = h * (0.5 + r() * 0.45), s = 18 + r() * 44;
     g.fillStyle = `rgba(${40 + r() * 30 | 0},${62 + r() * 30 | 0},22,${0.45 + r() * 0.4})`;
     g.beginPath(); g.ellipse(x, y, s * 0.38, s, (r() - 0.5) * 1.3, 0, PI * 2); g.fill();
@@ -79,7 +75,7 @@ const LEAF = once(() => new THREE.SphereGeometry(1, 8, 5).scale(0.022, 0.005, 0.
 const FROND = once(() => new THREE.SphereGeometry(1, 10, 5).scale(0.11, 0.012, 0.62).translate(0, 0, 0.58));
 const ball = (r, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
 
-/* ---------- Plants ---------- */
+/* grow the greenery */
 function fern(B, Q, x, y, z, s, seed) {
   const r = rng(seed);
   for (let k = 0; k < 7; k++) B.add(LEAF().clone().scale(s, s, s), leafM(), x, y, z, -0.5 - r() * 0.5, (k / 7) * PI * 2 + r(), 0, Q);
@@ -94,7 +90,7 @@ function palm(B, x, z, seed) {
   fern(B, null, x, 0.53, z, 1.4, seed + 1);
 }
 
-/* ---------- Creatures: small primitives with eyes and antennae, built facing +z ---------- */
+/* build little creatures out of simple shapes */
 function creature(kind, color, seed) {
   const g = new THREE.Group(), B = batch(), skin = mat('critter' + color, { color, roughness: 0.32 });
   const eye = (x, y, z, r) => { B.add(ball(r), eyeM(), x, y, z); B.add(ball(r * 0.52, 10, 8), pupilM(), x, y, z + r * 0.6); B.add(ball(r * 0.16, 6, 4), shineM(), x + r * 0.2, y + r * 0.32, z + r * 0.98); };
@@ -102,7 +98,7 @@ function creature(kind, color, seed) {
     B.add(new THREE.CylinderGeometry(0.006, 0.009, len, 6).translate(0, len / 2, 0), pupilM(), x, y, z, 0, 0, lean);
     B.add(ball(0.02, 8, 6), tip, x - Math.sin(lean) * len, y + Math.cos(lean) * len, z);
   };
-  B.add(ball(0.001), skin);                                          // the skin first: the idle hook rides on its mesh
+  B.add(ball(0.001), skin);                                          // make the skin first so we can animate it
   if (kind === 'blob') {
     B.add(ball(0.14, 20, 14).scale(1, 0.85, 1), skin, 0, 0.12, 0);
     for (const s of [-1, 1]) { eye(s * 0.055, 0.19, 0.1, 0.042); antenna(s * 0.04, 0.23, -0.01, 0.13, -s * 0.35); B.add(ball(0.04, 10, 6).scale(1.3, 0.5, 1.6), skin, s * 0.07, 0.015, 0.06); }
@@ -128,7 +124,7 @@ function creature(kind, color, seed) {
       B.add(ball(1, 14, 6).scale(0.13 * sc, 0.008, 0.07 * sc), mat('menWing', { color: '#E0A85A', roughness: 0.6, side: THREE.DoubleSide }), s * 0.11 * sc, y, z, 0, s * a * 0.4, s * a);
     }
     for (const s of [-1, 1]) { eye(s * 0.03, 0.17, 0.1, 0.03); antenna(s * 0.02, 0.19, 0.09, 0.15, -s * 0.55); }
-  } else {                                                          // a frog-ish hopper
+  } else {                                                          // make this one hop like a frog
     B.add(ball(0.13, 20, 14).scale(1.15, 0.75, 1), skin, 0, 0.1, 0);
     for (const s of [-1, 1]) { B.add(ball(0.055), skin, s * 0.07, 0.17, 0.06); eye(s * 0.07, 0.19, 0.08, 0.04); B.add(ball(0.05, 10, 6).scale(1.4, 0.6, 1.8), skin, s * 0.13, 0.03, -0.02); }
   }
@@ -139,7 +135,7 @@ function creature(kind, color, seed) {
 }
 let perf = getSetting('performance') === true;
 addEventListener('glassbox:settings', () => { perf = getSetting('performance') === true; });
-/** Idle: a bob or a hop, a slow look round, a little squash. Runs only while the creature is drawn; held still when calm. */
+/** give them little hops and looks around */
 function idle(g) {
   const y0 = g.position.y, r0 = g.rotation.y, { phase, hop } = g.userData;
   g.children[0].onBeforeRender = () => {
@@ -151,8 +147,7 @@ function idle(g) {
   };
 }
 
-/** A creature peeking over a palm pot's rim. The pointer coming onto it sends it down for a moment; hold still until it
-    peeks back and click it (a tap catches it at once): the shy-creature secret. */
+/** let a shy creature peek over the pot */
 function shyCreature(g, secret, x, z) {
   const c = creature('blob', '#C98A3A', 99), y0 = 0.47;
   c.scale.setScalar(0.7); c.position.set(x, y0, z); g.add(c);
@@ -168,21 +163,21 @@ function shyCreature(g, secret, x, z) {
   hit.userData.action.hover = () => { if (!caught) hideUntil = performance.now() + 1800; };
 }
 
-/* ---------- A terrarium case on a walnut plinth, front +z in frame Q ---------- */
+/* build the glass habitat facing positive z */
 function terrarium(hall, B, Q, ry, { w, d, gh, critters, seed }) {
   const r = rng(seed), y0 = 0.9, top = y0 + gh, at = (geo, m, x, y, z) => B.add(geo, m, x, y, z, 0, 0, 0, Q);
   at(bx(w + 0.1, 0.1, d + 0.1), MAT.dark(), 0, 0.05, 0);
   at(bx(w, 0.78, d), MAT.walnut(), 0, 0.49, 0);
   at(bx(w + 0.12, 0.03, d + 0.12), MAT.gold(), 0, 0.85, 0);
   at(bx(w + 0.1, 0.05, d + 0.1), MAT.marble(), 0, y0 - 0.025, 0);
-  at(bx(0.42, 0.12, 0.02), MAT.gold(), 0, 0.52, d / 2 + 0.01);                       // the brass name plate
+  at(bx(0.42, 0.12, 0.02), MAT.gold(), 0, 0.52, d / 2 + 0.01);                       // label it in brass
   at(bx(w - 0.02, gh, d - 0.02), glassM(), 0, y0 + gh / 2, 0);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) at(bx(0.04, gh, 0.04), MAT.gold(), sx * (w / 2 - 0.02), y0 + gh / 2, sz * (d / 2 - 0.02));
-  at(bx(w + 0.12, 0.12, d + 0.12), MAT.walnut(), 0, top + 0.06, 0);                    // cornice, gilt edge, stepped crest
+  at(bx(w + 0.12, 0.12, d + 0.12), MAT.walnut(), 0, top + 0.06, 0);                    // step the gold trim up at the top
   at(bx(w + 0.16, 0.03, d + 0.16), MAT.gold(), 0, top + 0.01, 0);
   at(bx(w * 0.55, 0.1, d * 0.55), MAT.walnut(), 0, top + 0.17, 0);
   at(bx(w * 0.55 + 0.03, 0.02, d * 0.55 + 0.03), MAT.gold(), 0, top + 0.22, 0);
-  // Inside: a painted jungle, a moss bed, stones, ferns and a toadstool, a lamp under the lid
+  // fill the case with moss, ferns and stones
   at(pl(w - 0.08, gh - 0.05), backM(), 0, y0 + gh / 2, -d / 2 + 0.03);
   at(bx(w - 0.06, 0.08, d - 0.06), mossM(), 0, y0 + 0.04, 0);
   for (let k = 0; k < 4; k++) at(new THREE.DodecahedronGeometry(0.05 + r() * 0.06).scale(1, 0.6, 1), rockM(), (r() - 0.5) * (w - 0.3), y0 + 0.09, -d / 2 + 0.15 + r() * 0.25);
@@ -197,13 +192,13 @@ function terrarium(hall, B, Q, ry, { w, d, gh, critters, seed }) {
     c.position.copy(new THREE.Vector3(cx, y0 + 0.08, cz).applyMatrix4(Q)); c.rotation.y = ry + (r() - 0.5) * 0.5;
     hall.add(c); idle(c);
   });
-  // Click anywhere on the case to go to the game
+  // make the whole case open the game
   const hit = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, top + 0.3, d + 0.1), hidden);
   hit.applyMatrix4(new THREE.Matrix4().makeTranslation(0, (top + 0.3) / 2, 0).premultiply(Q));
   hit.userData.action = enter; hall.add(hit);
 }
 
-const CASES = [   // creatures: [kind, colour, x, z] in the case's own frame
+const CASES = [   // give each creature a type, color and spot inside the case
   [['blob', '#7E9A2E', 0, 0.12]], [['beetle', '#8A1C2E', 0.1, 0.1]], [['snail', '#B98A6A', -0.1, 0.12]],
   [['worm', '#2B6F8A', 0, 0.05]], [['moth', '#5B2E86', 0, 0.12]], [['hopper', '#3E7A3A', 0.05, 0.12]],
 ];
@@ -211,7 +206,7 @@ const CASES = [   // creatures: [kind, colour, x, z] in the case's own frame
 export function menagerieHall(hall, secret, museum) {
   const B = batch(), L = batch(), stone = (w, h, d, x, y, z) => B.add(bx(w, h, d, 2), MAT.stone(), x, y, z);
 
-  /* ----- On the rotunda side (always drawn): the door's trim, its engraved name ----- */
+  /* keep the lobby side of the door visible */
   const T = batch(), R = hall.parent;
   for (const s of [-1, 1]) T.add(bx(0.28, D.h, 0.12), MAT.plaster(), s * (D.w + 0.14), D.h / 2, 0.06);
   T.add(new THREE.TorusGeometry(D.w + 0.14, 0.13, 8, 32, PI), MAT.plaster(), 0, D.h, 0.05);
@@ -224,46 +219,46 @@ export function menagerieHall(hall, secret, museum) {
   door.position.set(0, (D.h + D.w) / 2, 0.02); R.add(door);
   name.userData.action = door.userData.action = { type: 'stop', id: 'menagerie', tip: WALK };
 
-  /* ----- The passage: stone walls, wainscot and wallpaper, a coffered barrel vault with gilt ribs ----- */
+  /* decorate the passage with stone, wood and wallpaper */
   const pz0 = -0.4, plen = pz0 - M.z0, pzc = (pz0 + M.z0) / 2;
   for (const s of [-1, 1]) {
     stone(0.24, P.spring, plen, s * (P.hw + 0.12), P.spring / 2, pzc);
     B.add(bx(0.05, 1.0, plen), MAT.walnut(), s * (P.hw - 0.02), 0.5, pzc);
     B.add(bx(0.07, 0.05, plen), MAT.gold(), s * (P.hw - 0.03), 1.02, pzc);
     B.add(pl(plen, P.spring - 1.1, 0.9), paperM(), s * (P.hw - 0.005), 1.05 + (P.spring - 1.1) / 2, pzc, 0, -s * PI / 2, 0);
-    B.add(bx(0.12, 0.3, 0.08), MAT.gold(), s * (P.hw - 0.06), 2.05, pzc);                // a sconce each side
+    B.add(bx(0.12, 0.3, 0.08), MAT.gold(), s * (P.hw - 0.06), 2.05, pzc);                // light both sides
     B.add(ball(0.08, 12, 8), MAT.bulb(), s * (P.hw - 0.16), 2.28, pzc);
   }
   B.add(uvScale(new THREE.CylinderGeometry(P.hw, P.hw, plen, 24, 1, true, PI / 2, PI), 1, 1).rotateX(PI / 2), insideOf(mat('menVault', { map: vaultTex(), roughness: 0.8 })), 0, P.spring, pzc);
   for (let z = pz0 - 1.1; z > M.z0 + 0.5; z -= 1.6) B.add(new THREE.TorusGeometry(P.hw - 0.02, 0.035, 6, 28, PI), MAT.gold(), 0, P.spring, z);
   B.add(pl(1.0, plen - 0.2).rotateX(-PI / 2), MAT.inlay(peridotM()), 0, 0.004, pzc);
 
-  /* ----- The gallery: stone shell, an arch back to the passage, wainscot, botanical paper, a glasshouse roof ----- */
+  /* build the gallery and its way back out */
   const g = new THREE.Group(); hall.add(g);
   const front = archWall(M.hw + 0.24, W, 0.3, P.hw, P.spring); front.position.z = M.z0; g.add(front);
   for (const s of [-1, 1]) stone(0.24, W, LEN + 0.6, s * (M.hw + 0.12), W / 2, ZC);
   stone(M.hw * 2 + 0.48, W, 0.24, 0, W / 2, M.z1 - 0.12);
   B.add(new THREE.TorusGeometry(P.hw + 0.14, 0.13, 8, 32, PI), MAT.plaster(), 0, P.spring, M.z0 - 0.04);
   B.add(new THREE.TorusGeometry(P.hw + 0.02, 0.03, 6, 32, PI), MAT.gold(), 0, P.spring, M.z0 - 0.12);
-  const dress = (len, x, z, ry, hp = W - 1.6) => {                     // one wall's dressing, centred at (x, z), facing ry
+  const dress = (len, x, z, ry, hp = W - 1.6) => {                     // turn each wall's details to face the room
     const Q = frame(x, z, ry);
     B.add(bx(len, 1.1, 0.05), MAT.walnut(), 0, 0.55, 0.025, 0, 0, 0, Q);
     B.add(bx(len, 0.05, 0.07), MAT.gold(), 0, 1.12, 0.035, 0, 0, 0, Q);
     B.add(pl(len, hp, 0.9), paperM(), 0, 1.15 + hp / 2, 0.006, 0, 0, 0, Q);
-    B.add(bx(len, 0.3, 0.22), MAT.plaster(), 0, W - 0.3, 0.11, 0, 0, 0, Q);               // cornice and its gilt line
+    B.add(bx(len, 0.3, 0.22), MAT.plaster(), 0, W - 0.3, 0.11, 0, 0, 0, Q);               // line the top with gold
     B.add(bx(len, 0.04, 0.24), MAT.gold(), 0, W - 0.47, 0.12, 0, 0, 0, Q);
   };
   for (const s of [-1, 1]) dress(LEN, s * M.hw, ZC, -s * PI / 2);
   dress(M.hw * 2, 0, M.z1, 0);
-  const fw = M.hw - P.hw - 0.27;                                        // the front wall either side of the arch
+  const fw = M.hw - P.hw - 0.27;                                        // fill in both sides of the arch
   for (const s of [-1, 1]) dress(fw, s * (M.hw - fw / 2), M.z0, PI, W - 1.6);
   const roof = new THREE.Mesh(pl(M.hw * 2, LEN, 2.4).rotateX(PI / 2), glazeM()); roof.position.set(0, W, ZC); roof.raycast = () => {}; g.add(roof);
   for (let z = M.z0 - 1.75; z > M.z1; z -= 3.5) B.add(bx(M.hw * 2, 0.16, 0.12), MAT.iron(), 0, W - 0.08, z);
   B.add(bx(0.12, 0.16, LEN), MAT.iron(), 0, W - 0.08, ZC);
-  // A peridot runner down the aisle, edged in gold
+  // edge the green carpet in gold
   B.add(pl(1.3, LEN - 2.6).rotateX(-PI / 2), MAT.inlay(peridotM()), 0, 0.004, ZC + 0.9);
   for (const s of [-1, 1]) B.add(pl(0.06, LEN - 2.6).rotateX(-PI / 2), MAT.inlay(MAT.gold()), s * 0.71, 0.005, ZC + 0.9);
-  // Brass pendant lamps with green glass shades over the aisle
+  // hang green shades over the aisle
   for (const z of M.cases) {
     B.add(new THREE.CylinderGeometry(0.012, 0.012, W - 3.6, 6), MAT.bronze(), 0, (W + 3.6) / 2, z);
     B.add(new THREE.CylinderGeometry(0.1, 0.3, 0.26, 20, 1, true), MAT.greenGlass(), 0, 3.6, z);
@@ -273,7 +268,7 @@ export function menagerieHall(hall, secret, museum) {
   for (const s of [-1, 1]) for (const z of [M.z0 - 0.8, M.z1 + 0.8]) palm(B, s * (M.hw - 0.75), z, 11 + s + z);
   shyCreature(g, secret, M.hw - 0.75 - 0.12, M.z1 + 0.8);
 
-  /* ----- The cases: three down each wall, facing the aisle, and the great case at the end ----- */
+  /* face three cases on each wall toward the middle */
   const LM = lightMats();
   M.cases.forEach((z, k) => {
     for (const s of [-1, 1]) {
@@ -286,7 +281,7 @@ export function menagerieHall(hall, secret, museum) {
   terrarium(g, B, frame(0, M.z1 + 0.85, 0), 0, { w: 3.2, d: 1.2, gh: 1.55, seed: 41,
     critters: [['blob', '#9BB53A', -0.7, 0.15], ['hopper', '#2F6B4A', 0.15, 0.2], ['beetle', '#1F3C86', 0.95, 0.05]] });
   L.add(pl(3.6, 3.0).rotateX(-PI / 2), LM.pool, 0, 0.008, M.z1 + 2.4);
-  // The sign over it, lit from within like the cases
+  // light the sign from inside
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.29), mat('menSign', { map: signTex(), emissive: '#FFFFFF', emissiveMap: signTex(), emissiveIntensity: 0.45, roughness: 0.6 }));
   sign.position.set(0, 3.8, M.z1 + 0.03); sign.userData.action = enter; g.add(sign);
   giltFrame(B, 4.4, 1.29, 0, 3.8, M.z1 + 0.02, null, 0.1);

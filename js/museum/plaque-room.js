@@ -1,11 +1,4 @@
-// The Hall of Honors: a marble rotunda with every plaque on its own pedestal.
-// Learning plaques ring the walls; the eight secrets stand on a dark walnut dais under the oculus.
-// Built cheap for Chromebooks: shared geometry and materials, instanced pedestals, 512px canvas textures,
-// no shadow-casting lights, pixel ratio capped at 1.5 (1 on "low" quality).
-// [perf] Low performance mode: no antialiasing (from the next load), 0.75x pixels (1x on small screens), no haze
-// or light beam, still gems and glows, about 30fps, and no frames while the tab is hidden. Switches live.
-//   const room = createPlaqueRoom(canvas, { plaques, isCalm, quality, onArrive, onPick })
-//   room.goTo(id)  room.next()  room.prev()  room.current()  room.setPlaque(id, look)  room.reveal(id)  room.pause()  room.resume()
+// put your award plaques around the marble hall
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { drawFace, palette, veins } from '../plaque-face.js';
@@ -27,7 +20,7 @@ function canvasTex(w, h, draw, { repeat = null, srgb = true } = {}) {
   return t;
 }
 
-/* ---------- Plaque faces at 512px (drawn at full size, then scaled down) ---------- */
+/* draw the faces big before shrinking them to 512px */
 const big = document.createElement('canvas');
 function faceCanvas(st, name, tier, into) {
   drawFace(big, st, name, tier, 'color');
@@ -50,10 +43,10 @@ function glowCanvas(icon) {
 }
 
 export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, quality = 'auto', onArrive = () => {}, onPick = () => {} }) {
-  let perf = getSetting('performance') === true; // [perf]
+  let perf = getSetting('performance') === true; // read the lighter graphics setting
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low' && !perf, powerPreference: 'high-performance' });
   const pixelRatio = () => {
-    if (perf) return Math.min(window.devicePixelRatio || 1, Math.min(window.innerWidth, window.innerHeight) < 600 ? 1 : 0.75); // [perf]
+    if (perf) return Math.min(window.devicePixelRatio || 1, Math.min(window.innerWidth, window.innerHeight) < 600 ? 1 : 0.75); // cap the pixel ratio to save work
     return getSetting('quality') === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   };
   renderer.setPixelRatio(pixelRatio());
@@ -71,7 +64,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   pmrem.dispose();
   const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
 
-  /* ---------- Architecture ---------- */
+  /* build the hall around the awards */
   const gold = new THREE.MeshStandardMaterial({ color: cssVar('--gold', '#C3A050'), metalness: 1, roughness: 0.32 });
   const walnut = new THREE.MeshStandardMaterial({ color: cssVar('--walnut', '#2E2018'), roughness: 0.55 });
   const floorTex = canvasTex(512, 512, (ctx, w, h) => {
@@ -80,7 +73,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     ctx.translate(w / 2, h / 2);
     ctx.strokeStyle = cssVar('--gold', '#C3A050');
     for (const [r, lw] of [[250, 6], [236, 2], [140, 3], [70, 4]]) { ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.fillStyle = 'rgba(195, 160, 80, 0.35)'; // a gilt compass star inside the dais ring
+    ctx.fillStyle = 'rgba(195, 160, 80, 0.35)'; // put a gold compass in the middle
     for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(0, -136); ctx.lineTo(10, -76); ctx.lineTo(-10, -76); ctx.fill(); }
   });
   const floor = new THREE.Mesh(new THREE.CircleGeometry(WALL_R, 64), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.22, metalness: 0.05 }));
@@ -92,9 +85,9 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     g.addColorStop(0, cssVar('--paper-deep', '#C9BDA8')); g.addColorStop(1, cssVar('--paper', '#DCD3C4'));
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     veins(ctx, w, h, 4, 'rgba(110, 92, 70, 0.16)');
-    ctx.fillStyle = 'rgba(255, 250, 240, 0.4)'; ctx.fillRect(w / 2 - 26, 0, 52, h); // pilaster
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.4)'; ctx.fillRect(w / 2 - 26, 0, 52, h); // add a column against the wall
     ctx.fillStyle = 'rgba(60, 40, 22, 0.14)'; for (let i = -18; i <= 18; i += 9) ctx.fillRect(w / 2 + i - 1.5, 30, 3, h - 60);
-    ctx.fillStyle = cssVar('--walnut', '#2E2018'); ctx.fillRect(0, h - 70, w, 70); // walnut wainscot
+    ctx.fillStyle = cssVar('--walnut', '#2E2018'); ctx.fillRect(0, h - 70, w, 70); // panel the lower wall in wood
     ctx.fillStyle = cssVar('--gold', '#C3A050'); ctx.fillRect(0, h - 74, w, 4); ctx.fillRect(0, 0, w, 6);
   }, { repeat: [14, 1] });
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(WALL_R, WALL_R, WALL_H, 56, 1, true), new THREE.MeshStandardMaterial({ map: wallTex, side: THREE.BackSide, roughness: 0.8 }));
@@ -105,7 +98,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     const g = ctx.createLinearGradient(0, h, 0, 0);
     g.addColorStop(0, cssVar('--paper-deep', '#C9BDA8')); g.addColorStop(1, cssVar('--paper-lift', '#EFEAE0'));
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(60, 40, 22, 0.16)'; // coffers
+    ctx.fillStyle = 'rgba(60, 40, 22, 0.16)'; // recess the ceiling panels
     for (let row = 0; row < 4; row++) for (let col = 0; col < 8; col++) ctx.fillRect(col * 64 + 10, row * 52 + 40, 44, 34);
     ctx.fillStyle = cssVar('--gold', '#C3A050'); for (let col = 0; col < 8; col++) ctx.fillRect(col * 64, 0, 3, h);
   }, { repeat: [3, 1] });
@@ -116,7 +109,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   oculus.rotation.x = Math.PI / 2;
   oculus.position.y = WALL_H + WALL_R * Math.cos(0.16) - 0.02;
   scene.add(oculus);
-  // A soft beam of light down onto the secrets' dais
+  // shine a beam on the secret awards
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 3.1, WALL_H + 9, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe6b0, transparent: true, opacity: 0.03, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
   beam.position.y = (WALL_H + 9) / 2;
   beam.visible = !perf;
@@ -127,7 +120,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     ring.rotation.x = Math.PI / 2; ring.position.y = y;
     scene.add(ring);
   }
-  // The dais for the secrets: dark walnut, gold rim
+  // edge the dark platform in gold
   const dais = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.6, 0.24, 48), new THREE.MeshStandardMaterial({ color: cssVar('--walnut-deep', '#1C130D'), roughness: 0.35, metalness: 0.1 }));
   dais.position.y = 0.12;
   scene.add(dais);
@@ -138,7 +131,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   scene.add(new THREE.HemisphereLight(0xfff2dc, 0x3a2a1e, 1.1));
   const sun = new THREE.DirectionalLight(0xffe7bd, 1.4); sun.position.set(2, 12, 3); scene.add(sun);
 
-  /* ---------- Pedestals (instanced) and plaques ---------- */
+  /* reuse the same stand for each plaque */
   const marble = new THREE.MeshStandardMaterial({ color: cssVar('--tier-marble', '#F4F0E8'), roughness: 0.28 });
   const blackMarble = new THREE.MeshStandardMaterial({ color: 0x241811, roughness: 0.25, metalness: 0.1 });
   const geo = {
@@ -164,7 +157,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
   const outer = plaques.filter((p) => !p.secret), inner = plaques.filter((p) => p.secret);
-  const spots = new Map(); // id -> { pos, target, group, face, body, angle, ... }
+  const spots = new Map(); // look up a plaque's spot and parts by id
   const pickables = [bases, colsOut, colsIn];
   const instanceIds = [];
   let colOut = 0, colIn = 0;
@@ -172,7 +165,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   function place(p, i, angle, radius, inward) {
     const x = Math.sin(angle) * radius, z = Math.cos(angle) * radius;
     const y0 = p.secret ? 0.24 : 0;
-    const face = inward ? angle + Math.PI : angle; // yaw so the plaque faces the visitor's stop
+    const face = inward ? angle + Math.PI : angle; // face the plaque toward its tour stop
     q.setFromAxisAngle(up, face);
     m4.compose(new THREE.Vector3(x, y0 + 0.11, z), q, one); bases.setMatrixAt(i, m4);
     m4.compose(new THREE.Vector3(x, y0 + 0.69, z), q, one); (p.secret ? colsIn : colsOut).setMatrixAt(p.secret ? colIn++ : colOut++, m4);
@@ -182,7 +175,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     const group = new THREE.Group();
     group.position.set(x, y0 + 1.55, z);
     group.rotation.set(0, face, 0, 'YXZ');
-    group.rotateX(-0.22); // lean back like a lectern
+    group.rotateX(-0.22); // tilt it back for reading
     const body = new THREE.Mesh(geo.body, blackBody);
     const front = new THREE.Mesh(geo.face, blackFace);
     front.position.z = 0.026;
@@ -207,7 +200,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   spots.set('overview', OVERVIEW);
   const stops = ['overview', ...order];
 
-  /** look: { earned, tier, st, name } or { earned: false } */
+  /** show the earned tier or the locked version */
   function setPlaque(id, look) {
     const s = spots.get(id);
     if (!s?.group) return;
@@ -228,7 +221,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     }
   }
 
-  /** Fade a glowing icon onto a black plaque (undiscovered plaques show their icon, never the earned look). */
+  /** fade the icon onto a hidden award */
   function reveal(id, icon) {
     const s = spots.get(id);
     if (!s?.group || s.front.material !== blackFace) return;
@@ -245,7 +238,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     for (const s of spots.values()) if (s.glow && s.id !== except) { s.glowT = 0; s.glow.material.opacity = 0; }
   }
 
-  /* ---------- Camera: guided stops, glides around the rotunda, gentle mouse look ---------- */
+  /* glide around the hall and let the mouse lean the view */
   let here = 'overview', tween = null;
   const pos = OVERVIEW.pos.clone(), tgt = OVERVIEW.target.clone();
   const polar = (v) => ({ a: Math.atan2(v.x, v.z), r: Math.hypot(v.x, v.z), y: v.y });
@@ -275,7 +268,7 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   }, { passive: true });
   document.addEventListener('pointerleave', () => { aimX = aimY = 0; });
 
-  /* ---------- Picking ---------- */
+  /* find the plaque you picked */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function pick(x, y) {
     const r = canvas.getBoundingClientRect();
@@ -305,19 +298,19 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
     canvas.style.cursor = pick(e.clientX, e.clientY) ? 'pointer' : '';
   });
 
-  /* ---------- Loop ---------- */
+  /* update the scene */
   function resize() {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // [mobile] keep about 50° across on a phone held upright, as in main.js
+    // keep about 50 degrees in view on upright phones
     camera.fov = Math.min(85, Math.max(w < 700 ? 68 : 56, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(25)) * h / w))));
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);
   resize();
 
-  // [perf] Switching live: pixels, haze and the beam follow the setting (antialiasing waits for a reload)
+  // adjust pixels, haze and light when the setting changes
   window.addEventListener('glassbox:settings', (e) => {
     const k = e.detail?.key;
     if (k !== 'performance' && k !== 'quality' && k != null) return;
@@ -332,12 +325,12 @@ export function createPlaqueRoom(canvas, { plaques, isCalm = () => false, qualit
   const look = new THREE.Vector3();
   let lastDraw = 0;
   function frame(now) {
-    if (document.hidden) return; // [perf] nothing while the tab is hidden
-    if (perf && now - lastDraw < 1000 / 30 - 4) return; // [perf] about 30 frames a second
+    if (document.hidden) return; // pause if you switch tabs
+    if (perf && now - lastDraw < 1000 / 30 - 4) return; // aim for about 30 fps
     lastDraw = now;
     const dt = Math.min(clock.getDelta(), 0.1);
     const calm = isCalm();
-    const still = calm || perf; // [perf] gems spin and glows pulse only outside low performance mode
+    const still = calm || perf; // save the spinning gems and pulses for faster devices
     if (tween) {
       const t = Math.min(1, (performance.now() - tween.t0) / tween.dur);
       const e = ease(t);

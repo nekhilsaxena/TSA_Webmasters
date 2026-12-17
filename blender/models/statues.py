@@ -1,14 +1,5 @@
-"""Wing statues, one design per wing: models/statue-1.glb to statue-3.glb (node 'statue').
-
-A matched pair flanks each hall portal at the far end of its vestibule (js/museum/statues.js, STATUES in
-layout.js). Origin at the floor centre, front +z. Each stands on the same marble plinth with the wing's
-jewel panel and a gilt numeral, under an allegory of its wing:
-  1 How It Works     a brass armillary sphere around an emerald core: a machine you can see into
-  2 Learning With It an open book on a turned reading stand, with a gilt lamp of learning at its foot
-  3 Living With It   the scales of justice, balanced
-
-Run: D:/Blender/blender.exe -b --python blender/models/statues.py   (or with -- 2 for one wing)
-"""
+"""make a matching pair for each doorway with blender -b --python blender/models/statues.py
+add -- 2 for just the reading room. keep the statue facing +z with its origin at floor level"""
 import os
 import sys
 import math
@@ -17,7 +8,7 @@ import bpy  # noqa: E402
 from common import (reset, block, cylinder, frame, on_four_sides, join, principled, gold, marble, glow, ground,  # noqa: E402
                     lathe, sphere, torus, rod, prism, place, bake, export)
 
-TOP = 1.25            # plinth top
+TOP = 1.25            # where the stand ends
 JEWEL = {1: '#0E5A3D', 2: '#1D2D86', 3: '#7C1D1A'}
 PI = math.pi
 
@@ -36,7 +27,7 @@ def plinth(n, M):
     def side(k):
         out = [block(f'field{k}', (0.46, 0.62, 0.02), (0, 0.63, 0.33), M['jewel'], 0.016, 2, 0.25)]
         out += frame(f'fr{k}', 0.5, 0.66, 0.022, 0.016, (0, 0.63, 0.336), M['gold'], bevel=0.004)
-        if k == 0:  # the wing's numeral, in gilt bars with serifs
+        if k == 0:  # spell out the wing number in gold
             for i in range(n):
                 x = (i - (n - 1) / 2) * 0.075
                 out += [block(f'nm{i}', (0.028, 0.2, 0.012), (x, 0.63, 0.346), M['gold'], 0.003),
@@ -48,16 +39,16 @@ def plinth(n, M):
 
 
 def armillary(M):
-    C = TOP + 1.0  # centre of the sphere
+    C = TOP + 1.0  # middle of the globe
     R = 0.42
     parts = [lathe('stem', [(0.0, TOP), (0.2, TOP), (0.2, TOP + 0.04), (0.12, TOP + 0.08), (0.05, TOP + 0.2),
                             (0.09, TOP + 0.3), (0.04, TOP + 0.4), (0.04, C - R - 0.02), (0.07, C - R + 0.01), (0.0, C - R + 0.02)],
                    (0, 0, 0), M['bronze'])]
     tilt = math.radians(23.5)
-    parts.append(torus('meridian', R, 0.016, (0, C, 0), M['gold'], (PI / 2, 0, 0)))          # stands facing the front
-    parts.append(torus('horizon', R + 0.06, 0.018, (0, C, 0), M['gold']))                      # flat, a little wider
+    parts.append(torus('meridian', R, 0.016, (0, C, 0), M['gold'], (PI / 2, 0, 0)))          # face the visitor
+    parts.append(torus('horizon', R + 0.06, 0.018, (0, C, 0), M['gold']))                      # squash it a bit wider
     for k, (dz, r) in enumerate([(0, R), (0.16, math.sqrt(R * R - 0.16 ** 2)), (-0.16, math.sqrt(R * R - 0.16 ** 2))]):
-        # equator and two tropics, turned with the earth's tilt about the front axis
+        # tilt the three circles with the globe
         o = torus(f'band{k}', r - 0.012, 0.009, (0, 0, 0), M['gold'])
         o.data.transform(__import__('mathutils').Matrix.Translation((0, 0, dz)))
         place([o], (0, C, 0), (0, tilt, 0))
@@ -69,7 +60,7 @@ def armillary(M):
     parts.append(rod('axis', (-ax[0], C - ax[1], 0), (ax[0], C + ax[1], 0), 0.011, M['gold']))
     parts.append(sphere('pole1', 0.03, (ax[0], C + ax[1], 0), M['gold']))
     parts.append(sphere('pole2', 0.03, (-ax[0], C - ax[1], 0), M['gold']))
-    for s in (-1, 1):  # horizon supports, front and back, clear of the meridian
+    for s in (-1, 1):  # hold up the horizon without blocking the globe
         parts.append(rod(f'arm{s}', (0, C - R - 0.01, 0), (0, C, s * (R + 0.06)), 0.008, M['bronze']))
     parts.append(sphere('core', 0.13, (0, C, 0), M['jewel']))
     parts.append(sphere('finial', 0.035, (0, C + R + 0.03, 0), M['gold']))
@@ -77,7 +68,7 @@ def armillary(M):
 
 
 def book(M):
-    tilt = 0.38  # the reading board leans toward the reader
+    tilt = 0.38  # tilt the board toward you
     parts = [lathe('stand', [(0.0, TOP), (0.16, TOP), (0.16, TOP + 0.03), (0.1, TOP + 0.06), (0.06, TOP + 0.12), (0.09, TOP + 0.2),
                              (0.05, TOP + 0.3), (0.04, TOP + 0.38), (0.1, TOP + 0.42), (0.1, TOP + 0.45), (0.0, TOP + 0.45)],
                    (0, 0, 0), M['marble']),
@@ -93,10 +84,10 @@ def book(M):
     spine = cylinder('spine', 0.02, 0.47, (0, -0.01, 0), 'z', M['leather'], 16)
     ribbon = block('ribbon', (0.018, 0.004, 0.36), (0.05, 0.088, 0.1), M['garnet'])
     bookparts = pages + [cover, spine, ribbon]
-    lift = 0.031  # half the board plus the cover, along the board's leaning normal
+    lift = 0.031  # measure halfway along the board plus the cover
     place(bookparts, (0, TOP + 0.5 + lift * math.cos(tilt), lift * math.sin(tilt)), (tilt, 0, 0))
     parts += bookparts
-    # the lamp of learning: a gilt oil lamp at the foot of the stand, front right
+    # add the little gold oil lamp
     lx, lz = 0.2, 0.19
     parts.append(lathe('lamp', [(0.0, TOP), (0.05, TOP), (0.05, TOP + 0.012), (0.03, TOP + 0.025), (0.075, TOP + 0.06), (0.085, TOP + 0.08),
                                 (0.065, TOP + 0.11), (0.028, TOP + 0.12), (0.034, TOP + 0.14), (0.0, TOP + 0.15)], (lx, 0, lz), M['gold']))
@@ -108,7 +99,7 @@ def book(M):
 
 
 def scales(M):
-    Y = TOP + 1.05  # the beam
+    Y = TOP + 1.05  # balance it on this bar
     parts = [lathe('column', [(0.0, TOP), (0.17, TOP), (0.17, TOP + 0.03), (0.1, TOP + 0.07), (0.05, TOP + 0.14), (0.04, Y - 0.12),
                               (0.07, Y - 0.08), (0.07, Y - 0.05), (0.03, Y - 0.03), (0.03, Y + 0.05), (0.0, Y + 0.06)],
                      (0, 0, 0), M['bronze'])]

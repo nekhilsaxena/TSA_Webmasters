@@ -1,7 +1,4 @@
-// The rotunda and the vestibules, dressed: a ring of fluted columns under an inscribed entablature,
-// a coffered dome with an oculus whose beam lands on the Black Box, arched portals with engraved names,
-// jewel banners, walnut wainscot and gilt mouldings. The themed halls are in halls.js.
-// No new lights: detail is geometry and canvas texture, merged per material.
+// decorate the lobby and the passages to each hall
 import * as THREE from 'three';
 import { NUMERAL, FONT, mat, wrapText, drumArcs } from './scene.js';
 import { ROT, DOOR, VEST, WINGS, HALL, hallToWorld } from './layout.js';
@@ -12,26 +9,26 @@ import {
 import { buildHall } from './halls.js';
 import { get as getSetting } from '../settings.js';
 
-const AXIS = { 1: -PI / 2, 2: PI, 3: PI / 2, 4: 0 };   // where each portal sits on the drum (theta 0 = +z, south)
+const AXIS = { 1: -PI / 2, 2: PI, 3: PI / 2, 4: 0 };   // mark the door angles starting at positive z
 
-/** A clickable that dispatches a glassbox:secret event (main.js calls action.click). */
+/** send glassbox:secret when someone finds this */
 export function secret(mesh, id, onClick) {
   mesh.userData.action = { type: 'secret', id, click: () => { if (onClick ? onClick() : true) window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id } })); } };
   return mesh;
 }
 
-/* ---------- [perf] Low performance mode: fewer things drawn ---------- */
+/* leave out extra details on slower devices */
 let perf = getSetting('performance') === true;
-const perfHide = new Set();   // light cones and beams, hidden while it is on
+const perfHide = new Set();   // hide the beams in that mode
 
-/* ---------- Rotunda ---------- */
+/* dress up the round lobby */
 function buildRotunda(scene, museum) {
   const g = new THREE.Group();
   const B = batch();
   const R = ROT.r, H = ROT.wallH, RC = ROT.colR, NC = ROT.nCol;
   const segs = drumArcs();
 
-  // Wall dressing on each curved segment: walnut wainscot, gilt rail, dark skirting, a cornice ring
+  // line each curved wall with walnut
   for (const [t0, tl] of segs) {
     const arc = (r, h, y, m) => B.add(uvScale(new THREE.CylinderGeometry(r, r, h, 24, 1, true, t0, tl), (r * tl) / 1.5, h / 1.5), insideOf(m), 0, y, 0);
     arc(R + 0.06, 1.15, 0.575, MAT.walnut());
@@ -43,7 +40,7 @@ function buildRotunda(scene, museum) {
   B.add(ringRect(R - 0.2, R + 0.13, H - 0.42, H - 0.2), MAT.plasterDS(), 0, 0, 0);
   B.add(ringRect(R - 0.12, R + 0.13, H - 0.52, H - 0.47), MAT.goldDS(), 0, 0, 0);
 
-  // Portals: architrave, archivolt, keystone, an engraved name band and the wing roundel
+  // build the arches and engrave the entrances
   for (const n of [1, 2, 3, 4]) {
     const P = frame(WINGS[n].pos.x, WINGS[n].pos.z, WINGS[n].ry);
     const z = 0.52;
@@ -65,7 +62,7 @@ function buildRotunda(scene, museum) {
       const rd = panel(0.5, 0.5, roundelTexture(n), 'roundel' + n, { transparent: true, metal: 0.3 });
       rd.applyMatrix4(new THREE.Matrix4().makeTranslation(0, DOOR.h + DOOR.w + 0.06, z + 0.3).premultiply(P)); g.add(rd);
     }
-    // Jewel banners either side of each hall portal
+    // hang a banner on each side
     if (n < 4 && w) {
       for (const s of [-1, 1]) {
         const th = AXIS[n] + s * 0.56;
@@ -75,7 +72,7 @@ function buildRotunda(scene, museum) {
       }
     }
   }
-  // Diagonal walls: the Glassbox wordmark (NW), a directory of the wings (NE), urns before painted niches (SW, SE)
+  // use the diagonal walls for signs
   const word = tex(1024, 560, (c, w, h) => {
     c.fillStyle = '#2A1B12'; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(201,162,58,0.7)'; c.lineWidth = 4; c.strokeRect(26, 26, w - 52, h - 52);
@@ -101,7 +98,7 @@ function buildRotunda(scene, museum) {
       c.fillStyle = 'rgba(234,219,184,0.7)'; c.font = `500 26px ${FONT}`; c.fillText(where, 180, y + 24);
     });
   }, { text: true });
-  // The directory hangs over the Undercroft door and the wordmark over the Menagerie door, clear of their arches
+  // hang the directory above the downstairs door
   for (const [th, t, key, y] of [[-PI * 0.75, word, 'wordmark', 5.45], [PI * 0.75, dir, 'directory', 5.05]]) {
     const m = panel(3.4, 1.86, t, key);
     m.position.set(Math.sin(th) * (R - 0.32), y, Math.cos(th) * (R - 0.32)); m.rotation.y = th + PI; g.add(m);
@@ -121,7 +118,7 @@ function buildRotunda(scene, museum) {
     m.position.set(Math.sin(th) * (R - 0.05), 2.9, Math.cos(th) * (R - 0.05)); m.rotation.y = th + PI; m.raycast = noop; g.add(m);
     urn(B, Math.sin(th) * (R - 0.75), Math.cos(th) * (R - 0.75));
   }
-  // [auditorium] A marquee over the south-east niche: click it to walk up to the Auditorium, off the Lab (theatre-hall.js)
+  // put the theater sign over the southeast opening
   const marquee = tex(1024, 400, (c, w, h) => {
     c.fillStyle = '#2A1B12'; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(201,162,58,0.7)'; c.lineWidth = 4; c.strokeRect(22, 22, w - 44, h - 44);
@@ -136,7 +133,7 @@ function buildRotunda(scene, museum) {
     m.userData.action = { type: 'stop', id: 'auditorium', tip: { chip: '', cls: 'box', title: 'The Auditorium', note: 'Upstairs, through the Lab' } };
   }
 
-  // Colonnade: sixteen fluted columns with gaps on the four axes, under an inscribed entablature
+  // leave paths through the sixteen columns
   const CH = 7.0;
   for (let i = 0; i < NC; i++) {
     const a = ((i + 0.5) / NC) * PI * 2;
@@ -148,7 +145,7 @@ function buildRotunda(scene, museum) {
   B.add(ringRect(RC - 0.43, RC + 0.43, CH + 0.33, CH + 0.37, 96), MAT.goldDS());
   const fr = tex(1024, 72, (c, w, h) => {
     c.font = `700 40px ${FONT}`; c.textBaseline = 'middle'; c.textAlign = 'center';
-    try { c.letterSpacing = '4px'; } catch { /* older canvas */ }
+    try { c.letterSpacing = '4px'; } catch { /* support older drawing tools */ }
     c.fillStyle = goldFill(c, 10, 62);
     c.fillText('Glassbox, a museum for opening the black box of AI', w / 2, h / 2 + 2);
   }, { text: true, repeat: true });
@@ -159,7 +156,7 @@ function buildRotunda(scene, museum) {
     m.position.y = CH + 0.57; m.raycast = noop; g.add(m);
   }
 
-  // Coffered dome with an oculus
+  // leave an opening in the tiled dome
   const OC = ROT.oculus, RD = R + 0.12, t0 = Math.asin(OC / RD);
   const domeT = cofferTex(24, 6, 1024, 512, { top: 0.06, bottom: 0.03, inner: '#6E5A3E', frame: '#B9A27C' });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(RD, 48, 18, 0, PI * 2, t0, PI / 2 - t0), mat('dome', { map: domeT, roughness: 0.8, side: THREE.BackSide }));
@@ -169,7 +166,7 @@ function buildRotunda(scene, museum) {
   const sky = new THREE.Mesh(new THREE.CircleGeometry(OC + 0.2, 32).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#FFF3DC').multiplyScalar(4), toneMapped: false, fog: false }));
   sky.position.y = topY + 0.06; sky.raycast = noop; g.add(sky);
 
-  // The beam: an additive cone faded at its edges, landing on the Black Box; clicking it high up is a secret
+  // fade the edges of the beam
   const strength = { value: 0.3 };
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(OC * 0.95, 1.6, topY, 40, 1, true), new THREE.ShaderMaterial({
     uniforms: { color: { value: new THREE.Color('#FFD898') }, strength },
@@ -179,19 +176,18 @@ function buildRotunda(scene, museum) {
   }));
   beam.position.y = topY / 2; beam.renderOrder = 3;
   beam.raycast = function (ray, hits) { const tmp = []; THREE.Mesh.prototype.raycast.call(this, ray, tmp); for (const h of tmp) if (h.point.y > 3.4) hits.push(h); };
-  // The secret lives on an invisible cylinder in the same place, so it can still be found when
-  // low performance mode hides the beam
+  // use an invisible cylinder to catch secret clicks
   beam.raycast = () => {};
   const beamHit = new THREE.Mesh(beam.geometry, new THREE.MeshBasicMaterial({ visible: false }));
   beamHit.position.y = topY / 2;
   beamHit.raycast = function (ray, hits) { const tmp = []; THREE.Mesh.prototype.raycast.call(this, ray, tmp); for (const h of tmp) if (h.point.y > 3.4) hits.push(h); };
   secret(beamHit, 'oculus');
   g.add(beam, beamHit);
-  perfHide.add(beam); // [perf] no light cones in low performance mode
+  perfHide.add(beam); // skip beams on slower devices
   const LM = lightMats();
   const glowM = LM.pool.clone(); glowM.opacity = 0.5;
   const glow = new THREE.Mesh(pl(4.8, 4.8).rotateX(-PI / 2), glowM); glow.position.y = 0.007; glow.raycast = noop; glow.renderOrder = 2; g.add(glow);
-  // When all three latches open, the beam brightens
+  // brighten the beam once all three locks open
   window.addEventListener('glassbox:blackbox-open', () => {
     const calm = document.documentElement.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const from = strength.value, to = 0.55, t0s = performance.now();
@@ -203,7 +199,7 @@ function buildRotunda(scene, museum) {
     requestAnimationFrame(step);
   });
 
-  // Floor: a compass rosette around the Black Box, a ring inside the colonnade, a border near the wall
+  // draw a compass around the box
   const rose = tex(1024, 1024, (c, w) => {
     const k = w / 7.4, cx = w / 2;
     const ring = (r0, r1, col) => { c.fillStyle = col; c.beginPath(); c.arc(cx, cx, r1 * k, 0, PI * 2); c.arc(cx, cx, r0 * k, 0, PI * 2, true); c.fill(); };
@@ -211,7 +207,7 @@ function buildRotunda(scene, museum) {
     ring(2.9, 3.36, '#E9DCC2');
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * PI * 2 - PI / 2, major = i % 4 === 0, len = (major ? 3.3 : i % 2 === 0 ? 2.55 : 2.0) * k, wd = (major ? 0.36 : 0.22) * k;
-      const wing = { 0: 2, 4: 3, 8: 4, 12: 1 }[i];   // canvas up is north: Wing II ahead, III right, the Lab stair behind, I left
+      const wing = { 0: 2, 4: 3, 8: 4, 12: 1 }[i];   // put north at the top and wing II straight ahead
       const hue = wing === 4 ? ['#9B6FC6', '#5B2E86'] : wing ? [['', '#4DB089', '#6F86E6', '#E06A5A'][wing], JEWEL[wing]] : [major ? '#E9DCC2' : '#E9DCC2', major ? '#3B342C' : '#6B5A45'];
       const tip = [cx + Math.cos(a) * len, cx + Math.sin(a) * len];
       const l = [cx + Math.cos(a - PI / 2) * wd, cx + Math.sin(a - PI / 2) * wd], r = [cx + Math.cos(a + PI / 2) * wd, cx + Math.sin(a + PI / 2) * wd];
@@ -234,11 +230,11 @@ function buildRotunda(scene, museum) {
   scene.add(g);
 }
 
-/* ---------- Vestibules between the rotunda and each hall ---------- */
+/* connect the lobby to the halls */
 function buildVestibule(n, hall, wing) {
   const B = batch();
   const hw = VEST.hw, sp = VEST.spring, len = VEST.z0 + 0.1 - VEST.z1, zc = (VEST.z0 + 0.1 + VEST.z1) / 2;
-  // Coffered barrel vault in the wing's jewel
+  // curve the ceiling in the wing color
   const vt = cofferTex(10, 2, 1024, 256, { inner: JEWEL[n] });
   vt.repeat.set(1, len / 2.4);
   const vault = new THREE.Mesh(new THREE.CylinderGeometry(hw, hw, len, 32, 1, true, PI / 2, PI).rotateX(PI / 2), mat('vestVault' + n, { map: vt, roughness: 0.75, side: THREE.BackSide }));
@@ -254,7 +250,7 @@ function buildVestibule(n, hall, wing) {
     B.add(pl(3.0, 2.6, 0.75), MAT.damask(n), along(-1.75), 2.75, 0.006, 0, 0, 0, P);
     giltFrame(B, 3.0, 2.6, along(-1.75), 2.75, 0.03, P, 0.08);
   }
-  // Wall text on the left, the hall's name and roundel on the right
+  // put the introduction on the left
   if (wing) {
     const it = panel(2.6, 2.08, introTexture(wing, WINGS[n].title), 'intro' + n);
     it.position.set(-hw + 0.04, 2.75, -1.75); it.rotation.y = PI / 2; hall.add(it);
@@ -263,7 +259,7 @@ function buildVestibule(n, hall, wing) {
   rd.position.set(hw - 0.04, 3.2, -1.75); rd.rotation.y = -PI / 2; hall.add(rd);
   const tt = panel(2.6, 0.26, engraveTexture(WINGS[n].title, 64), 'hallTitle' + n, { transparent: true, metal: 0.4 });
   tt.position.set(hw - 0.04, 2.1, -1.75); tt.rotation.y = -PI / 2; hall.add(tt);
-  // The hall portal: architrave, archivolt, keystone, frieze with the hall's name, and a pediment with the roundel
+  // frame the hall entrance
   const zf = VEST.z1;
   for (const s of [-1, 1]) B.add(bx(0.3, DOOR.h, 0.1), MAT.plaster(), s * (DOOR.w + 0.15), DOOR.h / 2, zf + 0.05);
   B.add(new THREE.TorusGeometry(DOOR.w + 0.15, 0.14, 8, 40, PI), MAT.plaster(), 0, DOOR.h, zf + 0.02);
@@ -279,7 +275,7 @@ function buildVestibule(n, hall, wing) {
   pr.position.set(0, 7.1, zf + 0.29); hall.add(pr);
   const fr = panel(5.4, 0.3, engraveTexture(WINGS[n].title, 60), 'hallTitle' + n, { transparent: true, metal: 0.4 });
   fr.position.set(0, 6.5, zf + 0.205); hall.add(fr);
-  // Jewel thresholds and a bronze lantern
+  // mark the doorway with color and a lantern
   B.add(pl(DOOR.w * 2, 0.4).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(n)), 0, 0.006, 0.45);
   B.add(pl(DOOR.w * 2, 0.4).rotateX(-PI / 2), MAT.inlay(MAT.jewelStone(n)), 0, 0.006, zf - 0.15);
   const ly = 6.0;
@@ -292,27 +288,20 @@ function buildVestibule(n, hall, wing) {
 }
 
 const zoneFns = new Set(), builtFns = new Set();
-/** Called with the new area whenever showZone runs (lighting.js re-aims its key light and shadows). */
+/** tell listeners which area we're showing */
 export function onZone(fn) { zoneFns.add(fn); }
-/** Called with each hall group built after first paint (lighting.js sets its shadow flags). */
+/** let other parts know when a late hall is ready */
 export function onBuilt(fn) { builtFns.add(fn); }
-/** Tell onBuilt listeners about a group that arrived late (a Blender model swapped in: js/museum/models/glb.js). */
+/** notify onBuilt when a group arrives */
 export function announceBuilt(g) { for (const fn of builtFns) fn(g); }
 
-/* ---------- Only draw what can be seen ----------
-   Halls sit on a cross, so from inside a wing the two side wings' interiors (beyond their vestibules)
-   can't be seen: Wing II and the Lab upstairs from Wings I and III, Wings I and III from Wing II and the
-   stair hall. The Undercroft's dig is underground: it shows only from the rotunda and from inside it, and
-   from inside it no hall can be seen. Their vestibules, the stair hall, the Undercroft stair and the rotunda
-   always stay, so nothing visible pops. */
+/* skip drawing halls outside the view */
 const deep = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set(), 7: new Set() };
-// The Workshop (5) opens only off the Lab, so it shows from the stair hall and Lab and hides everywhere else.
-// The Menagerie (7) opens only off the rotunda, through a narrow door: it shows from the lobby and from inside.
+// you can only see the Workshop from the Lab
 const HIDE = { lobby: [5], 1: [2, 4, 5, 6, 7], 3: [2, 4, 5, 6, 7], 2: [1, 3, 5, 6, 7], 4: [1, 3, 6, 7], 5: [1, 2, 3, 6, 7], 6: [1, 2, 3, 4, 5, 7], 7: [1, 2, 3, 4, 5, 6] };
-// [perf] Low performance mode draws only the area you stand in: every other hall interior hides
-// (the rotunda, the vestibules and the stair hall stay, so the way back is always there).
+// stick to one area in performance mode
 const PERF_HIDE = { lobby: [1, 2, 3, 4, 5, 6, 7], 1: [2, 3, 4, 5, 6, 7], 2: [1, 3, 4, 5, 6, 7], 3: [1, 2, 4, 5, 6, 7], 4: [1, 2, 3, 5, 6, 7], 5: [1, 2, 3, 4, 6, 7], 6: [1, 2, 3, 4, 5, 7], 7: [1, 2, 3, 4, 5, 6] };
-const NEAR = { 4: [5], 5: [4] };   // areas that see into each other's exhibits (through the Workshop arch)
+const NEAR = { 4: [5], 5: [4] };   // link areas with a view into each other
 let zoneNow = 'lobby', exhibitParts = null, exhibitList = null;
 function hallVisibility() {
   const hide = (perf ? PERF_HIDE : HIDE)[zoneNow] || [];
@@ -322,22 +311,21 @@ function collectDeep(root) {
   root.traverse((o) => { if (o.userData.deepHall) deep[o.userData.deepHall].add(o); });
 }
 
-/** Only draw the exhibits the camera could see: all of them from the rotunda, just this wing's from inside a wing,
- *  and hide the hall interiors that can't be seen from here. */
+/** draw only exhibits you could actually see */
 export function showZone(exhibits, zone) {
   exhibitParts ??= new Set(exhibits.flatMap((e) => e.meshes || [e.root]));
   exhibitList = exhibits;
   for (const e of exhibits) {
-    const on = perf ? zone === e.wing : (zone == null || zone === 'lobby' ? e.wing !== 5 : zone === e.wing || !!NEAR[zone]?.includes(e.wing)); // [perf] only this area's exhibits
+    const on = perf ? zone === e.wing : (zone == null || zone === 'lobby' ? e.wing !== 5 : zone === e.wing || !!NEAR[zone]?.includes(e.wing)); // limit exhibits to this area
     for (const m of e.meshes || [e.root]) m.visible = on;
   }
   zoneNow = zone ?? 'lobby';
-  if (typeof zoneNow === 'number') ensureHall(zoneNow);   // arrived before idle time built it
+  if (typeof zoneNow === 'number') ensureHall(zoneNow);   // build it now if the visitor beat us here
   hallVisibility();
   for (const b of perfHide) b.visible = !perf;
   for (const fn of zoneFns) fn(zone);
 }
-// [perf] Switching live: redraw the visibility for the area you are in
+// update what's visible as soon as the mode changes
 window.addEventListener('glassbox:settings', (e) => {
   const k = e.detail?.key;
   if (k !== 'performance' && k != null) return;
@@ -348,10 +336,10 @@ window.addEventListener('glassbox:settings', (e) => {
   else { hallVisibility(); for (const b of perfHide) b.visible = !perf; }
 });
 
-/* ---------- Build the start hall now, the rest in idle time after first paint ---------- */
+/* start with the first hall and finish the rest during idle time */
 let pending = [], buildHallNow = null;
 function ensureHall(n) { if (pending.includes(n)) { pending = pending.filter((k) => k !== n); buildHallNow(n); } }
-/** The wing the first view looks into: ?view= or ?open= names it; the entrance and rotunda look north into Wing II. */
+/** check where the link wants us to look first */
 function startWing() {
   const p = new URLSearchParams(location.search), v = p.get('open') || p.get('view') || '';
   const w = /^wing-(\d)$/.exec(v); if (w) return Number(w[1]);
@@ -364,14 +352,14 @@ function startWing() {
 }
 const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 60));
 
-/** Dress the building: the rotunda, the vestibules, the four themed halls and the Undercroft. */
+/** add the lobby and hall details */
 export function buildDecor(scene, museum, halls) {
   buildRotunda(scene, museum);
   for (const n of [1, 2, 3]) buildVestibule(n, halls[n], museum?.wings?.find((w) => w.n === n));
-  collectDeep(scene);                                   // hall floors from scene.js
+  collectDeep(scene);                                   // reuse the floors scene.js laid out
   buildHallNow = (n) => {
     const g = buildHall(n, museum, halls, { secret });
-    if (n !== 4) { g.userData.deepHall = n; deep[n].add(g); } else collectDeep(g);   // the stair hall stays; the Lab room can hide
+    if (n !== 4) { g.userData.deepHall = n; deep[n].add(g); } else collectDeep(g);   // keep the stairs even if we hide the Lab
     hallVisibility();
     for (const fn of builtFns) fn(g);
   };
@@ -379,5 +367,5 @@ export function buildDecor(scene, museum, halls) {
   pending = [1, 2, 3, 4, 5, 6, 7].filter((n) => n !== first);
   buildHallNow(first);
   const next = () => { if (!pending.length) return; ensureHall(pending[0]); idle(next); };
-  requestAnimationFrame(() => idle(next));              // after first paint
+  requestAnimationFrame(() => idle(next));              // finish after the first frame
 }

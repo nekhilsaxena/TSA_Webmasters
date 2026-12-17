@@ -1,4 +1,4 @@
-/* Passport: the visitor's museum ticket, rank, card wall, notebook and desk */
+/* keep your tickets and progress together */
 
 .pp-top {
   display: grid;
@@ -12,7 +12,7 @@
 
 main [hidden] { display: none !important; }
 
-/* Rank: a brass plate with the ladder underneath */
+/* put the rank ladder under the brass plate */
 .pp-rank {
   display: grid;
   gap: var(--s-2);
@@ -29,25 +29,25 @@ main [hidden] { display: none !important; }
 .pp-section { padding-block: var(--s-8) 0; }
 .pp-section .subhead { margin-bottom: var(--s-3); }
 .pp-sub { color: var(--ink-soft); max-width: var(--measure); margin-bottom: var(--s-5); }
-/* Heading on the left, its one action on the right */
+/* leave the action on the right */
 .pp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-5); }
 .pp-head .pp-sub { margin-bottom: 0; }
 
-/* Tickets: three across on wide screens, one per row below 960px (never two plus an orphan) */
+/* fit three tickets across when there's room */
 .pp-tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
 .pp-ticket .ticket__main { border-top: 6px solid var(--wing); }
 .pp-ticket__wing { font-weight: 700; font-size: var(--t-sm); color: var(--wing); }
 .pp-ticket__wing a { text-decoration: none; }
 .pp-ticket__wing a:hover { text-decoration: underline; }
 .pp-ticket__count { font-family: var(--font-sign); font-size: var(--t-lg); font-weight: 900; letter-spacing: -0.025em; margin-top: var(--s-1); }
-.pp-ticket .punches { gap: 0.3125rem; } /* one row at normal sizes; wraps only when a large text size needs it */
+.pp-ticket .punches { gap: 0.3125rem; } /* wrap only when we need to */
 .pp-ticket .punch { flex: none; }
 .pp-ticket .punch a { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: inherit; text-decoration: none; }
 .pp-ticket__stub { gap: var(--s-1); border-top: 6px solid var(--wing); align-content: center; }
 .pp-ticket__stub .punch { width: 2.25rem; height: 2.25rem; font-size: var(--t-xs); }
 .pp-ticket__latch { font-weight: 700; font-size: var(--t-sm); margin-top: var(--s-1); color: inherit; text-underline-offset: 0.2em; }
 
-/* Card wall: one row per wing, the wing number painted on the wall beside it */
+/* give each wing its own row of cards */
 .pp-wall { display: grid; gap: var(--s-6); }
 .pp-cardrow { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--s-4); align-items: start; }
 .pp-cardrow__label {
@@ -67,16 +67,16 @@ main [hidden] { display: none !important; }
 .pp-card__num { font-weight: 800; font-size: var(--t-base); letter-spacing: -0.01em; }
 a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--shadow-lift); }
 
-/* Plaques: the case is only as wide as what it holds */
+/* fit the case around the awards */
 .pp-plaques .ach-case { width: fit-content; max-width: 100%; gap: var(--s-4); padding: var(--s-4) var(--s-5); }
 
-/* Notebook: notes run in columns so a long notebook stays short */
+/* split long notes into columns */
 .pp-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0 var(--s-6); margin: 0; padding: 0; list-style: none; }
 .pp-notes li { display: grid; gap: var(--s-1); padding-block: var(--s-3); border-top: 1px solid var(--rule); }
 .pp-notes__text { font-family: var(--font-wall); font-size: var(--t-md); font-weight: 500; line-height: 1.45; }
 .pp-notes__empty { font-family: var(--font-wall); color: var(--ink-soft); max-width: var(--measure); }
 
-/* Desk: certificate, save code, start over side by side under one rule */
+/* print, save or start fresh here */
 .pp-desk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); align-items: start; }
 .pp-desk__block { display: grid; gap: var(--s-3); align-content: start; justify-items: start; padding-top: var(--s-5); border-top: 1px solid var(--gold-line); }
 .pp-desk__block .subhead { margin-bottom: 0; }
@@ -92,7 +92,7 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
 .pp-reset { justify-self: start; border-color: var(--wrong); color: var(--wrong); }
 
 @media (max-width: 1180px) {
-  /* Tighter tickets so six punches always fit beside the stub */
+  /* keep all six punches on the ticket */
   .pp-tickets { gap: var(--s-4); }
   .pp-ticket { --stub: 6.25rem; }
   .pp-ticket .ticket__main { padding-inline: var(--s-5) var(--s-3); }
@@ -109,7 +109,7 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
   .pp-desk { grid-template-columns: 1fr; gap: var(--s-5); }
 }
 @media (max-width: 720px) {
-  /* Phones: each wing's seven cards sit in one swipeable row instead of 3 + 3 + 1 */
+  /* fit the seven cards together on phones */
   .pp-wall { gap: var(--s-5); }
   .pp-cardrow { grid-template-columns: 1fr; gap: var(--s-3); }
   .pp-cardrow__label { padding-top: var(--s-1); }
@@ -122,7 +122,7 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
   }
   .pp-cardrow__list > li { flex: 0 0 6.75rem; scroll-snap-align: start; }
   .pp-card .gcard__glyph { font-size: 1.5rem; }
-  /* Plaques: an even grid of four across */
+  /* line up four awards per row */
   .pp-plaques .ach-case { width: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: var(--s-4) var(--s-2); padding: var(--s-4); }
 }
 @media (max-width: 420px) {
@@ -132,8 +132,8 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
   .pp-ticket .punches { gap: 0.25rem; }
 }
 
-/* ---------- Palace finish ---------- */
-/* Rank: a marble tablet in a gilt frame, the rank cut in Cinzel */
+/* give the passport the museum finish */
+/* frame the rank in gold */
 .pp-rank { background: var(--veins), var(--paper-lift); border-radius: var(--r-paper); box-shadow: var(--frame-gilt), var(--shadow-plinth); padding: var(--s-5); }
 .pp-rank__name { font-family: var(--font-carve); font-size: clamp(2rem, 1.4rem + 1.6vw, 2.625rem); font-weight: 700; letter-spacing: 0.04em; line-height: 1; text-shadow: 0 1px 0 rgba(255, 250, 240, 0.8); }
 .pp-rank__xp { font-family: var(--font-sign); font-weight: 600; color: var(--gold-ink); }
@@ -141,7 +141,7 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
 .pp-rank__bar span { background: linear-gradient(90deg, #A4823A, var(--lamp), #E4CA88); }
 .pp-rank__ladder { justify-content: space-between; gap: var(--s-1) var(--s-2); border-top: 3px double var(--gold-line); font-family: var(--font-carve); letter-spacing: 0.03em; }
 .pp-rank__ladder li[aria-current] { box-shadow: inset 0 -1px 0 var(--gold-ink); color: var(--gold-ink); }
-/* Admission tickets: a jewel band, an engraved count, a perforated stub */
+/* give the ticket a strip of color */
 .pp-ticket .ticket__main, .pp-ticket__stub { border-top: 0; }
 .pp-ticket { background: linear-gradient(180deg, var(--wing) 0 8px, transparent 8px), repeating-linear-gradient(135deg, transparent 0 5px, rgba(110, 80, 22, 0.035) 5px 6px), radial-gradient(ellipse at 30% 20%, #F6F1E6, var(--paper-lift) 70%); }
 .pp-ticket .ticket__main { padding-top: var(--s-6); }
@@ -151,7 +151,7 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
 .pp-ticket__stub a { display: block; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
 .pp-ticket__latch { font-family: var(--font-sign); font-weight: 600; font-size: var(--t-xs); }
 .pp-ticket__stub a { font-size: var(--t-xs); font-style: italic; }
-/* Card wall: gilt-edged plates on a walnut rail */
+/* mount the cards on wood */
 .pp-cardrow__label { border-top: 1px solid var(--wing); box-shadow: 0 -4px 0 -3px var(--gold); font-family: var(--font-carve); letter-spacing: 0.05em; color: var(--wing-text); }
 .pp-card__title { font-size: 0.8125rem; letter-spacing: 0.02em; }
 .pp-card__num { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.03em; }
@@ -159,16 +159,16 @@ a.pp-card:hover .gcard__face--front { box-shadow: 0 0 0 2px var(--wing), var(--s
 a.pp-card:hover .gcard__face--front { box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--gold), 0 0 0 2px var(--gold), var(--shadow-lift); }
 .pp-notes__text { font-weight: 400; font-style: italic; }
 
-/* ---------- Phones: thumb-sized punches and fields ---------- */
+/* make the fields and punches easy to tap */
 @media (max-width: 720px), (pointer: coarse) {
-  /* Each punch is a link to its room: 44px circles, wrapping to a second row beside the stub */
+  /* give every room link 44px to tap */
   .pp-ticket .punches { flex-wrap: wrap; gap: var(--s-2); }
-  .pp-ticket .punch { width: calc(2.75rem + 2px); height: calc(2.75rem + 2px); font-size: var(--t-xs); } /* the link inside is 44px */
+  .pp-ticket .punch { width: calc(2.75rem + 2px); height: calc(2.75rem + 2px); font-size: var(--t-xs); } /* keep the link itself 44px wide */
   .pp-ticket__stub a { display: grid; place-items: center; min-height: 2.75rem; }
   .pp-code { font-size: max(1rem, 16px); }
 }
 
-/* ---------- My progress (js/pages/progress-board.js) ---------- */
+/* break down your progress */
 .pb-areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--s-4); }
 .pb-area {
   display: grid; gap: var(--s-2); padding: var(--s-5);
@@ -227,7 +227,7 @@ a.pp-card:hover .gcard__face--front { box-shadow: inset 0 0 0 3px var(--paper-li
 .pb-cell:hover { outline: 2px solid var(--wing); outline-offset: 1px; }
 .pb-cell[data-strong] { color: var(--paper-lift); }
 
-/* ---------- Flashcards (js/pages/flashcards.js) ---------- */
+/* flip through what you've learned */
 .fc-start { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-block: var(--s-3); }
 .fc {
   width: min(32rem, calc(100vw - 2rem)); padding: var(--s-5); border: 1px solid var(--gold); border-radius: 3px;
@@ -247,7 +247,7 @@ a.pp-card:hover .gcard__face--front { box-shadow: inset 0 0 0 3px var(--paper-li
 .fc-card__back { font-family: var(--font-wall); font-size: var(--t-md); line-height: 1.6; }
 .fc .btn--ghost { color: var(--marble-ink); border-color: var(--marble-ink-soft); }
 
-/* Before any progress: a sample visitor, clearly marked, slightly washed out like a museum mock-up */
+/* show a sample before your first visit */
 .pb-sample {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
   margin: 0 0 var(--s-4);

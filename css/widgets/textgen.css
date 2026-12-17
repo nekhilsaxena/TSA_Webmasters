@@ -1,4 +1,4 @@
-/* textgen (L.3 Ghostwriter): a training ledger, a lookup table, and words set like printer's type */
+/* show how Ghostwriter learns from the sample */
 .textgen { display: grid; gap: var(--s-5); container-type: inline-size; }
 .textgen [hidden] { display: none !important; }
 .textgen-task {
@@ -74,7 +74,7 @@
 .textgen-range::-moz-range-thumb { width: 1.25rem; height: 2rem; border-radius: 3px; background: var(--ink); border: 3px solid var(--paper-lift); }
 .textgen-ends { display: flex; justify-content: space-between; font: var(--t-xs) var(--font-sign); color: var(--ink-faint); margin-bottom: var(--s-3); }
 
-/* Generated words set as type slugs: the word on top, its chance stamped underneath */
+/* lay out generated words like printing blocks */
 .textgen-strip { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-1); margin: var(--s-4) 0 0; min-height: 1rem; }
 .textgen-slug { display: inline-grid; justify-items: center; padding: 2px 5px 3px; border-bottom: 2px solid var(--wing-text); background: color-mix(in srgb, var(--wing) 18%, transparent); }
 .textgen-slug.is-punct { padding-inline: 3px; }
@@ -97,7 +97,7 @@
   .textgen-meters { grid-template-columns: 1fr; }
 }
 
-/* ---------- Phones and touch: 44px chips and a 16px picker (no iOS zoom) ---------- */
+/* keep chips at 44px and text fields at 16px */
 @media (max-width: 720px), (pointer: coarse) {
   .textgen-chip { min-height: 2.75rem; }
   .textgen-select { font-size: max(1rem, 16px); }

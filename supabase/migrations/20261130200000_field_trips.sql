@@ -1,14 +1,14 @@
--- Glassbox field trips: four tables and one storage bucket. Nothing else.
--- Teachers sign in with an email link. Students sign in anonymously after entering a code and nickname.
+-- four tables and one bucket keep track of field trips
+-- teachers use an email link. students join anonymously with a code and nickname
 
 create extension if not exists pgcrypto;
 
--- ---------- Helpers ----------
+-- little bits we reuse below
 
 create or replace function public.new_trip_code() returns text
 language plpgsql volatile as $$
 declare
-  alphabet constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; -- no 0/O, 1/I/L
+  alphabet constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; -- skip letters and numbers that look alike when you type the code
   result text := '';
 begin
   for i in 1..6 loop
@@ -22,7 +22,7 @@ language sql stable as $$
   select coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false)
 $$;
 
--- ---------- Tables ----------
+-- what we save for each trip
 
 create table public.trips (
   id uuid primary key default gen_random_uuid(),
@@ -67,7 +67,7 @@ create index visitors_trip_idx on public.visitors (trip_id);
 create index rooms_trip_idx on public.rooms (trip_id);
 create index exhibits_trip_idx on public.exhibits (trip_id);
 
--- Membership checks run as the table owner so policies on one table can look at another without recursion.
+-- run these checks as the owner so the rules don't keep calling each other
 create or replace function public.is_trip_teacher(t uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from trips where id = t and teacher_id = auth.uid())
@@ -83,14 +83,14 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from trips where id = t and is_demo)
 $$;
 
--- ---------- Row-level security ----------
+-- who can see or change each row
 
 alter table public.trips enable row level security;
 alter table public.visitors enable row level security;
 alter table public.rooms enable row level security;
 alter table public.exhibits enable row level security;
 
--- trips: teachers see and edit their own; students see the trip they joined; anyone sees the demo
+-- teachers manage their trips, students see the one they joined and anyone can try the demo
 create policy "trips read" on public.trips for select
   using (is_demo or teacher_id = auth.uid() or public.is_trip_member(id));
 create policy "trips create" on public.trips for insert to authenticated
@@ -100,22 +100,22 @@ create policy "trips update" on public.trips for update to authenticated
 create policy "trips delete" on public.trips for delete to authenticated
   using (teacher_id = auth.uid());
 
--- visitors: each student reads and updates only their own row; the teacher reads the whole trip
+-- students can read and change their own row. teachers can see the whole roster
 create policy "visitors read" on public.visitors for select
   using (user_id = auth.uid() or public.is_trip_teacher(trip_id) or public.is_demo_trip(trip_id));
 create policy "visitors update own" on public.visitors for update to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "visitors removed by teacher" on public.visitors for delete to authenticated
   using (public.is_trip_teacher(trip_id));
--- Students are added only through join_trip() below, so there is no insert policy.
+-- join_trip() handles adding students so we don't allow direct inserts
 
--- rooms: made by the trip's teacher, read by the trip
+-- the teacher builds the rooms and the class can read them
 create policy "rooms read" on public.rooms for select
   using (public.is_trip_teacher(trip_id) or public.is_trip_member(trip_id) or public.is_demo_trip(trip_id));
 create policy "rooms write" on public.rooms for all to authenticated
   using (public.is_trip_teacher(trip_id)) with check (public.is_trip_teacher(trip_id));
 
--- exhibits: students create their own; the teacher reviews; approved ones are visible to the trip
+-- students make exhibits and the teacher decides which ones the class sees
 create policy "exhibits read" on public.exhibits for select
   using (
     public.is_trip_teacher(trip_id)
@@ -130,10 +130,10 @@ create policy "exhibits review" on public.exhibits for update to authenticated
 create policy "exhibits delete" on public.exhibits for delete to authenticated
   using (public.is_trip_teacher(trip_id));
 
--- The teacher's roster grid updates live
+-- keep the teacher's roster up to date without a refresh
 alter publication supabase_realtime add table public.visitors;
 
--- ---------- Joining a trip ----------
+-- how a student gets into the trip
 
 create or replace function public.join_trip(p_code text, p_nickname text)
 returns table (trip_id uuid, trip_name text, route text[], house_rules jsonb, visitor_id uuid, nickname text)
@@ -162,13 +162,13 @@ end $$;
 revoke all on function public.join_trip(text, text) from public, anon;
 grant execute on function public.join_trip(text, text) to authenticated;
 
--- ---------- Uploads bucket: teacher images and readings, 5 MB, private to the trip ----------
+-- keep the teacher's pictures and readings private to this trip. 5 MB per file
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('uploads', 'uploads', false, 5242880, array['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf', 'text/plain'])
 on conflict (id) do nothing;
 
--- Files live at <trip id>/<file name>
+-- give each trip its own folder under <trip id>/<file name>
 create policy "uploads read by trip" on storage.objects for select to authenticated
   using (bucket_id = 'uploads' and (public.is_trip_teacher(((storage.foldername(name))[1])::uuid) or public.is_trip_member(((storage.foldername(name))[1])::uuid)));
 create policy "uploads added by teacher" on storage.objects for insert to authenticated
@@ -176,7 +176,7 @@ create policy "uploads added by teacher" on storage.objects for insert to authen
 create policy "uploads removed by teacher" on storage.objects for delete to authenticated
   using (bucket_id = 'uploads' and public.is_trip_teacher(((storage.foldername(name))[1])::uuid));
 
--- ---------- Demo trip for judges: readable by anyone, clearly labeled ----------
+-- let anyone try the judges' demo
 
 with demo as (
   insert into public.trips (teacher_id, name, code, route, house_rules, is_demo)

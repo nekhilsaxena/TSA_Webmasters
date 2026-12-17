@@ -1,4 +1,4 @@
-// Join a field trip: code + nickname, nothing else.
+// join with just a code and nickname
 import { h, getJSON, toast, exhibits } from '../shell.js';
 import * as P from '../progress.js';
 import * as S from '../supabase.js';
@@ -8,18 +8,18 @@ import { classBoard } from './classboard.js';
 const main = document.getElementById('main');
 render();
 
-// The join form, or the pass once this browser is on a trip.
+// show the pass if this browser already joined
 function render() {
   const trip = S.currentTrip();
   main.replaceChildren(trip ? onTrip(trip) : form());
 }
 
-// The pass shape every state of this page sits in.
+// reuse the same pass outline for each view
 function pass(children) {
   return h('section', { class: 'wrap section trip-wrap' }, h('div', { class: 'trip-pass' }, children));
 }
 
-// A code and a nickname. No email and no password.
+// skip email and password for students
 function form() {
   const code = h('input', { name: 'code', required: true, maxlength: 6, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', class: 'trip-code-input', placeholder: 'ABC234' });
   const nick = h('input', { name: 'nickname', required: true, maxlength: 24, autocomplete: 'off', placeholder: 'A nickname, not your real name' });
@@ -52,9 +52,9 @@ function form() {
   ]);
 }
 
-// The pass itself: the route, the house rules and the class board.
+// put the route, rules and scores on the pass
 function onTrip(trip) {
-  // A wide pass: the trip and its buttons on top, then the route and rules beside the class board.
+  // give the trip controls a row above the route
   const box = pass([
     h('p', { class: 'trip-pass__kind' }, 'Field trip pass'),
     h('h1', { class: 'headline' }, trip.name),
@@ -66,7 +66,7 @@ function onTrip(trip) {
   const side = h('div', { class: 'trip-pass__side' }, h('div', {}, h('h2', { class: 'label' }, 'Your route'), routeList));
   const rules = trip.rules?.length ? h('div', { class: 'trip-rules' }, h('h2', { class: 'label' }, 'House rules'),
     h('ol', {}, trip.rules.map((r) => h('li', {}, r)))) : null;
-  // Room names come from the museum index, so a changed title shows here too.
+  // read room names from the index so renames show up here too
   getJSON('data/museum.json').then((m) => {
     const titles = Object.fromEntries(exhibits(m).map((r) => [r.id, r]));
     for (const id of trip.route || []) {
@@ -86,7 +86,7 @@ function onTrip(trip) {
   inner.append(h('div', { class: 'trip-pass__cols' }, side, h('div', { class: 'trip-pass__side' }, boardBox, rules)));
   classBoard(boardBox, trip.id, {
     title: 'Your class',
-    showing: trip.showOnBoard === true, // the board is opt-in
+    showing: trip.showOnBoard === true, // let students choose to appear
     onToggleShow: async (show) => {
       await S.setShowOnBoard(trip.visitorId, show);
       localStorage.setItem('glassbox.trip', JSON.stringify({ ...trip, showOnBoard: show }));

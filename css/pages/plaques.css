@@ -1,11 +1,10 @@
-/* The Hall of Honors: full-screen 3D rotunda with a walnut-and-gold HUD, a description card,
-   the accessible plaque list (main view without WebGL) and the Inspect dialog. */
+/* fill the screen with the awards hall */
 body.hall { background: var(--walnut-deep); color: var(--paper-lift); }
 body.hall[data-mode="room"] { height: 100vh; height: 100dvh; overflow: hidden; }
 .hall-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: manipulation; }
 .hall-canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--gold-bright); }
 
-/* ---------- Top bar ---------- */
+/* keep the hall controls up top */
 .hall-bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 40;
   display: flex; align-items: center; gap: var(--s-4); flex-wrap: wrap;
@@ -51,7 +50,7 @@ body.hall[data-mode="list"] .hall-bar, body.hall:not([data-mode]) .hall-bar { po
 }
 .hall-name .small { margin: 0; }
 
-/* ---------- The list: a walnut panel on demand; always in the accessibility tree ---------- */
+/* bring up the list when you need it */
 .hall-list {
   position: fixed; z-index: 38; top: 0; bottom: 0; left: 0;
   width: min(30rem, 100vw); overflow-y: auto;
@@ -100,7 +99,7 @@ body.hall:not([data-mode="room"]) .ph-grid { grid-template-columns: repeat(auto-
 .ph-plaque[data-tier="secret"] { border-style: dashed; }
 .ph-plaque[data-tier="4"] { border-color: var(--gold); }
 
-/* ---------- Description card ---------- */
+/* explain the selected award */
 .hall-card {
   position: fixed; z-index: 35; right: var(--gutter); bottom: calc(var(--gutter) + 84px);
   width: min(24rem, calc(100vw - 2 * var(--gutter)));
@@ -125,7 +124,7 @@ body.hall:not([data-mode="room"]) .ph-grid { grid-template-columns: repeat(auto-
 .hall-card__bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); }
 .hall-card__inspect { justify-self: start; margin-top: var(--s-1); background: linear-gradient(180deg, var(--tier-gold-lift), var(--tier-gold)); color: var(--walnut-deep); border-color: var(--gold); }
 
-/* ---------- Tour: Back / stop / Next ---------- */
+/* step through the awards tour */
 .hall-tour {
   position: fixed; z-index: 35; left: 50%; bottom: var(--gutter); transform: translateX(-50%);
   display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2);
@@ -166,7 +165,7 @@ body.hall:not([data-mode="room"]) .ph-grid { grid-template-columns: repeat(auto-
   .hall-list { padding-top: calc(120px + var(--s-3)); }
 }
 
-/* ---------- Inspect dialog ---------- */
+/* inspect a plaque up close */
 .ph-dialog {
   width: min(70rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
   padding: 0; border: 1px solid var(--gold);
@@ -208,14 +207,14 @@ body.hall:not([data-mode="room"]) .ph-grid { grid-template-columns: repeat(auto-
 .ph-step__swatch[data-tier="4"] { background: var(--veins), var(--tier-marble); box-shadow: inset 0 0 0 2px var(--gold); }
 .ph-path__next { margin: 0; font-family: var(--font-wall); font-size: var(--t-sm); color: var(--paper-deep); }
 .ph-fit { justify-self: start; background: linear-gradient(180deg, var(--tier-gold-lift), var(--tier-gold)); color: var(--walnut-deep); border-color: var(--gold); }
-/* Phones: 44px tools, the bar clears the notch, the list clears the bar */
+/* keep the 44px buttons clear of the notch */
 .hall-bar { padding-top: max(var(--s-2), env(safe-area-inset-top)); padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
 @media (max-width: 760px), (pointer: coarse) {
   .hall-back, .hall-tool { min-height: 44px; }
   .hall-tools { gap: var(--s-1) var(--s-2); }
 }
 @media (max-width: 760px) {
-  .hall-bar { -webkit-backdrop-filter: none; backdrop-filter: none; } /* no per-frame blur over the 3D rotunda on phones */
+  .hall-bar { -webkit-backdrop-filter: none; backdrop-filter: none; } /* skip live blur on phones */
   .hall-list { padding-top: calc(7.5rem + env(safe-area-inset-top)); padding-bottom: calc(var(--s-7) + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 760px) {

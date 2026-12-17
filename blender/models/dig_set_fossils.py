@@ -1,23 +1,16 @@
-"""The fossils set: models/dig-fossils.glb (entry point: dig.py -- fossils). Node contract in dig_sets.py, plus mark-case.
-
-A quarry face sanded smooth, with bone fossils pressed into it (ammonites, a fish, a sea reptile, a fern,
-a trilobite), each with a pinned paper label (shapes only, no text). At the right a walnut display case with a
-sloped bed of finds and a gilt lid frame, with mark-case beside it. Lanterns on poles, crates and a brush bench.
-The floor in front of the marks stays open for the close cameras.
-"""
+"""build the fossil display for dig-fossils.glb"""
 import math
 import random
 import dig_set_kit as K
 from common import reset, block, lathe, torus
 from dig_sets import CASE, node, world, finish
 
-FACE, FACE_EDGE = '#86705A', '#6A5644'  # the smoothed face and its rougher rim
+FACE, FACE_EDGE = '#86705A', '#6A5644'  # leave the edges rough
 PAPER, INKLINE, VELVET = '#F6EEDC', '#6B5440', '#4A2A40'
 
 
 def skeleton(name, pts, size, to3, bone, dark, ribs=True, out=None):
-    """A pressed skeleton along a polyline [(u, y)] in a wall's plane, head at pts[0]: a skull, vertebrae,
-    ribs tapering toward the tail and a tail fin."""
+    """lay the bones along this path"""
     parts, step, n = [], 0.075 * size, 0
     for (u0, y0), (u1, y1) in zip(pts, pts[1:]):
         d = math.hypot(u1 - u0, y1 - y0)
@@ -40,13 +33,13 @@ def skeleton(name, pts, size, to3, bone, dark, ribs=True, out=None):
     a = math.atan2(ty - py, tu - pu)
     tip = lambda r, da: (tu + r * math.cos(a + da), ty + r * math.sin(a + da))  # noqa: E731
     parts.append(K.slab(f'{name}-tail', [(tu, ty), tip(0.2 * size, 0.6), tip(0.12 * size, 0), tip(0.2 * size, -0.6)], to3, -0.035, 0.0, bone))
-    for k, (at, deg_) in enumerate(out or ()):  # flippers
+    for k, (at, deg_) in enumerate(out or ()):  # add the little fins
         parts.append(K.slab(f'{name}-fin{k}', K.bar(at[0], at[1], 0.2 * size, 0.06 * size, deg_), to3, -0.035, 0.0, bone))
     return parts
 
 
 def fern(name, at, length, deg, to3, m):
-    """A fern frond: a stem with alternating leaflets shrinking toward its tip."""
+    """switch sides for each fern leaf"""
     u0, y0 = at
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     parts = [K.slab(f'{name}-stem', K.bar(u0 + c * length / 2, y0 + s * length / 2, length, 0.022, deg), to3, -0.035, 0.0, m)]
@@ -63,7 +56,7 @@ def fern(name, at, length, deg, to3, m):
 
 
 def label(name, at, to3, paper, ink, pin, deg=0.0):
-    """A pinned paper label: a small card, two ink lines (no text) and a gilt pin head."""
+    """pin a handwritten label beside it"""
     u, y = at
     return [K.slab(name, K.bar(u, y, 0.3, 0.16, deg), to3, -0.03, 0.0, paper),
             K.slab(name + '-l1', K.bar(u, y + 0.025, 0.2, 0.018, deg), to3, -0.035, -0.02, ink),
@@ -73,7 +66,7 @@ def label(name, at, to3, paper, ink, pin, deg=0.0):
 
 def fossils():
     reset()
-    K.MATS.clear()  # reset() wiped bpy.data: cached materials from an earlier build are dead
+    K.MATS.clear()  # reset() wiped the materials so start fresh
     world()
     rnd = random.Random(31)
     m = lambda n, c, r=0.88: K.mat(n, c, rough=r)  # noqa: E731
@@ -88,7 +81,7 @@ def fossils():
     rock += K.strata('left', bands, -2.35, 0.9, left, 0.55, 9, top=slope)
     rock += K.strata('right', bands, -2.35, 0.9, right, 0.55, 10, top=slope)
 
-    # The smoothed face: a sanded panel on the back wall, a rough rim around it
+    # smooth out the back wall here
     face = [(u * rnd.uniform(0.97, 1.03), y * rnd.uniform(0.97, 1.03)) for u, y in K.ellipse(0, 0, 2.55, 1.38, 28)]
     at = lambda cx, cy: (lambda u, y, w: back(cx + u, cy + y, w))  # noqa: E731
     rock.append(K.slab('face-rim', [(u * 1.05, y * 1.07) for u, y in face], at(-0.95, 1.75), -0.1, 0.2, m('face-edge', FACE_EDGE), bevel=0.03))
@@ -111,7 +104,7 @@ def fossils():
     for k, (u, y, deg) in enumerate(((-2.0, 2.2, 3), (-2.45, 0.95, -4), (0.95, 0.95, 5), (-0.85, 0.55, -3), (0.05, 1.6, 4), (0.35, 2.25, -5))):
         finds += label(f'label-{k}', (u, y), fw, paper, ink, pin, deg)
 
-    # Ground: the quarry floor, stone chips along the wall foot
+    # scatter some chips around the edges
     dirt = m('dirt', K.DIRT_LIGHT)
     ground = [block('floor', (8.36, 0.06, 8.16), (0, -0.03, 1.7), dirt, bevel=0.01)]
     flat = lambda cx, cz: (lambda u, y, w: (cx + u, w, cz + y))  # noqa: E731
@@ -122,16 +115,16 @@ def fossils():
     for k in range(18):
         x, z = (rnd.uniform(-3.4, 3.4), rnd.uniform(-1.72, -1.35)) if k < 11 else (rnd.choice((-1, 1)) * rnd.uniform(3.15, 3.5), rnd.uniform(-1.3, 0.7))
         if 1.9 < x < 3.6 and z > -1.4:
-            continue  # keep the case's footprint clear
+            continue  # leave space for the cabinet
         ground.append(K.jagged_rock(f'stone-{k}', rnd.uniform(0.05, 0.12), (x, 0.02, z), rnd.choice(bands[:4])[0],
                                     seed=k, scale=(1.2, 0.6, 1.0), subdiv=1))
 
-    # The display case: a walnut cabinet with a sloped velvet bed of finds under a gilt lid frame
+    # slope the top of the walnut case
     tim, tdark, wal, gilt = K.mat('timber', K.TIMBER, 0.7), K.mat('timber-dark', K.TIMBER_DARK, 0.7), K.walnut(), K.gilt()
     cx, cz, cw, cd = 2.85, -0.7, 1.3, 0.8
     wood = [block('vitrine', (cw, 0.78, cd), (cx, 0.47, cz), wal, bevel=0.02),
             block('vitrine-foot', (cw + 0.08, 0.08, cd + 0.08), (cx, 0.04, cz), tdark, bevel=0.015)]
-    t = math.radians(28)  # the bed rises toward the back
+    t = math.radians(28)  # raise the back of the display
     bed = lambda u, v, w: (cx + u, 1.07 + v * math.sin(t) - w * math.cos(t), cz - v * math.cos(t) - w * math.sin(t))  # noqa: E731
     hv = cd / 2 / math.cos(t)
     wood.append(block('vitrine-back', (cw, 0.42, 0.06), (cx, 1.07, cz - cd / 2 + 0.03), wal, bevel=0.015))
@@ -151,7 +144,7 @@ def fossils():
     for k, (u, v) in enumerate(((-0.32, -0.27), (0.3, -0.03))):
         finds += label(f'case-label-{k}', (u, v), bed, paper, ink, pin, 0)
 
-    # Props: lantern poles, crates with a lantern, a brush bench, a bucket and flags
+    # put lanterns and crates around the set
     wood += [K.beam('pole-1', (-3.4, 0, -1.35), (-3.4, 2.75, -1.35), 0.1, 0.1, tim),
              K.beam('arm-1', (-3.45, 2.7, -1.35), (-2.7, 2.7, -1.35), 0.08, 0.07, tdark),
              K.beam('pole-2', (2.05, 0, -1.45), (2.05, 2.75, -1.45), 0.1, 0.1, tim),
@@ -162,7 +155,7 @@ def fossils():
             wood.append(block(f'crate-{k}-band-{j}', (s + 0.02, s * 0.12, s + 0.02), (x, y + dy * s, z), tdark, bevel=0.01))
     wood += [block('bench-top', (1.2, 0.07, 0.4), (-2.9, 0.55, 0.3), tim, bevel=0.015)]
     wood += [block(f'bench-leg-{k}', (0.07, 0.52, 0.32), (x, 0.26, 0.3), tdark, bevel=0.01) for k, x in enumerate((-3.4, -2.4))]
-    for k, x in enumerate((-3.25, -3.05, -2.85)):  # brushes laid on the bench
+    for k, x in enumerate((-3.25, -3.05, -2.85)):  # leave brushes on the bench
         wood.append(K.beam(f'brush-{k}', (x, 0.6, 0.18), (x + 0.05, 0.6, 0.42), 0.035, 0.03, tdark))
         wood.append(block(f'bristle-{k}', (0.06, 0.04, 0.07), (x, 0.61, 0.14), K.mat('rope', K.ROPE, 0.9)))
     wood.append(lathe('bucket', [(0, 0), (0.16, 0), (0.2, 0.32), (0.18, 0.32), (0.14, 0.04), (0, 0.04)], (3.2, 0, 2.6), tdark, segs=16))
@@ -172,7 +165,7 @@ def fossils():
         wood.append(block(f'flag-{k}', (0.16, 0.1, 0.01), (x + 0.09, 0.48, z), K.mat('flag', K.OCHRE, 0.8)))
 
     lamps = []
-    for k, (at_, hang) in enumerate((((-2.8, 2.25, -1.35), 0.3), ((2.65, 2.25, -1.45), 0.3), ((-3.05, 0.73, 3.2), 0))):  # lantern-3 sits on crate-0 (top 0.6)
+    for k, (at_, hang) in enumerate((((-2.8, 2.25, -1.35), 0.3), ((2.65, 2.25, -1.45), 0.3), ((-3.05, 0.73, 3.2), 0))):  # put lantern-3 on crate-0 at 0.6
         lamps.append(node(f'lantern-{k + 1}', K.lantern(f'lantern-{k + 1}', at_, hang)))
         lamps.append(K.empty(f'light-{k + 1}', at_))
 

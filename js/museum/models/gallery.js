@@ -1,5 +1,4 @@
-// II.T Tool Gallery: a glass-fronted walnut wall cabinet of eight stylized AI "tools" (no real logos).
-// Origin at floor center, back at z = 0 (stands against a wall), front +z.
+// put the tools in a walnut cabinet
 import { THREE, WING, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, tube, rod, plane, textTexture, roundRect, mergeStatic } from './kit.js';
 import { PM, JEWEL } from './pedestal.js';
 
@@ -14,9 +13,9 @@ function tag(text) {
   return new THREE.MeshStandardMaterial({ map: tex, metalness: 0.6, roughness: 0.35 });
 }
 
-/* Eight small tool emblems, each about 0.2 m, sitting on y = 0. */
+/* draw eight little symbols for the tools */
 const TOOLS = [
-  ['Chat', (n) => { // speech bubble with three dots
+  ['Chat', (n) => { // put three dots in a chat bubble
     const g = G(); const s = new THREE.Shape();
     s.moveTo(-0.08, -0.04); s.lineTo(0.08, -0.04); s.quadraticCurveTo(0.1, -0.04, 0.1, -0.02); s.lineTo(0.1, 0.05); s.quadraticCurveTo(0.1, 0.07, 0.08, 0.07);
     s.lineTo(-0.08, 0.07); s.quadraticCurveTo(-0.1, 0.07, -0.1, 0.05); s.lineTo(-0.1, -0.02); s.quadraticCurveTo(-0.1, -0.04, -0.08, -0.04);
@@ -26,7 +25,7 @@ const TOOLS = [
     for (const x of [-0.045, 0, 0.045]) g.add(at(sph(0.012, MX.white(), 10, 8), x, 0.115, 0.025));
     return g;
   }],
-  ['Search', () => { // magnifier over a document
+  ['Search', () => { // hold a lens over the page
     const g = G();
     g.add(rot(at(rbox(0.12, 0.16, 0.01, 0.004, MX.paper()), -0.02, 0.09, -0.02), -0.15, 0, 0));
     for (let i = 0; i < 5; i++) g.add(rot(at(box(0.08 - (i % 2) * 0.02, 0.006, 0.002, MX.matte('#8A867C', 0.8)), -0.025, 0.14 - i * 0.022, -0.011 + i * 0.003), -0.15, 0, 0));
@@ -35,7 +34,7 @@ const TOOLS = [
     g.add(m);
     return g;
   }],
-  ['Write', (n) => { // fountain pen with a glowing nib and sparkle
+  ['Write', (n) => { // light up the pen tip
     const g = G();
     const pen = G(); pen.position.set(0, 0.1, 0); pen.rotation.z = -0.7;
     pen.add(cyl(0.014, 0.014, 0.16, MX.inkGloss(), 12), at(cyl(0.0001, 0.014, 0.04, MX.glow(n), 12), 0, 0.1, 0), at(torus(0.0145, 0.003, MX.brass(), 4, 14), 0, 0.06, 0));
@@ -44,13 +43,13 @@ const TOOLS = [
     for (const [x, y, s] of [[0.07, 0.17, 1], [0.1, 0.13, 0.6]]) { const st = G(); st.position.set(x, y, 0); st.scale.setScalar(s); st.add(rbox(0.008, 0.04, 0.008, 0.003, MX.lamp()), rot(rbox(0.008, 0.04, 0.008, 0.003, MX.lamp()), 0, 0, PI / 2)); g.add(st); }
     return g;
   }],
-  ['Math', (n) => { // calculator with glowing display
+  ['Math', (n) => { // turn on the calculator screen
     const g = G(); const c = G(); c.position.set(0, 0.09, 0); c.rotation.x = -0.25;
     c.add(rbox(0.12, 0.17, 0.025, 0.012, MX.matte('#2B2B2B', 0.4)), at(rbox(0.09, 0.035, 0.006, 0.004, MX.glow(n)), 0, 0.05, 0.013));
     for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) c.add(at(rbox(0.022, 0.018, 0.008, 0.004, r === 3 && k === 2 ? MX.plastic('#E8A317') : MX.plastic('#E8E2D6')), -0.03 + k * 0.03, 0.01 - r * 0.024, 0.014));
     g.add(c); return g;
   }],
-  ['Voice', (n) => { // studio microphone on a stand
+  ['Voice', (n) => { // put the mic on a stand
     const g = G();
     g.add(at(cyl(0.05, 0.055, 0.012, MX.inkGloss(), 20), 0, 0.006, 0), at(cyl(0.006, 0.006, 0.08, MX.chrome(), 8), 0, 0.05, 0));
     g.add(at(torus(0.035, 0.005, MX.chrome(), 6, 18, PI), 0, 0.11, 0));
@@ -59,7 +58,7 @@ const TOOLS = [
     g.children.at(-1).rotation.x = PI / 2;
     return g;
   }],
-  ['Images', (n) => { // framed picture with a brush
+  ['Images', (n) => { // pair the painting with a brush
     const g = G();
     const tex = textTexture(128, 96, (c, w, h) => {
       c.fillStyle = '#CFE3F2'; c.fillRect(0, 0, w, h); c.fillStyle = '#E8A317'; c.beginPath(); c.arc(w * 0.72, h * 0.3, 12, 0, PI * 2); c.fill();
@@ -71,12 +70,12 @@ const TOOLS = [
     br.add(cyl(0.006, 0.006, 0.11, PM.walnut(), 8), at(cyl(0.008, 0.007, 0.015, MX.chrome(), 8), 0, 0.06, 0), at(cyl(0.0001, 0.009, 0.03, MX.glow(n), 8), 0, 0.082, 0));
     g.add(br); return g;
   }],
-  ['Flashcards', (n) => { // a fanned stack of cards
+  ['Flashcards', (n) => { // fan the cards out
     const g = G();
     for (let i = 0; i < 4; i++) { const c = rbox(0.13, 0.085, 0.004, 0.003, i === 3 ? MX.glow(n) : MX.paper()); c.position.set(-0.01 + i * 0.008, 0.06 + i * 0.012, -0.02 + i * 0.012); c.rotation.set(-0.2, 0, 0.25 - i * 0.12); g.add(c); }
     return g;
   }],
-  ['Code', (n) => { // a monitor with glowing brackets
+  ['Code', (n) => { // light up the code brackets
     const g = G();
     g.add(at(rbox(0.07, 0.01, 0.05, 0.004, MX.steel()), 0, 0.005, 0), at(rbox(0.015, 0.05, 0.015, 0.005, MX.steel()), 0, 0.03, 0));
     g.add(at(rbox(0.17, 0.11, 0.015, 0.008, MX.inkGloss()), 0, 0.11, 0));
@@ -87,7 +86,7 @@ const TOOLS = [
 ];
 function lathe2(pts, m) { return new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 18), m); }
 
-/** The cabinet body and the eight tools. Returns { cabinet, tools } groups, both at the cabinet origin. */
+/** put the tools and cabinet together */
 export function buildGalleryCabinet(n = 2) {
   const { w, h, d, base } = CAB;
   const st = G();
@@ -99,12 +98,12 @@ export function buildGalleryCabinet(n = 2) {
   for (const x of [-w / 2, w / 2]) st.add(at(rbox(0.08, top - base, d, 0.01, wal), x, (top + base) / 2, d / 2));
   st.add(at(rbox(w + 0.12, 0.1, d + 0.08, 0.02, dark), 0, top + 0.05, d / 2), at(rbox(w + 0.2, 0.06, d + 0.12, 0.015, wal), 0, top + 0.13, d / 2));
   st.add(at(box(w + 0.14, 0.025, 0.02, gold), 0, top + 0.01, d + 0.045));
-  // Pediment crest
+  // top it with a crest
   const crest = tube([[-0.45, top + 0.16, d], [0, top + 0.36, d], [0.45, top + 0.16, d]], 0.02, gold, 20, 6);
   st.add(crest, at(sph(0.05, gold, 12, 8), 0, top + 0.37, d));
-  const shelves = [base, base + 0.62, base + 1.22]; // the bottom row stands on the cabinet floor
+  const shelves = [base, base + 0.62, base + 1.22]; // rest the lowest tools on the base
   shelves.slice(1).forEach((y) => st.add(at(box(w - 0.08, 0.03, d - 0.08, wal), 0, y - 0.015, d / 2), at(box(w - 0.08, 0.012, 0.012, gold), 0, y - 0.03, d - 0.04)));
-  // Glass doors: brass frames and mullions (glass panes added separately)
+  // frame the glass doors in brass
   for (const x of [-w / 4, w / 4]) {
     for (const y of [base + 0.01, top - 0.01]) st.add(at(box(w / 2 - 0.02, 0.025, 0.025, gold), x, y, d));
     for (const xx of [x - w / 4 + 0.02, x + w / 4 - 0.02]) st.add(at(box(0.025, top - base, 0.025, gold), xx, (top + base) / 2, d));
@@ -114,9 +113,9 @@ export function buildGalleryCabinet(n = 2) {
   const cabinet = mergeStatic(st);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.04, top - base), MX.glassCase());
   glass.position.set(0, (top + base) / 2, d + 0.005); glass.renderOrder = 3; cabinet.add(glass);
-  // Tools on small brass risers with name plates, 3 + 3 + 2
+  // raise and label the tools
   const tools = G();
-  // Two, four, two: keeps every tool clear of the doors' center stiles
+  // use rows of two, four and two to dodge the door frames
   const rows = [[0, 1], [2, 3, 4, 5], [6, 7]];
   rows.forEach((row, r) => {
     const y = shelves[2 - r];
