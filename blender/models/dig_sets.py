@@ -5,6 +5,7 @@ Node contract (tools/dig-models-check.mjs checks it), three.js metres, the floor
   mark-left/-center/-right  where a figure's origin stands, turned the way it faces; plus mark-<named>
   cam-wide/-low/-top        camera position, looking down its own -z (fov: wide 40, low 44, top 36)
   light-1 ... light-n       lantern flames, n >= 2 (each lantern's glass uses material 'lantern-glass')
+  glow-<n> (optional)       coloured glTF point lights (crystal glow), loaded by three.js as they are
   plinth, case              meshes: the walnut plinth (its top is the floor) and the case's gilt edges (cameras stay inside)
 The crew are about 1.5 m tall; Geode floats 1.3 m above its mark. The space in front of the marks is
 left open: the stage places the medium, close and over cameras there, inside the case.
@@ -35,12 +36,13 @@ def world(distance=0.5):
     bpy.context.scene.world = w
 
 
-def finish(name, nodes):
-    """Parent everything to set-<name> and export (nodes and empties are built unturned at world places)."""
+def finish(name, nodes, lights=False):
+    """Parent everything to set-<name> and export (nodes and empties are built unturned at world places);
+    lights: also export Blender point lights among the nodes as glTF lights."""
     root = K.empty(f'set-{name}', (0, 0, 0))
     for o in nodes:
         K.attach(o, root)
-    export(f'dig-{name}', [root] + nodes)
+    export(f'dig-{name}', [root] + nodes, lights=lights)
 
 
 # ---------------------------------------------------------------- the trench

@@ -470,7 +470,7 @@ def bake(o, ao=True, size=BAKE):
 
 # ---------------------------------------------------------------- export
 
-def export(name, objs):
+def export(name, objs, lights=False):
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
@@ -481,5 +481,6 @@ def export(name, objs):
         export_image_format='WEBP', export_image_quality=82, export_texcoords=True, export_normals=True,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
         export_draco_position_quantization=14, export_draco_normal_quantization=10, export_draco_texcoord_quantization=12,
+        export_lights=lights, export_import_convert_lighting_mode='RAW',  # RAW: a light's energy is its candela
     )
     print(f'{name}.glb: {os.path.getsize(path) / 1024:.0f} KB')
