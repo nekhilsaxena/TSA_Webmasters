@@ -103,6 +103,8 @@
   "js/menagerie/practice.js",
   "js/menagerie/prove-stage.js",
   "js/menagerie/prove.js",
+  "js/menagerie/raise-cards.js",
+  "js/menagerie/raise-flat.js",
   "js/menagerie/raise-run.js",
   "js/menagerie/raise-stage.js",
   "js/menagerie/raise.js",

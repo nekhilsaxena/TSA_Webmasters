@@ -24,13 +24,13 @@ export function tags(stage, host) {
     }
   });
   return {
-    /** A tag at a Vector3 (world) or following an Object3D. ax/ay: CSS offsets of the anchor (default centred). */
+    /** A tag at a Vector3 (world) or following an Object3D. ax/ay: CSS offsets of the anchor (default centred). remove() takes it away. */
     add(text, at, { cls = '', ax = '-50%', ay = '-50%' } = {}) {
       const el = document.createElement('span');
       el.className = `mg-label ${cls}`.trim();
       el.textContent = text;
       box.append(el);
-      const t = { el, ax, ay, ...(at.isObject3D ? { obj: at } : { at }) };
+      const t = { el, ax, ay, ...(at.isObject3D ? { obj: at } : { at }), remove() { el.remove(); const i = list.indexOf(t); if (i >= 0) list.splice(i, 1); } };
       list.push(t);
       return t;
     },

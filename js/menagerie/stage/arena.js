@@ -9,7 +9,7 @@ const WALL_H = 0.45;
 const hex = (rgb) => new THREE.Color(...rgb);
 const shadowed = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
 
-/** Build world's arena. Returns { group, size, follow(agent), rays(agent, on), update(agent), pose(), dispose() }. */
+/** Build world's arena. Returns { group, size, ready, follow(agent), rays(agent, on), update(agent), copy(), pose(), lighting(), dispose() }. */
 export function createArena(world) {
   const { w, h } = world, ground = world.ground || {};
   const group = new THREE.Group();
@@ -102,29 +102,46 @@ export function createArena(world) {
   rayLines.visible = false; rayLines.frustumCulled = false;
   group.add(rayLines);
 
-  let followed = null;
+  // What changes per creature: the food it ate, the flags it passed, the lamp's colour and its eye rays
+  function live(g, fs, fl, gl, rl) {
+    let followed = null;
+    return {
+      /** Food eaten by this agent hides; everything else shows. */
+      follow(agent) { followed = agent; this.update(agent); },
+      rays(agent, on) {
+        rl.visible = on && !!agent?.body.senses.includes('eyes');
+        if (!rl.visible) return;
+        const a = rl.geometry.attributes.position, y = 0.45;
+        for (let r = 0; r < 5; r++) {
+          const ang = agent.heading + RAYS[r], len = agent.rays[r] || 0;
+          a.setXYZ(r * 2, agent.x, y, agent.y);
+          a.setXYZ(r * 2 + 1, agent.x + Math.cos(ang) * len, 0.1, agent.y + Math.sin(ang) * len);
+        }
+        a.needsUpdate = true;
+      },
+      update(agent = followed) {
+        if (agent) for (let i = 0; i < fs.length; i++) fs[i].visible = !agent.eaten[i];
+        if (agent && fl.length) fl.forEach((f, i) => { f.visible = i >= agent.next; });
+        if (gl) {
+          const lit = agent ? agent.hold > 0 : true, cue = world.cues[(agent ? agent.round : 0) % world.cues.length];
+          gl.material.emissive.copy(hex(world.lampColors[cue])); gl.material.emissiveIntensity = lit ? 4 : 0;
+        }
+      },
+    };
+  }
+
+  // Props swap their stand-ins for the Blender models when those arrive: copy only after that, or copies keep the stand-ins
+  const props = [];
+  group.traverse((o) => { if (o.userData.ready) props.push(o.userData.ready); });
   return {
-    group, size: Math.max(w, h),
-    /** Food eaten by this agent hides; everything else shows. */
-    follow(agent) { followed = agent; this.update(agent); },
-    rays(agent, on) {
-      rayLines.visible = on && !!agent?.body.senses.includes('eyes');
-      if (!rayLines.visible) return;
-      const a = rayGeo.attributes.position, y = 0.45;
-      for (let r = 0; r < 5; r++) {
-        const ang = agent.heading + RAYS[r], len = agent.rays[r] || 0;
-        a.setXYZ(r * 2, agent.x, y, agent.y);
-        a.setXYZ(r * 2 + 1, agent.x + Math.cos(ang) * len, 0.1, agent.y + Math.sin(ang) * len);
-      }
-      a.needsUpdate = true;
-    },
-    update(agent = followed) {
-      if (agent) for (let i = 0; i < foods.length; i++) foods[i].visible = !agent.eaten[i];
-      if (agent && flags.length) flags.forEach((f, i) => { f.visible = i >= agent.next; });
-      if (globe) {
-        const lit = agent ? agent.hold > 0 : true, cue = world.cues[(agent ? agent.round : 0) % world.cues.length];
-        globe.material.emissive.copy(hex(world.lampColors[cue])); globe.material.emissiveIntensity = lit ? 4 : 0;
-      }
+    group, size: Math.max(w, h), ready: Promise.all(props), ...live(group, foods, flags, globe, rayLines),
+    /** Another arena of the same world that shares this one's geometry and materials; only what changes per creature is its own. */
+    copy() {
+      const g = group.clone(), at = (o) => g.children[group.children.indexOf(o)];
+      const rl = at(rayLines), gl = globe && at(globe);
+      rl.geometry = rayGeo.clone();
+      if (gl) gl.material = globe.material.clone();
+      return { group: g, ...live(g, foods.map(at), flags.map(at), gl, rl), dispose() { rl.geometry.dispose(); gl?.material.dispose(); } };
     },
     /** A camera pose that shows the whole arena from the near side. */
     pose(scale = 1) {

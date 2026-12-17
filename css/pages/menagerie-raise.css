@@ -11,7 +11,6 @@
   margin: var(--s-3) 0 0; padding-left: var(--s-3); border-left: 2px solid var(--gold-line);
   font: italic 400 var(--t-sm)/1.5 var(--font-wall);
 }
-.mg-raise-where { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--gold-line); font: 700 var(--t-md)/1.25 var(--font-carve); color: var(--gold-bright); }
 
 /* Small text buttons that read as links */
 .mg-raise-link {
@@ -59,54 +58,80 @@
 .mg-raise-pick__about strong { font-family: var(--font-carve); color: var(--gold-bright); }
 .mg-raise-pick__count { font: 500 var(--t-sm)/1.45 var(--font-sign); color: var(--gold-bright); }
 
-/* ---------- Phase two: the generation, the curve and the controls ---------- */
-.mg-raise-keys { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin: 0; }
-.mg-raise-key { display: inline-flex; align-items: center; gap: var(--s-1); font: 500 var(--t-xs)/1.2 var(--font-sign); }
-.mg-raise-key i { display: inline-block; flex: none; }
-.mg-raise-key__best { width: 0.8rem; height: 0.65rem; border-radius: 50%; background: var(--wing); box-shadow: 0 0 6px 2px var(--gold-bright); }
-.mg-raise-key__ghost { width: 0.8rem; height: 0.65rem; border-radius: 50%; background: var(--wing); opacity: 0.35; }
-.mg-raise-key__trail { width: 1.2rem; height: 0; border-top: 2px solid var(--gold-bright); }
-.mg-raise-key__mean { width: 1.2rem; height: 0; border-top: 2px solid var(--walnut-ink); opacity: 0.5; }
-.mg-raise-key__target { width: 1.2rem; height: 0; border-top: 2px dashed var(--wing); }
-.mg-raise-curve .mg-raise-key__best { width: 1.2rem; height: 0; border-radius: 0; background: none; box-shadow: none; border-top: 3px solid var(--gold); }
-
-.mg-raise-side { width: min(19rem, calc(100% - 2 * var(--s-5))); display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-4); }
-.mg-raise-gen { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-2) var(--s-4); }
-.mg-raise-gen > p { display: grid; margin: 0; font: 500 var(--t-xs)/1.2 var(--font-sign); }
-.mg-raise-gen__n { font: 700 var(--t-2xl)/1 var(--font-carve); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
-.mg-raise-scores { display: flex; gap: var(--s-3); margin: 0; }
-.mg-raise-scores div { display: grid; gap: 2px; min-width: 0; }
-.mg-raise-scores dt { font: 500 var(--t-xs)/1.2 var(--font-sign); opacity: 0.8; }
-.mg-raise-scores dd { margin: 0; font: 700 var(--t-lg)/1 var(--font-carve); font-variant-numeric: tabular-nums; }
-
-.mg-raise-curve { margin: 0; }
-.mg-raise-curve__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.mg-raise-curve__grid { stroke: var(--gold-line); stroke-opacity: 0.35; stroke-width: 1; }
-.mg-raise-curve__tick { font: 500 10px var(--font-sign); fill: var(--walnut-ink); fill-opacity: 0.75; }
-.mg-raise-curve__tick--target { fill: var(--gold-bright); fill-opacity: 1; }
-.mg-raise-curve__target { stroke: var(--wing); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.mg-raise-curve__mean { fill: none; stroke: var(--walnut-ink); stroke-opacity: 0.45; stroke-width: 1.5; stroke-linejoin: round; }
-.mg-raise-curve__best { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.mg-raise-curve__dot { fill: var(--gold-bright); stroke: var(--gilt-dark); stroke-width: 1; }
-.mg-raise-curve__key { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-1); }
-
-.mg-raise-ctl { display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-4); }
-.mg-raise-ctl .btn-row { margin: 0; align-items: center; }
-.mg-raise-speed { display: inline-flex; border: 1px solid var(--gold-line); border-radius: 999px; overflow: hidden; }
-.mg-raise-speed__opt {
-  min-height: 2.5rem; padding: var(--s-1) var(--s-4); border: 0; cursor: pointer;
-  background: var(--paper-lift); color: var(--ink); font: 600 var(--t-sm)/1 var(--font-sign);
+/* ---------- The loop of picks: the cards and the state panel along the bottom, the rooms above them ---------- */
+.mg-raise-deck {
+  position: absolute; left: var(--s-5); right: var(--s-5); bottom: var(--s-4); pointer-events: none;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem); align-items: end; gap: var(--s-4);
 }
-.mg-raise-speed__opt + .mg-raise-speed__opt { border-left: 1px solid var(--gold-line); }
-.mg-raise-speed__opt[aria-pressed="true"] { background: var(--grain); color: var(--gold-bright); }
-.mg-raise-speed__opt:focus-visible { outline-offset: -4px; }
-.mg-raise-ctl .btn--ghost[aria-pressed="true"] { background: var(--grain); color: var(--gold-bright); border-color: var(--gold); }
-.mg-raise-next { padding-top: var(--s-3); border-top: 1px solid var(--gold-line); }
+.mg-raise-deck > * { pointer-events: auto; }
+.mg-raise-cardbox { display: grid; gap: var(--s-2); min-width: 0; }
+.mg-raise-news {
+  justify-self: center; margin: 0; padding: var(--s-1) var(--s-4); border-radius: 999px;
+  background: var(--hud-bg); border: 1px solid var(--gold-line); font: 700 var(--t-base)/1.3 var(--font-sign); color: var(--gold-bright);
+}
+.mg-raise-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.mg-raise-card {
+  display: grid; align-content: start; gap: var(--s-1); min-width: 0; padding: var(--s-3) var(--s-4);
+  background: var(--hud-bg); color: var(--walnut-ink); border: 1px solid var(--gold-line); border-radius: var(--r-paper); box-shadow: var(--shadow-2);
+}
+.mg-raise-card__name { margin: 0; font: 700 var(--t-md)/1.2 var(--font-carve); color: var(--walnut-ink); }
+.mg-raise-card__lines { display: grid; gap: 2px; min-height: 3.2em; margin: 0; padding: 0; list-style: none; font: 500 var(--t-sm)/1.35 var(--font-sign); }
+.mg-raise-card__lines li { display: flex; align-items: center; gap: var(--s-2); color: inherit; }
+.mg-raise-card__lines canvas { flex: none; }
+.mg-raise-card__total { font: 700 var(--t-xl)/1.1 var(--font-carve); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.mg-raise-card__look { justify-self: start; }
+.mg-raise-tabs { display: none; }
 
-/* Without WebGL: the 2D arena hung in a panel */
-.mg-raise-flat { margin: 0; width: min(34rem, 48%); padding: var(--s-2); }
+.mg-raise-panel, .mg-play:not(.mg-play--flat) .mg-raise-deck .mg-raise-panel { position: relative; inset: auto; max-height: none; display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-4); }
+.mg-raise-state { display: grid; gap: var(--s-2); }
+.mg-raise-state > * { margin: 0; }
+.mg-raise-state p { font-size: var(--t-sm); line-height: 1.45; }
+.mg-raise-state .mg-hud__title { font-size: var(--t-lg); }
+.mg-raise-state .mg-hud__title:focus { outline: none; }
+.mg-raise-state .mg-hud__title:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+.mg-raise-picks, .mg-raise-tools { margin: 0; align-items: center; }
+.mg-raise-tools { padding-top: var(--s-3); border-top: 1px solid var(--gold-line); }
+.mg-raise-tools .btn--ghost[aria-pressed="true"] { background: var(--grain); color: var(--gold-bright); border-color: var(--gold); }
+.mg-raise-complaint { padding-left: var(--s-3); border-left: 3px solid var(--gold); font-weight: 700; }
+.mg-raise-ready { font: 700 var(--t-base)/1.3 var(--font-sign); color: var(--gold-bright); }
+
+/* "It thinks you want": picture, name, and the word (never colour alone) */
+.mg-raise-thinks { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; font: 500 var(--t-sm)/1.3 var(--font-sign); }
+.mg-raise-thinks li { display: flex; align-items: center; gap: var(--s-2); color: inherit; }
+.mg-raise-thinks__name { flex: 1; }
+.mg-raise-thinks__say { padding: 1px var(--s-2); border-radius: 999px; border: 1px solid var(--gold-line); }
+.mg-raise-thinks__say.is-yes { background: var(--grain); color: var(--gold-bright); border-color: var(--gold); }
+.mg-raise-thinks__say.is-no { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* Practice: an unnumbered bar */
+.mg-raise-bar { height: 0.7rem; border-radius: 999px; overflow: hidden; background: var(--walnut-deep); border: 1px solid var(--gold-line); }
+.mg-raise-bar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--gilt-dark), var(--gold-bright)); transition: width calc(300ms * var(--motion)) linear; }
+
+/* Points that float up from where they were earned, and the room letters (3D tags) */
+.mg-raise-float { font: 700 var(--t-sm)/1.2 var(--font-sign); border: 1px solid var(--gold-line); }
+.mg-raise-float.is-up { color: var(--gold-bright); }
+.mg-raise-room { font: 700 var(--t-md)/1 var(--font-carve); padding: var(--s-1) var(--s-3); color: var(--gold-bright); border: 1px solid var(--gold-line); }
+
+/* Without WebGL: the three rooms as pictures */
+.mg-raise-flat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); padding: var(--s-3); }
+.mg-raise-flat__room { position: relative; margin: 0; }
+.mg-raise-flat__room canvas { display: block; width: 100%; aspect-ratio: 16 / 11; cursor: pointer; }
+.mg-raise-flat__room figcaption { position: absolute; top: var(--s-2); left: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-sign); background: var(--hud-bg); font: 700 var(--t-md)/1.4 var(--font-carve); color: var(--gold-bright); }
+.mg-raise-flat.is-one { grid-template-columns: 1fr; }
+.mg-raise-flat.is-one .mg-raise-flat__room:not(.is-shown) { display: none; }
+.mg-play--flat .mg-raise-deck { position: relative; inset: auto; padding: 0; }
 
 @media (max-width: 47.99rem) {
-  .mg-raise-info, .mg-raise-pick, .mg-raise-side, .mg-raise-flat { width: auto; }
-  .mg-raise-flat { order: -1; }
+  .mg-raise-info, .mg-raise-pick { width: auto; }
+  .mg-raise-deck { position: relative; inset: auto; grid-template-columns: minmax(0, 1fr); }
+  .mg-raise-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .mg-raise-tab {
+    display: grid; justify-items: center; gap: 2px; min-height: 2.75rem; padding: var(--s-1) var(--s-2); cursor: pointer;
+    background: var(--hud-bg); color: var(--walnut-ink); border: 1px solid var(--gold-line); border-radius: var(--r-sign);
+  }
+  .mg-raise-tab[aria-selected="true"] { background: var(--grain); border-color: var(--gold); box-shadow: inset 0 -3px 0 var(--gold-bright); }
+  .mg-raise-tab__name { font: 700 var(--t-md)/1 var(--font-carve); }
+  .mg-raise-tab__total { font: 600 var(--t-xs)/1.2 var(--font-sign); }
+  .mg-raise-cards { grid-template-columns: minmax(0, 1fr); }
+  .mg-raise-card:not(.is-tab), .mg-raise-card__look { display: none; }
 }

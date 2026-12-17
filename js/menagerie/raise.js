@@ -1,10 +1,11 @@
-// Screen: raise. First the visitor picks one to three grounds (the training data), each shown in 3D behind the
-// picker as it is chosen, then watches evolution raise the creature's brain on them (raise-run.js). Works on the
+// Screen: raise. When the grounds are still to choose, the visitor picks one to three (the training data), each
+// shown in 3D behind the picker; then the loop of picks teaches the creature on them (raise-run.js). Works on the
 // store's `active` creature. Contract: docs/superpowers/specs/2026-12-16-menagerie-design.md
 import { h } from '../shell.js';
 import { settleIn } from '../motion.js';
 import { GROUNDS, JOBS } from './jobs.js';
 import { rowOf } from './store.js';
+import { needOf, pointsText } from './points.js';
 import { createWorld } from './world.js';
 import { drawWorld, fit } from './draw.js';
 import { hashSeed } from './rng.js';
@@ -13,16 +14,15 @@ import { farOf } from './raise-stage.js';
 import { createArena } from './stage/arena.js';
 
 const MAX = 3;
-const pct = (x) => `${Math.round(x * 100)}%`;
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
 
-/** The compact header: who it is, who asked, what for. The picker also shows the client's words. */
+/** The header: who it is, who asked, what for, and the client's words. */
 function header(a, quote) {
   const r = a.request, job = JOBS[r.job];
   return h('header', { class: 'mg-raise-head' },
     h('p', { class: 'mg-hud__kicker' }, `${job?.name || 'Creature'} for ${lower(r.client.name)}`),
     h('h2', { class: 'mg-hud__title mg-raise-head__name' }, a.name || 'Your creature'),
-    h('p', { class: 'mg-raise-head__target' }, h('span', {}, 'Needs'), h('strong', {}, pct(r.target)), h('span', {}, `at ${lower(r.site.name)}`)),
+    h('p', { class: 'mg-raise-head__target' }, h('span', {}, 'Needs'), h('strong', {}, pointsText(needOf(r))), h('span', {}, `at ${lower(r.site.name)}`)),
     quote ? h('blockquote', { class: 'mg-raise-head__quote' }, r.text) : null);
 }
 
@@ -108,7 +108,7 @@ export default function mount(el, ctx) {
       showRun();
     }));
   }
-  function showRun() { swap(() => mountRun(el, ctx, { onGrounds: showPicker, head: header(a, false) })); }
+  function showRun() { swap(() => mountRun(el, ctx, { onGrounds: showPicker })); }
   // The workbench picks the grounds from the third creature on; before that the creature practises at its job site
   if (chosen.length || !rowOf(ctx.store.load().served).grounds) showRun(); else showPicker();
   return () => { stop?.(); stop = null; };

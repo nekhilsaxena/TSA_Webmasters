@@ -206,11 +206,11 @@ ok(avg(msg.with) > avg(msg.without) && msg.with.every((v, i) => v > msg.without[
 
 // Survey still runs (bouncing off walls covers a room; it does not need memory).
 const reqSurvey = { seed: 3, job: 'survey', good: [], bad: [], site: J.GROUNDS.hall, target: 0.55 };
-const ts = E.createTrainer({ body: { senses: ['whiskers'], neurons: 4, move: 'legs' }, request: reqSurvey, grounds: ['hall'], seed: 5 });
-for (let g = 0; g < 15; g++) await ts.generation();
-const ps = ts.prove(3);
-ok(ps.score >= 0 && ps.score <= 1, 'survey scores are 0..1');
-console.log(`survey whiskers: train ${fmt(ts.best.score)}, proved ${fmt(ps.score)} (${S.report(reqSurvey, ps.tallies[0])})`);
+const bdS = { senses: ['whiskers'], neurons: 4, move: 'legs' };
+const rs = await E.practise({ pop: mk(bdS, E.SIZE, 5), body: bdS, request: reqSurvey, grounds: ['hall'], likes: { floor: 1 }, seed: 5, gen: 0, rounds: 15 });
+const ps = [0, 1, 2].map((i) => E.evaluate(rs.pop[0], bdS, reqSurvey, reqSurvey.site, hashSeed(reqSurvey.seed, 'prove', i)));
+ok(rs.gen === 15 && ps.every((r) => r.score >= 0 && r.score <= 1), 'survey practises, and its scores are 0..1');
+console.log(`survey whiskers after 15 rounds: proved ${fmt(avg(ps.map((r) => r.score)))} (${S.report(reqSurvey, ps[0].tally)})`);
 
 // 4. Requests: deterministic, varied, fair, and harder with reputation.
 ok(JSON.stringify(J.generateRequest(77, 3)) === JSON.stringify(J.generateRequest(77, 3)), 'generateRequest is deterministic');

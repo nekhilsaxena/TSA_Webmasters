@@ -1,13 +1,13 @@
-// The raise screen in 3D: a glasshouse terrarium with the whole generation in it. The best brain walks solid and
-// lit from inside, with its eye rays and a gilt trail; the other brains are faint ghosts. Between generations the
-// losers fade out and the newborns fade in. Clicking a creature rides along behind it.
-// Contract: docs/superpowers/specs/2026-12-16-menagerie-design.md ("The 3D rebuild")
+// The raise screen in 3D: three rooms side by side, one creature in each, so the visitor can compare them. The
+// rooms share their geometry and materials (arena.copy()), and while they practise each room holds eight faint
+// creatures. Points float up where they are earned. Same shape as raise-flat.js.
+// Contract: docs/superpowers/specs/2026-12-16-menagerie-taste-design.md ("What the player does")
 import { createArena } from './stage/arena.js';
 import { createCreature } from './stage/creature.js';
+import { tags } from './workbench-tags.js';
 
-const GHOST = 0.16, FADE = 450;
+const GAP = 4, GHOSTS = 8, RISE = 0.9, TILT = 0.95;
 export const TRAIL_MAX = 140; // a whole episode at one point every 3 steps
-
 /** A gilt line along a creature's path, at most max points. push() writes in place: nothing allocated per frame. */
 export function trailLine(THREE, max = TRAIL_MAX) {
   const pos = new Float32Array(max * 3), geo = new THREE.BufferGeometry();
@@ -32,95 +32,127 @@ export function trailLine(THREE, max = TRAIL_MAX) {
 /** A pose further out along the same line of sight, so a flight in from it never turns the camera. */
 export const farOf = ({ pos, look }, k = 2) => ({ pos: pos.map((p, i) => look[i] + (p - look[i]) * k), look });
 
+export const sign = (v) => (v > 0 ? `+${v}` : `${v}`);
+
 /**
- * stage: ctx.stage. body: the creature's body. ghosts: how many of the rest to show. trail: points kept.
- * onRide(i): a creature was clicked (0 is the best). Returns { episode, mark, frame, cull, ride, dispose }.
+ * stage: ctx.stage. el: the screen (the floating points and room letters live in it). body: the creature's body.
+ * Returns { show(worlds, agentLists, { ghosts }), mark(i), float(i, id, value), frame(dt, t, sees), focus(i | null), dispose(), onPick }.
  */
-export function raiseScene(stage, body, { ghosts: count, trail: keep, onRide }) {
+export function trioScene(stage, el, body) {
   const { THREE, camera, calm } = stage;
-  const best = createCreature(body, {});
-  const ghosts = Array.from({ length: count }, () => createCreature(body, { ghost: true, size: 0.5 }));
-  const mats = ghosts.map((g) => { let m = null; g.group.traverse((o) => { if (o.material) m = o.material; }); return m; });
-  const trail = trailLine(THREE, keep);
-  const offs = calm ? [] : [best, ...ghosts].map((r, i) => stage.pickable(r.group, () => onRide(i)));
-  let arena = null, agents = [], brain = null, home = null, ride = -1, back = false;
-  const cam = camera.position, look = new THREE.Vector3(), want = new THREE.Vector3(), wantLook = new THREE.Vector3();
+  const label = tags(stage, el);
+  const holders = [0, 1, 2].map(() => { const g = new THREE.Group(); stage.set.add(g); return g; });
+  const mains = holders.map(() => createCreature(body, {}));
+  // Glass that refracts (transmission) costs a second pass over the whole scene; at this size plain see-through glass reads the same
+  const glass = new THREE.MeshStandardMaterial({ color: '#A8C85A', transparent: true, opacity: 0.5, roughness: 0.15, depthWrite: false });
+  mains.forEach((m) => m.group.traverse((o) => { if (o.material?.transmission > 0) o.material = glass; }));
+  const ghosts = holders.map(() => Array.from({ length: GHOSTS }, () => createCreature(body, { ghost: true, size: 0.5 })));
+  let faint = null; // one material for all 24 ghosts, a little stronger than usual: they are all there is to watch
+  ghosts.flat().forEach((g) => g.group.traverse((o) => { if (o.material) { faint = faint || o.material; o.material = faint; } }));
+  faint.opacity = 0.4;
+  const trails = holders.map(() => trailLine(THREE));
+  const letters = holders.map((g, i) => label.add('ABC'[i], new THREE.Vector3(0, -99, 0), { cls: 'mg-raise-room' }));
+  const floats = [], brains = [];
+  let base = null, rooms = [], key = '', builds = 0, agents = [[], [], []], ghostly = false, focused = null, w = 0, h = 0, slow = 0, lean = false;
+  const api = { show, mark, float, frame, focus, dispose, onPick: null };
+  const offs = holders.map((g, i) => stage.pickable(g, () => api.onPick?.(i)));
+  const x = (i) => (i - 1) * (w + GAP);
 
-  async function enter(first) {
-    if (first) stage.fly(farOf(home), 0);
-    await stage.fly(home, first ? 1600 : 800);
-    if (ride < 0 && !back) stage.orbit(true, { yaw: 0.9 });
+  // The rooms are built from the first world (all three are copies of it); the copies wait for the Blender props
+  function build(world) {
+    takeDown();
+    const gen = ++builds, first = !base;
+    base = createArena(world); w = world.w; h = world.h;
+    holders.forEach((g, i) => { g.position.x = x(i); letters[i].at.set(x(i), 0.6, h / 2 + 1.4); });
+    const L = base.lighting(), span = 3 * w + 2 * GAP;
+    stage.light({ ...L, from: [span * 0.2, 16, h * 0.6], size: span + 6, fog: L.fog && [span * 0.9, span * 2] });
+    base.ready.then(() => {
+      if (gen !== builds) return;
+      rooms = [base, base.copy(), base.copy()];
+      rooms.forEach((r, i) => { holders[i].add(r.group); r.group.add(mains[i].group, trails[i].line, ...ghosts[i].map((g) => g.group)); });
+      frame(0, 0, false);
+      requestAnimationFrame(() => { if (gen === builds) { if (first) stage.fly(farOf(poseOf(focused)), 0); focus(focused); } });
+    });
+  }
+  function takeDown() {
+    rooms.forEach((r, i) => { r.group.remove(mains[i].group, trails[i].line, ...ghosts[i].map((g) => g.group)); holders[i].remove(r.group); if (r !== base) r.dispose(); });
+    base?.dispose(); base = null; rooms = [];
   }
 
-  /** A new replayed episode: a fresh arena, every rig moved into it. born[i]: ghost i is new this generation. */
-  function episode(world, bestAgent, others, born = null) {
-    const old = arena;
-    arena = createArena(world);
-    arena.group.add(best.group, trail.line, ...ghosts.map((g) => g.group));
-    stage.set.add(arena.group);
-    if (old) { stage.set.remove(old.group); old.dispose(); }
-    if (bestAgent.brain !== brain) { brain = bestAgent.brain; best.setBrain(brain); }
-    agents = [bestAgent, ...others];
-    ghosts.forEach((g, i) => { g.group.visible = i < others.length; });
-    trail.clear();
-    arena.follow(bestAgent);
-    stage.light(arena.lighting());
-    // Fly only when the room grows (several grounds take turns), never on every episode
-    const p = arena.pose();
-    if (!home || p.pos[1] > home.pos[1] + 0.01) { const first = !home; home = p; if (ride < 0) enter(first); }
-    if (born) {
-      born.forEach((b, i) => { mats[i].opacity = b ? 0 : GHOST; });
-      stage.tween(FADE, (e) => { for (let i = 0; i < born.length; i++) if (born[i]) mats[i].opacity = GHOST * e; });
-    }
+  /** worlds: three copies of one room. agentLists[i]: the creatures in room i. ghosts: all faint (practice). */
+  function show(worlds, lists, { ghosts: many = false } = {}) {
+    const wd = worlds[0], k = `${wd.seed}|${wd.ground?.id || wd.ground?.name}|${wd.w}x${wd.h}`;
+    agents = lists; ghostly = many;
+    for (const f of floats.splice(0)) f.tag.remove();
+    lists.forEach((l, i) => {
+      mains[i].group.visible = trails[i].line.visible = !many;
+      trails[i].clear();
+      if (!many && brains[i] !== l[0].brain) { brains[i] = l[0].brain; mains[i].setBrain(l[0].brain); }
+      ghosts[i].forEach((g, n) => { g.group.visible = many && n < l.length && !(lean && n >= 2); });
+    });
+    if (k !== key || !base) { key = k; build(wd); } else rooms.forEach((r, i) => r.follow(lists[i][0]));
   }
-
-  /** Losing ghosts fade out (lost[i] for ghost i). Resolves when they have gone. */
-  function cull(lost) {
-    return stage.tween(FADE, (e) => { for (let i = 0; i < lost.length; i++) if (lost[i]) mats[i].opacity = GHOST * (1 - e); });
+  function mark(i) { const a = agents[i][0]; if (a) trails[i].push(a.x, a.y); }
+  /** A gain floats up from where creature i stands: a sign and a number, never colour alone. */
+  function float(i, id, value) {
+    const a = agents[i][0];
+    if (!a) return;
+    const at = new THREE.Vector3(x(i) - w / 2 + a.x, 1.1, -h / 2 + a.y);
+    const tag = label.add(sign(value), at, { cls: `mg-raise-float ${value > 0 ? 'is-up' : 'is-down'}`, ay: '-100%' });
+    tag.el.dataset.id = id;
+    floats.push({ tag, at, age: 0 });
   }
-
-  /** Every frame (and once for a Calm still): put the rigs where their agents are. */
   function frame(dt, t, sees) {
-    if (!arena) return;
-    best.place(agents[0]);
-    for (let i = 1; i < agents.length; i++) ghosts[i - 1].place(agents[i]);
-    arena.update(agents[0]);
-    arena.rays(agents[0], sees);
-    if (calm) return;
-    best.animate(dt, t);
-    for (let i = 1; i < agents.length; i++) ghosts[i - 1].animate(dt, t);
-    if (ride >= 0 || back) chase(dt);
-  }
-
-  // Ride along: the camera follows behind the creature, eased; going back eases to the whole-room pose, then lands
-  function chase(dt) {
-    const k = 1 - Math.exp(-dt * 3.5);
-    if (back) { want.fromArray(home.pos); wantLook.fromArray(home.look); }
-    else {
-      const a = agents[ride] || agents[0], ox = arena.group.position.x, oz = arena.group.position.z;
-      const c = Math.cos(a.heading), s = Math.sin(a.heading);
-      want.set(ox + a.x - c * 2.6, 1.6, oz + a.y - s * 2.6);
-      wantLook.set(ox + a.x + c * 2, 0.25, oz + a.y + s * 2);
+    // Slow frames: the ghosts go first, down to two a room
+    if (dt > 0 && ghostly) { slow = slow * 0.9 + dt * 0.1; if (!lean && slow > 1 / 20) { lean = true; ghosts.forEach((l) => l.forEach((g, n) => { if (n >= 2) g.group.visible = false; })); } }
+    rooms.forEach((r, i) => {
+      const l = agents[i];
+      if (!l.length) return;
+      if (ghostly) l.forEach((a, n) => { if (ghosts[i][n]?.group.visible) { ghosts[i][n].place(a); if (!calm) ghosts[i][n].animate(dt, t); } });
+      else { mains[i].place(l[0]); if (!calm) mains[i].animate(dt, t); }
+      r.update(l[0]);
+      r.rays(l[0], sees && !ghostly);
+    });
+    if (!dt) return; // Calm and stills: the points stay where they were earned
+    for (const f of [...floats]) {
+      f.age += dt; f.at.y = 1.1 + f.age * 1.4; f.tag.el.style.opacity = String(Math.max(0, 1 - f.age / RISE));
+      if (f.age >= RISE) { f.tag.remove(); floats.splice(floats.indexOf(f), 1); }
     }
-    cam.lerp(want, k); look.lerp(wantLook, k); camera.lookAt(look);
-    if (back && cam.distanceToSquared(want) < 0.02) { back = false; stage.fly(home, 0); stage.orbit(true, { yaw: 0.9 }); }
-  }
-  /** Ride along with creature i (0 is the best), or -1 to watch the whole room again. */
-  function rideAlong(i) {
-    if (calm || !arena) return;
-    if (i >= 0) {
-      if (ride < 0 && !back) look.copy(camera.getWorldDirection(look)).multiplyScalar(6).add(cam);
-      ride = i; back = false; stage.orbit(false);
-    } else if (ride >= 0) { ride = -1; back = true; }
   }
 
-  return {
-    episode, cull, frame, ride: rideAlong,
-    mark(x, y) { trail.push(x, y); },
-    dispose() {
-      offs.forEach((off) => off());
-      if (arena) { arena.group.remove(best.group, trail.line, ...ghosts.map((g) => g.group)); stage.set.remove(arena.group); arena.dispose(); }
-      best.dispose(); ghosts.forEach((g) => g.dispose()); trail.dispose();
-    },
-  };
+  // Frame a span of the rooms inside the part of the canvas the strip and the cards leave free
+  function box() {
+    const c = stage.canvas.getBoundingClientRect(), strip = document.querySelector('.mg-goal')?.getBoundingClientRect();
+    const deck = el.querySelector('.mg-raise-cards')?.getBoundingClientRect();
+    let y0 = strip && strip.bottom > c.top && strip.bottom < c.bottom ? strip.bottom : c.top, y1 = c.bottom, x0 = c.left, x1 = c.right;
+    if (deck && deck.height && deck.top > y0 + 120 && deck.top < c.bottom) { y1 = deck.top; x0 = deck.left; x1 = deck.right; }
+    return { x0: (x0 - c.left) / c.width, x1: (x1 - c.left) / c.width, y0: (y0 - c.top) / c.height, y1: (y1 - c.top) / c.height };
+  }
+  function poseOf(i) {
+    const W = (i == null ? 3 * w + 2 * GAP : w) + 3, cx = i == null ? 0 : x(i), b = box();
+    const a = camera.aspect, tv = Math.tan((camera.fov * Math.PI) / 360), s = Math.sin(TILT), c = Math.cos(TILT);
+    const d = 1.06 * Math.max(W / (2 * tv * a * (b.x1 - b.x0)), (h * s + 2) / (2 * tv * (b.y1 - b.y0)));
+    // Slide the camera along the screen's own axes so the rooms' centre lands in the middle of the box
+    const sx = -(b.x0 + b.x1 - 1) * d * tv * a, sy = (b.y0 + b.y1 - 1) * d * tv;
+    const look = [cx + sx, sy * c, -sy * s];
+    return { pos: [look[0], look[1] + d * s, look[2] + d * c], look };
+  }
+  /** Fly to room i, or back to all three (null). */
+  function focus(i) {
+    focused = i;
+    if (base) stage.fly(poseOf(i), 900);
+  }
+  const onResize = () => { if (base) stage.fly(poseOf(focused), 0); };
+  addEventListener('resize', onResize);
+
+  function dispose() {
+    removeEventListener('resize', onResize);
+    offs.forEach((off) => off());
+    builds++; takeDown();
+    holders.forEach((g) => stage.set.remove(g));
+    for (const f of floats.splice(0)) f.tag.remove();
+    letters.forEach((t) => t.remove());
+    mains.forEach((m) => m.dispose()); glass.dispose(); ghosts.flat().forEach((g) => g.dispose()); trails.forEach((t) => t.dispose());
+  }
+  return api;
 }

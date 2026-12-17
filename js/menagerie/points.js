@@ -1,22 +1,6 @@
 // Points: whole-number scoring for every job, what a job needs, and the goal in words.
 import { FOODS } from './jobs.js';
 
-// Raw job score (can go below 0 or above 1); evolution selects on it, score() clamps it.
-export function raw(request, t) {
-  const prick = 0.04 * t.thorns;
-  if (request.job === 'courier') return (t.flags + t.near) / Math.max(1, t.total) - prick;
-  if (request.job === 'survey') return t.cells / Math.max(1, t.open) / 0.7 - prick; // 70% of the floor is a full score
-  // Messenger: right doors minus wrong ones, over the rounds the room allows (t.rounds); reaching any door, and heading for one, count a little
-  // toward selection only (score() leaves them out), so a guesser scores about 0 and only memory gets past it.
-  if (request.job === 'messenger') return (t.right - t.wrong + 0.3 * (t.right + t.wrong) + 0.3 * t.near) / Math.max(1, t.rounds || 3) - prick;
-  let net = 0;
-  for (const k in t.eaten) {
-    const n = t.eaten[k];
-    if (n) net += request.good.includes(k) ? n : request.bad.includes(k) ? -2 * n : -n;
-  }
-  return net / Math.min(6, Math.max(2, Math.ceil(t.avail * 0.6))) - prick; // 6 net good bites is a full score
-}
-
 const FULL = { forage: () => 6, survey: () => 14, courier: (t) => t.total, messenger: (t) => t.rounds };
 // Gallery percentage: points over a full mark, clamped.
 export function score(request, t) {
