@@ -119,133 +119,123 @@
     "summary": "This video explains what makes a convolutional network different: its convolutional layers use filters to find patterns. A small filter slides across the image, and at each position it takes the dot product of its numbers with the pixels underneath, building a new grid of outputs. Using a handwritten seven, it shows four simple filters that light up top, left, right and bottom edges. Early layers find simple patterns like edges, and deeper layers combine them into more complex ones like shapes and whole objects."
   },
   "comic": {
-    "title": "The sketch that fooled the network",
+    "title": "The sketch that fooled the scanner",
+    "set": "assay",
     "panels": [
       {
-        "scene": "lab",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "happy",
-            "side": "left"
+            "pose": "wave"
           },
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "right"
+            "who": "geode",
+            "mood": "proud"
           }
         ],
         "say": [
           {
-            "who": "maya",
+            "who": "pip",
             "text": "I drew a cross and it said cross, 94 percent sure."
           },
           {
-            "who": "leo",
-            "text": "How does it even see a cross?"
+            "who": "geode",
+            "text": "Yes. But how do I see a cross at all?"
           }
-        ],
-        "caption": "Maya and Leo at the Inside a CNN bench."
+        ]
       },
       {
-        "scene": "lab",
+        "shot": "top",
         "cast": [
           {
-            "who": "maya",
+            "who": "geode",
             "mood": "thinking",
-            "side": "left"
-          },
-          {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "right"
+            "pose": "hold",
+            "mark": "bench"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Small filters slide over it. This one lights up wherever there's a straight line."
-          },
-          {
-            "who": "leo",
-            "text": "So it never looks at the whole picture at once?"
+            "who": "geode",
+            "text": "A small filter slides over the sketch and lights up wherever it finds a straight line."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
-            "mood": "proud",
-            "side": "left"
-          },
-          {
-            "who": "leo",
+            "who": "mica",
             "mood": "happy",
-            "side": "right"
+            "pose": "point"
+          },
+          {
+            "who": "geode",
+            "mood": "thinking"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Later layers combine the lines. Two crossing lines make a cross."
+            "who": "mica",
+            "text": "Pooling keeps the strongest value in each block, so a shape nudged left still counts."
           },
           {
-            "who": "leo",
-            "text": "Let me try to fool it."
+            "who": "geode",
+            "text": "Later layers combine lines. Two crossing lines make a cross."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "low",
         "cast": [
           {
-            "who": "maya",
-            "mood": "surprised",
-            "side": "left"
+            "who": "pip",
+            "mood": "surprised"
           },
           {
-            "who": "leo",
-            "mood": "proud",
-            "side": "right"
+            "who": "geode",
+            "mood": "worried",
+            "pose": "shrug"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "A circle with a gap. It says triangle, 80 percent sure!"
+            "who": "pip",
+            "text": "A circle with a gap! It says triangle, 80 percent sure."
           },
           {
-            "who": "maya",
-            "text": "It's sure, but it's wrong."
+            "who": "geode",
+            "text": "I only know the shapes I trained on."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold"
           },
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "happy",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "So its score means confident, not correct."
+            "who": "pip",
+            "text": "So the score means confident, not correct."
           },
           {
-            "who": "teacher",
-            "text": "Exactly. It only knows the shapes it trained on."
+            "who": "flint",
+            "text": "Exactly. A sure answer can still be a wrong one."
           }
-        ]
+        ],
+        "caption": "A network is only as good as the shapes it trained on."
       }
     ]
   },

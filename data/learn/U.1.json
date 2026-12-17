@@ -148,133 +148,127 @@
     "summary": "Grant Sanderson explains backpropagation without the formulas. For one training example, each output neuron should move up or down, and by how much depends on how wrong it is. To get there, the network can change the weights, the biases, or the neurons in the layer before. Adding up what every output wants gives a list of nudges for the previous layer, and repeating that step backward through the network gives a nudge for every weight. Averaging these nudges over many examples, or small batches of them, gives the gradient descent step."
   },
   "comic": {
-    "title": "The two-color puzzle",
+    "title": "Four flags, no single line",
+    "set": "camp",
     "panels": [
       {
-        "scene": "lab",
+        "shot": "top",
         "cast": [
           {
-            "who": "leo",
+            "who": "geode",
+            "mood": "thinking",
+            "pose": "hold",
+            "mark": "desk"
+          }
+        ],
+        "say": [
+          {
+            "who": "geode",
+            "text": "Purple flags in two corners, gold in the other two. One neuron draws one straight line, and none splits them."
+          }
+        ]
+      },
+      {
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "pip",
             "mood": "confused",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "right"
+            "who": "mica",
+            "mood": "thinking"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Purple in two corners, gold in the other two. My network won't split them."
+            "who": "pip",
+            "text": "Do you have any hidden neurons?"
           },
           {
-            "who": "maya",
-            "text": "How many hidden layers does it have?"
+            "who": "mica",
+            "text": "None. Opposite corners need more than one straight line."
           }
-        ],
-        "caption": "Leo is training a network at the Undercroft bench."
+        ]
       },
       {
-        "scene": "lab",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "flint",
+            "mood": "happy",
+            "pose": "point"
+          },
+          {
+            "who": "geode",
+            "mood": "surprised"
+          },
+          {
+            "who": "pip",
+            "mood": "proud"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Four hidden neurons. Each draws its own line and bends it. The output mixes them."
+          },
+          {
+            "who": "pip",
+            "text": "The boundary curves around the corners! That is what a hidden layer buys."
+          }
+        ]
+      },
+      {
+        "shot": "low",
+        "cast": [
+          {
+            "who": "geode",
+            "mood": "happy",
+            "pose": "wave"
+          },
+          {
+            "who": "mica",
             "mood": "worried",
-            "side": "left"
-          },
-          {
-            "who": "maya",
-            "mood": "happy",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "None. Just the output neuron."
+            "who": "geode",
+            "text": "Faster is better. I will set the learning rate to three."
           },
           {
-            "who": "maya",
-            "text": "Then it can only draw one straight line. No line splits opposite corners."
-          }
-        ]
-      },
-      {
-        "scene": "lab",
-        "cast": [
-          {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "left"
-          },
-          {
-            "who": "maya",
-            "mood": "proud",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "leo",
-            "text": "I added four hidden neurons. The boundary just curved around the corners!"
-          },
-          {
-            "who": "maya",
-            "text": "Four bent lines, mixed together. That's what the hidden layer buys you."
-          }
-        ]
-      },
-      {
-        "scene": "lab",
-        "cast": [
-          {
-            "who": "leo",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "leo",
-            "text": "Let's crank the learning rate to 3. Faster is better."
-          },
-          {
-            "who": "maya",
+            "who": "mica",
             "text": "Watch the loss line before you celebrate."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "leo",
-            "mood": "proud",
-            "side": "left"
+            "who": "geode",
+            "mood": "worried"
           },
           {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "right"
+            "who": "flint",
+            "mood": "proud",
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "The loss bounced everywhere. Big steps overshoot, so I went back to 0.1."
+            "who": "geode",
+            "text": "The loss bounced everywhere. Big steps overshoot the valley."
           },
           {
-            "who": "teacher",
-            "text": "And it still scores well on test points it never trained on?"
+            "who": "flint",
+            "text": "Back to 0.1, then check it on test flags it never trained on."
           }
-        ]
+        ],
+        "caption": "Hidden layers bend the line. Small steps and test points keep it honest."
       }
     ]
   },

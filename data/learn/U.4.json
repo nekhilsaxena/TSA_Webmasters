@@ -121,135 +121,138 @@
     "summary": "This video explains the move from single models to compound AI systems, where a model works together with other parts like a database search or a calculator. In most of these systems a person writes the control logic. An AI agent instead puts a language model in charge of that logic: it reasons about how to solve the problem, acts by calling tools, and can use memory of earlier steps. It walks through the ReAct approach, where the model plans, acts, looks at the result and adjusts, and explains that this suits complex tasks while fixed logic works better for narrow ones."
   },
   "comic": {
-    "title": "The crowd that wasn't there",
+    "title": "The crowd that was not there",
     "panels": [
       {
-        "scene": "bedroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "happy",
-            "side": "left"
+            "pose": "wave"
           },
           {
-            "who": "bot",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
+          },
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "I need facts about the Wright brothers' first flight for my report."
+            "who": "pip",
+            "text": "Geode, write a report on core seven."
           },
           {
-            "who": "bot",
-            "text": "Searching. Then I'll write it up and check it."
-          }
-        ],
-        "caption": "Maya is using a research agent for history homework."
-      },
-      {
-        "scene": "bedroom",
-        "cast": [
-          {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "left"
-          },
-          {
-            "who": "bot",
-            "mood": "thinking",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "bot",
-            "text": "Draft: 120 feet, 12 seconds, and a thousand people watched."
-          },
-          {
-            "who": "maya",
-            "text": "A thousand people? Out on the beach at Kitty Hawk?"
+            "who": "geode",
+            "text": "I will search the drill logs, write it up, then check it."
           }
         ]
       },
       {
-        "scene": "bedroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
-            "mood": "surprised",
-            "side": "left"
+            "who": "geode",
+            "mood": "thinking",
+            "pose": "hold"
           },
           {
-            "who": "bot",
+            "who": "pip",
+            "mood": "confused"
+          }
+        ],
+        "say": [
+          {
+            "who": "geode",
+            "text": "Draft: forty feet deep, twelve hours, and a thousand visitors watched."
+          },
+          {
+            "who": "pip",
+            "text": "A thousand visitors? Out at the rig?"
+          }
+        ],
+        "set": "drill"
+      },
+      {
+        "shot": "top",
+        "cast": [
+          {
+            "who": "geode",
             "mood": "worried",
-            "side": "right"
+            "pose": "hold",
+            "mark": "desk"
           }
         ],
         "say": [
           {
-            "who": "bot",
-            "text": "Checking each claim. The crowd isn't in any search result. Removing it."
-          },
-          {
-            "who": "maya",
-            "text": "So you wrote something you never found?"
+            "who": "geode",
+            "text": "Checking each claim against the logs. Depth and hours are there. The crowd is nowhere. Removing it."
           }
-        ]
+        ],
+        "set": "camp"
       },
       {
-        "scene": "classroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
+            "who": "pip",
+            "mood": "surprised"
+          },
+          {
+            "who": "geode",
+            "mood": "worried",
+            "pose": "shrug"
+          },
+          {
+            "who": "mica",
             "mood": "thinking",
-            "side": "left"
-          },
-          {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "The writer made it up. The checker caught it."
+            "who": "geode",
+            "text": "The writer in me made it up. The checker caught it."
           },
           {
-            "who": "teacher",
-            "text": "And with no checker, that sentence goes straight into your report."
+            "who": "mica",
+            "text": "With no checker, that line goes straight into the report."
           }
-        ]
+        ],
+        "set": "camp"
       },
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "left"
+            "who": "pip",
+            "mood": "proud"
           },
           {
-            "who": "maya",
-            "mood": "proud",
-            "side": "right"
+            "who": "flint",
+            "mood": "happy",
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "leo",
+            "who": "pip",
             "text": "It sounded totally real."
           },
           {
-            "who": "maya",
-            "text": "That's the problem. Fluent isn't the same as supported."
+            "who": "flint",
+            "text": "Fluent is not the same as supported. Check hardest when nobody reads every line."
           }
-        ]
+        ],
+        "caption": "A checker compares each claim with what the tools returned.",
+        "set": "camp"
       }
-    ]
+    ],
+    "set": "drill"
   },
   "sources": [
     {
