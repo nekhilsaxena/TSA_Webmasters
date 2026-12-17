@@ -23,21 +23,26 @@ export function createClock() {
   };
 }
 
-const near = (p, o, r) => (p.x - o.x) ** 2 + (p.y - o.y) ** 2 < (r + 0.5) ** 2; // give the target half a unit of wiggle room
+// Hitboxes: a click this far past a thing's edge still lands on it. Food, flags and doors are generous; a thorn bush only
+// takes a near-direct click, so clicking beside one to steer round it doesn't lead the creature into it.
+// reach: how many room units a few pixels cover where you clicked, so things drawn small on screen are still easy to hit.
+export const HIT = 1, HIT_THORN = 0.5;
 
-// find what you're pointing at
-export function thingAt(world, agent, request, point) {
+// What you're pointing at: the thing whose edge is nearest, within its hitbox -> { id, index, x, y, r }; else the floor, or null
+export function thingAt(world, agent, request, point, reach = 0) {
   if (point.x < 0 || point.y < 0 || point.x >= world.w || point.y >= world.h) return null;
   let best = null, bd = Infinity;
-  world.objects.forEach((o, i) => {
-    const d = (point.x - o.x) ** 2 + (point.y - o.y) ** 2;
-    if (!agent.eaten[i] && near(point, o, o.r) && d < bd) { bd = d; best = { id: o.kind, index: i }; }
-  });
-  if (best) return best;
-  if (world.thorns.some((t) => near(point, t, t.r))) return { id: 'thorns', index: null };
+  const try_ = (o, id, index, pad) => {
+    const d = Math.hypot(point.x - o.x, point.y - o.y);
+    if (d < o.r + pad && d - o.r < bd) { bd = d - o.r; best = { id, index, x: o.x, y: o.y, r: o.r }; }
+  };
+  const pad = Math.max(HIT, reach), thorn = Math.max(HIT_THORN, reach / 2);
+  world.objects.forEach((o, i) => { if (!agent.eaten[i]) try_(o, o.kind, i, pad); });
+  for (const t of world.thorns) try_(t, 'thorns', null, thorn);
   const g = world.goals[agent.next];
-  if (g && near(point, g, g.r)) return { id: 'flags', index: null }; // only count the next flag in order
-  for (const d of world.doors) if (near(point, d, d.r)) return { id: d.cue === world.cues[agent.round % world.cues.length] ? 'right' : 'wrong', index: null };
+  if (g) try_(g, 'flags', null, pad); // only the next flag in order counts
+  for (const d of world.doors) try_(d, d.cue === world.cues[agent.round % world.cues.length] ? 'right' : 'wrong', null, pad);
+  if (best) return best;
   if (world.job === 'survey') {
     const c = world.cells, i = Math.min(c.rows - 1, Math.floor(point.y / CELL)) * c.cols + Math.min(c.cols - 1, Math.floor(point.x / CELL));
     if (c.open[i] && !agent.seen[i]) return { id: 'floor', index: null };
@@ -67,17 +72,18 @@ function aim(world, agent) {
 export const heading = (world, agent) => aim(world, agent)?.id ?? null;
 
 // return null if we can't start guiding yet
-export function startNudge(world, agent, request, point) {
+export function startNudge(world, agent, request, point, reach = 0) {
   if (agent.hold > 0 || agent.led) return null;
-  const bite = thingAt(world, agent, request, point)?.index ?? null;
-  const nudge = { world, agent, request, point: { ...point }, bite, start: { round: agent.round, next: agent.next }, from: aim(world, agent), done: false };
-  lead(agent, point, bite); // the spot is fixed once clicked
+  const t = thingAt(world, agent, request, point, reach), on = t && t.id !== 'floor', bite = t?.index ?? null;
+  const at = on ? { x: t.x, y: t.y } : { ...point };   // a click in a thing's hitbox leads to the thing itself
+  const nudge = { world, agent, request, point: at, r: on ? t.r : 0, bite, start: { round: agent.round, next: agent.next }, from: aim(world, agent), done: false };
+  lead(agent, at, bite); // the spot is fixed once clicked
   return nudge;
 }
 
-// It got there: it stands on the spot, ate the food it was led to, or took the flag or door
-export function arrived({ agent: a, point, bite, start }) {
-  return a.round !== start.round || a.next !== start.next || (bite != null && !!a.eaten[bite]) || (a.x - point.x) ** 2 + (a.y - point.y) ** 2 < 0.09;
+// It got there: it ate the food it was led to, took the flag or door, or stands on the spot (or in the thorn bush)
+export function arrived({ agent: a, point, r = 0, bite, start }) {
+  return a.round !== start.round || a.next !== start.next || (bite != null && !!a.eaten[bite]) || (a.x - point.x) ** 2 + (a.y - point.y) ** 2 < Math.max(0.3, r) ** 2;
 }
 
 // finish the nudge and hand back the lesson once

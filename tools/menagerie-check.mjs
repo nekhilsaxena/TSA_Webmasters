@@ -429,6 +429,17 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
     ok(N.endNudge(sn).yes === 'floor', 'a surveyor led over new floor learns floor, though the point is covered by then');
     ok(N.thingAt(sv.w, sv.a, sv.r, { x: -1, y: 8 }) === null, 'a point outside the room is on nothing');
   }
+  { // hitboxes: a click near a thing lands on it, and the creature goes to the thing itself
+    const g = room('forage', (w) => { w.objects.push({ ...thistle, kind: 'redberry' }); w.thorns.push({ x: 14, y: 8, r: 0.5 }); });
+    const t = N.thingAt(g.w, g.a, g.r, { x: 8 + 0.35 + 0.9, y: 8 });
+    ok(t && t.id === 'redberry' && t.x === 8 && N.thingAt(g.w, g.a, g.r, { x: 8 + 0.35 + 1.1, y: 8 }) === null, 'a click within a unit of a berry\'s edge lands on it; further off does not');
+    ok(N.thingAt(g.w, g.a, g.r, { x: 8 + 0.35 + 1.8, y: 8 }, 2)?.id === 'redberry', 'drawn small on screen, a berry\'s hitbox grows to the pixels around the click');
+    ok(N.thingAt(g.w, g.a, g.r, { x: 14 + 0.5 + 0.7, y: 8 }) === null && N.thingAt(g.w, g.a, g.r, { x: 14.6, y: 8 })?.id === 'thorns', 'a thorn bush takes only a near-direct click');
+    const n = N.startNudge(g.w, g.a, g.r, { x: 9.1, y: 8.5 });
+    ok(n.point.x === 8 && n.point.y === 8 && n.bite === 0, 'the lead goes to the berry, not the click');
+    for (let i = 0; i < 300 && !N.arrived(n); i++) W.step(g.w, [g.a]);
+    ok(g.a.eaten[0] && N.arrived(n) && N.endNudge(n).yes === 'redberry', 'it reaches and eats the berry it was sent to');
+  }
   { // record the old path and the new target once
     const g = room('forage', (w) => { w.objects.push({ ...thistle }, { ...thistle, id: 1, kind: 'redberry', x: 7, y: 8.4 }); }), t = N.thingAt(g.w, g.a, g.r, { x: 8.1, y: 8 });
     ok(t && t.id === 'thistle' && t.index === 0 && N.thingAt(g.w, g.a, g.r, { x: 20, y: 3 }) === null && N.heading(g.w, g.a, g.r) === 'redberry', 'thingAt and heading name what they find');

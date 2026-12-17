@@ -45,7 +45,7 @@ export function mountRun(el, ctx) {
   deck.onPick = (i) => pick(i);
   const nudge = mountNudge({ view, deck, now: () => run.ms, calm, can: () => state === 'watching' && !!run && !run.done && !run.ghosts && (!calm || run.go),
     agent: (i) => ({ world: run.worlds[i], agent: run.lists[i][0] }),
-    onStart: (i, p) => { cur = startNudge(run.worlds[i], run.lists[i][0], req, p); if (cur) deck.taught(i, lessons[i].length, true); return !!cur; },
+    onStart: (i, p, reach) => { cur = startNudge(run.worlds[i], run.lists[i][0], req, p, reach); if (cur) deck.taught(i, lessons[i].length, true); return cur ? cur.point : null; },   // where it is really going: a thing in reach of the click
     arrived: () => !!cur && arrived(cur),
     onEnd: taught });
 
