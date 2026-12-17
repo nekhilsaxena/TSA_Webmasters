@@ -187,11 +187,16 @@ export const RANK_LIST = RANKS;
 
 export const punches = (wing) => ROOM_IDS[wing].filter((id) => isDone(id));
 
-/** wipe progress, mastery and plaques together */
+/** wipe everything saved for this visitor (all glassbox.* keys) and reload so no page keeps old state in memory.
+ *  Kept: display settings and the field trip, which have their own buttons. */
 export function reset() {
-  // clear demo state too or it can put the old progress back
-  try { ['glassbox.mastery', 'glassbox.achievements', 'glassbox.judge.backup', CURATOR_KEY].forEach((k) => localStorage.removeItem(k)); } catch {}
-  save(empty());
+  const keep = ['glassbox.settings', 'glassbox.calm', 'glassbox.trip'];
+  memory = null;
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith('glassbox.') && !keep.includes(k)).forEach((k) => localStorage.removeItem(k));
+    Object.keys(sessionStorage).filter((k) => k.startsWith('glassbox.')).forEach((k) => sessionStorage.removeItem(k));
+  } catch {}
+  location.replace(location.pathname); // drops ?key=curator too
 }
 
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
