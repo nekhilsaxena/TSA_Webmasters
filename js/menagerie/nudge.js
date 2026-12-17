@@ -5,7 +5,7 @@ import { rng, hashSeed } from './rng.js';
 import { PARTS, SENSE_ORDER } from './parts.js';
 import { thing, kinds, forbids, asks, counts } from './taste.js';
 
-export const HOLD_MS = 500, WAIT_MS = 3000; // lead for half a second then wait three
+export const HOLD_MS = 3000, WAIT_MS = 3000; // lead until it gets there (three seconds at most), then wait three
 
 // use one clock for following and waiting
 export function createClock() {
@@ -69,15 +69,15 @@ export const heading = (world, agent) => aim(world, agent)?.id ?? null;
 // return null if we can't start guiding yet
 export function startNudge(world, agent, request, point) {
   if (agent.hold > 0 || agent.led) return null;
-  const nudge = { world, agent, request, point: { ...point }, from: aim(world, agent), done: false };
-  lead(agent, point, thingAt(world, agent, request, point)?.index ?? null);
+  const bite = thingAt(world, agent, request, point)?.index ?? null;
+  const nudge = { world, agent, request, point: { ...point }, bite, start: { round: agent.round, next: agent.next }, from: aim(world, agent), done: false };
+  lead(agent, point, bite); // the spot is fixed once clicked
   return nudge;
 }
 
-export function moveNudge(nudge, point) {
-  if (nudge.done) return; // ignore a late move after the nudge is over
-  nudge.point = { ...point };
-  lead(nudge.agent, point, thingAt(nudge.world, nudge.agent, nudge.request, point)?.index ?? null);
+// It got there: it stands on the spot, ate the food it was led to, or took the flag or door
+export function arrived({ agent: a, point, bite, start }) {
+  return a.round !== start.round || a.next !== start.next || (bite != null && !!a.eaten[bite]) || (a.x - point.x) ** 2 + (a.y - point.y) ** 2 < 0.09;
 }
 
 // finish the nudge and hand back the lesson once
@@ -87,7 +87,7 @@ export function endNudge(nudge) {
   const { world, agent, request, from } = nudge;
   lead(agent, null);
   const bit = Object.keys(agent.ledTally.eaten).find((k) => agent.ledTally.eaten[k] > 0);
-  const yes = bit || (agent.ledTally.flags > 0 ? 'flags' : null) || thingAt(world, agent, request, nudge.point)?.id
+  const yes = bit || (agent.ledTally.flags > 0 ? 'flags' : null) || (agent.ledTally.right > 0 ? 'right' : agent.ledTally.wrong > 0 ? 'wrong' : null) || thingAt(world, agent, request, nudge.point)?.id
     || (world.job === 'survey' && agent.ledTally.cells > 0 ? 'floor' : null); // remember the flag even if we picked it up on the way
   let no = from && from.id !== yes ? from.id : null;
   if (!yes && no) { // only count it as steering away if it turned

@@ -13,7 +13,7 @@ const STOPS = [
   { url: 'auditorium.html', title: 'The Auditorium', area: 'Fundamental AI concepts',
     text: 'A guided film on a theatre stage. Your own question is carved in stone and carried through tokens, meaning, attention, layers and prediction, then a timed check for a made-up claim. Hover the bottom edge for player controls; Esc leaves.' },
   { url: 'menagerie.html?demo=first', title: 'The Menagerie', area: 'Fundamental AI concepts, hands on',
-    text: 'The flagship game, with no quiz in it. Read one letter, watch three creatures, and press and hold in a room to lead one for a moment (or press 1, 2 or 3 and hold an arrow key). Then pick the one the others should learn from. The game works out what you want from your picks and your leading, the way chatbots are tuned, and real neural networks practise for it. This runs in memory; See the full game opens the workbench and the brain bench.' },
+    text: 'The flagship game, with no quiz in it. Read one letter, watch three creatures, and click a spot in a room to send one there (or press 1, 2 or 3 and an arrow key). Then pick the one the others should learn from. The game works out what you want from your picks and your leading, the way chatbots are tuned, and real neural networks practise for it. This runs in memory; See the full game opens the workbench and the brain bench.' },
   { url: 'room.html?id=I.4', title: 'A room: how chatbots write', area: 'Fundamental AI concepts',
     text: 'Every room runs Guess, Learn, Try it, Check and Reward. Learn has an article, a video and a comic. Sources are listed under the exhibit.' },
   { url: 'room.html?id=L.1', title: 'The Lab: teach a camera', area: 'Fundamental AI concepts, hands on',
