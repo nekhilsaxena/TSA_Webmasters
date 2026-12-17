@@ -128,6 +128,7 @@ export function createWorld(ground, request, seed)
 //      thorns: [{ x, y, r }], goals: [{ x, y, r, order }], cells: { n, seen }, t: 0 }
 export function createAgent(body, brain, world, rand) // -> { x, y, heading, speed, energy, body, brain, state, inputs, tally, attn }
 export function step(world, agents)   // sense, think, act, move, collide, eat; bookkeeping into agent.tally
+// lead(agent, point|null, bite): while set, the agent steers toward the point instead of its brain (see the nudge spec)
 // tally = { eaten: { [kind]: n }, flags: n, thorns: n, cells: n, energy: n, bumps: n }
 ```
 

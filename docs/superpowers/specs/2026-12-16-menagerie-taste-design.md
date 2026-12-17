@@ -56,6 +56,8 @@ Every time a creature scores, the points float up where it happened, as `+1` or 
 
 ### Raising is now a loop of picks
 
+Changed by `2026-12-17-menagerie-nudge-design.md`: while the creatures run, the player may lead one, and the pick also teaches what that creature was led to do.
+
 ```
  Eat green berries (+1). Never thistles (-2).           Needs 3 points
  ---------------------------------------------------------------------
