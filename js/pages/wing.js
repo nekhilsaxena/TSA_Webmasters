@@ -2,7 +2,7 @@
 import { h, getJSON, observeReveals } from '../shell.js';
 import * as P from '../progress.js';
 import { capstoneSection } from './capstone.js';
-import { HALL, emblem, dressHero, dressVault } from './halls.js';
+import { HALL, emblem, dressHero, dressDoors } from './halls.js';
 
 const main = document.getElementById('main');
 // The wing number from ?w=. The page checks it before it draws anything.
@@ -43,8 +43,7 @@ function render(museum, wing) {
   const top = hero(wing);
   main.replaceChildren(...[top, plan(museum, wing), capstoneSection(wing)].filter(Boolean));
   dressHero(top, wing.n);
-  const vault = main.querySelector('.wing-room--escape .wing-room__door');
-  if (HALL[wing.n] && vault) dressVault(vault);
+  dressDoors(main, wing.n);
   observeReveals(main);
 }
 
@@ -115,8 +114,8 @@ function plan(museum, wing) {
       h('div', { class: 'wing-plan__corridor', 'aria-hidden': 'true' },
         h('span', { class: 'wing-plan__here' }, h('span', { class: 'wing-plan__dot' }), 'You are here')),
       h('ol', { class: 'wing-plan__rooms' }, doors, escape)),
-    museum.toolGallery?.wing === wing.n ? h('p', { class: 'wing-also reveal' }, 'Also in this wing: ',
-      h('a', { href: `room.html?id=${museum.toolGallery.id}` }, `${museum.toolGallery.id} ${museum.toolGallery.title}`), `. ${museum.toolGallery.hook}`) : null,
+    museum.toolGallery?.wing === wing.n ? h('p', { class: 'wing-also reveal' }, emblem(museum.toolGallery.id), h('span', {}, 'Also in this wing: ',
+      h('a', { href: `room.html?id=${museum.toolGallery.id}` }, `${museum.toolGallery.id} ${museum.toolGallery.title}`), `. ${museum.toolGallery.hook}`)) : null,
     h('nav', { class: 'wing-next reveal', 'aria-label': 'Other wings' },
       h('a', { class: 'btn btn--ghost', href: 'index.html?view=blackbox' }, 'See the Black Box'),
       others.map((w) => h('a', { class: 'sign wing-next__sign', 'data-wing': w.n, href: `wing.html?w=${w.n}` },

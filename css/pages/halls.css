@@ -145,12 +145,154 @@ body[data-hall="machines"] .sign {
   background: repeating-linear-gradient(90deg, transparent 0 9rem, var(--gold-ink) 9rem 9.5rem), linear-gradient(var(--gold-bright), var(--gold) 45%, var(--gold-ink));
 }
 
+/* ---------- The Grand Reading Room: the wing page's hero ---------- */
+.wing-hero[data-hall="reading"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-7) + 7.5rem); }
+.wing-hero[data-hall="reading"] > .wrap { position: relative; z-index: 1; }
+.rd-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rd-dome {
+  /* a sapphire coffered dome seen from below, a ring of windows at its foot */
+  position: absolute; right: 4%; top: 2.5rem; width: min(34rem, 48%); aspect-ratio: 2 / 1;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 0 22%, var(--gold-line) 22.5% 23.5%, transparent 24% 46%, var(--gold-line) 46.5% 47.5%, transparent 48% 72%, var(--gold-line) 72.5% 73.5%, transparent 74%),
+    repeating-conic-gradient(from -90deg at 50% 100%, color-mix(in srgb, var(--walnut-deep) 55%, transparent) 0 1.2deg, transparent 1.2deg 15deg),
+    radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--wing-ink) 40%, var(--wing)) 0 20%, color-mix(in srgb, var(--walnut-deep) 35%, var(--wing)) 75%);
+  box-shadow: inset 0 0 0 0.5rem var(--walnut-deep), inset 0 0 0 0.65rem var(--gold-line);
+}
+.rd-dome::after {
+  /* the ring of windows */
+  content: ""; position: absolute; left: 0.65rem; right: 0.65rem; bottom: -2.2rem; height: 2.2rem;
+  background: repeating-linear-gradient(90deg, var(--walnut-deep) 0 1.4rem, color-mix(in srgb, var(--marble) 85%, var(--lamp)) 1.4rem 3rem), var(--walnut-deep);
+  -webkit-mask: radial-gradient(0.8rem 1.1rem at 50% 1.1rem, #000 98%, transparent) 0.6rem 0.4rem / 3rem 100% repeat-x, linear-gradient(#000, #000) 0 0 / 100% 0.35rem no-repeat;
+}
+.rd-lantern {
+  /* the lantern on top */
+  position: absolute; left: 50%; top: -2rem; width: 2.6rem; height: 2.2rem; translate: -50% 0;
+  background: linear-gradient(90deg, var(--walnut-deep) 0 15%, color-mix(in srgb, var(--marble) 85%, var(--lamp)) 15% 45%, var(--walnut-deep) 45% 55%, color-mix(in srgb, var(--marble) 85%, var(--lamp)) 55% 85%, var(--walnut-deep) 85%);
+  border-radius: 1.3rem 1.3rem 0.2rem 0.2rem; box-shadow: 0 0 1.5rem color-mix(in srgb, var(--lamp) 55%, transparent);
+}
+.rd-gallery {
+  /* the gallery: shelves behind a brass rail on balusters, under the dome */
+  position: absolute; left: 0; right: 0; bottom: 7.5rem; height: 5.5rem; opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+          mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.rd-gallery::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 2.6rem;
+  background: linear-gradient(var(--gold-bright), var(--gold-ink)) 0 0 / 100% 0.35rem no-repeat, repeating-linear-gradient(90deg, transparent 0 1.1rem, var(--gold) 1.1rem 1.35rem) 0 0.35rem / 100% 100% no-repeat;
+}
+.rd-row { display: flex; align-items: flex-end; gap: 2px; height: 100%; overflow: hidden; }
+.rd-spine {
+  flex: none; width: var(--w); height: var(--h); rotate: var(--lean, 0deg); transform-origin: bottom left;
+  background: linear-gradient(transparent 12%, var(--gold) 12% 15%, transparent 15% 82%, var(--gold) 82% 85%, transparent 85%), linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 35%, transparent), transparent 40%, color-mix(in srgb, var(--walnut-deep) 45%, transparent)), var(--c);
+  border-radius: 2px 2px 0 0;
+}
+.rd-shelf {
+  /* the bookcase along the foot of the hero, a walnut board top and bottom */
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 6.5rem; padding-top: 0.6rem;
+  background: linear-gradient(var(--walnut-lift), var(--walnut-deep)) top / 100% 0.6rem no-repeat, var(--walnut-deep);
+  border-bottom: 0.6rem solid var(--walnut);
+}
+.rd-shelf .rd-row { padding-inline: var(--s-2); }
+.rd-duck { flex: none; align-self: flex-end; width: 2.1rem; height: 1.9rem; padding: 0; margin-inline: 2px; border: 0; background: none; cursor: pointer; }
+.rd-duck .hall-emblem { width: 100%; height: 100%; color: var(--gold-ink); }
+.rd-duck svg { stroke-width: 1.6; }
+.rd-duck .body { fill: var(--gold-bright); }
+.rd-duck .beak { fill: var(--wing-5); }
+.rd-duck .eye { fill: var(--walnut-deep); stroke: none; }
+.rd-duck:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+.rd-lamps {
+  /* six green lamps on top of the bookcase, one lit for each room visited */
+  position: absolute; z-index: 2; right: 4%; bottom: 6.5rem; display: flex; gap: clamp(1.5rem, 4vw, 4rem);
+}
+.rd-lamp { position: relative; width: 2.6rem; height: 2.6rem; }
+.rd-lamp .hall-emblem { width: 100%; height: 100%; color: var(--gold-ink); }
+.rd-lamp .shade { fill: var(--walnut-lift); stroke: var(--walnut-deep); }
+.rd-lamp .brass { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1; }
+.rd-lamp[data-lit="true"] .shade { fill: var(--wing-1); stroke: var(--gold); }
+.rd-lamp[data-lit="true"]::after {
+  /* its pool of light, switched on one after another */
+  content: ""; position: absolute; left: 50%; top: 1.1rem; width: 6rem; height: 4rem; translate: -50% 0;
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--lamp) 55%, transparent), transparent 70%);
+  animation: rd-on calc(700ms * var(--motion)) var(--ease-settle) calc((400ms + var(--i) * 180ms) * var(--motion)) both;
+}
+
+@media (max-width: 860px) {
+  .rd-dome { right: 0.75rem; width: 16rem; top: 2rem; opacity: 0.75; }
+  .rd-lamps { right: 0.75rem; gap: 0.6rem; }
+  .rd-lamp { width: 2rem; }
+}
+
+/* ---------- The Grand Reading Room: the floor plan ---------- */
+/* Signs are library catalogue cards, ruled, with a punched hole */
+body[data-hall="reading"] .sign {
+  position: relative; padding-bottom: 0.75rem; color: var(--ink); border: 1px solid var(--marble-deep); border-top: 3px solid var(--wing-3); border-radius: 2px;
+  background: repeating-linear-gradient(transparent 0 1.15rem, color-mix(in srgb, var(--wing) 22%, transparent) 1.15rem calc(1.15rem + 1px)), var(--paper-lift);
+  box-shadow: 0 2px 0 var(--marble-deep), var(--shadow-1);
+}
+body[data-hall="reading"] .sign::after { content: ""; position: absolute; left: 50%; bottom: 0.15rem; width: 0.45rem; height: 0.45rem; translate: -50% 0; border-radius: 50%; background: var(--walnut-deep); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.4); }
+body[data-hall="reading"] .sign__text small { color: var(--ink-soft); }
+body[data-hall="reading"] .wing-floor__head::after {
+  /* a gallery's brass rail for the section rule */
+  content: ""; display: block; height: 1.1rem; margin-top: var(--s-2);
+  background: linear-gradient(var(--gold-bright), var(--gold-ink)) 0 0 / 100% 0.3rem no-repeat, repeating-linear-gradient(90deg, transparent 0 1.1rem, var(--gold) 1.1rem 1.35rem) 0 0.3rem / 100% 100% no-repeat;
+}
+body[data-hall="reading"] .wing-plan__corridor {
+  /* a deep sapphire carpet down the middle, with a gold border */
+  background: linear-gradient(90deg, transparent 20%, var(--gold) 20% 23%, var(--wing) 23% 77%, var(--gold) 77% 80%, transparent 80%);
+  -webkit-mask: none;
+}
+body[data-hall="reading"] .wing-room__door { transform-style: preserve-3d; }
+/* The visit marker is a green reading lamp, lit once the room is visited */
+body[data-hall="reading"] .wing-room__state::before { width: 1.4rem; height: 0.8rem; border: 0; border-radius: 0.7rem 0.7rem 0.1rem 0.1rem; background: var(--walnut-lift); }
+body[data-hall="reading"] .wing-room__door[data-done] .wing-room__state::before { background: var(--wing-1); box-shadow: 0 0.4rem 0.9rem color-mix(in srgb, var(--lamp) 70%, transparent); }
+
+/* The tool gallery is a glass-fronted walnut cabinet whose doors swing open as it comes into view */
+body[data-hall="reading"] .wing-also {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-4);
+  max-width: 46rem; padding: var(--s-5) var(--s-6); perspective: 900px;
+  background: var(--veins), var(--paper-lift); border: 0.6rem solid var(--walnut); box-shadow: inset 0 0 0 1px var(--gold-line), var(--shadow-2);
+}
+body[data-hall="reading"] .wing-also .hall-emblem { width: 3.5rem; height: 3.5rem; }
+body[data-hall="reading"] .wing-also::before, body[data-hall="reading"] .wing-also::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 50%; pointer-events: none;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--marble) 70%, transparent), color-mix(in srgb, var(--wing) 30%, transparent) 60%, color-mix(in srgb, var(--marble) 50%, transparent));
+  border: 0.3rem solid var(--walnut);
+  transition: transform calc(1100ms * var(--motion)) var(--ease-unfold) calc(250ms * var(--motion));
+}
+body[data-hall="reading"] .wing-also::before { left: 0; transform-origin: left center; }
+body[data-hall="reading"] .wing-also::after { right: 0; transform-origin: right center; }
+body[data-hall="reading"] .wing-also[data-shown]::before { transform: rotateY(-100deg); }
+body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100deg); }
+@container wing-floor (max-width: 42rem) {
+  body[data-hall="reading"] .wing-also { grid-template-columns: 1fr; padding: var(--s-4); }
+}
+
+/* ---------- The Grand Reading Room: Wing II's band in the lobby ---------- */
+.lobby-wing[data-hall="reading"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-8) + 3rem); }
+.lobby-wing[data-hall="reading"] > .wrap { position: relative; z-index: 1; }
+.lobby-wing[data-hall="reading"]::before {
+  /* the dome's coffers fanned out behind the wing's object */
+  content: ""; position: absolute; right: -4rem; top: 2rem; width: 32rem; aspect-ratio: 2 / 1; opacity: 0.35;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: radial-gradient(circle at 50% 100%, transparent 0 30%, var(--gold) 30.5% 31.5%, transparent 32% 62%, var(--gold) 62.5% 63.5%, transparent 64%), repeating-conic-gradient(from -90deg at 50% 100%, var(--gold) 0 1deg, transparent 1deg 15deg);
+}
+.lobby-wing[data-hall="reading"]::after {
+  /* a shelf of book spines along the foot of the band */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3.4rem;
+  background:
+    linear-gradient(var(--walnut-lift), var(--walnut-deep)) top / 100% 0.45rem no-repeat,
+    repeating-linear-gradient(90deg, var(--wing-1) 0 1rem, var(--walnut-deep) 1rem 1.15rem, var(--wing-3) 1.15rem 2rem, var(--walnut-deep) 2rem 2.15rem, var(--gold-ink) 2.15rem 3.4rem, var(--walnut-deep) 3.4rem 3.55rem, var(--walnut-lift) 3.55rem 4.4rem, var(--walnut-deep) 4.4rem 4.55rem, var(--marble-deep) 4.55rem 5.3rem, var(--walnut-deep) 5.3rem 5.45rem) 0 0.45rem / 100% 100% no-repeat;
+  border-bottom: 0.45rem solid var(--walnut);
+}
+
 @keyframes mx-spin { to { rotate: 360deg; } }
 @keyframes mx-steam { 0%, 50% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
 @keyframes mx-blink { 50% { opacity: 0.25; } }
+@keyframes rd-on { from { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0.4; } to { opacity: 1; } }
 
 html[data-calm] .mx-pipes::after, html[data-calm] .hall-emblem .blink, html[data-calm] .wing-room__door .wheel,
-html[data-calm] .lobby-wing[data-hall="machines"]::before { animation: none; }
+html[data-calm] .lobby-wing[data-hall="machines"]::before, html[data-calm] .rd-lamp::after { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before { animation: none; }
+  .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after { animation: none; }
 }
