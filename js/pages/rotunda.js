@@ -24,7 +24,6 @@ export function mountRank() {
         h('span', { class: 'ro-rank__next' }, r.next ? `${r.next.xp - r.xp} XP to ${r.next.name}` : 'Top rank')),
       h('nav', { class: 'ro-rank__links', 'aria-label': 'Around the museum' },
         h('a', { href: 'plaques.html' }, `Plaques ${c.earned} of ${c.total}`),
-        h('a', { href: 'auditorium.html' }, 'Auditorium'),
         h('a', { class: 'ro-rank__walk', href: 'index.html' }, 'Walk the 3D museum'))));
     // start counting up from the last value we showed
     countUp(num, r.xp, { from, format: (n) => `${n} XP` });
