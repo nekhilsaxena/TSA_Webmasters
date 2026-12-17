@@ -59,6 +59,50 @@ function crewShape(json) {
 
 const setNodes = (set) => [`set-${set}`, 'mark-left', 'mark-center', 'mark-right', ...NAMED_MARKS[set].map((m) => `mark-${m}`), 'cam-wide', 'cam-low', 'cam-top', 'light-1'];
 
+// A quaternion [x, y, z, w] turning vector v.
+function turn([x, y, z, w], [vx, vy, vz]) {
+  const tx = 2 * (y * vz - z * vy), ty = 2 * (z * vx - x * vz), tz = 2 * (x * vy - y * vx);
+  return [vx + w * tx + y * tz - z * ty, vy + w * ty + z * tx - x * tz, vz + w * tz + x * ty - y * tx];
+}
+
+// Marks stand on the floor inside the set, lanterns hang inside it, cameras sit inside the case and look
+// down their -z at the marks. Sets are built unturned (only cameras and marks turn), so world positions
+// are the sum of translations and the case is the bounds of every mesh.
+function setShape(set, json) {
+  const errs = [];
+  const nodes = json.nodes || [];
+  const parent = new Map();
+  nodes.forEach((n, i) => (n.children || []).forEach((c) => parent.set(c, i)));
+  const at = (i) => { const p = [0, 0, 0]; for (let k = i; k !== undefined; k = parent.get(k)) (nodes[k].translation || [0, 0, 0]).forEach((v, j) => { p[j] += v; }); return p; };
+  const idx = (name) => nodes.findIndex((n) => n.name === name);
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  nodes.forEach((n, i) => {
+    if (n.mesh === undefined) return;
+    const p = at(i);
+    for (const pr of json.meshes[n.mesh].primitives) {
+      const a = json.accessors[pr.attributes.POSITION];
+      for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], p[j] + a.min[j]); hi[j] = Math.max(hi[j], p[j] + a.max[j]); }
+    }
+  });
+  const inside = (p) => p.every((v, j) => v > lo[j] && v < hi[j]);
+  const marks = ['left', 'center', 'right', ...NAMED_MARKS[set]].map((m) => [`mark-${m}`, at(idx(`mark-${m}`))]);
+  const floor = marks[1][1][1];
+  for (const [name, p] of marks) {
+    if (!inside(p)) errs.push(`${name} is outside the set`);
+    if (p[1] - lo[1] > 0.3 * (hi[1] - lo[1]) || Math.abs(p[1] - floor) > 0.6) errs.push(`${name} at y ${p[1].toFixed(2)} is not on the floor`);
+  }
+  for (let k = 1; idx(`light-${k}`) >= 0; k++) if (!inside(at(idx(`light-${k}`)))) errs.push(`light-${k} is outside the set`);
+  const centre = marks[1][1];
+  for (const shot of ['wide', 'low', 'top']) {
+    const i = idx(`cam-${shot}`), p = at(i), q = nodes[i].rotation || [0, 0, 0, 1];
+    if (!inside(p)) errs.push(`cam-${shot} is outside the case`);
+    const f = turn(q, [0, 0, -1]), d = centre.map((v, j) => v - p[j]), len = Math.hypot(...d);
+    if (f.reduce((s, v, j) => s + v * d[j] / len, 0) < 0.75) errs.push(`cam-${shot} does not look down its -z toward mark-center`);
+    if (turn(q, [0, 1, 0])[1] <= 0) errs.push(`cam-${shot} is upside down`);
+  }
+  return errs;
+}
+
 // The GLB's JSON chunk: 12-byte header, then chunk length (uint32) and type 'JSON'.
 function gltfJSON(buf) {
   if (buf.toString('latin1', 0, 4) !== 'glTF') throw new Error('not a GLB');
@@ -84,6 +128,7 @@ for (const name of names) {
   const missing = (name === 'crew' ? crewNodes() : setNodes(name)).filter((n) => !have.has(n));
   if (missing.length) fail(`missing nodes ${missing.join(', ')}`);
   if (name === 'crew' && !missing.length) crewShape(json).forEach(fail);
+  if (name !== 'crew' && !missing.length) setShape(name, json).forEach(fail);
   if (failed === before) console.log(`ok   ${file}: ${kb.toFixed(0)} KB, ${have.size} nodes`);
 }
 if (failed) { console.log(`${failed} problem(s)`); process.exit(1); }

@@ -1,12 +1,13 @@
-"""Dig comics models: models/dig-crew.glb and, later, models/dig-<set>.glb. Node contract in dig_crew.py.
+"""Dig comics models: models/dig-crew.glb and models/dig-<set>.glb. Node contracts in dig_crew.py and dig_sets.py.
 
-Run: blender -b --python blender/models/dig.py -- crew
+Run: blender -b --python blender/models/dig.py -- crew trench
 """
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dig_crew  # noqa: E402
+import dig_sets  # noqa: E402
 
-BUILD = {'crew': dig_crew.crew}
+BUILD = {'crew': dig_crew.crew, 'trench': dig_sets.trench}
 for name in sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['crew']:
     BUILD[name]()
