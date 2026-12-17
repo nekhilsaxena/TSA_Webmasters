@@ -4,7 +4,8 @@
 // client answers, once: reloading before that proves again in the same rooms. Pass: a glass case. Fail: back to
 // teaching with picks, brain and body kept, and the next proving uses new rooms.
 // Contract: docs/superpowers/specs/2026-12-16-menagerie-taste-design.md ("Proving and handing over become one step")
-import { h } from '../shell.js';
+import { h, toast } from '../shell.js';
+import { addPracticeXp } from '../progress.js';
 import { settleIn, gild, crack, countUp, dust } from '../motion.js';
 import { hashSeed } from './rng.js';
 import { fromJSON } from './brain.js';
@@ -172,6 +173,9 @@ export default function mount(el, ctx) {
     if (pass) {
       gild(plaque);
       if (won?.creature.seal) { const r = plaque.getBoundingClientRect(); dust(plaque, r.right - 40, r.top + 40); ctx.note('seal'); }
+      // Endless game, so its XP has a daily cap of its own; the demos never save
+      const xp = won && !ctx.demo ? addPracticeXp(won.creature.seal ? 60 : 40, 'menagerie') : 0;
+      if (xp) toast(`+${xp} XP for ${a.name}`);
       window.dispatchEvent(new CustomEvent('glassbox:menagerie', { detail: { type: 'handover', success: true, seal: !!won?.creature.seal, rep: won?.rep } }));
     } else {
       crack(plaque);
