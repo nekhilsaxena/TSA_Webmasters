@@ -518,7 +518,18 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
 
 /* fit the controls on a phone */
 /* put these last so phone styles win */
-.mu-list__toggle { display: none; }
+/* the list can be minimized at every size (museum-phone.js sets data-folded) */
+.mu-list__toggle {
+  display: grid; place-items: center; flex: none;
+  width: 30px; height: 30px; padding: 0;
+  border: 1px solid var(--gold-line); border-radius: var(--r-sign);
+  background: transparent; color: var(--gold-bright); cursor: pointer;
+}
+.mu-list__toggle::before { content: ""; width: 8px; height: 8px; border-left: 2px solid currentColor; border-top: 2px solid currentColor; transform: translateY(2px) rotate(45deg); }
+.mu-list__toggle[aria-expanded="true"]::before { transform: translateY(-2px) rotate(-135deg); }
+.mu-list__toggle:hover { background: rgba(195, 160, 80, 0.14); }
+.mu-list[data-folded] .mu-list__head { border-bottom: 0; }
+.mu-list[data-folded] .mu-items { display: none; }
 .mu-links a, .mu-tool { white-space: nowrap; }
 /* fit the mode switches on medium and large screens */
 @media (min-width: 761px) and (max-width: 1599px) {
