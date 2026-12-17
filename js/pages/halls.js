@@ -1,5 +1,4 @@
-// The themed halls without 3D: each wing page (and its lobby band) dressed like its hall in the 3D museum.
-// Each hall is its own file (hall-<name>.js) exporting EMBLEMS (room id to SVG body) and hero(el).
+// share the flat hall artwork with the lobby
 import { h, isCalm } from '../shell.js';
 import { play, EASE } from '../motion.js';
 import * as machines from './hall-machines.js';
@@ -12,18 +11,18 @@ import * as undercroft from './hall-undercroft.js';
 export const HALL = { 1: 'machines', 2: 'reading', 3: 'justice', 4: 'lab', 5: 'workshop', 6: 'undercroft' };
 const HALLS = { machines, reading, justice, lab, workshop, undercroft };
 
-// Used by the hall files only when they draw, after every module has loaded, so the circular import is safe
+// wait for the modules before drawing the halls
 export const svg = (viewBox, body, cls = '') => h('span', { class: `hall-emblem ${cls}`, 'aria-hidden': 'true',
   html: `<svg viewBox="${viewBox}" focusable="false">${body}</svg>` });
 
-/** The engraved emblem for a room id (its 3D object in line), or null when its hall has none. */
+/** look up a room's little line drawing */
 export function emblem(id) {
   const body = Object.values(HALLS).map((m) => m.EMBLEMS[id]).find(Boolean);
   return body ? svg('0 0 64 64', body) : null;
 }
 
-/** Dress a wing page's hero as its hall. */
-/** The hall's own section under the floor plan (the Hall of Justice's failures board), or null. */
+/** give the top of the page its hall theme */
+/** add the hall's extra section under the map */
 export const hallSection = (n) => HALLS[HALL[n]]?.failures?.() ?? null;
 
 export function dressHero(hero, n) {
@@ -32,9 +31,9 @@ export function dressHero(hero, n) {
   HALLS[HALL[n]].hero(hero);
 }
 
-/* ---------- Leaving through a door: each hall's door moves before its room opens ---------- */
+/* animate the door as you leave */
 
-/** Run a door's motion on a plain click, then follow its link (modified clicks and calm go straight there). */
+/** play the opening on regular clicks before following the link */
 export function leaveBy(link, motion) {
   link.addEventListener('click', async (e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || isCalm()) return;
@@ -42,11 +41,11 @@ export function leaveBy(link, motion) {
     await motion();
     location.href = link.href;
   });
-  // Back from the room restores this page from cache with the door still mid-exit: put it back.
+  // reset the door when Back brings the page out of cache
   addEventListener('pageshow', (e) => { if (e.persisted) link.getAnimations({ subtree: true }).forEach((a) => a.cancel()); });
 }
 
-/** Wire every door on the wing page: the escape door's wheel or dial spins (or its gavel strikes) and it sinks; Reading Room doors turn like a page. */
+/** connect the regular doors and the escape lock */
 export function dressDoors(scope, n) {
   if (!HALL[n]) return;
   const vault = scope.querySelector('.wing-room--escape .wing-room__door');

@@ -1,15 +1,4 @@
-"""The dig comics crew: models/dig-crew.glb, built by crew() (entry point: dig.py -- crew).
-
-The crew are four figurines posed by code (js/learn/dig/pose.js), so the node names and origins are a contract
-(tools/dig-models-check.mjs checks the names and structure). In three.js terms, metres, each figure facing +z:
-  pip, mica, flint     root, origin between the feet, about 1.5 m tall
-    <who>-head         origin at the neck; children <who>-face-<mood> (code shows one) and <who>-head-top
-    <who>-arm-l/-r     origins at the shoulders, hanging along -y (arm-r is the figure's right: three.js -x)
-      tools            children of <who>-arm-r, built where the hand holds them in their pose, turned back
-                       onto the hanging arm (pose.js TOOLS); pip-lamp rides the hard hat
-  geode                root at the rock's centre: geode-shell, geode-crystals, geode-eye (material
-                       'geode-eye', emissive gold, which code recolours), geode-top
-"""
+"""build the dig crew so we can pose them on the site"""
 import math
 import os
 import sys
@@ -19,25 +8,25 @@ import bpy  # noqa: E402
 import dig_kit as K  # noqa: E402
 from common import reset, bake, export, ground, lathe  # noqa: E402
 
-TEX = 256  # one small AO bake per body and head (arms move, so none there) keeps the crew under 400 KB
+TEX = 256  # bake the body and head separately since the arms move
 
 MOODS = ['happy', 'confused', 'thinking', 'surprised', 'worried', 'proud']
-NECK = 0.95          # y of the neck pivot
-HY = 1.18            # head centre
-FRONT = 0.20         # the head's flat front (three.js z)
-SH = (0.30, 0.86)    # shoulder x (each side) and y
-ARM = 0.42           # shoulder to the middle of the hand
-HOLD, DIG = -1.1, -1.3  # pose.js POSE_RIG armR x turns for 'hold' and 'dig'
+NECK = 0.95          # where the neck turns
+HY = 1.18            # middle of the head
+FRONT = 0.20         # flat spot for the face
+SH = (0.30, 0.86)    # where the shoulders sit
+ARM = 0.42           # how far the hand hangs down
+HOLD, DIG = -1.1, -1.3  # match the arm angles in pose.js
 
 
-# ---------------------------------------------------------------- shared figure parts
+# bits every character shares
 
 def face(who, mood, brow_color, brow_w=0.018):
-    """The six moods as flat painted marks on the head's front: bead eyes, brow bars, a mouth."""
+    """paint six expressions onto the face"""
     ink, mouth, shine = K.mat('ink', K.INK, 0.3), K.mat('mouth', K.MOUTH, 0.5), K.mat('shine', K.SHINE, 0.3)
     brow = K.mat(f'{who}-brow', brow_color, 0.7)
     y = lambda v: HY + v  # noqa: E731
-    marks, shines = [], []  # (outline, material); eye highlights
+    marks, shines = [], []  # give the eyes a little shine
 
     def eyes(dx=0.0, dy=0.015, rx=0.027, ry=0.037, sizes=None):
         for i, sx in enumerate((-1, 1)):
@@ -102,7 +91,7 @@ def legs(who, pants, boots, top=0.45):
 
 
 def arm(who, side, sleeve, hand, cuff=None):
-    """One arm hanging from its shoulder: a round shoulder cap, a sleeve, a cuff and a mitten hand."""
+    """build the arm down from its shoulder"""
     x = side * SH[0]
     s, h = K.mat(f'{who}-sleeve', sleeve, 0.72), K.mat(f'{who}-skin', hand, 0.55)
     c = K.mat(f'{who}-cuff', cuff, 0.7) if cuff else s
@@ -114,7 +103,7 @@ def arm(who, side, sleeve, hand, cuff=None):
 
 
 def tool(name, parts, rx):
-    """A tool built in the posed hand, turned back onto the hanging right arm."""
+    """fit the tool to the pose first and undo the rotation"""
     o = K.node(name, parts, (-SH[0], SH[1] - ARM, 0))
     return K.unpose(o, (-SH[0], SH[1], 0), rx)
 
@@ -136,9 +125,9 @@ def finish(who, body, head, faces, arms, tools, top_y, extra_head=()):
 
 
 def _swing(H, handle, head, kind):
-    """A long-handled tool gripped in the posed hand, handle running down and forward, head at its end."""
-    d = (0.0, -0.86, 0.51)       # down and forward
-    n = (0.0, 0.51, 0.86)        # across the handle, in the same plane
+    """line the long handle up with the grip"""
+    d = (0.0, -0.86, 0.51)       # tip it down and out
+    n = (0.0, 0.51, 0.86)        # go across the handle
     at = lambda t, u=0.0: tuple(H[i] + d[i] * t + n[i] * u for i in range(3))  # noqa: E731
     parts = [K.tube('haft', at(-0.08), at(0.5), 0.017, handle)]
     e = at(0.5)
@@ -152,7 +141,7 @@ def _swing(H, handle, head, kind):
     return parts
 
 
-# ---------------------------------------------------------------- Pip: the apprentice
+# make Pip the apprentice
 
 def pip():
     shirt, vest = K.mat('pip-shirt', '#5E6B3E', 0.75), K.mat('pip-vest', '#EA5512', 0.6)
@@ -164,7 +153,7 @@ def pip():
         K.rbox('pip-belt', (0.49, 0.055, 0.31), (0, 0.475, 0), belt, r=0.02)]
     for y in (0.6, 0.675):
         body.append(K.rbox('pip-band', (0.506, 0.034, 0.326), (0, y, 0), band, r=0.012))
-    for sx in (-1, 1):  # the vest's shoulder straps carry the band up over the chest
+    for sx in (-1, 1):  # carry the stripe over the shoulders
         body.append(K.rbox('pip-strap', (0.034, 0.2, 0.326), (sx * 0.12, 0.79, 0), band, r=0.012))
 
     hat = K.mat('pip-hat', '#F4B41A', 0.32, coat=0.5)
@@ -174,12 +163,12 @@ def pip():
         lathe('pip-dome', dome, (0, 0, 0), hat, segs=20),
         lathe('pip-brim', [(0.0, 1.292), (0.295, 1.292), (0.31, 1.305), (0.296, 1.318), (0.0, 1.318)], (0, 0, 0), hat, segs=20),
         K.rbox('pip-peak', (0.26, 0.022, 0.12), (0, 1.298, 0.27), hat, r=0.01)]
-    # the ridge over the crown, front to back: the dome's profile as a band, stood on edge along the middle
+    # run the ridge over the helmet
     out = [(r * 1.06, 1.30 + (y - 1.30) * 1.07) for r, y in dome]
     inn = [(r * 0.95, 1.30 + (y - 1.30) * 0.95) for r, y in dome]
     band_pts = out + [(-r, y) for r, y in out[-2::-1]] + [(-r, y) for r, y in inn[:-1]] + inn[::-1]
     ridge = K.prism('pip-ridge', band_pts, 0.055, hat, bevel=0.008)
-    ridge.rotation_euler = (0, 0, 1.5708)  # outline x becomes three.js depth
+    ridge.rotation_euler = (0, 0, 1.5708)  # turn the outline sideways for depth
     head.append(ridge)
     for sx in (-1, 1):
         head.append(K.rbox('pip-tuft', (0.05, 0.1, 0.2), (sx * 0.228, 1.255, -0.03), hair, r=0.02))
@@ -190,7 +179,7 @@ def pip():
     lamp = K.node('pip-lamp', [K.cylinder('pip-lamp-case', 0.05, 0.06, (0, 1.405, 0.275), 'z', dark, verts=12, bevel=0.008),
                               K.cylinder('pip-lamp-lens', 0.038, 0.012, (0, 1.405, 0.306), 'z', lens, verts=12)], (0, 1.405, 0.275))
 
-    # Tools: a hand lantern (hold) and a pick (dig)
+    # give Pip a lantern to hold and a pick to dig with
     H = K.posed_hand((-SH[0], SH[1], 0), ARM, HOLD)
     glass = K.mat('pip-lantern-glass', '#FFD78A', 0.15, emit='#FFC870', strength=1.5)
     tin = K.mat('pip-lantern', '#7A4A2A', 0.45, metal=0.3)
@@ -212,7 +201,7 @@ def pip():
                   [lantern, pick], 1.54, [lamp])
 
 
-# ---------------------------------------------------------------- Mica: the field engineer
+# build Mica the field engineer
 
 def mica():
     shirt = '#E3C48A'
@@ -232,7 +221,7 @@ def mica():
                  K.ball('mica-button', 0.017, (sx * 0.12, 0.83, 0.166), gold, segs=10),
                  K.rbox('mica-pouch', (0.11, 0.13, 0.07), (sx * 0.15, 0.4, 0.17), leather_d, r=0.015),
                  K.rbox('mica-pouch-side', (0.07, 0.15, 0.1), (sx * 0.275, 0.4, -0.1), leather_d, r=0.015)]
-    # tools standing in the front pouches: a screwdriver and a pencil
+    # tuck the tools into the front pockets
     body += [K.tube('mica-driver', (0.17, 0.44, 0.18), (0.18, 0.53, 0.19), 0.014, K.mat('mica-driver', '#C8553A', 0.4)),
              K.tube('mica-pencil', (-0.13, 0.44, 0.18), (-0.15, 0.54, 0.19), 0.01, K.mat('mica-pencil', '#E8B83A', 0.5))]
 
@@ -258,14 +247,14 @@ def mica():
     ink = K.mat('mica-screen-ink', '#9A5A2A', 0.5)
     parts = [K.rbox('tablet', (0.27, 0.19, 0.022), (hx + 0.05, hy + 0.08, hz + 0.03), case, r=0.012),
              K.rbox('screen', (0.23, 0.15, 0.006), (hx + 0.05, hy + 0.08, hz + 0.042), screen, r=0.003)]
-    for i, h in enumerate((0.05, 0.09, 0.07, 0.11)):  # a little bar chart of readings
+    for i, h in enumerate((0.05, 0.09, 0.07, 0.11)):  # show the readings as bars
         parts.append(K.rbox('bar', (0.03, h, 0.004), (hx - 0.02 + i * 0.045, hy + 0.025 + h / 2, hz + 0.046), ink, r=0.002))
     tablet = tool('mica-tablet', parts, HOLD)
 
     H = K.posed_hand((-SH[0], SH[1], 0), ARM, DIG)
     d = (0.0, -0.8, 0.6)
     at = lambda t: tuple(H[i] + d[i] * t for i in range(3))  # noqa: E731
-    copper = K.mat('mica-probe', '#B8703E', 0.3, metal=0.8)  # copper: the survey's kit has no iron
+    copper = K.mat('mica-probe', '#B8703E', 0.3, metal=0.8)  # stick to copper for the survey gear
     probe = tool('mica-probe', [
         K.tube('grip', at(-0.07), at(0.07), 0.026, sapph),
         K.ball('light', 0.022, at(-0.09), K.mat('mica-probe-light', '#FFC96A', 0.2, emit='#FFB84A', strength=2.0), segs=10),
@@ -277,14 +266,14 @@ def mica():
                   [tablet, probe], 1.57)
 
 
-# ---------------------------------------------------------------- Professor Flint: the lead geologist
+# build Professor Flint, our lead geologist
 
 def flint():
     coat, coat_d = K.mat('flint-coat', '#9A5A32', 0.7), K.mat('flint-coat-dark', '#6E3E22', 0.7)
     shirt = K.mat('flint-shirt', '#EFE4CC', 0.75)
     gold = K.mat('flint-button', '#D2AE4E', 0.3, metal=1.0)
     c = K.cylinder('flint-coat', 0.33, 0.74, (0, 0.585, 0), 'y', coat, verts=20, r2=0.255, bevel=0.02)
-    c.scale = (1, 0.64, 1)  # Blender y is three.js depth: an oval coat, wider than deep
+    c.scale = (1, 0.64, 1)  # use Blender y for the depth of the coat
     zr = lambda y: (0.33 - (y - 0.215) / 0.74 * 0.075) * 0.64  # noqa: E731  the coat's front at height y
     body = legs('flint', '#4A3A30', '#2E2018', top=0.3) + [c,
         K.rbox('flint-torso', (0.46, 0.2, 0.3), (0, 0.86, 0), coat, r=0.08),
@@ -324,7 +313,7 @@ def flint():
                   [loupe, hammer], 1.51)
 
 
-# ---------------------------------------------------------------- Geode: the survey's AI
+# make Geode, the crew's AI
 
 def geode():
     rnd = random.Random(11)
@@ -340,7 +329,7 @@ def geode():
 
     am = K.mat('geode-crystal', K.AMETHYST, 0.15, emit=K.AMETHYST_GLOW, strength=0.25)
     xs = []
-    for i in range(16):  # crystals lining the inside, pointing in and out of the opening, clear of the eye
+    for i in range(16):  # angle crystals both ways inside
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.12, 0.2)
         bx, by = rr * math.cos(a), rr * math.sin(a) * 0.9
@@ -348,7 +337,7 @@ def geode():
         tx, ty, tz = bx * 0.45, by * 0.45, bz + rnd.uniform(0.17, 0.26)
         xs.append(K.crystal('c', (bx, by, bz), (tx, ty, tz), rnd.uniform(0.038, 0.052), am))
     for bx, tx, tz, h in ((-0.08, -0.16, -0.02, 0.2), (0.03, 0.04, 0.02, 0.24), (0.12, 0.2, -0.05, 0.17)):
-        xs.append(K.crystal('crown', (bx, 0.2, -0.02), (tx, 0.2 + h, tz), 0.045, am))  # spikes out of the top
+        xs.append(K.crystal('crown', (bx, 0.2, -0.02), (tx, 0.2 + h, tz), 0.045, am))  # let a few poke out the top
     crystals = K.shade_flat(K.node('geode-crystals', xs))
 
     eye_m = K.mat('geode-eye', K.GEODE_GOLD, 0.25, emit=K.GEODE_GOLD, strength=1.0)
@@ -365,20 +354,20 @@ def geode():
     return root
 
 
-# ---------------------------------------------------------------- the crew file
+# put the crew in one file
 
 def crew():
     reset()
-    K.MATS.clear()  # reset() wiped bpy.data: cached materials from an earlier build are dead
+    K.MATS.clear()  # reset() cleared the old materials so grab fresh ones
     w = bpy.data.worlds.new('w')
-    w.light_settings.distance = 0.35  # AO from close contact only: the figures stand apart in the file
+    w.light_settings.distance = 0.35  # only bake shadows from nearby parts
     bpy.context.scene.world = w
     roots = []
     for x, build in ((-2.1, pip), (-0.7, mica), (0.7, flint), (2.1, geode)):
         r = build()
         r.location.x = x
         roots.append(r)
-    roots[3].location.z = 0.85  # Geode hovers
+    roots[3].location.z = 0.85  # keep Geode floating
     floor = ground()
     bpy.context.view_layer.update()
 
@@ -388,10 +377,10 @@ def crew():
     for o in loose:
         o.hide_render = True
     for a in arms:
-        a.hide_render = True  # arms move: their contact shade would be wrong once posed
+        a.hide_render = True  # leave arm shadows out since the arms move
     for o in [o for o in everything if o.type == 'MESH' and o not in loose + arms]:
         if o.name == 'geode-eye':
-            continue  # its material is named for code; a bake would copy it
+            continue  # keep the material name the code looks for
         bake(o, ao=True, size=TEX)
     for a in arms:
         a.hide_render = False

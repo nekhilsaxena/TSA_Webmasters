@@ -1,5 +1,4 @@
-// Convnet (U.2 Inside a CNN): a tiny CNN trains live on generated shapes, then the visitor draws one
-// and follows it through every layer. Clicking any square of a convolution map shows its 3 × 3 multiply-and-sum.
+// train on the sample shapes and see how the CNN reads yours
 import { h } from '../shell.js';
 import { SIZE, CONV, POOL, LABELS, createCNN, makeShapes, rasterize, shapeStrokes, forward, trainOne, convCell, accuracy } from './convnet-core.js';
 import { rng } from './mlp.js';
@@ -52,7 +51,7 @@ export default function mount(el, config, ctx) {
     ], [convCell, forward, trainOne]) }]),
     status, tries.el));
 
-  /* ---------- Training, in chunks so the page stays responsive ---------- */
+  /* give the page time to respond between batches */
   function trainAll() {
     fireTrain(config.station, train.length);
     trainBtn.disabled = true; let round = 0; let i = 0; let right = 0;
@@ -76,7 +75,7 @@ export default function mount(el, config, ctx) {
     chunk();
   }
 
-  /* ---------- Drawing ---------- */
+  /* draw what the network sees */
   function paintPad() {
     const g = pad.getContext('2d');
     g.fillStyle = tok(el, '--paper-lift', 'black'); g.fillRect(0, 0, PAD, PAD);
@@ -108,7 +107,7 @@ export default function mount(el, config, ctx) {
     }
   });
 
-  /* ---------- Following the shape through the layers ---------- */
+  /* follow one sketch through each layer */
   function run() {
     if (!strokes.length) return;
     last = forward(net, rasterize(strokes));
@@ -146,7 +145,7 @@ export default function mount(el, config, ctx) {
         const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
         if (!d) return; e.preventDefault();
         pick = { f: k, x: Math.max(0, Math.min(CONV - 1, (pick.f === k ? pick.x : 8) + d[0])), y: Math.max(0, Math.min(CONV - 1, (pick.f === k ? pick.y : 8) + d[1])) };
-        paintLayers(); tries.done('math'); layers.querySelectorAll('.convnet-map')[1 + k]?.focus(); // the maps were redrawn; keep focus on this one
+        paintLayers(); tries.done('math'); layers.querySelectorAll('.convnet-map')[1 + k]?.focus(); // keep your spot when we redraw the maps
       });
       return c;
     });

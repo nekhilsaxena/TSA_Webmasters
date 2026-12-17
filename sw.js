@@ -1,8 +1,5 @@
-// Glassbox service worker: the site keeps working without Wi-Fi (for a demo laptop or a school with spotty internet).
-// Install saves every file in offline.json (rebuild it with `python tools/offline.py`).
-// Site files: network first, so updates show up at once online; the saved copy is used offline.
-// three.js from the CDN and Google Fonts: saved copy first, since those URLs never change.
-// Everything else (the field trip backend, YouTube, TensorFlow models) goes straight to the network.
+// try the network first and keep a copy in case the Wi-Fi drops. rebuild the list with python
+// tools/offline.py
 const CACHE = 'glassbox-v2';
 const STATIC_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -10,7 +7,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const list = await (await fetch('offline.json', { cache: 'no-store' })).json();
-    // One missing file must not stop the rest from being saved.
+    // if one file is missing, keep saving the rest
     await Promise.allSettled([...list.files, ...list.remote].map((url) => cache.add(new Request(url, { cache: 'reload' }))));
     await self.skipWaiting();
   })());
@@ -38,7 +35,7 @@ async function networkFirst(req) {
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch (err) {
-    // Pages carry their room in the query string (room.html?id=I.4), and the saved copy has none.
+    // room.html?id=I.4 and the other rooms all use the same saved copy of room.html
     const hit = await cache.match(req) || await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;
     throw err;

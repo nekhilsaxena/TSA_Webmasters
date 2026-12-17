@@ -1,5 +1,4 @@
-// Progress inside the 3D museum: a level bar with the rank name, "+50 XP" pop-ups,
-// a brief rank ceremony when the rank changes, and a plaque counter linking to the Plaque Hall.
+// show rank changes and XP as you explore
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
 

@@ -1,7 +1,4 @@
-// The dig comic's 3D stage: one renderer for the open comic, in a 16:10 frame.
-// Renders on demand: frames only while the camera glides or (not calm, not Low performance) the idle runs,
-// and never while the canvas is off screen or the page hidden. Going live or not dispatches
-// glassbox:comic { live } on window, so the museum behind can stop drawing.
+// reuse one renderer while the comic is open
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { isCalm } from '../../shell.js';
@@ -10,21 +7,18 @@ import { checkComic, setOf } from './rules.js?v=20261217-3';
 import { createWorld } from './world.js?v=20261217-3';
 import { frameShot, glide, place } from './shots.js?v=20261217-3';
 
-const W = 800, H = 500; // stage units, the frame's 16:10 (comic-stage.js layoutWords)
-const DARK = 0x1c130d; // --walnut-deep: the dark gallery around the case
+const W = 800, H = 500; // use the same wide frame as comic-stage.js
+const DARK = 0x1c130d; // match the dark wood around the display
 const low = () => get('performance') === true;
 
-/**
- * A stage for one comic in frame. Rejects with Error('invalid' | 'no-webgl' | 'models').
- * show(i, { animate }) resolves true if it was still the latest show() when it finished, false if overtaken.
- */
+/** build the stage for one comic and flag invalid scenes */
 export async function createDigStage(frame, comic) {
   if (checkComic(comic).length) throw new Error('invalid');
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'low-power' });
   if (!gl) throw new Error('no-webgl');
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
-  // A malformed model (a missing contract node) throws in createWorld: the same text fallback as a missing one
+  // fail early if a model is missing a required part
   const world = await createWorld(comic).catch((err) => { console.warn('Dig comic models are not usable.', err); return null; });
   if (!world) {
     renderer.dispose();
@@ -40,7 +34,7 @@ export async function createDigStage(frame, comic) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  scene.environment = env; // the gilt is metal: without an environment it goes black
+  scene.environment = env; // give the gold something to reflect or it'll look black
   scene.environmentIntensity = 0.35;
 
   const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 40);
@@ -66,7 +60,7 @@ export async function createDigStage(frame, comic) {
     if (!isCalm() && !low()) world.idle((now - t0) / 1000);
     draw();
   };
-  // Run the loop only when there is something to move and someone to see it.
+  // only run the loop while there's motion to show
   const sync = () => {
     const want = !disposed && inView && !document.hidden && (gliding > 0 || (!isCalm() && !low()));
     if (want && !raf) raf = requestAnimationFrame(tick);
@@ -85,13 +79,12 @@ export async function createDigStage(frame, comic) {
   const onSettings = () => { size(); sync(); if (!raf) draw(); };
   window.addEventListener('glassbox:settings', onSettings);
 
-  // A short lantern-dark fade on the canvas; resolves at its end.
+  // dip the lights for a scene change
   const fade = (a, b) => canvas.animate([{ filter: `brightness(${a})` }, { filter: `brightness(${b})` }], { duration: 150, easing: 'ease-in-out', fill: 'forwards' })
     .finished.then((f) => { if (b === 1) f.cancel(); }, () => {});
-  const stopFades = () => canvas.getAnimations().forEach((a) => a.cancel()); // anything else lands at full brightness
+  const stopFades = () => canvas.getAnimations().forEach((a) => a.cancel()); // bring everything else back up to full brightness
 
-  // Resolves true if this call is still the latest when it finishes, false if a later show() overtook it
-  // (then the world is staged for that later panel: drop this call's result).
+  // check we're still on the latest request
   async function show(i, { animate = true } = {}) {
     const my = ++seq;
     const latest = () => my === seq && !disposed;
@@ -108,7 +101,7 @@ export async function createDigStage(frame, comic) {
     world.stage(i);
     const to = frameShot(world, i, camera.aspect);
     if (animate && !calm && !newSet && shotNow) {
-      // From where the camera is now, which may be partway through a glide that was cut short
+      // start where the camera is even halfway through a move
       const dir = camera.getWorldDirection(new THREE.Vector3());
       const from = { pos: camera.position.clone(), fov: camera.fov, look: camera.position.clone().addScaledVector(dir, camera.position.distanceTo(shotNow.look)) };
       shotNow = to;
@@ -133,7 +126,7 @@ export async function createDigStage(frame, comic) {
     canvas,
     renderer,
     show,
-    /** Each staged cast member's head-top in stage units (800 x 500): [{ who, sx, top }]. */
+    /** show where each head ends up in the picture */
     heads() {
       camera.updateMatrixWorld();
       return world.heads().map(({ who, at }) => {
@@ -141,7 +134,7 @@ export async function createDigStage(frame, comic) {
         return { who, sx: (p.x + 1) / 2 * W, top: (1 - p.y) / 2 * H };
       });
     },
-    /** Panel i's final shot, small, as an image URL; the visible picture doesn't move. */
+    /** turn the final shot into a small preview */
     async thumb(i, width = 160) {
       const cam = camera.clone();
       world.stage(i, false);
@@ -151,9 +144,9 @@ export async function createDigStage(frame, comic) {
       const out = document.createElement('canvas');
       out.width = width;
       out.height = Math.round(width * H / W);
-      out.getContext('2d').drawImage(canvas, 0, 0, out.width, out.height); // same task as the render, so the buffer is still there
+      out.getContext('2d').drawImage(canvas, 0, 0, out.width, out.height); // grab the picture before the buffer clears
       if (current >= 0) { world.stage(current, false); world.blend(1); }
-      draw(); // put the visible picture back before the browser paints
+      draw(); // put the real view back before the next paint
       return out.toDataURL('image/webp', 0.8);
     },
     dispose() {

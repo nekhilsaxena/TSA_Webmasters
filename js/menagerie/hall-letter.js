@@ -1,6 +1,4 @@
-// A request as a sealed letter on the hall's desk: an envelope addressed in ink with a wax seal in its client's
-// colour. Opening it breaks the seal, lifts the letter off the desk and turns it to the camera as its text appears;
-// putting it back reverses that. Words are painted on canvases (no image files).
+// turn each job into a sealed envelope
 import { prop } from './stage/look.js';
 import { goalText } from './points.js';
 import { kindsOf } from './goal.js';
@@ -16,7 +14,7 @@ function canvasTexture(THREE, draw) {
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const paint = () => { const g = c.getContext('2d'); g.clearRect(0, 0, W, H); draw(g); t.needsUpdate = true; };
   paint();
-  document.fonts?.ready.then(paint); // again once the carved and reading faces have loaded
+  document.fonts?.ready.then(paint); // redraw once both fonts are ready
   return t;
 }
 
@@ -34,7 +32,7 @@ function wrap(g, text, x, y, maxW, lh, maxLines) {
   return y;
 }
 
-// The envelope: who it is from, above the seal
+// write the sender's name above the seal
 function address(g, r) {
   g.textAlign = 'center'; g.fillStyle = INK;
   g.font = '700 84px Cinzel, Georgia, serif';
@@ -43,7 +41,7 @@ function address(g, r) {
   g.fillText(r.client.role, W / 2, H * 0.44, W - 100);
 }
 
-// The letter itself, once opened
+// show the message inside
 function contents(g, r) {
   g.textAlign = 'left'; g.fillStyle = INK;
   g.font = '700 46px Cinzel, Georgia, serif';
@@ -55,12 +53,12 @@ function contents(g, r) {
   wrap(g, goalText(r, kindsOf(r)), 70, Math.min(H - 150, y + 20), W - 140, 40, 3);
 }
 
-/** One letter for request r, lying flat. Returns { group, open(), close(), hover(on), frame(dt), state }. */
+/** lay one request flat on the desk */
 export function makeLetter(stage, r) {
   const { THREE } = stage;
   const group = new THREE.Group();
   const seal = prop('seal', { tint: { seal_wax: WAX[hashSeed(r.client.name) % WAX.length] } });
-  seal.position.set(0, 0.008, 0.06); // on the flap
+  seal.position.set(0, 0.008, 0.06); // stick it on the flap
   seal.scale.setScalar(1.25);
   const plane = (tex, y, opacity) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.406), new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity, roughness: 0.85, depthWrite: false }));
@@ -74,7 +72,7 @@ export function makeLetter(stage, r) {
   const L = { group, state: 'rest', lift: 0, to: 0 };
   let p0, q0;
   const read = (e) => { face.material.opacity = 1 - e; body.material.opacity = e; };
-  /** Break the seal, then lift the letter and turn it to the camera. */
+  /** break the seal and turn the letter toward you */
   L.open = async () => {
     if (L.state !== 'rest') return;
     L.state = 'moving';
@@ -92,7 +90,7 @@ export function makeLetter(stage, r) {
     });
     L.state = 'open';
   };
-  /** Lay it back down where it was and seal it again. */
+  /** put it back and close it up */
   L.close = async () => {
     if (L.state !== 'open') return;
     L.state = 'moving';
@@ -102,7 +100,7 @@ export function makeLetter(stage, r) {
     await stage.tween(240, (e) => { seal.position.y = 0.008 + (1 - e) * 0.05; seal.rotation.z = 0; seal.scale.setScalar(1.25 * Math.max(0.01, e)); });
     L.state = 'rest'; L.lift = 0;
   };
-  /** Hovered letters lift a little off the desk. */
+  /** lift the one you're pointing at */
   L.hover = (on) => { L.to = on ? 0.05 : 0; };
   L.frame = (dt) => {
     if (L.state !== 'rest') return;

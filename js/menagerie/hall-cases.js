@@ -1,7 +1,4 @@
-// The hall's glass cases in 3D: vitrines down the aisle behind the desk, one per creature handed over (the newest
-// six) and empty ones waiting. Each creature lives on a moss bed in its case, running its own brain on a miniature
-// of its job site (gallery-sim.js) with its network glowing as it thinks. Clicking a case, or its HUD button, flies
-// the camera to it and opens the case. Mounted by gallery.js when the page has a 3D stage.
+// line the hall with glass cases
 import { h } from '../shell.js';
 import { prop, MAT } from './stage/look.js';
 import { createCreature } from './stage/creature.js';
@@ -15,10 +12,9 @@ export function mountCases3D(el, ctx) {
   room(stage);
   const cases = [...store.load().cases].sort((a, b) => (b.born || 0) - (a.born || 0));
   const shown = cases.slice(0, SLOTS.length);
-  const n = Math.min(SLOTS.length, Math.max(2, Math.ceil((shown.length + 1) / 2) * 2)); // in facing pairs, one spare
+  const n = Math.min(SLOTS.length, Math.max(2, Math.ceil((shown.length + 1) / 2) * 2)); // face them in pairs with one spare
   const host = stage.canvas.parentElement, live = [], picks = [];
-  // Plain clear glass with gilt corner posts. The Blender glass refracts, and refracting glass hides the creatures'
-  // own glass bodies behind it, so the cases use this instead.
+  // frame the glass with gold posts
   const glassMat = new THREE.MeshPhysicalMaterial({ color: '#F2F6F0', transparent: true, opacity: 0.12, roughness: 0.04, clearcoat: 1, depthWrite: false });
   const glassGeo = new THREE.BoxGeometry(1.9, 1.3, 1.1), postGeo = new THREE.BoxGeometry(0.03, 1.3, 0.03);
   function glass() {
@@ -35,7 +31,7 @@ export function mountCases3D(el, ctx) {
   async function visit(c, slot) {
     if (leaving) return;
     leaving = true;
-    view.at = 'gallery'; // coming back from the case lands in the gallery
+    view.at = 'gallery'; // return to the gallery after inspecting a case
     view.n++;
     stage.orbit(false);
     if (slot) await fly(stage, fit(stage, casePose(slot), 1.2), 1300);
@@ -53,7 +49,7 @@ export function mountCases3D(el, ctx) {
     if (!c) continue;
     let hab;
     try { hab = habitat(c); } catch (err) { console.warn(`Case ${c.id} could not be set up`, err); continue; }
-    // The job site shrunk to fit the case floor; the creature walks it at a size that reads through the glass
+    // fit the whole job site inside the case
     const { w, h: d } = hab.world, k = Math.min(1.6 / w, 0.86 / d);
     const mini = new THREE.Group();
     mini.scale.setScalar(k); mini.position.set((-w * k) / 2, 0.87, (-d * k) / 2);
@@ -62,7 +58,7 @@ export function mountCases3D(el, ctx) {
     const lamp = new THREE.PointLight('#FFE6B8', 1.1, 2.6, 1.5);
     lamp.position.set(0, 2.0, 0.15);
     g.add(mini, lamp);
-    // Calm mode: each creature stands where a whole day left it, its brain lit by its last thought
+    // show where it finished the day in calm mode
     if (stage.calm) hab.day();
     rig.place(hab.agent);
     const tag = h('span', { class: 'mg-label mg-hall-tag', hidden: true }, c.name, c.seal ? h('span', { class: 'mg-gallery__seal', 'aria-hidden': 'true' }) : null);
@@ -81,20 +77,20 @@ export function mountCases3D(el, ctx) {
         L.rig.place(L.hab.agent);
         L.rig.animate(dt, t);
       }
-      // Name tags sit on the cases' brass labels while the visitor walks the gallery
-      v.set(0, 0.62, 0.66); L.g.localToWorld(v).project(stage.camera); // the brass label on the base's front
+      // stick the names to the brass plates
+      v.set(0, 0.62, 0.66); L.g.localToWorld(v).project(stage.camera); // find the plate on the front
       const on = tags && v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95;
       if (L.tag.hidden === on) L.tag.hidden = !on;
       if (on) L.tag.style.transform = `translate(${((v.x + 1) / 2) * W}px, ${((1 - v.y) / 2) * H}px) translate(-50%, -50%)`;
     }
   });
 
-  /* ---------- HUD: every case by name, and the walk between the desk and the gallery ---------- */
+  /* list the cases and let people move between them */
   const walkBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => walk(stage, view.at === 'desk' ? 'gallery' : 'desk') });
   const label = (at) => { walkBtn.textContent = at === 'desk' ? 'Walk to the gallery' : 'Back to the desk'; };
   view.on.add(label);
   label(view.at);
-  // No panel until a creature has been handed over
+  // wait till there's a creature to show
   if (cases.length) el.append(h('section', { class: 'mg-hud mg-hud--tr mg-hall-panel', 'aria-labelledby': 'mg-cases-h' },
     h('p', { class: 'mg-hud__kicker' }, 'The gallery'),
     h('h2', { class: 'mg-hud__title', id: 'mg-cases-h' }, 'Your cases'),

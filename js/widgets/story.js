@@ -1,29 +1,27 @@
-// Story widget: branching scenes read like an audio-guide transcript.
-// config: { start, scenes: { id: { speaker?, text, choices?: [{ text, to }], ending?: "good"|"mixed"|"bad", title? } }, anyEnding? }
-// Only a good ending completes, unless config.anyEnding is true (then any ending completes once).
+// each choice takes you to another scene in the guide
 import { h } from '../shell.js';
 
-// The three ways a story can end, in the words the visitor sees.
+// what to call the three possible endings
 const ENDING_LABEL = { good: 'Good ending', mixed: 'Mixed ending', bad: 'Bad ending' };
 
-// Small drawn markers, one per ending type (no emoji, no icon font)
+// draw a little symbol for each ending
 const MARKS = {
   good: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.4l2.7 2.7L14.2 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   mixed: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
   bad: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 6.8l6.4 6.4M13.2 6.8l-6.4 6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
 
-/** Scene text can be a string (may hold <em>/<strong>) or an array of paragraphs. */
+/** accept a single bit of formatted text or a list of paragraphs */
 function paragraphs(text) {
   const list = Array.isArray(text) ? text : String(text ?? '').split(/\n\s*\n/);
   return list.filter((p) => String(p).trim()).map((p) => h('p', { html: p }));
 }
 
-// One scene at a time, with a record of the choices already made.
+// remember your choices while showing one scene at a time
 export default function mount(el, config, ctx) {
   const scenes = config.scenes || {};
   const startId = config.start || Object.keys(scenes)[0];
-  let trail = [];        // [{ speaker, choice }]
+  let trail = [];        // save who spoke and what you picked
   let completed = false;
 
   const trailList = h('ol', { class: 'story-trail', 'aria-label': 'Your choices so far' });
@@ -41,7 +39,7 @@ export default function mount(el, config, ctx) {
       h('span', { class: 'story-trail__choice' }, h('span', { class: 'story-trail__you' }, 'You: '), t.choice))));
   }
 
-  // An ending completes the widget when it is the good one, or any ending if config.anyEnding.
+  // look for the good ending unless anyEnding lets them all count
   function finish(scene) {
     const kind = ENDING_LABEL[scene.ending] ? scene.ending : 'mixed';
     const good = kind === 'good';
@@ -64,7 +62,7 @@ export default function mount(el, config, ctx) {
       actions);
   }
 
-  // Draw one scene. A missing id leaves a notice and a way to start over.
+  // offer a restart if we can't find the next scene
   function show(id, focus) {
     const scene = scenes[id];
     if (!scene) {
@@ -96,7 +94,7 @@ export default function mount(el, config, ctx) {
     }
   }
 
-  // Back to the first scene with an empty record.
+  // clear the choices and go back to the start
   function restart() {
     trail = [];
     drawTrail();

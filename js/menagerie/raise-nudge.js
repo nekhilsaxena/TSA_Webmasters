@@ -1,7 +1,4 @@
-// The raise screen's nudge input: press and hold in a room (or choose a creature with 1, 2 or 3 and hold an arrow key)
-// and that creature follows for a moment. One clock serves all three, on the run's own time. The ring at the pointer and
-// the bar under the cards show the wait. Every way a nudge can end goes through finish(). raise-run.js does the engine
-// side in onStart(i, point) -> started, onMove(point) and onEnd(i). Spec: docs/superpowers/specs/2026-12-17-menagerie-nudge-design.md
+// hold down to guide a creature
 import { h } from '../shell.js';
 import { createClock } from './nudge.js';
 
@@ -15,16 +12,16 @@ const HINT = {
 export function mountNudge({ view, deck, now, can, agent, onStart, onMove, onEnd, calm = false }) {
   let clock = createClock(), who = null, key = null, ptr = null, over = false, src = null, pid = null, chosen = null, input = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
   const ring = h('div', { class: 'mg-raise-ring', 'aria-hidden': 'true', hidden: true });
-  const text = h('p', { class: 'mg-raise-learned', 'aria-live': 'polite' });   // in the page from the start, so its first line is announced
+  const text = h('p', { class: 'mg-raise-learned', 'aria-live': 'polite' });   // add this early so a screen reader catches the first update
   const word = h('span', { class: 'mg-raise-wait__word' }, 'Ready'), fill = h('span', { class: 'mg-raise-wait__fill' });
   const bar = h('div', { class: 'mg-raise-wait', hidden: true }, word, h('span', { class: 'mg-raise-wait__bar', 'aria-hidden': 'true' }, fill));
   const el = h('div', { class: 'mg-raise-nudge is-off' }, text, bar);
   const hint = h('p', {}, HINT[input]);
   document.body.append(ring);
-  const uses = (k) => { input = k; };   // the hint follows between runs, never in the middle of one
-  const narrow = () => getComputedStyle(deck.tabs).display !== 'none';   // the tabs show: one room at a time
+  const uses = (k) => { input = k; };   // change the hint between runs
+  const narrow = () => getComputedStyle(deck.tabs).display !== 'none';   // switch to tabs when only one room fits
 
-  // The keyboard's point: 4 units from the creature that way on the screen, or on the nearest food ahead within 4
+  // aim four units ahead with the keyboard
   function ahead(i, [dx, dy]) {
     const { world, agent: a } = agent(i);
     let p = { x: a.x + dx * AHEAD, y: a.y + dy * AHEAD }, bd = AHEAD * AHEAD;
@@ -39,11 +36,11 @@ export function mountNudge({ view, deck, now, can, agent, onStart, onMove, onEnd
   function pulse() { for (const e of [ring, bar]) { e.classList.remove('is-pulse'); void e.offsetWidth; e.classList.add('is-pulse'); } }
   function press(i, p) {
     if (!can()) return false;
-    if (clock.tick(now()) !== 'idle' || !onStart(i, p)) { pulse(); return false; }   // during the wait a press only pulses
+    if (clock.tick(now()) !== 'idle' || !onStart(i, p)) { pulse(); return false; }   // pulse to show you're still waiting
     clock.press(now()); who = i;
     return true;
   }
-  // The one way a nudge ends: release, cancel, lost capture, blur, hidden tab, time up, run over, leaving
+  // end the nudge the same way however you let go
   function finish() {
     if (who == null) return;
     const i = who;
@@ -55,14 +52,14 @@ export function mountNudge({ view, deck, now, can, agent, onStart, onMove, onEnd
     onEnd(i);
   }
 
-  // Every frame: end on time, else the point follows the pointer (the creature and the camera move); then the ring and the bar
+  // follow the pointer until time runs out
   function frame() {
     const on = can(), t = on ? now() : 0;
     if (who != null) {
       if (!on || clock.tick(t) !== 'following') finish();
-      else { const p = point(); if (!p) finish(); else { onMove(p); view.led(who, p); } }   // no point: its room left the screen
+      else { const p = point(); if (!p) finish(); else { onMove(p); view.led(who, p); } }   // stop if the room goes offscreen
     }
-    const phase = on ? clock.tick(t) : 'idle', l0 = on ? clock.left(t) : 0, left = calm ? Math.ceil(l0 * 3) / 3 : l0;   // Calm: the wait fills in plain steps, one a second
+    const phase = on ? clock.tick(t) : 'idle', l0 = on ? clock.left(t) : 0, left = calm ? Math.ceil(l0 * 3) / 3 : l0;   // count the wait in whole seconds in calm mode
     const w = phase === 'idle' ? 'Ready' : phase === 'following' ? 'Following' : 'Next nudge', f = `${Math.round(100 * (phase === 'waiting' ? 1 - left : phase === 'idle' ? 1 : 0))}%`;
     if (word.textContent !== w) word.textContent = w;
     if (fill.style.width !== f) fill.style.width = f;
@@ -78,10 +75,10 @@ export function mountNudge({ view, deck, now, can, agent, onStart, onMove, onEnd
     view.aiming = on;
   }
 
-  /* ---------- Pointer: the whole room counts; the pointer is captured, so letting go anywhere ends it ---------- */
+  /* start a nudge anywhere inside the room */
   const move = (e) => { if (pid != null && e.pointerId !== pid) return; ptr = { x: e.clientX, y: e.clientY }; over = who != null || !!view.roomAt(e.clientX, e.clientY); };
   const down = (e) => {
-    if (who != null) return;   // one pointer leads at a time: a second finger changes nothing
+    if (who != null) return;   // ignore a second finger while you're guiding
     uses(e.pointerType === 'touch' ? 'touch' : 'mouse');
     move(e);
     if (e.button !== 0 || !can()) return;
@@ -92,19 +89,19 @@ export function mountNudge({ view, deck, now, can, agent, onStart, onMove, onEnd
   };
   const up = (e) => { if (e.pointerId === pid) finish(); };
   const leave = () => { if (who == null) over = false; };
-  const touch = (e) => { const t = e.touches[0]; if (can() && t && view.roomAt(t.clientX, t.clientY)) e.preventDefault(); };   // dragging in a room never scrolls
+  const touch = (e) => { const t = e.touches[0]; if (can() && t && view.roomAt(t.clientX, t.clientY)) e.preventDefault(); };   // keep the page still while dragging
   const hide = () => { if (document.hidden) finish(); };
 
-  /* ---------- Keys: 1, 2, 3 choose; an arrow held leads; arrows on the tab list stay the tabs' ---------- */
+  /* pick with 1, 2 or 3 and hold an arrow to guide */
   const keydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !can() || e.target.closest?.('input, textarea, select, button, a, [role="tablist"]')) return;
     const n = ['1', '2', '3'].indexOf(e.key), d = KEYS[e.key];
     if (n >= 0) { chosen = n; deck.choose(n); uses('key'); return; }
     if (!d) return;
     uses('key');
-    if (who != null) { if (key === d) e.preventDefault(); return; }   // arrows stop the page scrolling only while they lead
+    if (who != null) { if (key === d) e.preventDefault(); return; }   // only block arrow scrolling while guiding
     if (e.repeat) return;
-    if (narrow()) chosen = deck.tab;   // on a phone the open tab is the one led
+    if (narrow()) chosen = deck.tab;   // guide the open room on phones
     if (chosen == null) chosen = deck.tab;
     deck.choose(chosen);
     key = d;
@@ -126,9 +123,9 @@ export function mountNudge({ view, deck, now, can, agent, onStart, onMove, onEnd
   return {
     el, hint, frame, finish,
     get who() { return who; },
-    /** A new run: any nudge ends, and the wait never carries over. */
+    /** clear the last nudge and wait before a new run */
     reset() { finish(); clock = createClock(); },
-    /** The learned line ({ text, against }, or null to clear); it stays until the next one. */
+    /** show what it learned or clear the line */
     say(l) { text.textContent = l ? l.text : ''; text.classList.toggle('is-against', !!l?.against); el.classList.toggle('is-off', bar.hidden && !l); },
     dispose() {
       finish();

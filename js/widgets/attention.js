@@ -1,5 +1,4 @@
-// Attention (U.3 Attention, by hand): one real attention head over a 12-word sentence.
-// A live heatmap of softmax(Q·Kᵀ / √d); click a row for its arithmetic, or mark cells and let gradient descent learn W_Q and W_K.
+// pick a pair of words in the sentence and see if the model learns to connect them
 import { h } from '../shell.js';
 import { DIMS, VEC, SENTENCE, DK, createHead, attend, trainStep, topOf } from './attention-core.js';
 import { tabs, code, challenges, fireTrain, n2 } from './undercroft-kit.js';
@@ -61,7 +60,7 @@ export default function mount(el, config, ctx) {
     ], [attend, trainStep]) }]),
     status, tries.el));
 
-  /* ---------- Training ---------- */
+  /* how it learns from your picks */
   const marked = () => Object.keys(targets).some((k) => targets[k].length);
   function stepOnce() {
     if (!marked()) { say('Switch to "Click marks targets" and mark at least one cell first.'); return false; }
@@ -85,7 +84,7 @@ export default function mount(el, config, ctx) {
     if (words.every((_, i) => targets[i]?.includes(i)) && words.every((_, i) => topOf(A, i) === i)) tries.done('self');
   }
 
-  /* ---------- Drawing ---------- */
+  /* put the scores on screen */
   function paint() {
     const { Q, K, S, A } = attend(head, words);
     const M = view === 'soft' ? A : S.map((r) => r.map((v) => v * Math.sqrt(DK)));
@@ -98,7 +97,7 @@ export default function mount(el, config, ctx) {
           const v = M[i][j]; const mark = targets[i]?.includes(j);
           return h('button', {
             class: 'attention-cell', type: 'button', role: 'gridcell', 'data-mark': String(!!mark), 'data-neg': String(v < 0),
-            style: `--a: ${(Math.abs(v) / hi).toFixed(3)}`, // a string: h() can't set custom properties through Object.assign
+            style: `--a: ${(Math.abs(v) / hi).toFixed(3)}`, // pass a string so h() can set the CSS variables
             'aria-label': `${w} to ${c}: ${view === 'soft' ? `${Math.round(v * 100)}%` : n2(v)}${mark ? ', marked' : ''}`,
             onclick: () => cell(i, j),
           }, h('span', {}, view === 'soft' ? Math.round(v * 100) : v.toFixed(1)));
@@ -111,7 +110,7 @@ export default function mount(el, config, ctx) {
     row = i;
     if (mode === 'mark') { const t = (targets[i] ||= []); const k = t.indexOf(j); if (k >= 0) t.splice(k, 1); else t.push(j); }
     paint();
-    heat.querySelectorAll('.attention-row')[i + 1]?.querySelectorAll('.attention-cell')[j]?.focus(); // repainted: keep focus on the same cell
+    heat.querySelectorAll('.attention-row')[i + 1]?.querySelectorAll('.attention-cell')[j]?.focus(); // keep the keyboard on the same cell after we redraw it
   }
   function paintMath(Q, K, S, A) {
     const q = Q[row]; const e = S[row].map((v) => Math.exp(v - Math.max(...S[row]))); const sum = e.reduce((a, b) => a + b, 0);

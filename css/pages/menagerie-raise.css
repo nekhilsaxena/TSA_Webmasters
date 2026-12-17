@@ -1,6 +1,6 @@
-/* The Menagerie, raise screen: HUD panels over the 3D glasshouse (js/menagerie/raise*.js). Classes .mg-raise-... */
+/* layer the training controls over the rooms */
 
-/* Small text buttons that read as links */
+/* make small buttons read like links */
 .mg-raise-link {
   padding: var(--s-1) 0; border: 0; background: none; cursor: pointer;
   font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--walnut-ink);
@@ -8,7 +8,7 @@
 }
 .mg-raise-link:hover { color: var(--gold-bright); text-decoration-color: var(--gold); }
 
-/* ---------- The loop of picks: the state in a slim banner above the rooms; the line, the cards and the tools below ---------- */
+/* show where you are in the round */
 .mg-raise-banner, .mg-play:not(.mg-play--flat) .mg-raise-banner { width: min(46rem, calc(100% - 2 * var(--s-5))); max-width: none; max-height: none; overflow: visible; padding: var(--s-2) var(--s-4); }
 .mg-raise-deck {
   position: absolute; left: var(--s-5); right: var(--s-5); bottom: var(--s-3); pointer-events: none;
@@ -20,7 +20,7 @@
   margin: 0; padding: var(--s-1) var(--s-4); border-radius: 999px;
   background: var(--hud-bg); border: 1px solid var(--gold-line); font: 700 var(--t-base)/1.3 var(--font-sign); color: var(--gold-bright);
 }
-/* One card under each room: the gap between the cards is the gap between the rooms */
+/* line up a card under each run */
 .mg-raise-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--mg-room-gap, var(--s-3)); row-gap: var(--s-1); }
 .mg-raise-card {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: var(--s-1) var(--s-3); min-width: 0; padding: var(--s-2) var(--s-4);
@@ -52,7 +52,7 @@
 .mg-raise-complaint { padding-left: var(--s-3); border-left: 3px solid var(--gold); font-weight: 700; text-align: left; }
 .mg-raise-ready { font: 700 var(--t-base)/1.3 var(--font-sign); color: var(--gold-bright); }
 
-/* Field notes on this screen sit up by the strip on wide screens, clear of the cards, the Pick buttons and the Before and Now line; below 72rem they stack in the page, so they never cover the rooms or the question */
+/* keep the notes near the top */
 @media (min-width: 72rem) {
   body[data-mg-screen="raise"] .mg-notes { bottom: auto; top: 30vh; left: auto; right: var(--s-4); transform: none; }
 }
@@ -60,18 +60,18 @@
   body[data-mg-screen="raise"] .mg-notes { position: static; transform: none; width: auto; margin: var(--s-3); }
 }
 
-/* "It thinks you want": picture, name, and the word (never colour alone) */
+/* show what it thinks you're after */
 .mg-raise-thinks { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1) var(--s-4); margin: 0; padding: 0; list-style: none; font: 500 var(--t-sm)/1.3 var(--font-sign); }
 .mg-raise-thinks li { display: flex; align-items: center; gap: var(--s-2); color: inherit; }
 .mg-raise-thinks__say { padding: 1px var(--s-2); border-radius: 999px; border: 1px solid var(--gold-line); }
 .mg-raise-thinks__say.is-yes { background: var(--grain); color: var(--gold-bright); border-color: var(--gold); }
 .mg-raise-thinks__say.is-no { text-decoration: line-through; text-decoration-thickness: 1px; }
-/* The short line while watching and picking: in place of the instructions, about as tall, so the rooms keep their size */
+/* leave space for a quick update */
 .mg-raise-thinks-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-1) var(--s-3); }
 .mg-raise-thinks-line__k { font: 700 var(--t-sm)/1.3 var(--font-sign); color: var(--gold-bright); }
 .mg-raise-thinks--short { gap: var(--s-1) var(--s-3); }
 .mg-raise-thinks--short li { gap: var(--s-1); }
-/* Leading a creature: the chosen card (keyboard), its taught line, the learned line and the wait bar under the cards, and the ring at the pointer */
+/* highlight the creature you're guiding */
 .mg-raise-card.is-chosen { box-shadow: inset 0 0 0 3px var(--gold-bright), var(--shadow-2); }
 .mg-raise-card__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); min-width: 0; }
 .mg-raise-card__taught { font: 700 var(--t-sm)/1.3 var(--font-sign); color: var(--gold-bright); }
@@ -82,7 +82,7 @@
   background: var(--hud-bg); border: 1px solid var(--gold-line); border-radius: var(--r-paper); font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--walnut-ink);
 }
 .mg-raise-nudge > [hidden] { display: none; }
-.mg-raise-nudge.is-off { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* empty: out of sight, still in the page for its live line */
+.mg-raise-nudge.is-off { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* hide the empty bit but keep it on the page */
 .mg-raise-learned { margin: 0; font-weight: 700; color: var(--gold-bright); }
 .mg-raise-learned.is-against { padding-left: var(--s-2); border-left: 3px solid var(--gold); }
 .mg-raise-wait { display: flex; align-items: center; gap: var(--s-2); }
@@ -98,22 +98,22 @@
 .mg-raise-ring.is-pulse, .mg-raise-wait.is-pulse { animation: mg-raise-pulse calc(360ms * var(--motion)) var(--ease-out); }
 @keyframes mg-raise-pulse { 50% { transform: scale(1.3); } }
 
-/* Field notes wait while the three run (never over a room); they come back when the run ends */
+/* hold the notes until the runs finish */
 body[data-mg-running] .mg-notes { display: none; }
 
-/* Why "Prove it" waits after a fail */
+/* explain the wait before another test */
 .mg-raise-why { font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--walnut-ink); }
 
-/* Practice: an unnumbered bar */
+/* show practice progress without numbers */
 .mg-raise-bar { width: min(24rem, 100%); height: 0.7rem; border-radius: 999px; overflow: hidden; background: var(--walnut-deep); border: 1px solid var(--gold-line); }
 .mg-raise-bar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--gilt-dark), var(--gold-bright)); transition: width calc(300ms * var(--motion)) linear; }
 
-/* Points that float up from where they were earned, and the room letters (3D tags) */
+/* float the points up where you earned them */
 .mg-raise-float { font: 700 var(--t-sm)/1.2 var(--font-sign); border: 1px solid var(--gold-line); }
 .mg-raise-float.is-up { color: var(--gold-bright); }
 .mg-raise-room { font: 700 var(--t-md)/1 var(--font-carve); padding: var(--s-1) var(--s-3); color: var(--gold-bright); border: 1px solid var(--gold-line); }
 
-/* Without WebGL: the three rooms as pictures */
+/* use three pictures if 3D isn't available */
 .mg-raise-flat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); padding: var(--s-3); }
 .mg-raise-flat__room { position: relative; margin: 0; }
 .mg-raise-flat__room canvas { display: block; width: 100%; aspect-ratio: 16 / 11; }
@@ -124,10 +124,10 @@ body[data-mg-running] .mg-notes { display: none; }
 .mg-play--flat .mg-raise-banner { justify-self: center; }
 
 @media (max-width: 47.99rem) {
-  /* A little less room, so the learned line and the wait bar right under it fit on the screen with it */
+  /* squeeze the learned line into view */
   body[data-mg-screen="raise"] .mg-stage { height: clamp(15rem, calc(100svh - 29rem), 50svh); min-height: 0; }
   .mg-raise-nudge { justify-self: stretch; display: grid; gap: 2px; padding: var(--s-1) var(--s-3); }
-  .mg-raise-wait { order: -1; justify-content: space-between; }   /* the wait first: it is what a nudge needs now */
+  .mg-raise-wait { order: -1; justify-content: space-between; }   /* show the wait before the next nudge first */
   .mg-raise-wait__bar { flex: 1; max-width: 12rem; }
   .mg-raise-deck { position: relative; inset: auto; }
   .mg-raise-banner { width: auto; }

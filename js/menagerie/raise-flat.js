@@ -1,12 +1,11 @@
-// The raise screen without WebGL: the three rooms as 2D canvases (draw.js), with the same paths and floating
-// points as the 3D view. Same shape as trioScene in raise-stage.js.
+// draw three flat rooms if 3D isn't available
 import { h } from '../shell.js';
 import { drawWorld, drawCreature, fit, palette } from './draw.js';
 import { sign } from './raise-stage.js';
 
 const RISE = 0.9;
 
-/** Points as small walnut tags rising from where they were earned: floats are { x, y, text, age } in room units. */
+/** float the points up on little wooden tags */
 export function paintFloats(g, v, floats, pal, family) {
   g.save(); g.font = `700 ${Math.round(13 * v.dpr)}px ${family}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const f of floats) {
@@ -66,16 +65,16 @@ export function trioFlat(el, body) {
   }
   function mark(i) { const a = agents[i][0]; if (a) trails[i].push(a.x, a.y); }
   function float(i, id, value) { const a = agents[i][0]; if (a) floats.push({ i, id, x: a.x, y: a.y, text: sign(value), age: 0 }); }
-  // Paint only when something moved, a point is still rising, or the eye rays were switched
+  // skip a redraw when nothing changed
   function frame(dt, t, on) {
     const now = `${on}|${agents.flat().reduce((s, a) => s + a.x + a.y * 7, 0)}`, rising = dt && floats.length;
-    if (rising) { for (const f of floats) f.age += dt; floats = floats.filter((f) => f.age < RISE); } // Calm (dt 0): the points stay
+    if (rising) { for (const f of floats) f.age += dt; floats = floats.filter((f) => f.age < RISE); } // keep the points still in calm mode
     sees = on;
     if (now === was && !rising) return;
     was = now;
     paint();
   }
-  /** The room under a point of the window and where on its floor, in room units; with i, always room i, kept just inside. */
+  /** turn a screen position into a spot in a room */
   function roomAt(cx, cy, only) {
     const at = (i) => {
       const c = cans[i], v = views[i], r = c.getBoundingClientRect();
@@ -90,7 +89,7 @@ export function trioFlat(el, body) {
     return null;
   }
   function led(i, point) { pts[i] = point ? { x: point.x, y: point.y } : null; paint(); }
-  /** One room larger (i), or all three (null). */
+  /** zoom in on one room or show all three */
   function focus(i) {
     rooms.forEach((r, k) => r.classList.toggle('is-shown', i === k));
     box.classList.toggle('is-one', i != null);

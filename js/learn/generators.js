@@ -1,10 +1,8 @@
-// Question generators: every call builds a fresh question for one room, with the answer
-// computed and a "why" that teaches. Plain ESM, no DOM, so it also runs in Node.
-// generate(roomId, { seed }) -> { room, q, options, answer, why, concept } or null
+// build a fresh question each time
 import * as P from './pools.js';
 export { record } from './mastery.js';
 
-/* ---------- Seeded random numbers ---------- */
+/* reuse a seed for repeatable questions */
 export function rng(seed) {
   const s = String(seed ?? `${Date.now()}-${Math.random()}`);
   let h = 1779033703 ^ s.length;
@@ -28,7 +26,7 @@ const sample = (r, a, n) => shuffle(r, a).slice(0, n);
 const num = (n, d = 1) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d });
 const signed = (n) => (n < 0 ? `(${num(n)})` : num(n));
 
-/** Shuffle the right answer in with unique wrong ones. */
+/** mix the answer in without repeating any choices */
 function mc(r, right, wrongs, n = 4) {
   const seen = new Set([right]);
   const ws = [];
@@ -39,11 +37,11 @@ function mc(r, right, wrongs, n = 4) {
   const options = shuffle(r, [right, ...ws]);
   return { options, answer: options.indexOf(right) };
 }
-/** Options in a fixed order (yes/no style). */
+/** keep yes and no in the same order */
 const fixed = (options, answer) => ({ options, answer });
 const Q = (room, q, o, why, concept) => ({ room, q, options: o.options, answer: o.answer, why, concept });
 
-/* ---------- Citations shared by I.6 and II.3 ---------- */
+/* reuse these sources in both rooms */
 function fakeCitation(r, style) {
   const a = pick(r, P.fakeAuthors);
   const year = int(r, 2009, 2022);
@@ -59,7 +57,7 @@ function fakeCitation(r, style) {
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const FAKE_WHY = 'It was made up for this quiz, the way a chatbot makes them: a real-sounding publisher, a year and an exact page. A library or Google Scholar search finds nothing.';
 
-/* ---------- Softmax for I.4 ---------- */
+/* turn the scores into odds for I.4 */
 function softmax(logits, T) {
   const m = Math.max(...logits);
   const e = logits.map((l) => Math.exp((l - m) / T));
@@ -68,7 +66,7 @@ function softmax(logits, T) {
 }
 const pct = (p) => (p * 100 < 1 ? `${num(p * 100, 1)}%` : `${Math.round(p * 100)}%`);
 
-/* ---------- One generator per room ---------- */
+/* give each room its own question maker */
 const G = {
   'I.1'(r) {
     const ai = P.everyday.filter((x) => x.ai), no = P.everyday.filter((x) => !x.ai);
@@ -135,7 +133,7 @@ const G = {
 
   'I.4'(r) {
     const c = pick(r, P.contexts);
-    // Keep the likely words in their natural order so the most sensible word scores highest
+    // keep the likely words in order
     const words = [...sample(r, [0, 1, 2, 3], 3).sort().map((i) => c.words[i]), pick(r, c.silly)];
     const l1 = int(r, 25, 38) / 10;
     const l2 = Math.round((l1 - int(r, 3, 10) / 10) * 10) / 10;

@@ -1,14 +1,13 @@
-// Textgen (L.3 Ghostwriter): a word-level Markov model trained on the visitor's own text.
-// Counts which word follows each one-word (bigram) or two-word (trigram) context, then writes by sampling.
+// Ghostwriter learns what words tend to come next in your own writing
 import { h } from '../shell.js';
 
-/* ---------- The model: plain counting, no magic ---------- */
-// Words, numbers and single punctuation marks, lowercased, with curly quotes straightened.
+/* all we're doing here is counting */
+// tidy the quotes, lowercase the words and keep punctuation as separate pieces
 export function tokenize(text) {
   return (String(text).toLowerCase().replace(/[’‘]/g, "'").match(/[a-z0-9]+(?:'[a-z]+)?|[.,!?;:]/g)) || [];
 }
 
-/** Count every next word after each context of `n` words. Returns { n, table: Map<context, Map<word, count>>, words } */
+/** look at n words at a time and count what follows them */
 export function train(words, n = 1) {
   const table = new Map();
   for (let i = n; i < words.length; i++) {
@@ -20,7 +19,7 @@ export function train(words, n = 1) {
   return { n, table, words };
 }
 
-/** Chances for each next word at a temperature. Temperature 1 = the raw counts; low sharpens, high flattens. */
+/** 1 keeps the original odds. go lower for safer picks or higher for more variety */
 export function nextProbs(model, key, temperature = 1) {
   const row = model.table.get(key);
   if (!row) return [];
@@ -37,7 +36,7 @@ export function sample(probs, rand = Math.random) {
   return probs[probs.length - 1];
 }
 
-/** Write `count` words. Each step records the word, its chance, and how many choices there were. */
+/** save each pick and its odds so we can show how the text came together */
 export function generate(model, { count = 24, temperature = 1, start, rand = Math.random } = {}) {
   const keys = [...model.table.keys()];
   const starts = keys.filter((k) => /^[a-z0-9]/.test(k));
@@ -47,7 +46,7 @@ export function generate(model, { count = 24, temperature = 1, start, rand = Mat
     const key = ctxWords.slice(-model.n).join(' ');
     let probs = nextProbs(model, key, temperature);
     let jumped = false;
-    if (!probs.length) { // dead end: this context only appeared at the very end of the text
+    if (!probs.length) { // we only saw this phrase at the end so there's nothing to pick next
       const k = starts[Math.floor(rand() * starts.length)];
       if (!k) break;
       ctxWords = k.split(' ');
@@ -61,7 +60,7 @@ export function generate(model, { count = 24, temperature = 1, start, rand = Mat
   return out;
 }
 
-/** How much of the output was copied: share of 4-word runs that appear word for word in the training text. */
+/** check how many groups of four words came straight from the sample */
 export function copiedShare(out, words) {
   const seen = new Set();
   for (let i = 0; i + 4 <= words.length; i++) seen.add(words.slice(i, i + 4).join(' '));
@@ -71,20 +70,20 @@ export function copiedShare(out, words) {
   return runs ? copied / runs : 0;
 }
 
-/* ---------- The widget ---------- */
-// A chance as a short percentage, with the smallest ones spelled out.
+/* put the text controls on the page */
+// keep tiny chances from rounding down to zero
 const pct = (p) => (p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
-// Punctuation with its name, so a voice reading the text says "period".
+// give punctuation a name a screen reader can say
 const PUNCT = { '.': '. (period)', ',': ', (comma)', '?': '? (question)', '!': '! (exclaim)', ';': '; (semicolon)', ':': ': (colon)' };
 let uid = 0;
 
-// The widget's stylesheet, added once.
+// only load these styles once
 function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
 }
 
-// Put words back into a line: a space between words, none before punctuation.
+// put spaces between words and tuck the punctuation right up against them
 function joinWords(list) {
   let s = '';
   list.forEach((w, i) => { s += (i && !/^[.,!?;:]$/.test(w) ? ' ' : '') + w; });
@@ -101,7 +100,7 @@ export default function mount(el, config, ctx) {
 
   const status = h('p', { class: 'textgen-status', role: 'status' });
 
-  /* 1. Pick or paste the training text */
+  /* choose a sample or paste your own */
   const area = h('textarea', { class: 'textgen-text', id: `${id}-text`, rows: 7, spellcheck: 'false' });
   const wordCount = h('span', { class: 'textgen-count' });
   const sampleBtns = samples.map((s, i) => h('button', { class: 'textgen-chip', type: 'button', 'aria-pressed': 'false', onclick: () => pickSample(i) }, s.label));
@@ -114,7 +113,7 @@ export default function mount(el, config, ctx) {
   function countWords() { const n = tokenize(area.value).length; wordCount.textContent = `${n} words`; trainBtn.disabled = n < 8; }
   area.addEventListener('input', () => { markSample(-1); countWords(); });
 
-  /* 2. How much context to look back at */
+  /* pick how far back to look */
   const ctxBtns = [1, 2].map((n) => h('button', { class: 'textgen-chip', type: 'button', 'aria-pressed': String(n === 1), 'data-n': n },
     n === 1 ? 'Look back 1 word' : 'Look back 2 words'));
   let nCtx = 1;
@@ -127,12 +126,12 @@ export default function mount(el, config, ctx) {
   const trainBtn = h('button', { class: 'btn btn--wing', type: 'button', onclick: () => doTrain() }, 'Train the model');
   const trainStats = h('p', { class: 'textgen-stats' });
 
-  /* 3. Look inside: the learned table for one context */
+  /* show what the model saw after this phrase */
   const pickSel = h('select', { class: 'textgen-select', id: `${id}-ctx` });
   const tableList = h('ol', { class: 'textgen-table', 'aria-live': 'polite' });
   pickSel.addEventListener('change', () => showTable());
 
-  /* 4. Write with a temperature */
+  /* choose a temperature and start writing */
   const temp = h('input', { class: 'textgen-range', type: 'range', id: `${id}-temp`, min: 0.2, max: 2, step: 0.1, value: 1 });
   const tempOut = h('output', { class: 'textgen-temp', for: temp.id });
   const paintTemp = () => {

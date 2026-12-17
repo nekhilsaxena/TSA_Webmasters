@@ -1,33 +1,32 @@
-// Visitor Desk: gathers every room's sources (with its lesson's sources and video, and the Hall of Failures)
-// and prints the copyright checklist.
+// bring all the room and lesson sources to the visitor desk
 import { h, getJSON, roomPath } from '../shell.js';
 
 const list = document.getElementById('sources-list');
 
-/* ---------- Print one section at a time ---------- */
-// A print button names its section, then opens the print dialog.
+/* print just the part you chose */
+// pick the section before opening the print window
 document.querySelectorAll('[data-print]').forEach((btn) => btn.addEventListener('click', () => {
   document.body.dataset.printing = btn.dataset.print;
   window.print();
 }));
 window.addEventListener('afterprint', () => { delete document.body.dataset.printing; });
-// desk.html?print=reflection holds the reflection print view, for making docs/ai-reflection.pdf in headless Chrome.
+// use desk.html?print=reflection for the reflection PDF
 const printParam = new URLSearchParams(location.search).get('print');
 if (printParam) document.body.dataset.printing = printParam;
 
-/* ---------- Sources ---------- */
+/* put the credits together */
 loadSources().catch((err) => {
   console.error(err);
   list.replaceChildren(h('p', { class: 'notice' }, "The source list didn't load. Each room still lists its own sources under its exhibit."));
 });
 
-// One key per source, so a link cited twice is listed once.
+// give each source a key so we only list it once
 const keyOf = (s) => (typeof s === 'string' ? s : (s.url || s.title || '')).trim().toLowerCase().replace(/\/+$/, '');
 
-// Every exhibit's sources in wing order, each one under the first room that cites it.
+// list each source under the first room that used it
 async function loadSources() {
   const museum = await getJSON('data/museum.json');
-  // Every exhibit that cites sources: the 18 rooms, the escapes, the Tool Gallery (Wing II), the Lab stations and Workshop rooms upstairs, and the Undercroft below.
+  // include every exhibit that uses sources
   const tool = museum.toolGallery;
   const floor = (f, n, where) => (f ? { n, numeral: f.numeral, name: f.name, rooms: f.stations, lab: true, where } : null);
   const lab = floor(museum.lab, 4, 'upstairs'), under = floor(museum.undercroft, 6, 'below');
@@ -39,7 +38,7 @@ async function loadSources() {
   ];
   const rooms = groups.flatMap((w) => w.list.map((r) => ({ ...r, wing: w })));
   const pathFor = roomPath;
-  // Each exhibit's Learn step (data/learn/<id>.json) adds its own sources and its video; escape rooms have none.
+  // pull in the extra credits from each lesson file
   const lessonFor = (id) => (/\.E$/.test(id) ? null : getJSON(`data/learn/${id}.json`).catch(() => null));
   const [files, lessons, failures] = await Promise.all([
     Promise.allSettled(rooms.map((r) => getJSON(pathFor(r.id)))),
@@ -47,9 +46,9 @@ async function loadSources() {
     getJSON('data/failures.json').catch(() => []),
   ]);
 
-  // First pass: where does each source appear? It is listed under its first room only.
-  const seen = new Map(); // key -> [room ids]
-  const byRoom = new Map(); // id -> [sources first cited here]
+  // find where each source showed up first
+  const seen = new Map(); // remember which rooms used it
+  const byRoom = new Map(); // group new sources by room
   files.forEach((res, i) => {
     if (res.status !== 'fulfilled') return;
     const id = rooms[i].id;
@@ -64,7 +63,7 @@ async function loadSources() {
     byRoom.set(id, own);
   });
 
-  const jump = []; // the sticky rail beside the list: one link per wing, with its count
+  const jump = []; // keep a link and count for each wing beside the list
   const wings = groups.map((w) => {
     const items = w.list.filter((r) => byRoom.get(r.id)?.length);
     if (!items.length) return null;
@@ -93,7 +92,7 @@ async function loadSources() {
     ...wings, hall);
 }
 
-/** A lesson's sources, then its video, credited to the channel. */
+/** credit the reading material and the video channel */
 function lessonSources(lesson) {
   if (!lesson) return [];
   const v = lesson.video;
@@ -103,7 +102,7 @@ function lessonSources(lesson) {
   return [...(lesson.sources || []), ...video];
 }
 
-// One link in the rail beside the list, with the number of sources behind it.
+// show the source count in the side link
 function jumpLink(id, name, note, count, wing) {
   return h('li', { 'data-wing': wing },
     h('a', { href: `#${id}` },
@@ -112,7 +111,7 @@ function jumpLink(id, name, note, count, wing) {
       h('span', { class: 'desk-jump__count' }, String(count), h('span', { class: 'visually-hidden' }, ' sources'))));
 }
 
-// One source line: a link when there is a URL, the title when there is not.
+// link the title when we have a URL
 function ref(s, alsoIn, context) {
   const src = typeof s === 'string' ? { title: s } : s;
   const title = src.url
@@ -128,9 +127,9 @@ function ref(s, alsoIn, context) {
 
 const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
-/* ---------- Work log: one entry per working day, from data/worklog.json ---------- */
+/* read one entry per workday from data/worklog.json */
 const longDate = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
-const SHOWN = 5; // tasks listed per day before the rest fold away
+const SHOWN = 5; // how many tasks to show before folding the rest
 
 getJSON('data/worklog.json').then((log) => {
   const total = log.reduce((a, d) => a + d.commits, 0);

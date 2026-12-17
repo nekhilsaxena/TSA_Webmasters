@@ -1,6 +1,4 @@
-// The design screen's set: a walnut workbench under a desk lamp, the creature on a gilt turntable and a walnut tray
-// of six wells holding the parts it can have. Each part is its own little model (the creature's own eyes, nose,
-// whiskers, antennae, memory loop or fins), so fitting one flies that very piece from its well onto the body.
+// set up the bench for choosing parts
 import { prop } from './stage/look.js';
 import { createCreature } from './stage/creature.js';
 import { brainFor } from './brain.js';
@@ -8,21 +6,21 @@ import { PARTS, OUTPUTS, inputCount, memoryCells } from './parts.js';
 import { tags } from './workbench-tags.js';
 
 export const TRAY = ['eyes', 'nose', 'whiskers', 'antennae', 'memory', 'fins'];
-const SIZE = 0.3; // the creature's body radius on the turntable
+const SIZE = 0.3; // how big the body looks on the turntable
 const TABLE = [-0.5, 0.1], TRAY_AT = [0.75, -0.05];
 const on = (body, id) => (id === 'fins' ? body.move === 'fins' : body.senses.includes(id));
 
-// One part alone: a creature made with only that part, its glass body and feet taken away
+// make a preview with just this part
 function partModel(id) {
   const c = createCreature(id === 'fins' ? { senses: [], move: 'fins' } : { senses: [id], move: 'legs' }, { size: 1 });
-  // shortcut: relies on createCreature's group being [rig, four feet] with the shell first in the rig; an exported part builder would be sturdier
+  // use the group layout from createCreature
   const [rig, ...feet] = c.group.children;
   for (const f of feet) c.group.remove(f);
   rig.remove(rig.children[0]);
   return c;
 }
 
-/** Build the set. hooks: { toggle(id), open: unlocked ids, name }. Returns { sync(body, id), dispose() }. */
+/** wire up the parts you can toggle */
 export function workbench(stage, el, body, { toggle, open, name }) {
   const { THREE, set, calm } = stage;
   set.add(prop('workbench'));
@@ -35,7 +33,7 @@ export function workbench(stage, el, body, { toggle, open, name }) {
   const table = prop('turntable');
   table.position.set(TABLE[0], 0, TABLE[1]);
   const spin = new THREE.Group();
-  spin.position.y = 0.07; spin.rotation.y = -Math.PI / 4; // a three-quarter view, face toward the visitor
+  spin.position.y = 0.07; spin.rotation.y = -Math.PI / 4; // turn the creature toward the visitor
   table.add(spin);
   const tray = prop('tray');
   tray.position.set(TRAY_AT[0], 0, TRAY_AT[1]);
@@ -44,7 +42,7 @@ export function workbench(stage, el, body, { toggle, open, name }) {
   const core = createCreature({ senses: [], move: 'legs' }, { size: SIZE, brain: brainFor(body, 1) });
   spin.add(core.group);
 
-  // The parts in their wells, two by two from the front: eyes and nose, whiskers and antennae, memory loop and fins
+  // line up the parts two at a time
   const label = tags(stage, el), dim = new THREE.MeshStandardMaterial({ color: '#3A2C20', roughness: 0.6, transparent: true, opacity: 0.55 });
   const parts = new Map();
   TRAY.forEach((id, n) => {
@@ -53,7 +51,7 @@ export function workbench(stage, el, body, { toggle, open, name }) {
     well.position.set(TRAY_AT[0] + (col ? 0.25 : -0.25), 0.095, TRAY_AT[1] + 0.6 - row * 0.6);
     const box = new THREE.Box3().setFromObject(m.group), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
     const pivot = new THREE.Group();
-    pivot.rotation.y = -Math.PI / 2; // face the visitor
+    pivot.rotation.y = -Math.PI / 2; // point the front toward us
     pivot.scale.setScalar(Math.min(0.7, 0.5 / Math.max(sz.x, sz.z)));
     well.add(pivot); set.add(well);
     const home = new THREE.Vector3(-c.x, -box.min.y + 0.05, -c.z);
@@ -66,7 +64,7 @@ export function workbench(stage, el, body, { toggle, open, name }) {
     place(p, on(body, id), false);
   });
 
-  // Move a part to the body or back to its well; with motion it flies along an arc
+  // move the part between its slot and the creature
   function place(p, fitted, fly = true) {
     const parent = fitted ? core.group : p.pivot, goal = fitted ? new THREE.Vector3() : p.home;
     parent.attach(p.m.group);
@@ -96,7 +94,7 @@ export function workbench(stage, el, body, { toggle, open, name }) {
   describe();
 
   return {
-    /** The body changed (id: the part that moved, if any): fly it, and grow the brain to match. */
+    /** update the display when the body changes */
     sync(next, id) {
       body = next;
       if (id && parts.has(id)) place(parts.get(id), on(body, id));

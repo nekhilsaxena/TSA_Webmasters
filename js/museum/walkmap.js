@@ -1,18 +1,15 @@
-// The walkable floor plan, built from layout.js: where a visitor can stand, how high the floor is there,
-// a ray-to-floor test for click-to-walk, and a grid path finder for safe routes. Nothing here draws.
+// use layout.js to check where you can walk
 //
-// Regions say where the visitor's centre may be (already kept BODY away from walls), each with a floor
-// height. Obstacles (columns, plinths, pedestals, furniture) are subtracted. Levels never overlap in plan,
-// so the floor height is a function of x and z alone.
+// leave enough room for the whole visitor around each point
 import { ROT, VEST, HALL, FLOOR, SLOTS, ESCAPES, DESK, WINGS, STATUES, THEATRE, theatreHas, menagerieHas } from './layout.js';
 
-export const BODY = 0.3;                 // the visitor's radius (m)
+export const BODY = 0.3;                 // how much space you take up in meters
 const PI = Math.PI;
 const H4 = HALL[4], H1 = HALL[1], H5 = HALL[5], H6 = HALL[6], H7 = HALL[7];
-// The Auditorium off the Lab's -x wall, in Lab coordinates: the Lab wall at x = -x0, the stage wall at x = x1
+// measure the theater from the Lab's left wall
 const TH = { x0: H4.lab.hw, x1: -H4.lab.hw - H4.lab.theatre.d, z: H4.lab.door.z, hw: H4.lab.theatre.hw };
 
-/* ---------- Frames: world <-> wing coordinates (wings turn by quarter turns, so this stays cheap) ---------- */
+/* switch between the wing's coordinates and the whole museum */
 const FR = { 0: { px: 0, pz: 0, c: 1, s: 0, ry: 0 } };
 for (const n of [1, 2, 3, 4, 5, 6, 7]) {
   const ry = WINGS[n].ry;
@@ -22,117 +19,117 @@ const L = { x: 0, z: 0 };
 function toLocal(f, x, z, out = L) { const dx = x - f.px, dz = z - f.pz; out.x = dx * f.c - dz * f.s; out.z = dx * f.s + dz * f.c; return out; }
 function toWorld(f, lx, lz) { return { x: lx * f.c + lz * f.s + f.px, z: -lx * f.s + lz * f.c + f.pz }; }
 
-/* ---------- Floor heights ---------- */
+/* figure out how high the floor is */
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
-/** The grand stair to the Lab: 0 at its foot, FLOOR[4] at its top. */
+/** climb from zero to the Lab floor */
 const stairY = (lx, lz) => clamp01((H4.foot - lz) / (H4.foot - H4.top)) * H4.rise;
-/** Wing I's stair down to the server vault (eleven steps, then the vault landing). */
+/** take eleven steps down to the vault landing */
 const V0 = H1.z1 - 0.24, VL = V0 - 0.4 * (Math.round(H1.stair.depth / 0.25) - 1);
 const vaultY = (lx, lz) => -clamp01((V0 - lz) / (V0 - VL)) * H1.stair.depth;
-/** The Undercroft stair: 0 at its head, FLOOR[6] at its foot. */
+/** drop from lobby level to the dig floor */
 const S6 = H6.stair;
 const underY = (lx, lz) => -clamp01((S6.z0 - lz) / (S6.z0 - S6.z1)) * H6.rise;
 
-/* ---------- Regions (centre-allowed areas) ---------- */
+/* mark the areas wide enough to stand in */
 const REG = [];
 const rect = (n, x0, x1, z0, z1, y = 0) => REG.push({ f: FR[n], k: 0, x0, x1, z0: Math.min(z0, z1), z1: Math.max(z0, z1), y });
 const disc = (n, cx, cz, r, y = 0) => REG.push({ f: FR[n], k: 1, cx, cz, r2: r * r, y });
 const F4 = FLOOR[4];
-// Wing IV first: its stair must win over the flat foot where they overlap
-rect(4, -2.6, 2.6, -14.5, -1.1, stairY);                 // the stair, between its balustrades
-rect(4, -2.1, 2.1, -0.9, 1.5);                           // through the portal
-rect(4, -6.2, 6.2, -1.35, -0.48);                        // the foot of the stair hall
-rect(4, 3.3, 6.2, -13.5, -1.1); rect(4, -6.2, -3.3, -13.5, -1.1); // aisles beside the stair
-rect(4, -6.2, 6.2, -16.7, -14.15, F4);                   // the landing
-rect(4, -1.9, 1.9, -17.9, -16.4, F4);                    // the Lab arch
-rect(4, -H4.lab.hw + 0.3, H4.lab.hw - 0.3, H4.lab.z1 + 0.3, H4.lab.z0 - 0.3, F4); // the Lab
-rect(4, -TH.x0 - 0.7, -TH.x0 + 0.5, TH.z - H5.arch.w + 0.35, TH.z + H5.arch.w - 0.35, F4); // the Auditorium arch, in the Lab's -x wall
-rect(4, TH.x1 + 0.3, -TH.x0 - 0.4, TH.z - TH.hw + 0.3, TH.z + TH.hw - 0.3, F4);             // the Auditorium
-rect(5, -H5.arch.w + 0.35, H5.arch.w - 0.35, -0.8, 0.6, F4);              // the Workshop arch, through the Lab wall
-rect(5, -H5.hw + 0.3, H5.hw - 0.3, H5.z1 + 0.3, -0.54, F4);               // the Workshop
-// The Undercroft before the rotunda disc, so its doorway wins where they overlap
-rect(6, -H6.door.w + 0.35, H6.door.w - 0.35, -0.9, 1.5);           // through the door in the drum
-rect(6, -S6.hw + 0.3, S6.hw - 0.3, S6.z1 - 0.6, -0.9, underY);      // down the stair
-rect(6, -H6.hw + 0.35, H6.hw - 0.35, H6.z1 + 0.35, H6.z0 - 0.35, FLOOR[6]); // the dig
-// The Menagerie, level with the rotunda: its door, the passage, the gallery (menagerie-hall.js)
+// check the stairs before the flat floor where they overlap
+rect(4, -2.6, 2.6, -14.5, -1.1, stairY);                 // stay between the rails
+rect(4, -2.1, 2.1, -0.9, 1.5);                           // go through the entrance
+rect(4, -6.2, 6.2, -1.35, -0.48);                        // stand at the foot of the stairs
+rect(4, 3.3, 6.2, -13.5, -1.1); rect(4, -6.2, -3.3, -13.5, -1.1); // walk beside the stairs
+rect(4, -6.2, 6.2, -16.7, -14.15, F4);                   // step onto the landing
+rect(4, -1.9, 1.9, -17.9, -16.4, F4);                    // pass under the Lab arch
+rect(4, -H4.lab.hw + 0.3, H4.lab.hw - 0.3, H4.lab.z1 + 0.3, H4.lab.z0 - 0.3, F4); // walk around the Lab
+rect(4, -TH.x0 - 0.7, -TH.x0 + 0.5, TH.z - H5.arch.w + 0.35, TH.z + H5.arch.w - 0.35, F4); // go through the left arch
+rect(4, TH.x1 + 0.3, -TH.x0 - 0.4, TH.z - TH.hw + 0.3, TH.z + TH.hw - 0.3, F4);             // enter the theater
+rect(5, -H5.arch.w + 0.35, H5.arch.w - 0.35, -0.8, 0.6, F4);              // cross the Lab wall at the Workshop door
+rect(5, -H5.hw + 0.3, H5.hw - 0.3, H5.z1 + 0.3, -0.54, F4);               // walk around the Workshop
+// check the downstairs door before the round lobby
+rect(6, -H6.door.w + 0.35, H6.door.w - 0.35, -0.9, 1.5);           // pass through the curved wall
+rect(6, -S6.hw + 0.3, S6.hw - 0.3, S6.z1 - 0.6, -0.9, underY);      // follow the steps down
+rect(6, -H6.hw + 0.35, H6.hw - 0.35, H6.z1 + 0.35, H6.z0 - 0.35, FLOOR[6]); // walk around the dig
+// keep the greenhouse route level with the lobby
 rect(7, -H7.door.w + 0.35, H7.door.w - 0.35, -0.9, 1.5);
 rect(7, -H7.pass.hw + 0.3, H7.pass.hw - 0.3, H7.z0 - 0.5, -0.6);
 rect(7, -H7.hw + 0.3, H7.hw - 0.3, H7.z1 + 0.3, H7.z0 - 0.35);
-disc(0, 0, 0, ROT.r - 0.3);                              // the rotunda
+disc(0, 0, 0, ROT.r - 0.3);                              // stand inside the round lobby
 for (const n of [1, 2, 3]) {
-  rect(n, -2.1, 2.1, -0.9, 1.5);                         // rotunda portal
-  rect(n, -3.7, 3.7, -4.2, -0.48);                       // vestibule
-  rect(n, -2.1, 2.1, -5.4, -3.9);                        // hall portal
+  rect(n, -2.1, 2.1, -0.9, 1.5);                         // leave through a lobby arch
+  rect(n, -3.7, 3.7, -4.2, -0.48);                       // cross the passage
+  rect(n, -2.1, 2.1, -5.4, -3.9);                        // step through the hall entrance
 }
-rect(1, -H1.hw + 0.5, H1.hw - 0.5, H1.z1 + 0.3, H1.z0 - 0.6);  // Hall of Machines (pipes line the walls)
-rect(1, -2.3, 2.3, H1.z1 - 0.7, H1.z1 + 0.6, vaultY);          // the arch down to the vault
-rect(1, -H1.stair.hw + 0.3, H1.stair.hw - 0.3, H1.stair.z1 + 0.3, H1.z1, vaultY); // vault stair and landing
-disc(2, 0, HALL[2].c, HALL[2].R - 0.5);                        // Grand Reading Room
-rect(3, -HALL[3].hw + 0.3, HALL[3].hw - 0.3, HALL[3].z1 + 0.3, HALL[3].z0 - 0.6); // Hall of Justice
-disc(3, 0, HALL[3].z1 - 0.15, HALL[3].apseR - 0.4);           // the apse
+rect(1, -H1.hw + 0.5, H1.hw - 0.5, H1.z1 + 0.3, H1.z0 - 0.6);  // leave room for the machine hall pipes
+rect(1, -2.3, 2.3, H1.z1 - 0.7, H1.z1 + 0.6, vaultY);          // go under the vault arch
+rect(1, -H1.stair.hw + 0.3, H1.stair.hw - 0.3, H1.stair.z1 + 0.3, H1.z1, vaultY); // take the stairs to the landing
+disc(2, 0, HALL[2].c, HALL[2].R - 0.5);                        // walk between the reading desks
+rect(3, -HALL[3].hw + 0.3, HALL[3].hw - 0.3, HALL[3].z1 + 0.3, HALL[3].z0 - 0.6); // enter the courtroom
+disc(3, 0, HALL[3].z1 - 0.15, HALL[3].apseR - 0.4);           // step into the curved end
 
-/* ---------- Obstacles (world space; sizes are the object's own, BODY is added when testing) ---------- */
+/* mark solid objects in museum coordinates */
 const OBS = [];
 function circle(n, lx, lz, r) { const p = toWorld(FR[n], lx, lz); OBS.push({ k: 1, x: p.x, z: p.z, r, b: r }); }
 function box(n, lx, lz, hx, hz, rot = 0) {
   const p = toWorld(FR[n], lx, lz), a = rot + FR[n].ry;
   OBS.push({ k: 0, x: p.x, z: p.z, hx, hz, c: Math.cos(a), s: Math.sin(a), b: Math.hypot(hx, hz) });
 }
-// Rotunda: the Black Box, sixteen columns, two urns, the desk, the jambs of the four portals
+// block out the box, columns, urns and desk
 circle(0, 0, 0, 1.55);
 for (let i = 0; i < ROT.nCol; i++) { const a = ((i + 0.5) / ROT.nCol) * PI * 2; circle(0, Math.sin(a) * ROT.colR, Math.cos(a) * ROT.colR, 0.5); }
-for (const th of [PI / 4, -PI / 4]) circle(0, Math.sin(th) * (ROT.r - 0.75), Math.cos(th) * (ROT.r - 0.75), 0.45); // the urns (SE, SW)
+for (const th of [PI / 4, -PI / 4]) circle(0, Math.sin(th) * (ROT.r - 0.75), Math.cos(th) * (ROT.r - 0.75), 0.45); // leave space for both south urns
 box(0, DESK.x, DESK.z, 1.42, 0.46, DESK.ry);
 for (const n of [1, 2, 3, 4]) for (const s of [-1, 1]) box(n, s * 2.58, 0.25, 0.2, 0.45);
-for (const s of [-1, 1]) box(6, s * (H6.door.w + 0.18), 0.25, 0.2, 0.45); // the Undercroft door's jambs
-for (const n of [1, 2, 3]) for (const s of STATUES) circle(n, s.x, s.z, 0.62); // the wing statues (js/museum/statues.js)
-// The Menagerie's glass cases down both walls, the great case at the end, potted palms in the corners
+for (const s of [-1, 1]) box(6, s * (H6.door.w + 0.18), 0.25, 0.2, 0.45); // block the sides of the downstairs door
+for (const n of [1, 2, 3]) for (const s of STATUES) circle(n, s.x, s.z, 0.62); // match the statues in statues.js
+// leave the aisle between the glass cases open
 for (const s of [-1, 1]) {
   for (const z of H7.cases) box(7, s * H7.cx, z, 0.58, 0.95);
   for (const z of [H7.z0 - 0.8, H7.z1 + 0.8]) circle(7, s * (H7.hw - 0.75), z, 0.42);
 }
 box(7, 0, H7.z1 + 0.85, 1.7, 0.62);
-// Pedestals and their sign stands
+// keep clear of the stands and their signs
 for (const n of [1, 2, 3, 4, 5, 6]) {
   SLOTS[n].forEach((sl, i) => {
-    if (n === 2 && i === 6) { box(n, sl.x + Math.sin(sl.ry) * 0.3, sl.z + Math.cos(sl.ry) * 0.3, 0.95, 0.35, sl.ry); return; } // Tool Gallery cabinet
+    if (n === 2 && i === 6) { box(n, sl.x + Math.sin(sl.ry) * 0.3, sl.z + Math.cos(sl.ry) * 0.3, 0.95, 0.35, sl.ry); return; } // block the tool cabinet
     circle(n, sl.x, sl.z, 0.62);
     box(n, sl.sign.x, sl.sign.z, 0.72, 0.12, sl.ry);
   });
 }
-// Escape pieces stand with their backs to a wall, front +z
+// turn the puzzle fronts away from the wall
 const ESC = { 1: [1.5, 1.1], 2: [1.6, 1.6], 3: [1.9, 1.7] };
 for (const n of [1, 2, 3]) { const r = ESCAPES[n].root, [hx, d] = ESC[n]; box(n, r.x, r.z + d / 2, hx, d / 2); }
-// Wing I: cast-iron columns
+// avoid the iron columns
 for (const z of H1.ribs) for (const s of [-1, 1]) circle(1, s * H1.nave, z, 0.4);
-// Wing II: the round desk, four radial reading desks with chairs, the curved desks behind the stations
+// leave space for the reading desks and chairs
 {
   const H = HALL[2], c = H.c;
   circle(2, 0, c, H.deskR[1] + 0.1);
   for (const deg of H.spokes) { const t = (deg * PI) / 180, rm = (H.spokeR[0] + H.spokeR[1]) / 2; box(2, Math.sin(t) * rm, c + Math.cos(t) * rm, 1.12, (H.spokeR[1] - H.spokeR[0]) / 2 + 0.05, t); }
   SLOTS[2].slice(0, 6).forEach((sl) => { const t = Math.atan2(sl.x, sl.z - c); box(2, Math.sin(t) * 8.05, c + Math.cos(t) * 8.05, 1.12, 0.32, t); });
 }
-// Wing III: columns with their drapes, pews in the aisles
+// account for curtains and benches too
 for (const z of HALL[3].colZ) for (const s of [-1, 1]) box(3, s * (HALL[3].nave + 0.15), z, 0.45, 1.25);
 for (const z of [-15, -25]) for (const s of [-1, 1]) box(3, s * (HALL[3].hw - 0.9), z, 0.3, 1.55);
-// Wing IV: newel posts, the Lab's cabinets and instruments
+// block the stair posts, cabinets and instruments
 for (const s of [-1, 1]) {
   circle(4, s * (H4.stairHW - 0.08), H4.foot + 0.15, 0.22);
-  for (const z of [-20.2, -25, -30.4]) if (z !== -25) box(4, s * (H4.lab.hw - 0.45), z, 0.5, 1.65); // the Workshop and Auditorium arches replace one each
+  for (const z of [-20.2, -25, -30.4]) if (z !== -25) box(4, s * (H4.lab.hw - 0.45), z, 0.5, 1.65); // leave both side arches clear
   circle(4, s * 6.2, H4.lab.z0 - 1.6, 0.4);
 }
-// The Workshop: workbenches and drafting boards along the walls (the intro panel's spot is clear), the plan table
+// keep the benches and drawing boards solid
 for (const s of [-1, 1]) [-2.4, -7.75, -13.25, -18.4].forEach((z, k) => {
   if (k === 0 && s < 0) return;
   const d = k % 2 === 0 ? 0.42 : 0.6;
   box(5, s * (H5.hw - (k % 2 === 0 ? 0.42 : 0.85)), z, d, k % 2 === 0 ? 1.2 : 0.78);
 });
 box(5, 0, H5.z1 + 1.2, 1.32, 0.56);
-// The Auditorium: the stage across the far end, three rows of seats either side of the aisle (theatre-hall.js)
+// block out the stage and rows of seats
 box(4, TH.x1 + THEATRE.stage / 2, TH.z, THEATRE.stage / 2, TH.hw);
 for (const x of THEATRE.rows) for (const s of [-1, 1]) box(4, x, TH.z + s * (THEATRE.aisle + THEATRE.seats / 2), 0.4, THEATRE.seats / 2);
 
-/* ---------- Queries ---------- */
+/* ask the floor plan about a spot */
 function regionAt(x, z) {
   for (const g of REG) {
     toLocal(g.f, x, z);
@@ -140,20 +137,20 @@ function regionAt(x, z) {
   }
   return null;
 }
-/** Floor height where the visitor can stand, or null outside the walkable plan. */
+/** return null where there's no walkable floor */
 export function floorAt(x, z) {
   const g = regionAt(x, z);
   if (!g) return null;
   return typeof g.y === 'function' ? g.y(L.x, L.z) : g.y;
 }
-/** Floor height anywhere inside the building (also under furniture and beside the stair). */
+/** find the floor even under furniture */
 export function groundY(x, z) {
   const y = floorAt(x, z);
   if (y != null) return y;
   toLocal(FR[5], x, z);
   if (L.z < 0.1 && L.z > H5.z1 - 0.5 && Math.abs(L.x) < H5.hw + 0.5) return F4;
   toLocal(FR[4], x, z);
-  if (L.x < -TH.x0 && L.x > TH.x1 - 0.5 && Math.abs(L.z - TH.z) < TH.hw + 0.5) return F4; // the Auditorium
+  if (L.x < -TH.x0 && L.x > TH.x1 - 0.5 && Math.abs(L.z - TH.z) < TH.hw + 0.5) return F4; // include the theater floor
   if (L.z < 1 && Math.abs(L.x) < H4.lab.hw + 0.5) {
     if (L.z < H4.top) return F4;
     return Math.abs(L.x) <= H4.stairHW ? stairY(L.x, L.z) : 0;
@@ -164,7 +161,7 @@ export function groundY(x, z) {
   if (L.z < 0 && Math.abs(L.x) < H6.hw + 0.5) return L.z < S6.z1 ? FLOOR[6] : Math.abs(L.x) < S6.hw + 0.5 ? underY(L.x, L.z) : 0;
   return 0;
 }
-// Obstacles bucketed on a coarse 4 m grid, so a query only looks at the few nearby
+// group obstacles in four meter squares so we only check nearby ones
 const BK = 4, BX = -56, BZ = -40, BNX = 28, BNZ = 23;
 const BUCKETS = Array.from({ length: BNX * BNZ }, () => []);
 for (const o of OBS) {
@@ -174,7 +171,7 @@ for (const o of OBS) {
   }
 }
 const NONE = [];
-/** Distance from the visitor's edge to the nearest obstacle (negative when overlapping). */
+/** measure the gap from your edge to the nearest object */
 export function clearance(x, z) {
   let best = Infinity;
   const i = Math.floor((x - BX) / BK), j = Math.floor((z - BZ) / BK);
@@ -193,13 +190,10 @@ export function clearance(x, z) {
   }
   return best;
 }
-/** Can the visitor stand here (with `margin` metres to spare around obstacles)? */
+/** is there room to stand here with a little extra space? */
 export function free(x, z, margin = 0) { return floorAt(x, z) != null && clearance(x, z) >= margin; }
 
-/**
- * Room to spare at a point, in metres: positive where the visitor can stand, negative inside a wall or object.
- * A smooth-ish field (union of regions, minus obstacles), so walking can slide along its gradient. No allocation.
- */
+/** positive means room to spare and negative means we're overlapping something */
 export function fieldAt(x, z) {
   let inside = -Infinity;
   for (const g of REG) {
@@ -210,7 +204,7 @@ export function fieldAt(x, z) {
   const c = clearance(x, z);
   return c < inside ? c : inside;
 }
-/** Unit direction that leads out of walls and objects at (x, z), written into out {x, z}. Returns false if flat. */
+/** find which way would get us out of the obstacle */
 export function fieldNormal(x, z, out) {
   const h = 0.02;
   const gx = fieldAt(x + h, z) - fieldAt(x - h, z), gz = fieldAt(x, z + h) - fieldAt(x, z - h);
@@ -220,7 +214,7 @@ export function fieldNormal(x, z, out) {
   return true;
 }
 
-/** Which area a point is in: 'lobby', 1 to 7 or null. Same rules as layout.js zoneOf, without allocating. */
+/** look up the lobby or wing for this spot */
 const LZ = { x: 0, z: 0 };
 export function zoneAt(x, z) {
   if (Math.hypot(x, z) <= ROT.r + 0.35) return 'lobby';
@@ -239,7 +233,7 @@ export function zoneAt(x, z) {
   return null;
 }
 
-/** The nearest spot within maxR where the visitor can stand, or null. */
+/** find the closest place to stand within maxR */
 export function nearestFree(x, z, maxR = 1.2, margin = 0) {
   if (free(x, z, margin)) return { x, z };
   for (let r = 0.1; r <= maxR + 1e-6; r += 0.1) {
@@ -252,7 +246,7 @@ export function nearestFree(x, z, maxR = 1.2, margin = 0) {
   return null;
 }
 
-/** Where a pick ray first meets the floor (stairs included), up to maxDist. Returns {x, y, z} or null. */
+/** find the first floor or stair the click hits */
 export function rayToFloor(ray, maxDist = 60) {
   const o = ray.origin, d = ray.direction;
   const below = (t) => o.y + d.y * t <= groundY(o.x + d.x * t, o.z + d.z * t);
@@ -269,10 +263,10 @@ export function rayToFloor(ray, maxDist = 60) {
   return null;
 }
 
-/* ---------- Grid path finder (A*, 8 neighbours, no corner cutting, then string pulling) ---------- */
+/* use A* to check eight directions and keep diagonals from cutting corners */
 const CELL = 0.25, GX = -54.5, GZ = -38.5, NX = 420, NZ = 344, N = NX * NZ;
-const PAD = 0.08;                                  // extra room the route keeps from obstacles
-const cellState = new Uint8Array(N);               // 0 unknown, 1 free, 2 blocked
+const PAD = 0.08;                                  // leave a little extra room around obstacles
+const cellState = new Uint8Array(N);               // 0 means unchecked, 1 open and 2 blocked
 const gScore = new Float32Array(N), came = new Int32Array(N), stamp = new Uint32Array(N), shut = new Uint32Array(N);
 let gen = 0;
 const cx = (i) => GX + (i % NX + 0.5) * CELL, cz = (i) => GZ + (Math.floor(i / NX) + 0.5) * CELL;
@@ -302,7 +296,7 @@ function nearestOpenCell(x, z) {
   }
   return -1;
 }
-// Binary heap keyed by f
+// keep the lowest f score at the front
 let heapI = new Int32Array(4096), heapF = new Float32Array(4096), heapN = 0;
 function push(i, f) {
   if (heapN === heapI.length) { const a = new Int32Array(heapN * 2); a.set(heapI); heapI = a; const b = new Float32Array(heapN * 2); b.set(heapF); heapF = b; }
@@ -330,15 +324,12 @@ const segFree = (ax, az, bx, bz) => {
     const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
     if (!free(x, z, PAD * 0.5)) return false;
     const y = floorAt(x, z);
-    if (y0 != null && Math.abs(y - y0) > 0.3) return false; // never step off a stair
+    if (y0 != null && Math.abs(y - y0) > 0.3) return false; // don't shortcut off the stairs
     y0 = y;
   }
   return true;
 };
-/**
- * A safe walking route from one world point to another: [{x, z}, ...] (start and end included), or null.
- * The end point should already be a free spot (see nearestFree).
- */
+/** return the walking route including both ends or null if we can't get there */
 export function findPath(from, to) {
   const s = nearestOpenCell(from.x, from.z), t = nearestOpenCell(to.x, to.z);
   if (s < 0 || t < 0) return null;
@@ -373,7 +364,7 @@ export function findPath(from, to) {
   cells.reverse();
   cells[0] = { x: from.x, z: from.z };
   cells[cells.length - 1] = { x: to.x, z: to.z };
-  // String pulling: keep only the corners a straight walk can't skip
+  // skip extra turns when we can walk straight across
   const out = [cells[0]];
   let k = 0;
   while (k < cells.length - 1) {
@@ -385,7 +376,7 @@ export function findPath(from, to) {
   return out;
 }
 
-/** Fill in the route grid a slice at a time while the browser is idle, so the first click never waits on it. */
+/** map a little more floor whenever the browser is idle */
 export function warmGrid() {
   let i = 0;
   const idle = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 6 }), 50));
@@ -396,5 +387,5 @@ export function warmGrid() {
   idle(work);
 }
 
-/** Debug and minimap helpers. */
+/** help draw and check the map */
 export const WALK_DEBUG = { REG, OBS, regionAt };

@@ -1,13 +1,11 @@
-// The dig comic's world: one comic's sets and the crew, staged panel by panel.
-// stage(i) shows panel i's set, puts its cast on their marks with their poses and faces; blend(k) eases
-// cast who stayed from the last panel from their old pose (k = 0) to the new one (k = 1).
+// assemble the sets and crew for this story
 import * as THREE from 'three';
 import { loadModel } from './loader.js?v=20261217-3';
 import { CREW, setOf, castOf } from './rules.js?v=20261217-3';
 import { POSE_RIG, TOOLS, lookFor } from './pose.js?v=20261217-3';
 
-const HOVER = 1.3; // Geode floats this far above its mark
-const LANTERN = 0xffb46a, LAMP = 7; // lantern colour and candela
+const HOVER = 1.3; // how far Geode floats off the ground
+const LANTERN = 0xffb46a, LAMP = 7; // how bright and warm the lantern is
 const ZERO = [0, 0, 0];
 
 function setUp(root) {
@@ -25,7 +23,7 @@ function setUp(root) {
   return { root, lights, glass: [...glass], node: (n) => root.getObjectByName(n) };
 }
 
-/** The world for one comic, or null if a model it needs is missing. */
+/** return null if we're missing a model */
 export async function createWorld(comic) {
   const panels = comic.panels;
   const names = [...new Set(panels.map((_, i) => setOf(comic, i)))];
@@ -46,7 +44,7 @@ export async function createWorld(comic) {
   }));
 
   const crew = models[0].clone();
-  let eyeMat = null; // recoloured per mood, so this world's own copy
+  let eyeMat = null; // give each scene its own copy so moods can change color
   crew.getObjectByName('geode-eye').traverse((o) => {
     if (o.isMesh && o.material.name === 'geode-eye') o.material = eyeMat ||= o.material.clone();
   });
@@ -60,11 +58,11 @@ export async function createWorld(comic) {
     return [who, { who, k, node, holder, head: part('head'), armL: part('arm-l'), armR: part('arm-r'), top: part(who === 'geode' ? 'top' : 'head-top'), from: null, to: null }];
   }));
 
-  let now = -1; // the panel staged
+  let now = -1; // remember which panel is set up
   let onSet = null;
   const visible = () => [...cast.values()].filter((c) => c.holder.visible);
 
-  // The pose a member wears now, as the numbers blend() lerps.
+  // pack the current pose into numbers we can blend
   const wearing = (c) => ({
     pos: c.holder.position.clone(), quat: c.holder.quaternion.clone(), tilt: c.node.rotation.z,
     armL: c.armL ? c.armL.rotation.toArray().slice(0, 3) : ZERO, armR: c.armR ? c.armR.rotation.toArray().slice(0, 3) : ZERO,
@@ -126,7 +124,7 @@ export async function createWorld(comic) {
     speaker: (i) => panels[i].say?.[0]?.who,
     cam: (i, shot) => sets.get(setOf(comic, i)).node(`cam-${shot}`),
     centre: (i) => sets.get(setOf(comic, i)).node('mark-center').getWorldPosition(new THREE.Vector3()),
-    /** The cast staged now, in panel order: head-top (at), feet and facing, in world space. */
+    /** keep the cast in story order when finding their heads */
     heads() {
       scene.updateMatrixWorld();
       return castOf(panels[now] || {}).map(({ who }) => {
@@ -135,7 +133,7 @@ export async function createWorld(comic) {
         return { who, at, feet, front: new THREE.Vector3(0, 0, 1).applyQuaternion(c.holder.quaternion) };
       });
     },
-    /** Breathing, Geode's hover and eye, lantern flicker; t in seconds. */
+    /** add breathing, hovering and a flicker of light */
     idle(t) {
       for (const c of visible()) {
         if (c.who === 'geode') {

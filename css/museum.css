@@ -1,4 +1,4 @@
-/* The 3D museum (index.html): full-screen canvas with a walnut-and-gold HUD on top. */
+/* layer the controls over the full museum */
 body.museum {
   display: block;
   height: 100vh;
@@ -20,7 +20,7 @@ body.museum {
   outline: none;
 }
 
-/* ---------- Top bar ---------- */
+/* keep the main controls up top */
 .mu-bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 40;
   display: flex; align-items: center; gap: var(--s-5);
@@ -54,7 +54,7 @@ body.museum {
 .mu-tool--plain { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
 .mu-menu { display: none; }
 
-/* ---------- Minimap ---------- */
+/* show where you're standing */
 .mu-map {
   position: fixed; z-index: 30;
   top: calc(64px + var(--s-3)); right: var(--gutter);
@@ -91,7 +91,7 @@ body.museum {
 .mu-map__you { pointer-events: none; }
 .mu-map__you circle { fill: var(--lamp); stroke: var(--walnut-deep); stroke-width: 0.7; }
 .mu-map__cone { fill: var(--lamp); opacity: 0.55; }
-/* [walk] collapsible on phones (upright or sideways): a "Map" toggle opens the plan */
+/* let phones fold the map away */
 .mu-map__toggle { display: none; }
 @media (max-width: 760px), (max-height: 500px) {
   .mu-map { width: auto; padding: 4px; }
@@ -105,7 +105,7 @@ body.museum {
   .mu-map.is-open .mu-map__plan { width: min(220px, 60vw); margin-top: 4px; }
 }
 
-/* ---------- Exhibit list ---------- */
+/* browse the exhibits as a list */
 .mu-list {
   position: fixed; z-index: 30;
   left: var(--gutter); bottom: var(--gutter);
@@ -181,7 +181,7 @@ body.museum {
   border: solid var(--walnut-deep); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 
-/* ---------- Hover label ---------- */
+/* name what you're pointing at */
 .mu-tip {
   position: fixed; left: 0; top: 0; z-index: 70;
   display: flex; align-items: center; gap: var(--s-2);
@@ -198,7 +198,7 @@ body.museum {
 .mu-tip__text strong { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.04em; color: var(--gold-bright); }
 .mu-tip__text span { color: #B9AA8F; font-family: var(--font-wall); font-style: italic; font-size: var(--t-xs); }
 
-/* ---------- Hint ---------- */
+/* give a little help here */
 .mu-hint {
   position: fixed; z-index: 20; left: 50%; bottom: var(--gutter);
   transform: translateX(-50%);
@@ -215,12 +215,12 @@ body:not([data-started]) .mu-hint,
 body:not([data-started]) .mu-map,
 body:not([data-started]) .mu-list { visibility: hidden; }
 
-/* While a room panel is open, keep the view clear */
+/* leave the view behind the room panel */
 body[data-open] .mu-map,
 body[data-open] .mu-list,
 body[data-open] .mu-hint { opacity: 0; visibility: hidden; }
 
-/* ---------- Tour control: Prev / current stop / Next (bottom centre) ---------- */
+/* move between tour stops */
 .mu-tour {
   position: fixed; z-index: 35; left: 50%; bottom: var(--gutter);
   transform: translateX(-50%);
@@ -262,7 +262,7 @@ body[data-open] .mu-hint { opacity: 0; visibility: hidden; }
   font: 800 var(--t-base)/1.2 var(--font-sign); letter-spacing: -0.01em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
 }
-/* the hint sits just above the tour control */
+/* sit the tip above the tour buttons */
 .mu-hint { bottom: calc(var(--gutter) + 86px); }
 body:not([data-started]) .mu-tour { visibility: hidden; }
 body[data-open] .mu-tour { opacity: 0; visibility: hidden; }
@@ -270,9 +270,9 @@ body[data-open] .mu-tour { opacity: 0; visibility: hidden; }
   .mu-tour { left: auto; right: var(--gutter); transform: none; }
   .mu-tour__stop { min-width: 140px; max-width: 200px; }
 }
-/* Phones: see "Phones" at the end of this file */
+/* phone tweaks are at the bottom */
 
-/* ---------- Title card ---------- */
+/* what you see on arrival */
 .mu-card {
   position: fixed; inset: 0; z-index: 80;
   display: grid; align-items: end;
@@ -281,7 +281,7 @@ body[data-open] .mu-tour { opacity: 0; visibility: hidden; }
   color: var(--wing-ink);
 }
 .mu-card[hidden] { display: none; }
-/* A painting of the rotunda shows at once; when the 3D museum is ready, the painting comes to life (it fades into the live view) */
+/* show the rotunda painting while 3D loads */
 .mu-still {
   position: fixed; inset: 0; width: 100%; height: 100%;
   object-fit: cover; pointer-events: none;
@@ -291,7 +291,7 @@ html[data-museum="ready"] .mu-still {
   opacity: 0; visibility: hidden; filter: none;
   transition: opacity calc(1600ms * var(--motion)) var(--ease-glide), filter calc(1600ms * var(--motion)), visibility 0s linear calc(1600ms * var(--motion));
 }
-/* While the title card is up, the bar sits above its dark wash, so the name and the menu stay readable */
+/* keep the bar behind the welcome card */
 body:has(.mu-card:not([hidden])) .mu-bar { z-index: 85; background: linear-gradient(180deg, rgba(28, 19, 13, 0.92), rgba(28, 19, 13, 0.7)); }
 .mu-card__inner { max-width: 44rem; padding-bottom: clamp(1rem, 6vh, 5rem); padding-left: clamp(0rem, 3vw, 3rem); }
 .mu-card__wings { display: flex; gap: 6px; margin-bottom: var(--s-5); }
@@ -357,7 +357,7 @@ html[data-museum="ready"] .mu-card__load { visibility: hidden; }
 .mu-card__skip:hover { border-color: var(--gold); color: var(--gold-bright); }
 .mu-card__skip[hidden], .mu-card__cap[hidden], .mu-card__chapters[hidden] { display: none; }
 
-/* ---------- Cinematic intro (js/museum/flyover.js): letterbox bars, the carved name, captions timed to the drone ---------- */
+/* play the opening flyover */
 .mu-card { --mu-lb: clamp(28px, 9vh, 96px); }
 .mu-card::before, .mu-card::after {
   content: ""; position: fixed; left: 0; right: 0; height: var(--mu-lb); z-index: -1;
@@ -375,7 +375,7 @@ body[data-intro] .mu-card {
     linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 88%, transparent) 0%, color-mix(in srgb, var(--walnut-deep) 62%, transparent) 34%, transparent 64%);
   transition: background calc(1400ms * var(--motion));
 }
-/* Without the flight the painting of the rotunda stays up while the captions step through */
+/* keep the painting if we skip the flight */
 html[data-museum="ready"] body[data-intro="still"] .mu-still { opacity: 1; visibility: visible; }
 body[data-intro] .mu-card__inner { padding-bottom: calc(var(--mu-lb) * 0.35); }
 body[data-intro] .mu-card__wings { margin-bottom: var(--s-3); }
@@ -407,7 +407,7 @@ body[data-intro] .mu-card__line { margin: var(--s-2) 0 var(--s-4); font-size: va
 }
 .mu-card__chapter:hover span { background: color-mix(in srgb, var(--gold) 55%, transparent); }
 .mu-card__chapter.is-past span::after, body[data-intro="still"] .mu-card__chapter[aria-current] span::after { transform: none; }
-/* Phones: the words cover most of the view, so the wash covers it evenly */
+/* leave room for the intro on phones */
 @media (max-width: 760px) {
   body[data-intro] .mu-card {
     background: linear-gradient(0deg, color-mix(in srgb, var(--walnut-deep) 92%, transparent) 0%, color-mix(in srgb, var(--walnut-deep) 72%, transparent) 50%, color-mix(in srgb, var(--walnut-deep) 50%, transparent) 100%);
@@ -415,10 +415,10 @@ body[data-intro] .mu-card__line { margin: var(--s-2) 0 var(--s-4); font-size: va
   .mu-card__chapter { width: 40px; }
 }
 
-/* Focus that reads on walnut */
+/* make keyboard focus stand out on dark wood */
 .museum :focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
 
-/* ---------- Black Box card (js/museum/blackbox.js) ---------- */
+/* show the Black Box progress */
 .mu-boxcard {
   position: fixed; z-index: 45;
   right: var(--gutter); bottom: calc(var(--gutter) + 84px);
@@ -465,7 +465,7 @@ body[data-intro] .mu-card__line { margin: var(--s-2) 0 var(--s-4); font-size: va
 .mu-boxcard__close::after { transform: rotate(-45deg); }
 body[data-open] .mu-boxcard { display: none; }
 
-/* ---------- [perf] "Running slowly?" offer (hud.js), under the top bar ---------- */
+/* offer a lighter mode if it's lagging */
 .mu-perfhint {
   position: fixed; z-index: 46;
   right: var(--gutter); bottom: calc(var(--gutter) + 84px);
@@ -485,7 +485,7 @@ body[data-open] .mu-boxcard { display: none; }
 .mu-perfhint :focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
 body[data-open] .mu-perfhint { display: none; }
 
-/* ---------- [walk] Walk pad: forward, back, turn left and right (bottom left; the exhibit list sits above it) ---------- */
+/* buttons for walking and turning */
 .mu-walk {
   position: fixed; z-index: 34; left: var(--gutter); bottom: var(--gutter);
   display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 40px); gap: 4px;
@@ -514,33 +514,44 @@ body[data-open] .mu-perfhint { display: none; }
 .mu-list { bottom: calc(var(--gutter) + 104px); max-height: calc(100dvh - 64px - 2 * var(--gutter) - 104px); }
 body:not([data-started]) .mu-walk { visibility: hidden; }
 body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
-/* Phones: see "Phones" below */
+/* phone sizes are further down */
 
-/* ---------- Phones ---------- */
-/* The whole phone HUD in one place, last so it wins over the desktop rules above.
-   Top row, under the compact bar: the progress card (left, css/achievements.css) and hud.js's Map toggle (right).
-   Bottom row: the walk pad (left) and the tour control beside it, with the exhibit drawer (toggle added by
-   js/museum-phone.js) just above. Every edge keeps clear of the notch and the home bar. */
+/* fit the controls on a phone */
+/* put these last so phone styles win */
 .mu-list__toggle { display: none; }
 .mu-links a, .mu-tool { white-space: nowrap; }
-/* [perf] Mid-width screens: Calm and Low performance show their icons only (the name stays for screen readers) */
-@media (min-width: 761px) and (max-width: 1279px) {
+/* fit the mode switches on medium and large screens */
+@media (min-width: 761px) and (max-width: 1599px) {
   .mu-tool:not(.mu-tool--plain) { min-width: 40px; justify-content: center; }
   .mu-tool:not(.mu-tool--plain) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 
+/* Tablets and small laptops: the site links fold behind Menu, as in shell.js's header */
+@media (min-width: 761px) and (max-width: 1279px) {
+  .mu-menu { display: inline-flex; }
+  .mu-tools { margin-left: auto; }
+  .mu-links {
+    display: none; position: absolute; top: 100%; left: var(--gutter); margin: 0; min-width: 14rem;
+    flex-direction: column; padding: var(--s-1);
+    background: var(--walnut-deep); border: 1px solid var(--gold); box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.8);
+  }
+  .mu-bar[data-open] .mu-links { display: flex; }
+  .mu-bar[data-open] .mu-menu { background: var(--gold); color: var(--walnut-deep); border-color: var(--gold); }
+  .mu-links a { min-height: 44px; }
+}
+
 @media (max-width: 760px), (max-height: 500px) {
   body.museum {
-    --mu-top: calc(3.5rem + env(safe-area-inset-top) + var(--s-2)); /* under the compact bar */
-    --mu-row: 54px;                                                   /* the top row, and the folded drawer */
+    --mu-top: calc(3.5rem + env(safe-area-inset-top) + var(--s-2)); /* clear the smaller toolbar */
+    --mu-row: 54px;                                                   /* leave room for the folded drawer */
     --mu-l: max(var(--s-3), env(safe-area-inset-left));
     --mu-r: max(var(--s-3), env(safe-area-inset-right));
     --mu-b: calc(var(--s-3) + env(safe-area-inset-bottom));
-    --mu-pad: 150px;                                                  /* walk pad: three 44px buttons with gaps and padding */
-    --mu-dock: calc(var(--mu-b) + 102px + var(--s-2));                /* above the bottom row */
+    --mu-pad: 150px;                                                  /* fit three 44px walk buttons and the gaps */
+    --mu-dock: calc(var(--mu-b) + 102px + var(--s-2));                /* stay clear of the bottom controls */
   }
 
-  /* One row: the mark, the links in a swipeable strip, Calm and the no-3D link */
+  /* let the links swipe sideways in one row */
   .mu-bar {
     --mu-bar-h: 3.5rem;
     flex-wrap: nowrap; gap: var(--s-1);
@@ -569,16 +580,16 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   .mu-tool--plain { font-size: var(--t-xs); padding-inline: var(--s-1); }
   .mu-perfhint { top: auto; bottom: calc(var(--mu-dock) + var(--mu-row) + var(--s-2)); left: auto; right: var(--mu-r); width: min(16rem, calc(100vw - var(--mu-l) - var(--mu-r))); }
 
-  /* Top row, right: the minimap folded to hud.js's Map toggle, which stays under the thumb when the plan opens */
+  /* fold the map into the top right */
   .mu-map { top: var(--mu-top); right: var(--mu-r); text-align: right; }
 
-  /* Bottom row, left: the walk pad, thumb-sized */
+  /* put walking controls in thumb reach */
   .mu-walk { left: var(--mu-l); bottom: var(--mu-b); grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); padding: 4px; }
   .mu-tour { max-width: none; padding: 4px; }
   .mu-tour__btn { min-width: 0; min-height: 48px; padding: 0 var(--s-3); font-size: var(--t-sm); }
   .mu-tour__stop { min-width: 0; padding: 0 var(--s-1); }
 
-  /* Exhibit drawer: just above the bottom row; folded, it shows where you are and the area tabs */
+  /* open the list above the controls */
   .mu-list { left: var(--mu-l); right: var(--mu-r); bottom: var(--mu-dock); width: auto; }
   .mu-list__head { gap: var(--s-2); padding: var(--s-1) var(--s-1) var(--s-1) var(--s-3); }
   .mu-list[data-folded] .mu-list__head { border-bottom: 0; }
@@ -595,14 +606,13 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   .mu-list__toggle[aria-expanded="true"]::before { transform: translateY(-2px) rotate(-135deg); }
   .mu-item { min-height: 48px; }
 
-  /* Black Box card: scrolls inside its space, and folds the drawer while it is up */
+  /* scroll inside the Black Box card */
   .mu-boxcard { overflow-y: auto; padding: var(--s-4); }
   body:has(.mu-boxcard:not([hidden])) .mu-items { display: none; }
   .mu-boxcard__close { width: 44px; height: 44px; top: var(--s-2); right: var(--s-2); }
   .mu-boxcard__close::before, .mu-boxcard__close::after { left: 14px; top: 21px; }
 
-  /* Phone GPUs: re-blurring a live 3D canvas every frame under each glass panel is costly, and the
-     walnut glass is 90% opaque anyway, so the HUD drops the backdrop blur on phones */
+  /* skip the live blur so phones have less to redraw */
   :is(.mu-bar, .mu-map, .mu-list, .mu-walk, .mu-tour) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
   .mu-hint { display: none; }
@@ -610,8 +620,7 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   .mu-card__alt { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
-/* Upright: the tour control fills the rest of the bottom row in two tiers, where you are over Back and Next.
-   The drawer spans the width above it; it and the open map take turns (js/museum-phone.js). */
+/* use the leftover width for the tour */
 @media (max-width: 760px) {
   .mu-tour {
     left: calc(var(--mu-l) + var(--mu-pad) + var(--s-2)); right: var(--mu-r); bottom: var(--mu-b);
@@ -622,7 +631,7 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   .mu-tour__btn--prev { grid-area: 2 / 1; justify-content: center; }
   .mu-tour__btn--next { grid-area: 2 / 2; justify-content: center; }
   .mu-list:not([data-folded]) { max-height: min(40dvh, calc(100dvh - var(--mu-top) - var(--mu-row) - var(--s-2) - var(--mu-dock))); }
-  /* The open plan is wider than the Map toggle and would cover the progress card */
+  /* give the open map more space than its button */
   body:has(.mu-map.is-open) .mu-xp { visibility: hidden; }
   .mu-boxcard {
     left: var(--mu-l); right: var(--mu-r); width: auto;
@@ -631,8 +640,7 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   }
 }
 
-/* Sideways (390px of height): the tour control sits bottom centre, held clear of the walk pad by equal
-   insets; the drawer stays on the left above the pad, the Black Box card on the right above the tour. */
+/* fit the tour into a short landscape view */
 @media (max-height: 500px) and (min-width: 561px) {
   .mu-tour {
     left: calc(var(--mu-l) + var(--mu-pad) + var(--s-2)); right: calc(var(--mu-l) + var(--mu-pad) + var(--s-2)); bottom: var(--mu-b);
@@ -658,7 +666,7 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
   .mu-card__load { margin-top: var(--s-2); }
 }
 
-/* ---------- Hall of Failures reading panel (js/museum/failures-case.js) ---------- */
+/* open the story behind a failure */
 .mu-failures {
   width: min(44rem, calc(100vw - 1.5rem)); max-height: 86vh; padding: var(--s-5); overflow-y: auto;
   color: var(--marble-ink); background: var(--veins), linear-gradient(180deg, var(--marble), var(--marble-deep));
