@@ -13,7 +13,7 @@ const { points, isPass } = await load('points.js');
 const { evaluate } = await load('evolve.js');
 const { createSchool } = await load('school.js');
 const { createWorld, createAgent, step, STEPS, RADIUS } = await load('world.js');
-const { createClock, startNudge, endNudge, teach, heading } = await load('nudge.js');
+const { createClock, startNudge, endNudge, arrived, teach, heading } = await load('nudge.js');
 
 export const PLAY = 7000; // how long the player sees a run in milliseconds
 const WHO = ['slip', 'watcher', 'wrong', 'random'], TWISTS = ['dark', 'newfood', 'thorns', 'big', 'maze', 'water', 'lookalike'];
@@ -39,7 +39,7 @@ export function playRound(shown, body, request, hand, play = PLAY) {
   for (let s = 0; s < STEPS; s++) {
     const now = s * ms;
     let phase = clock.tick(now);
-    if (nudge && (phase !== 'following' || !hand.hold(now, worlds, agents))) { clock.release(now); done(); phase = clock.tick(now); }
+    if (nudge && (phase !== 'following' || arrived(nudge))) { clock.release(now); done(); phase = clock.tick(now); }
     if (phase === 'idle' && was !== 'idle') free = now;
     was = phase;
     if (!nudge && phase === 'idle') {
@@ -105,7 +105,7 @@ function onTrack(w, a, q, memo, k, now) {
 
 // give the pretend player about 0.3 seconds to react
 export function hand(who, q, R) {
-  let react = 0.3 + 0.2 * R(), wild = R() < 0.25, mine = -1, on = null; // roll both once per nudge
+  let react = 0.3 + 0.2 * R(), wild = R() < 0.25, mine = -1; // roll both once per nudge
   const memo = [], taught = new Set();
   const choose = (agents) => { // take the highest score and flip a coin for ties
     const pts = agents.map((a) => points(q, a.tally) + R() * 1e-3);
@@ -126,14 +126,7 @@ export function hand(who, q, R) {
       } else aim = onTrack(w, a, q, memo, k, now) ? null : goodAim(w, a, q);
       if (!aim) return null;
       react = 0.3 + 0.2 * R(); wild = R() < 0.25; taught.add(k);
-      on = { k, ...aim, next: a.next, round: a.round };
       return { k, point: { x: aim.point.x, y: aim.point.y } };
-    },
-    // hold till we reach the target or run out of time
-    hold(now, worlds, agents) {
-      const a = agents[on.k];
-      if (on.wild) return true;
-      return !((on.idx != null && a.eaten[on.idx]) || a.next !== on.next || a.round !== on.round || d2(a, on.point) < 0.09);
     },
   };
 }

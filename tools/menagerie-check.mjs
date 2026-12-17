@@ -403,16 +403,19 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
   }
   { // half a second of help followed by three seconds to wait
     const c = N.createClock();
-    ok(c.press(0) && c.tick(499) === 'following' && c.tick(500) === 'waiting' && !c.press(3499) && c.press(3500), 'nudge clock: lead, then wait');
+    ok(c.press(0) && c.tick(N.HOLD_MS - 1) === 'following' && c.tick(N.HOLD_MS) === 'waiting' && !c.press(N.HOLD_MS + N.WAIT_MS - 1) && c.press(N.HOLD_MS + N.WAIT_MS), 'nudge clock: lead at most HOLD_MS, then wait');
     const e = N.createClock(); e.press(0); e.release(100);
-    ok(!e.press(3099) && e.press(3100), 'a short nudge starts the wait at its release');
+    ok(!e.press(100 + N.WAIT_MS - 1) && e.press(100 + N.WAIT_MS), 'the wait starts when it gets there');
     const f = N.createClock(); f.press(0);
-    ok(Math.abs(f.left(125) - 0.75) < 1e-9 && f.left(10000) === 0, 'left runs from 1 to 0');
+    ok(Math.abs(f.left(N.HOLD_MS / 4) - 0.75) < 1e-9 && f.left(100000) === 0, 'left runs from 1 to 0');
   }
   { // stop on release and keep each flag's credit separate
     const g = room('forage'), n = N.startNudge(g.w, g.a, g.r, { x: 9, y: 8 });
-    N.endNudge(n); N.moveNudge(n, { x: 9, y: 9 });
-    ok(g.a.led === null, 'a pointer move after the nudge ended does not lead again');
+    ok(!N.arrived(n), 'not there yet');
+    for (let i = 0; i < 200 && !N.arrived(n); i++) W.step(g.w, [g.a]);
+    ok(N.arrived(n) && g.a.led && g.a.led.px === 9 && g.a.led.py === 8, 'it walks to the clicked spot, which stays put');
+    N.endNudge(n);
+    ok(g.a.led === null, 'ended, it is led no more');
     const c = room('courier', (w) => w.goals.push({ x: 7, y: 8, r: 0.6, order: 0 }, { x: 15, y: 8, r: 0.6, order: 1 }));
     ok(N.thingAt(c.w, c.a, c.r, { x: 15, y: 8 }) === null && N.thingAt(c.w, c.a, c.r, { x: 7, y: 8 })?.id === 'flags', 'only the next flag counts');
     c.a.tally.near = 0.5; const m = N.startNudge(c.w, c.a, c.r, { x: 7, y: 8 });

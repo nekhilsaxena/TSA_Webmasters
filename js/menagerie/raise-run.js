@@ -12,7 +12,7 @@ import { rowOf } from './store.js';
 import { trioScene, gapOf } from './raise-stage.js';
 import { trioFlat } from './raise-flat.js';
 import { cards, thinks } from './raise-cards.js';
-import { startNudge, moveNudge, endNudge, copy, teach, learned } from './nudge.js';
+import { startNudge, arrived, endNudge, copy, teach, learned } from './nudge.js';
 import { mountNudge } from './raise-nudge.js';
 
 const PLAY = 7000, EVERY = 4, GHOSTS = 8, FAST = 8, PAUSE = 1800;
@@ -46,7 +46,7 @@ export function mountRun(el, ctx) {
   const nudge = mountNudge({ view, deck, now: () => run.ms, calm, can: () => state === 'watching' && !!run && !run.done && !run.ghosts && (!calm || run.go),
     agent: (i) => ({ world: run.worlds[i], agent: run.lists[i][0] }),
     onStart: (i, p) => { cur = startNudge(run.worlds[i], run.lists[i][0], req, p); if (cur) deck.taught(i, lessons[i].length, true); return !!cur; },
-    onMove: (p) => { if (cur) moveNudge(cur, p); },
+    arrived: () => !!cur && arrived(cur),
     onEnd: taught });
 
   // below 48rem focus on one room at a time
