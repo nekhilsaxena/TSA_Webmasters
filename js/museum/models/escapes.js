@@ -4,6 +4,11 @@ import { THREE, C, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, tube
 import { PM, JEWEL } from './pedestal.js';
 import { vaultDoor } from './vault.js';
 
+// Settings' latch buttons open each piece: open(p) poses it for p from 0 (as built) to 1 (opened)
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const span = (p, a, b) => clamp01((p - a) / (b - a));
+const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
+
 function brassPlate(text, w, h, px = 64) {
   const tex = textTexture(512, Math.round((512 * h) / w), (g, cw, ch) => {
     const grd = g.createLinearGradient(0, 0, 0, ch); grd.addColorStop(0, '#E9CC74'); grd.addColorStop(1, '#A57E25');
@@ -34,8 +39,11 @@ function serverVault() {
   // Cable conduits from the rack up into the wall
   for (const [x, r] of [[-2.05, 0.035], [-1.92, 0.025]]) deco.add(tube([[x, 1.9, 0.08], [x, 2.6, 0.08], [x - 0.05, 3.2, 0.05], [x - 0.1, 3.6, 0.03]], r, MX.inkGloss(), 16, 8));
   g.add(mergeStatic(deco));
-  const wheel = door.userData.wheel;
-  g.userData = { moving: wheel, motion: 'spin', badgeAt: [1.76, 1.75, 0.24], focusY: 1.75 };
+  const wheel = door.userData.wheel, leaf = door.userData.leaf;
+  let z0 = null;
+  // The wheel turns the bolts back, then the leaf swings out on its hinges onto the gold-lined chamber
+  const open = (p) => { z0 ??= wheel.rotation.z; wheel.rotation.z = z0 - ease(span(p, 0, 0.4)) * PI * 3; leaf.rotation.y = 1.75 * ease(span(p, 0.4, 1)); };
+  g.userData = { moving: wheel, motion: 'spin', badgeAt: [1.76, 1.75, 0.24], focusY: 1.75, open };
   return g;
 }
 
@@ -87,7 +95,17 @@ function booksCage() {
   dial.add(at(rot(cyl(0.015, 0.015, 0.03, brass, 12), PI / 2, 0, 0), 0, 0, 0.012));
   lock.add(dial);
   g.add(lock);
-  g.userData = { moving: dial, motion: 'spin', badgeAt: [1.0, 0.75, D + 0.08], focusY: 1.25 };
+  let d0 = null;
+  // The dial finds the combination, the shackle springs and the padlock drops to the plinth
+  const shackle = lock.children[1];
+  const open = (p) => {
+    d0 ??= dial.rotation.z; dial.rotation.z = d0 + ease(span(p, 0, 0.45)) * PI * 4;
+    shackle.position.y = 0.1 + 0.05 * span(p, 0.42, 0.5);
+    const q = span(p, 0.5, 0.85) ** 2;
+    lock.position.set(0, 1.0 - 0.74 * q, D + 0.08 + 0.22 * span(p, 0.5, 0.85));
+    lock.rotation.z = 0.5 * q;
+  };
+  g.userData = { moving: dial, motion: 'spin', badgeAt: [1.0, 0.75, D + 0.08], focusY: 1.25, open };
   return g;
 }
 
@@ -119,7 +137,7 @@ function judgesBench() {
   gavel.add(rot(cyl(0.05, 0.05, 0.18, wal, 18), 0, 0, PI / 2));
   for (const x of [-0.075, 0.075]) gavel.add(at(rot(cyl(0.053, 0.053, 0.015, brass, 18), 0, 0, PI / 2), x, 0, 0));
   gavel.add(at(rot(cyl(0.016, 0.02, 0.32, wal, 10), PI / 2, 0, 0), 0, 0, 0.17));
-  st.add(gavel);
+  g.add(gavel); // its own part, so it can strike
   // Scales: base and pillar (static)
   st.add(at(cyl(0.12, 0.15, 0.05, brass, 24), -0.75, 1.47, 1.05), at(cyl(0.02, 0.025, 0.55, brass, 12), -0.75, 1.77, 1.05), at(sph(0.035, brass, 12, 8), -0.75, 2.07, 1.05));
   g.add(mergeStatic(st));
@@ -141,7 +159,14 @@ function judgesBench() {
     beam.add(pan);
   }
   g.add(beam);
-  g.userData = { moving: beam, motion: 'rock', badgeAt: [1.2, 0.95, 1.46], focusY: 1.3 };
+  let b0 = null;
+  // The gavel strikes twice, then the scales come to rest level
+  const open = (p) => {
+    const lift = Math.abs(Math.sin(span(p, 0, 0.55) * PI * 2)) * 0.14;
+    gavel.position.y = 1.52 + lift; gavel.rotation.x = -lift * 2.5;
+    b0 ??= beam.rotation.z; beam.rotation.z = b0 * (1 - ease(span(p, 0.55, 1)));
+  };
+  g.userData = { moving: beam, motion: 'rock', badgeAt: [1.2, 0.95, 1.46], focusY: 1.3, open };
   return g;
 }
 

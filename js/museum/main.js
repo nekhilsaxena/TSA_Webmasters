@@ -4,7 +4,7 @@ import { getJSON, isCalm } from '../shell.js';
 import * as P from '../progress.js';
 import { createRenderer, createScene, buildBuilding, buildDesk, setPortalProgress, NUMERAL } from './scene.js';
 import { buildBlackBox } from './blackbox.js';
-import { buildExhibits, animateExhibits } from './exhibits.js';
+import { buildExhibits, animateExhibits, openEscape } from './exhibits.js';
 import { createNav, SPOTS, zoneOf } from './nav.js'; // [nav] guided stops
 import { zoneAt, groundY } from './walkmap.js'; // [walk] cheap zone check for the render loop, floor height for picks
 const FLOOR_HIT = { type: 'floor' }; // [walk]
@@ -80,7 +80,6 @@ async function boot() {
   let openId = null;
   let needFrame = true; // [perf] draw the next frame even if low performance mode would hold the view
   let selfDispatch = null;
-  let stay = null; // an escape room opened solved over the rotunda (Settings' latch buttons): the camera stays by the Black Box
   // Turn the camera to an exhibit, and hold still while its room panel is open.
   async function frameExhibit(id) {
     const ex = byId.get(id);
@@ -109,18 +108,27 @@ async function boot() {
   window.addEventListener('glassbox:open', (e) => {
     const id = e.detail?.id;
     if (!id || id === selfDispatch) return;
-    if (e.detail.solved) { stay = openId = id; document.body.dataset.open = id; nav.pause(true); return; }
     frameExhibit(id); // the panel's "Next exhibit" button
   });
   window.addEventListener('glassbox:close', (e) => {
-    const ex = e.detail?.id === stay ? null : byId.get(e.detail?.id || openId); // closing a solved escape: the Black Box plays its latch here
-    stay = null;
+    const ex = byId.get(e.detail?.id || openId);
     openId = null;
     delete document.body.dataset.open;
     nav.pause(false); // [walk]
     nav.setShift(false);
     if (ex) nav.glide(ex.back.pos, ex.back.target);
   });
+
+  // Walk to the escape piece, open it, open its latch, then walk back: the Black Box plays the latch on arrival
+  async function openVault(ex) {
+    hud.setZone(ex.wing, { force: true });
+    await nav.goTo(ex.id);
+    await openEscape(ex);
+    P.completeEscape(ex.wing);
+    P.earnCard(ex.id);
+    if (!isCalm()) await new Promise((r) => setTimeout(r, 900));
+    nav.goTo('rotunda');
+  }
 
   /* ---------- Going places ---------- */
   // [nav] every move goes to a tour stop
@@ -402,9 +410,9 @@ async function boot() {
     if (z) hud.setZone(z, { force: true });
     if (params.get('open')) { openExhibit(params.get('open')); return; }
     const latch = P.ESCAPE_IDS[params.get('latch')];
-    if (latch) { // Settings' latch buttons: the escape room's ending plays here, then its latch on the Black Box
+    if (latch) { // Settings' latch buttons: the wing's vault opens, then its latch on the Black Box
       history.replaceState(null, '', location.pathname); // a reload doesn't replay it
-      window.dispatchEvent(new CustomEvent('glassbox:open', { detail: { id: latch, solved: true } }));
+      openVault(byId.get(latch)).catch((err) => console.error(err));
       return;
     }
     // [nav] debug: ?glide=<stop> starts a glide from ?view (or the entrance) and freezes it half way
