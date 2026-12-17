@@ -284,7 +284,7 @@ for (const rep of [0, 1, 2, 3, 4, 6, 9, 14]) {
     ok(r.job !== 'forage' || r.good.length > 0, 'forage requests name the good food');
   }
   tierStats.push({ rep, tier: rs[0].tier, need: avg(rs.map((r) => S.needOf(r))), twists: avg(rs.map((r) => r.twists.length)), jobs: [...jobs].join('/') });
-  ok(rs.every((r) => r.need === ({ forage: 3, courier: 2, survey: 7, messenger: 2 })[r.job] - (r.twists.length ? 1 : 0)), 'need depends on the job, one less with a twist');
+  ok(rs.every((r) => r.need === ({ forage: 3, courier: 2, survey: 7, messenger: 2 })[r.job] - (r.twists.length && r.job !== 'courier' ? 1 : 0)), 'need depends on the job, one less with a twist, but not for couriers');
   ok(rs.every((r) => r.job !== 'messenger' || !r.twists.includes('dark')), 'messengers never work in the dark');
 }
 console.log('requests by reputation:', tierStats.map((t) => `rep ${t.rep}: tier ${t.tier}, need ${fmt(t.need)}, twists ${fmt(t.twists)}, ${t.jobs}`).join('; '));
@@ -315,6 +315,8 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
     active: { request: { ...req0, id: 'y', twists: [], hints: [] }, body, grounds: ['orchard'], brain: B.toJSON(B.brainFor(body, 3)), gen: 12, history: [], train: 0.4, test: null, returned: 0, name: 'Pem' } };
   localStorage.setItem('glassbox.menagerie', JSON.stringify(old)); st = St.load();
   ok(st.active.brain && st.active.picks.length === 0 && st.desk.length === 3 && st.desk.every((r) => r.need), 'an old save opens: the brain stays, the old letters are replaced');
+  St.update((s) => { s.desk[0] = { ...s.desk[0], id: 'dim', job: 'messenger', twists: ['dark'] }; }); st = St.load();
+  ok(st.desk.length === 3 && !st.desk.some((r) => r.id === 'dim'), 'a saved dark messenger letter is replaced');
   { // The ?demo=1 creature is really trained (tools/menagerie-demo.mjs): ready, and it passes its first proving
     const a = St.demo().active, q = a.request, brain = B.fromJSON(a.brain);
     const proving = [0, 1, 2].reduce((t, i) => t + S.points(q, E.evaluate(brain, a.body, q, q.site, hashSeed(q.seed, 'prove', 0, i)).tally), 0) / 3;

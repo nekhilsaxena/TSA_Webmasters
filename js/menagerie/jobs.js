@@ -108,14 +108,15 @@ const tierOf = (rep) => (rep < 2 ? 0 : rep < 3 ? 1 : rep < 4 ? 2 : rep < 6 ? 3 :
 
 // The tuning, in one place: what each job needs and how its rooms are fitted, set with tools/menagerie-bar.mjs so 4 players in 5 pass.
 // Foragers get the first job's recipe: a small room, 10 of the good food, 6 of the first forbidden food and 4 of any other.
+// off: how many points less a letter with a twist asks for. Couriers pass theirs without it.
 export const EASE = {
-  forage: { need: 3, size: [16, 11], good: 10, bad: [6, 4], walls: 1, ponds: 1 },
+  forage: { need: 3, size: [16, 11], good: 10, bad: [6, 4], walls: 1, ponds: 1, off: 1 },
   courier: { need: 2, scale: 0.8, thorns: 5 },              // couriers and surveyors weigh thorns against the obvious good thing
-  survey: { need: 7, thorns: 5 },
+  survey: { need: 7, thorns: 5, off: 1 },
   messenger: { need: 2 },
-  twists: { thorns: 3, ponds: 2, off: 1 },                  // off: a letter with a twist asks for one point less
+  twists: { thorns: 3, ponds: 2 },
 };
-const needFor = (job, twists = []) => EASE[job].need - (twists.length ? EASE.twists.off : 0);
+const needFor = (job, twists = []) => EASE[job].need - (twists.length ? EASE[job].off || 0 : 0);
 
 /** A copy of a ground fitted to a job. A twist's own practice ground keeps what the twist is about (thorns, water). */
 export function fitGround(request, ground) {

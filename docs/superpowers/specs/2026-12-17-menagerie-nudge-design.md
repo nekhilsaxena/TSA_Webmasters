@@ -149,14 +149,14 @@ MISS  desk slip              6 of 11 played (at least 16 of 20) | 216 s | 6 - 1:
 15 of 18 rows pass in 18 min
 ```
 
-- On the first job nudging matters: slip passes 16 of 17, the watcher 15 of 20, and wrong none of 18.
+- Nudging helps. On the first job alone the gap is small (slip 16 of 17, the watcher 15 of 20), but over the five plain jobs slip passes 80 of 81 and the watcher 74 of 100. Slip also picks the creature it taught where the watcher picks the one with the most points, so some of the gap may come from that. Bad nudges sink a creature: wrong passes none of 18.
 - Couriers and surveyors are too easy for random players, who pass 13 of 17 and 13 of 16. Couriers already missed this before nudges (13 of 19).
 - On desk letters slip passes only 6 of 11. The misses are letters with the dark, thorns, maze or new food twists.
 - One tuning pass was tried on these three rows: copy weight 6 instead of 1, after a practice printout showed the likes spread at about 1.5 to 2.2 and the copy term at about 0.1 to 0.3. Nothing changed (desk 6 of 11, couriers 13 of 19, surveyors 13 of 14), so the weight went back to 1 and tuning stopped there. Still to try: thornier courier and surveyor rooms (EASE), and work on the twists.
 
 **After the table, the desk row again.** It stops early, so 6 of 11 was a bad start: with all 20 players, slip passed 14 and a watcher 10 (18 rounds of practice instead of 12: 13 and 13). Two changes brought slip to 16 of 20, on the same 20 letters they were chosen with:
 
-- A letter with a twist needs one point less.
+- A letter with a twist needs one point less, except for couriers, who pass theirs without it.
 - Messengers no longer get the dark twist. They can't see the doors past the dim lamp, and 1 player in 10 passed.
 
 Messenger slip still passes 16 of 16. The other rows have no twists, so they were not run again. Still hard: mazes, some thorns, foragers in the dark (5 of 8, before the lower need).
