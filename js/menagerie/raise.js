@@ -4,6 +4,7 @@
 import { h } from '../shell.js';
 import { settleIn } from '../motion.js';
 import { GROUNDS, JOBS } from './jobs.js';
+import { rowOf } from './store.js';
 import { createWorld } from './world.js';
 import { drawWorld, fit } from './draw.js';
 import { hashSeed } from './rng.js';
@@ -19,8 +20,6 @@ const lower = (s) => s[0].toLowerCase() + s.slice(1);
 function header(a, quote) {
   const r = a.request, job = JOBS[r.job];
   return h('header', { class: 'mg-raise-head' },
-    h('ol', { class: 'mg-steps', 'aria-label': 'Steps' },
-      ['Request', 'Body', 'Raise', 'Prove', 'Hand over'].map((s) => h('li', { 'aria-current': s === 'Raise' ? 'step' : null }, s))),
     h('p', { class: 'mg-hud__kicker' }, `${job?.name || 'Creature'} for ${lower(r.client.name)}`),
     h('h2', { class: 'mg-hud__title mg-raise-head__name' }, a.name || 'Your creature'),
     h('p', { class: 'mg-raise-head__target' }, h('span', {}, 'Needs'), h('strong', {}, pct(r.target)), h('span', {}, `at ${lower(r.site.name)}`)),
@@ -110,7 +109,7 @@ export default function mount(el, ctx) {
     }));
   }
   function showRun() { swap(() => mountRun(el, ctx, { onGrounds: showPicker, head: header(a, false) })); }
-  // A creature already raising on chosen grounds goes straight back to the arena
-  if (chosen.length && a.gen > 0) showRun(); else showPicker();
+  // The workbench picks the grounds from the third creature on; before that the creature practises at its job site
+  if (chosen.length || !rowOf(ctx.store.load().served).grounds) showRun(); else showPicker();
   return () => { stop?.(); stop = null; };
 }

@@ -3,7 +3,6 @@
 // solid. Without WebGL the 2D arena from draw.js does the same in a HUD panel. Calm mode replays nothing; it
 // shows the best creature's whole path as a still after each generation.
 import { h } from '../shell.js';
-import { GROUNDS } from './jobs.js';
 import { createWorld, createAgent, step, STEPS } from './world.js';
 import { createTrainer } from './evolve.js';
 import { toJSON, fromJSON } from './brain.js';
@@ -50,12 +49,12 @@ function curve() {
 }
 
 export function mountRun(el, ctx, { onGrounds, head }) {
-  const a0 = ctx.store.load().active, req = a0.request, body = a0.body, grounds = a0.grounds.filter((id) => GROUNDS[id]);
+  const a0 = ctx.store.load().active, req = a0.request, body = a0.body, grounds = ctx.store.homesOf(a0); // the first creature has no chosen grounds: it practises at a copy of the job site
   const calm = ctx.calm, stage = ctx.stage;
   let history = (a0.history || []).slice(-KEEP), base = a0.gen || 0, peak = 0, since = 0;
   let speed = 'watch', running = false, busy = false, training = false, alive = true, sees = false, raf = 0, wake = null, riding = -1;
   const seedBrain = a0.brain && a0.gen > 0 ? fromJSON(a0.brain) : null;   // a head start: fine-tuning
-  const trainer = createTrainer({ body, request: req, grounds, seedBrain, size: 24, seed: hashSeed(req.seed, 'raise', base, grounds.join()) });
+  const trainer = createTrainer({ body, request: req, grounds, seedBrain, size: 24, seed: hashSeed(req.seed, 'raise', base, grounds.map((g) => g.name).join()) });
   if (seedBrain) ctx.note('retrain');
   const gen = () => base + trainer.gen;
   const others = trainer.population.length - 1;
@@ -104,11 +103,11 @@ export function mountRun(el, ctx, { onGrounds, head }) {
   const scene = stage ? raiseScene(stage, body, { ghosts: others, trail: calm ? TRAIL_MAX : TRAIL, onRide: ride }) : null;
   function newShow(withGhosts = !calm) {
     const gid = grounds[episode % grounds.length];
-    const world = createWorld(GROUNDS[gid], req, hashSeed(req.seed, 'show', episode));
+    const world = createWorld(gid, req, hashSeed(req.seed, 'show', episode));
     const pop = trainer.population, [best, ...rest] = pop;   // after a generation the best brain is first (elitism)
     const b = createAgent(body, best, world), ghosts = withGhosts ? rest.map((x) => createAgent(body, x, world)) : [];
     show = { world, gid, pop, best: b, ghosts, all: [b, ...ghosts], t: 0, trail: [] };
-    const name = lower(GROUNDS[gid].name);
+    const name = lower(gid.name);
     where.textContent = `Generation ${gen()} on ${name}`;
     episode++;
     if (!scene) { view = fit(canvas, world); return; }
@@ -201,7 +200,7 @@ export function mountRun(el, ctx, { onGrounds, head }) {
     if (!trainer.gen) return;
     ctx.store.update((s) => {
       if (!s.active) return;
-      Object.assign(s.active, { brain: toJSON(trainer.best.brain), gen: gen(), history: history.slice(-KEEP), train: trainer.best.score, grounds });
+      Object.assign(s.active, { brain: toJSON(trainer.best.brain), gen: gen(), history: history.slice(-KEEP), train: trainer.best.score });
     });
   }
 

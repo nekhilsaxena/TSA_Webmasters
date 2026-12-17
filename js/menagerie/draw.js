@@ -87,6 +87,16 @@ function drawFood(ctx, o, X, Y, s, P) {
   }
 }
 
+/** A food as a small picture, drawn the way it looks in the rooms. Decorative: its name sits beside it. */
+export function foodIcon(kind, size = 22) {
+  const d = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas');
+  c.width = c.height = Math.round(size * d);
+  c.style.width = c.style.height = `${size}px`;
+  c.setAttribute('aria-hidden', 'true');
+  drawFood(c.getContext('2d'), { kind, r: 0.38 }, c.width / 2, c.height / 2, c.width, palette());
+  return c;
+}
+
 export function drawWorld(ctx, world, view, opt = {}) {
   const P = palette(), s = view.scale, X = (x) => view.ox + x * s, Y = (y) => view.oy + y * s, ag = opt.agent;
   const d = view.dpr || 1;

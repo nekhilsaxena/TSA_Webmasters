@@ -133,3 +133,5 @@
 .mg-design-tally__wires { flex-basis: 100%; font-size: var(--t-xs); }
 @media (max-width: 47.99rem) { .mg-design-hud { width: auto; } }
 @media (max-width: 32rem) { .mg-workbench-tag { display: none; } } /* too crowded on a phone; the HUD buttons name every part */
+.mg-design-grounds { display: grid; gap: var(--s-2); }
+.mg-design-grounds > * { margin: 0; }

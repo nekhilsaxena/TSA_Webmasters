@@ -8,6 +8,7 @@ import * as store from '../menagerie/store.js';
 import { createStage, webgl } from '../menagerie/stage/stage.js';
 import { preload } from '../menagerie/stage/look.js';
 import { get as getSetting } from '../settings.js';
+import { goalStrip } from '../menagerie/goal.js';
 
 const SCREENS = ['hall', 'design', 'raise', 'prove', 'bench', 'case'];
 const host = document.querySelector('[data-screen]');
@@ -62,9 +63,26 @@ async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
     host.replaceChildren(next);
     current = screen;
     document.body.dataset.mgScreen = screen;
+    showGoal(screen, p);
     cleanup = mount(next, { store, go, params: p, note, calm: isCalm(), stage }) || null;
   });
 
+}
+
+/* ---------- The goal strip: the client's rules stay on screen while the visitor works ---------- */
+const STEP = { design: 'Body', raise: 'Teach', prove: 'Prove', bench: 'Prove' };
+const playEl = document.querySelector('.mg-play');
+let goalRO = null;
+function showGoal(screen, p) {
+  goalRO?.disconnect();
+  playEl.querySelector('.mg-goal')?.remove();
+  playEl.style.removeProperty('--mg-goal-h');
+  const s = store.load(), request = s.active ? s.active.request : s.desk.find((r) => r.id === p.request);
+  if (!STEP[screen] || !request) return;
+  const strip = goalStrip(request, { served: s.served, current: STEP[screen] });
+  document.querySelector('.mg-top').after(strip);
+  goalRO = new ResizeObserver(() => playEl.style.setProperty('--mg-goal-h', `${strip.offsetHeight + 8}px`));
+  goalRO.observe(strip);
 }
 
 /** Screens call ctx.go('raise', { ... }) to move on; going to the hall turns the page back. */
