@@ -27,10 +27,11 @@
   <canvas class="hall-canvas" id="hall-canvas" tabindex="0" aria-label="The Hall of Honors in 3D. Use Back and Next, or the left and right arrow keys, to walk from pedestal to pedestal." hidden></canvas>
 
   <header class="hall-bar">
-    <a class="hall-back" href="index.html">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Museum</span>
-    </a>
+    <button class="hall-back hall-menu" type="button" aria-expanded="false" aria-controls="hall-nav">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Menu</span>
+    </button>
+    <nav class="hall-nav" id="hall-nav" aria-label="Main"></nav>
     <div class="hall-head">
       <h1 class="hall-title">Hall of Honors</h1>
       <p class="hall-count" id="hall-count"></p>
