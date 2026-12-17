@@ -26,8 +26,8 @@ export function counts(request, t) {
   return out;
 }
 
-export const LEAN = 0.3, SLIP = 0.25;                        // a mild liking for everything; 1 pick in 4 may be a slip
-const lean = (id) => (id === 'thorns' ? 0 : LEAN);           // nothing to try in a thorn bush
+export const LEAN = 0.3, SLIP = 0.25;                        // a mild liking for every food; 1 pick in 4 may be a slip
+const lean = (id) => (FOODS[id] ? LEAN : 0);                // only foods are worth a try; flags, floor, doors and thorns start at 0
 export function fit(picks, ids) {                            // softmax choice model, by gradient ascent
   const u = Object.fromEntries(ids.map((id) => [id, lean(id)]));
   for (let it = 0; it < 400; it++) {

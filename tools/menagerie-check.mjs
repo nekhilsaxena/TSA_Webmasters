@@ -229,7 +229,7 @@ for (const rep of [0, 1, 2, 3, 4, 6, 9, 14]) {
     ok(r.job !== 'forage' || r.good.length > 0, 'forage requests name the good food');
   }
   tierStats.push({ rep, tier: rs[0].tier, need: avg(rs.map((r) => S.needOf(r))), twists: avg(rs.map((r) => r.twists.length)), jobs: [...jobs].join('/') });
-  ok(rs.every((r) => r.need === ({ forage: 3, courier: 2, survey: 7, messenger: 1 })[r.job]), 'need depends only on the job');
+  ok(rs.every((r) => r.need === ({ forage: 3, courier: 2, survey: 7, messenger: 2 })[r.job]), 'need depends only on the job');
 }
 console.log('requests by reputation:', tierStats.map((t) => `rep ${t.rep}: tier ${t.tier}, need ${fmt(t.need)}, twists ${fmt(t.twists)}, ${t.jobs}`).join('; '));
 ok(tierStats.find((t) => t.rep === 0).twists === 0 && tierStats.find((t) => t.rep === 6).twists > 1, 'twists grow to reputation 6');

@@ -9,16 +9,16 @@ import { cpus } from 'node:os';
 const here = fileURLToPath(import.meta.url), root = join(dirname(here), '..', 'js', 'menagerie');
 const load = (f) => import(pathToFileURL(join(root, f)).href);
 const { rng, hashSeed } = await load('rng.js');
-const { generateRequest, firstRequest, fitGround, GROUNDS, EASE } = await load('jobs.js');
-if (process.env.EASE) for (const [j, e] of Object.entries(JSON.parse(process.env.EASE))) Object.assign(EASE[j], e); // try easing without editing jobs.js
+const { generateRequest, firstRequest, fitGround, GROUNDS } = await load('jobs.js');
 const { points, isPass } = await load('points.js');
 const { evaluate } = await load('evolve.js');
 const { createSchool } = await load('school.js');
 
 const WHO = ['careful', 'slip', 'random'], TWISTS = ['dark', 'newfood', 'thorns', 'big', 'maze', 'water', 'lookalike'];
-// [row, policy, players, picks, at least (slip) or under (random)]
-const ROWS = [['first', 'slip', 20, 6, 16], ['first', 'random', 20, 6, 10],
-  ...['messenger', 'forage', 'courier', 'survey'].flatMap((j) => [[j, 'slip', 10, 10, 8], [j, 'random', 10, 10, 5]]), ['desk', 'slip', 20, 10, 16]];
+// [row, policy, players, picks, bar]: slip passes at least bar; random at most bar, and not at a higher rate than slip
+// (jobs with one obvious good thing sit near half even when picked at random).
+const ROWS = [['first', 'slip', 20, 6, 16], ['first', 'random', 20, 6, 12],
+  ...['messenger', 'forage', 'courier', 'survey'].flatMap((j) => [[j, 'slip', 20, 10, 16], [j, 'random', 20, 10, 12]]), ['desk', 'slip', 20, 10, 16]];
 
 // Search a few letters for one that fits; never endlessly (some jobs do not exist at some reputations).
 function find(test, seedOf, rep, cap = 400) {
@@ -29,7 +29,7 @@ function find(test, seedOf, rep, cap = 400) {
 function plain(job, p) {
   const q = find((r) => r.job === job, (i) => hashSeed('bar', job, p, i), 3), id = q.suggest.grounds[0], base = GROUNDS[id];
   const good = q.good.filter((k) => base.foods[k]), bad = q.bad.filter((k) => base.foods[k]);
-  const senses = q.suggest.body.senses.filter((s) => s !== 'whiskers' || job === 'survey');
+  const senses = q.suggest.body.senses.filter((s) => s !== 'whiskers' || job === 'survey' || job === 'courier');
   return { ...q, good, bad, twists: [], site: fitGround({ ...q, good }, base), suggest: { body: { ...q.suggest.body, senses, move: 'legs' }, grounds: [id] } };
 }
 function withTwist(job, twist, p) {                     // the first reputation that offers this twist on this job
@@ -68,12 +68,12 @@ async function row(name, twist, who) {
     const q = name === 'first' ? firstRequest(hashSeed('bar', 'first', p)) : name === 'desk' ? desk(p) : twist ? withTwist(name, twist, p) : plain(name, p);
     const k = await player(q, p, who, picks);
     pass += k ? 1 : 0; out.push((k || '-') + (name === 'desk' && q.twists.length ? `:${q.twists.join('+')}` : '')); tw.push(...q.twists);
-    // Stop once settled: slip must reach bar, random must stay under it.
-    if (pass >= bar || pass + n - p - 1 < bar) break;
+    // Stop once settled: slip must reach bar, random must stay at or under it.
+    if (who === 'random' ? pass > bar || pass + n - p - 1 <= bar : pass >= bar || pass + n - p - 1 < bar) break;
   }
-  const ok = who === 'random' ? pass < bar : pass >= bar, played = out.length;
+  const ok = who === 'random' ? pass <= bar : pass >= bar, played = out.length;
   const missed = name === 'desk' ? ` | twists never drawn: ${TWISTS.filter((t) => !tw.includes(t)).join(', ') || 'none'}` : '';
-  return { ok, line: `${ok ? 'pass' : 'MISS'}  ${[name, twist, who].filter(Boolean).join(' ').padEnd(22)} ${pass} of ${played} played (${who === 'random' ? 'under' : 'at least'} ${bar} of ${n}) | ${Math.round((Date.now() - t0) / 1000)} s | ${out.join(' ')}${missed}` };
+  return { ok, line: `${ok ? 'pass' : 'MISS'}  ${[name, twist, who].filter(Boolean).join(' ').padEnd(22)} ${pass} of ${played} played (${who === 'random' ? 'at most' : 'at least'} ${bar} of ${n}) | ${Math.round((Date.now() - t0) / 1000)} s | ${out.join(' ')}${missed}` };
 }
 
 const args = process.argv.slice(2);
@@ -84,7 +84,7 @@ if (args.length) {
   process.exit(r.ok ? 0 : 1);
 }
 // Every row, one child process each, at most one per core less one (and no more than 6).
-const queue = ROWS.slice(), lines = [], width = Math.max(1, Math.min(6, cpus().length - 1));
+const queue = ROWS.slice(), lines = [], rate = (l) => { const m = l.text.match(/ (\d+) of (\d+) played/); return m ? m[1] / m[2] : 1; }, width = Math.max(1, Math.min(6, cpus().length - 1));
 const next = () => {
   const r = queue.shift();
   if (!r) return Promise.resolve();
@@ -94,6 +94,10 @@ const next = () => {
 };
 const t0 = Date.now();
 await Promise.all(Array.from({ length: width }, next));
+for (const l of lines) {                                 // random may not pass at a higher rate than slip on the same job
+  const r = ROWS[l.key], slip = lines.find((x) => ROWS[x.key][0] === r[0] && ROWS[x.key][1] === 'slip');
+  if (r[1] === 'random' && slip && rate(l) > rate(slip)) { l.ok = false; l.text = l.text.replace(/^pass/, 'MISS') + ' | above slip'; }
+}
 lines.sort((a, b) => a.key - b.key).forEach((l) => console.log(l.text));
 console.log(`${lines.filter((l) => l.ok).length} of ${lines.length} rows pass in ${Math.round((Date.now() - t0) / 60000)} min`);
 process.exit(lines.every((l) => l.ok) ? 0 : 1);

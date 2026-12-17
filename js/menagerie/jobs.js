@@ -80,7 +80,7 @@ const CLIENTS = [
 
 const BASES = {
   forage: [['orchard', 'glasshouse'], ['orchard', 'glasshouse', 'cellar', 'maze', 'pond', 'market', 'sculpture']],
-  courier: [['hall', 'orchard'], ['hall', 'orchard', 'glasshouse', 'sculpture', 'maze', 'cellar']],
+  courier: [['hall', 'orchard'], ['hall', 'orchard', 'glasshouse']],
   survey: [['hall', 'orchard'], ['hall', 'orchard', 'cellar', 'sculpture', 'glasshouse']],
   messenger: [['hall', 'orchard'], ['hall', 'orchard', 'cellar', 'glasshouse']],
 };
@@ -93,29 +93,47 @@ const TWISTS = {
     hint: (job) => (job === 'messenger' ? 'It will work in the dark, where the lamp looks dim. The cellar is just as dim, a good place to practise.'
       : 'It will work in the dark, where eyes see little. The cellar is just as dim; a nose works anywhere.') },
   newfood: { rep: 2, jobs: 'forage' },
-  thorns: { rep: 2, jobs: 'forage courier messenger', apply: (s) => { s.thorns += 6; },
-    hint: () => 'The site is thick with thorn bushes. Whiskers feel them, and the sculpture garden has plenty.' },
+  // Not for messengers: their room clears 4 bushes from the doorway, so 3 more would never show.
+  thorns: { rep: 2, jobs: 'forage courier', apply: (s) => { s.thorns += EASE.twists.thorns; },
+    hint: () => 'The site has thorn bushes. Whiskers feel them, and the sculpture garden has plenty.' },
   big: { rep: 3, jobs: 'forage courier survey', apply: (s) => { s.size = s.size.map((v) => Math.round(v * 1.35)); for (const k in s.foods) s.foods[k] = Math.round(s.foods[k] * 1.5); },
     hint: () => 'The site is a far bigger room than any it has grown up in.' },
-  maze: { rep: 3, jobs: 'forage courier survey', apply: (s) => { s.layout = 'maze'; s.walls = 0; },
+  maze: { rep: 3, jobs: 'forage survey', apply: (s) => { s.layout = 'maze'; s.walls = 0; },
     hint: () => 'The site is walled in like a maze. The hedge maze is the place to practise.' },
-  water: { rep: 4, jobs: 'forage courier', apply: (s) => { s.water = 3; s.wet = 0.6; },
+  water: { rep: 4, jobs: 'forage courier', apply: (s) => { s.water = EASE.twists.ponds; s.wet = 0.6; },
     hint: () => 'Much of it sits on ponds. Legs cannot swim but fins can, and the pond garden has water.' },
   lookalike: { rep: 6, jobs: 'forage' },
 };
 const tierOf = (rep) => (rep < 2 ? 0 : rep < 3 ? 1 : rep < 4 ? 2 : rep < 6 ? 3 : 4); // stops growing at reputation 6
 
-// What each job needs to pass, and how a room is eased for it. EASE (size and food multipliers, need) is filled in by tuning.
-const NEED = { forage: 3, courier: 2, survey: 7, messenger: 1 };
-export const EASE = { forage: {}, courier: {}, survey: {}, messenger: {} };
-const needFor = (job) => EASE[job]?.need ?? NEED[job];
+// The tuning, in one place: what each job needs and how its rooms are fitted, set with tools/menagerie-bar.mjs so 4 players in 5 pass.
+// Foragers get the first job's recipe: a small room, 10 of the good food, 6 of the first forbidden food and 4 of any other.
+export const EASE = {
+  forage: { need: 3, size: [16, 11], good: 10, bad: [6, 4], walls: 1, ponds: 1 },
+  courier: { need: 2, scale: 0.8, thorns: 5 },              // couriers and surveyors weigh thorns against the obvious good thing
+  survey: { need: 7, thorns: 5 },
+  messenger: { need: 2 },
+  twists: { thorns: 3, ponds: 2 },
+};
+const needFor = (job) => EASE[job].need;
 
-/** A copy of a ground fitted to a job: couriers and surveyors always have thorns to weigh; then the job's easing. */
+/** A copy of a ground fitted to a job. A twist's own practice ground keeps what the twist is about (thorns, water). */
 export function fitGround(request, ground) {
-  const e = EASE[request.job] || {}, out = { ...ground, size: [...ground.size], foods: { ...ground.foods } };
-  if (e.size) out.size = out.size.map((v) => Math.round(v * e.size));
-  if (e.food) for (const k of request.good || []) if (out.foods[k]) out.foods[k] = Math.round(out.foods[k] * e.food);
-  if (request.job === 'courier' || request.job === 'survey') out.thorns = Math.max(5, out.thorns || 0);
+  const e = EASE[request.job] || {}, out = { ...ground, size: [...ground.size], foods: { ...ground.foods } }, has = (t) => (request.twists || []).includes(t);
+  if (request.job === 'forage') {
+    const good = (request.good || [])[0], others = Object.keys(ground.foods).filter((k) => k !== good);
+    let bad = (request.bad || []).filter((k) => ground.foods[k]);
+    if (!bad.length) bad = others.sort((a, b) => ground.foods[b] - ground.foods[a]).slice(0, 1); // nothing forbidden here: its most common other food
+    out.size = [...e.size]; out.foods = good ? { [good]: e.good } : {};
+    bad.forEach((k, i) => { out.foods[k] = e.bad[i ? 1 : 0]; });
+    out.walls = Math.min(e.walls, ground.walls || 0);
+    out.thorns = has('thorns') ? ground.thorns : 0;
+    out.water = Math.min(has('water') ? EASE.twists.ponds : e.ponds, ground.water || 0);
+    if (!has('water')) out.wet = 0;                          // nothing floats out of reach of legs
+    return out;
+  }
+  if (e.scale) out.size = out.size.map((v) => Math.round(v * e.scale));
+  if (e.thorns) out.thorns = Math.max(e.thorns, out.thorns || 0);
   return out;
 }
 
@@ -140,7 +158,7 @@ export function generateRequest(seed, rep = 0) {
   let good = [], bad = [];
   if (job === 'forage') {
     const kinds = Object.keys(base.foods), plain = kinds.filter((k) => !FOODS[k].spiky);
-    good = [pick(R, plain)]; bad = kinds.filter((k) => k !== good[0]);
+    good = [pick(R, plain)]; bad = kinds.filter((k) => k !== good[0]).sort((a, b) => base.foods[b] - base.foods[a]).slice(0, 1); // one forbidden food, as in the first job
   }
   const site = fitGround({ job, good }, JSON.parse(JSON.stringify(base))); // base ground, then the job's fit, then twists
   const count = tier === 0 ? 0 : tier < 3 ? 1 : tier < 5 ? 2 : 3;
@@ -162,15 +180,16 @@ export function generateRequest(seed, rep = 0) {
     } else { TWISTS[id].apply(site); hints.push(TWISTS[id].hint(job)); }
     twists.push(id);
   }
-  if (!twists.length) hints.push(site.thorns > base.thorns ? `The job site is like ${lower(base.name)}, with thorn bushes to steer around.` : `The job site is just like ${lower(base.name)}.`);
+  const like = job === 'forage' ? `a small corner of ${lower(base.name)}` : job === 'courier' ? `a smaller part of ${lower(base.name)}` : `like ${lower(base.name)}`;
+  if (!twists.length) hints.push(`The job site is ${like}${site.thorns > base.thorns ? ', with thorn bushes to steer around' : ''}.`);
   if (job === 'survey') hints.push('Whiskers or eyes help it turn at walls instead of pressing against them.');
   if (job === 'messenger') hints.push('It will only see the lamp for a moment at the start, while it waits. Without a memory loop it can only guess.');
-  if (job === 'courier') hints.push('A nose smells the next flag; eyes see it as a pale pennant.');
+  if (job === 'courier') hints.push('A nose smells the next flag; whiskers feel the thorns on the way.');
   const flags = job === 'courier' ? 4 + Math.min(2, Math.floor(tier / 2)) : 0;
   const text = client[job].replace('{place}', lower(site.name)).replace('{n}', flags).replace('{good}', list(good, ' and '))
     .replace('{bad}', list(bad, ' or ')).replace('{Bad}', cap(list(bad, ' or ')));
-  const senses = job === 'courier' ? ['nose'] : job === 'survey' ? ['whiskers'] : job === 'messenger' ? ['eyes', 'memory'] : twists.includes('lookalike') ? ['nose', 'antennae'] : ['nose', 'eyes'];
-  if (twists.includes('maze') || twists.includes('thorns')) senses.push('whiskers');
+  const senses = job === 'courier' ? ['nose', 'whiskers'] : job === 'survey' ? ['whiskers'] : job === 'messenger' ? ['eyes', 'memory'] : twists.includes('lookalike') ? ['nose', 'antennae'] : ['nose', 'eyes'];
+  if ((twists.includes('maze') || twists.includes('thorns')) && !senses.includes('whiskers')) senses.push('whiskers');
   const neurons = 3 + (job === 'forage' || job === 'messenger' ? 1 : 0) + Math.floor(count / 2);
   const parBody = { senses, neurons, move: twists.includes('water') ? 'fins' : 'legs' };
   const suggest = {
