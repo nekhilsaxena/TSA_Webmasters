@@ -378,6 +378,8 @@ export function buildBlackBox(scene) {
     setLatches(open) {
       effective = forced ?? [...open];
       for (const n of [...shown]) if (!effective.includes(n)) shown.delete(n);
+      // a latch shut by any route (reset, save code, judge tour) plays its scene again when it reopens
+      if (!forced && [...seen].some((n) => !effective.includes(n))) { for (const n of [...seen]) if (!effective.includes(n)) seen.delete(n); saveSeen(seen); }
       for (const n of effective) if (seen.has(n)) shown.add(n);
       if (!playing) snap();
     },

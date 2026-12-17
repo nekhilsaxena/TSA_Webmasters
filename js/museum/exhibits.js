@@ -95,12 +95,22 @@ export function buildEscape(n) {
   const root = buildEscapeObject(n);
   const u = root.userData;
   const node = `${['', 'I', 'II', 'III'][n]}_E`;
-  dress(`piece-${node}`, [{ node, parent: root, hide: solidParts(root, u.moving) }]); // keep the moving piece under JS control
+  const hide = solidParts(root, u.moving);
+  dress(`piece-${node}`, [{ node, parent: root, hide }]); // the moving part stays in code
   const badge = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), badgeM);
   badge.position.set(...u.badgeAt); badge.visible = false;
   root.add(badge);
-  return { root, obj: u.moving, badge, motion: u.motion, focus: new THREE.Vector3(0, u.focusY, 0.5) };
+  // Opening moves code parts the Blender copy has baked in, so the code model comes back for it
+  const undress = () => { for (const o of hide) o.visible = true; const copy = root.getObjectByName(node); if (copy) copy.visible = false; };
+  return { root, obj: u.moving, badge, motion: u.motion, focus: new THREE.Vector3(0, u.focusY, 0.5), open: u.open, undress };
 }
+
+/** Settings' latch buttons: open an escape record's piece (vault door, padlock, gavel). Resolves once it stands open. */
+export function openEscape(ex) {
+  ex.undress();
+  return new Promise((done) => { ex.opening = { t: 0, done }; });
+}
+const OPEN_S = 3.2;
 
 /** put the exhibits in their assigned spots */
 export function buildExhibits(scene, museum, halls) {
@@ -152,7 +162,7 @@ export function buildExhibits(scene, museum, halls) {
     }
     const focus = world(n, { ...slot.root, y: slot.root.y }, es.focus);
     list.push({
-      id: e.id, title: e.title, wing: n, kind: 'escape', root: v, obj: es.obj, badge: es.badge, hover: 0, phase: 0, motion: es.motion,
+      id: e.id, title: e.title, wing: n, kind: 'escape', root: v, obj: es.obj, badge: es.badge, hover: 0, phase: 0, motion: es.motion, open: es.open, undress: es.undress,
       anchor: slot.anchor,
       view: { pos: slot.view.pos, target: focus },
       back: { pos: slot.back.pos, target: slot.back.target },
@@ -174,6 +184,13 @@ export function animateExhibits(list, t, dt, calm) {
     const k = Math.min(1, dt * 8);
     ex.hover += ((ex.hovered ? 1 : 0) - ex.hover) * (calm ? 1 : k);
     if (ex.kind === 'escape') {
+      if (ex.opening) { // stays open once opened
+        const o = ex.opening; o.t += dt;
+        const p = calm ? 1 : Math.min(1, o.t / OPEN_S);
+        ex.open(p);
+        if (p >= 1 && o.done) { o.done(); o.done = null; }
+        continue;
+      }
       if (calm) { if (ex.motion === 'rock') ex.obj.rotation.z = 0; continue; }
       if (ex.motion === 'rock') ex.obj.rotation.z = Math.sin(t * (0.8 + ex.hover * 1.5)) * (0.06 + ex.hover * 0.1);
       else ex.obj.rotation.z += dt * (0.05 + ex.hover * 1.2);
