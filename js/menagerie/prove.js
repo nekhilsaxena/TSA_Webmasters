@@ -35,31 +35,25 @@ function biased(req, grounds, tallies) {
 
 export default function mount(el, ctx) {
   const { store, stage } = ctx, s0 = store.load(), a = s0.active;
-  if (!a?.brain) {
+  if (!a?.brain || store.needsTeaching(a)) {
     el.append(h('p', { class: 'mg-lede' }, 'It needs a brain first. Off to the teaching.'));
     ctx.go('raise');
     return () => {};
   }
   const req = a.request, brain = fromJSON(a.brain), row = rowOf(s0.served), need = needOf(req), calm = ctx.calm;
-  const school = createSchool({ body: a.body, request: req, grounds: store.homesOf(a), saved: a });
-  // The three results first; the replay below plays these rooms again, step for step
-  const rooms = Array.from({ length: ROOMS }, (_, i) => {
-    const seed = hashSeed(req.seed, 'prove', a.returned || 0, i), r = evaluate(brain, a.body, req, req.site, seed);
-    return { seed, tally: r.tally, pts: points(req, r.tally), score: r.score };
-  });
-  const avg = rooms.reduce((t, r) => t + r.pts, 0) / ROOMS, pass = isPass(req, avg);
-  let dead = false, skip = false, answered = false, timer = 0, stopEp = null;
+  let rooms = [], avg = 0, pass = false, dead = false, skip = false, answered = false, left = false, timer = 0, stopEp = null;
+  const go = (to) => { if (!left) { left = true; ctx.go(to); } };   // the first click wins
 
   /* ---------- Layout: the state in the banner above, a card per room below it, as on the raising screen ---------- */
   const live = h('div', { class: 'mg-raise-state', 'aria-live': 'polite' });
   const banner = h('section', { class: 'mg-hud mg-hud--top mg-raise-banner mg-prove-banner', 'aria-label': 'Proving' }, live);
-  const cards = rooms.map((_, i) => {
+  const cards = Array.from({ length: ROOMS }, (_, i) => {
     const list = h('ul', { class: 'mg-raise-card__lines' }), total = h('strong', { class: 'mg-raise-card__total' }, 'Not yet');
     const card = h('section', { class: 'mg-raise-card is-tab', 'aria-labelledby': `mg-prove-room-${i}` }, h('h3', { class: 'mg-raise-card__name', id: `mg-prove-room-${i}` }, `Room ${i + 1}`), total, list);
     return { card, list, total };
   });
   const sofar = h('p', { class: 'mg-raise-news', hidden: true });
-  const skipBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { skip = true; skipBtn.disabled = true; } }, 'Skip the replay');
+  const skipBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { skip = true; skipBtn.disabled = true; live.querySelector('h2')?.focus({ preventScroll: true }); } }, 'Skip to the result');
   const tools = h('div', { class: 'btn-row mg-raise-tools' }, skipBtn);
   const deck = h('div', { class: 'mg-raise-deck mg-prove-deck' }, sofar, h('div', { class: 'mg-raise-cards mg-prove-cards' }, cards.map((c) => c.card)), tools);
   el.append(banner, deck);
@@ -72,6 +66,7 @@ export default function mount(el, ctx) {
   function say(parts, move = true) {
     const head = parts[0];
     head.className = 'mg-hud__title'; head.tabIndex = -1;
+    if (move) live.removeAttribute('aria-live');   // the result is carried by focus, once
     live.replaceChildren(...parts);
     if (!calm) settleIn(parts.slice(1));
     if (move) head.focus({ preventScroll: true });
@@ -122,6 +117,15 @@ export default function mount(el, ctx) {
   const wait = (ms) => new Promise((r) => { timer = setTimeout(r, calm || skip ? 0 : ms); });
 
   async function run() {
+    intro(0);
+    await new Promise((r) => setTimeout(r, 30));   // let the first paint happen before the rooms are worked out
+    if (dead) return;
+    // The three results first; the replay plays these very rooms again, step for step
+    rooms = Array.from({ length: ROOMS }, (_, i) => {
+      const seed = hashSeed(req.seed, 'prove', a.returned || 0, i), r = evaluate(brain, a.body, req, req.site, seed);
+      return { seed, tally: r.tally, pts: points(req, r.tally), score: r.score };
+    });
+    avg = rooms.reduce((t, r) => t + r.pts, 0) / ROOMS; pass = isPass(req, avg);
     for (let i = 0; i < ROOMS; i++) {
       intro(i);
       await replay(i, i === 0);
@@ -139,9 +143,16 @@ export default function mount(el, ctx) {
   function answer() {
     if (answered) return;
     answered = true;
+    const ours = (st) => st.active?.request.id === req.id;
+    if (!ours(store.load())) {   // another tab handed it over, or it was given up: nothing is saved, nothing is announced
+      tools.hidden = sofar.hidden = true;
+      say([h('h2', {}, 'This creature was already handed over.'), h('div', { class: 'btn-row' },
+        h('button', { type: 'button', class: 'btn btn--wing btn--small', onclick: () => go('hall') }, 'Back to the hall'))]);
+      return;
+    }
+    const school = createSchool({ body: a.body, request: req, grounds: store.homesOf(a), saved: a });
     const tallies = rooms.map((r) => r.tally), mean = (k) => rooms.reduce((t, r) => t + r[k], 0) / ROOMS;
     const home = school.home(), done = { test: mean('score'), train: school.homeScore() }, energy = energyCost(a.body);
-    const ours = (st) => st.active?.request.id === req.id;
     let won = null;
     if (pass) {
       const before = store.load().rep;
@@ -153,7 +164,7 @@ export default function mount(el, ctx) {
       }
     } else store.update((st) => { if (ours(st)) { Object.assign(st.active, done); st.active.returned = (st.active.returned || 0) + 1; } });
     const blamed = pass ? null : blame(req, tallies, school.says()), why = pass ? null : blamed || `Room ${tallies.indexOf(worst(rooms)) + 1}: ${report(req, worst(rooms))}`;
-    const { parts, plaque, num } = resultParts({ a, req, pass: pass && !!won, avg, home, why, row, go: ctx.go, won });
+    const { parts, plaque, num } = resultParts({ a, req, pass: pass && !!won, avg, home, why, row, go, won });
     tools.hidden = sofar.hidden = true;
     say(parts);
     stage?.describe(pass ? `${a.name} passed.` : `${a.name} was sent back.`);
@@ -171,7 +182,7 @@ export default function mount(el, ctx) {
     // Home against somewhere new: only once the visitor chooses grounds
     if (row.grounds && home != null) {
       if (!pass && home - avg >= 2) ctx.note('overfit');
-      else if (pass && home - avg <= 1) ctx.note('generalize');
+      else if (pass && Math.abs(home - avg) <= 1) ctx.note('generalize');
     }
     if (biased(req, store.homesOf(a), tallies)) ctx.note('bias');
   }

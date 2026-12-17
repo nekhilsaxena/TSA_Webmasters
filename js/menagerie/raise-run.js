@@ -199,7 +199,7 @@ export function mountRun(el, ctx, { onGrounds }) {
 
   /* ---------- Controls ---------- */
   seeBtn.addEventListener('click', () => { sees = !sees; seeBtn.setAttribute('aria-pressed', String(sees)); if (calm) view.frame(0, 0, sees); });
-  proveBtn.addEventListener('click', () => ctx.go('prove'));
+  proveBtn.addEventListener('click', () => { ctx.store.update(ctx.store.markProve); ctx.go('prove'); });
   let raf = 0, offFrame = null;
   if (ctx.stage) offFrame = ctx.stage.onFrame(tick);
   else { const f = () => { raf = requestAnimationFrame(f); tick(); }; raf = requestAnimationFrame(f); }

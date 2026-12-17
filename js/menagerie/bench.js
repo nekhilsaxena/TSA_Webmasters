@@ -149,6 +149,7 @@ export default function mount(el, ctx) {
   function leave(to) {
     // Only a real change voids what the old brain earned; the next generation then grows from this brain
     if (edited) ctx.store.update((s) => { const a = s.active; if (a) { a.brain = toJSON(brain); a.elite = []; a.now = null; a.ready = false; } });
+    if (to === 'prove') ctx.store.update(ctx.store.markProve);
     ctx.go(to);
   }
 

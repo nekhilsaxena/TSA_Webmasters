@@ -256,6 +256,7 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
   St.update((s) => St.retire(s, { score: 1, energy: 2 })); st = St.load();
   ok(st.desk.length === 3 && st.desk.every((r) => r.need && r.suggest) && st.cases[0].seal === false && st.rep === 1, 'then three letters, and no seal yet');
   ok(St.nextScreen({ brain: null }) === 'raise' && St.nextScreen({ brain: {}, returned: 0 }) === 'prove' && St.nextScreen({ brain: {}, returned: 1 }) === 'raise', 'next screen: no brain or sent back, teach; else prove');
+  ok(St.needsTeaching({ brain: {}, returned: 1 }) && !St.needsTeaching({ brain: {}, returned: 1, proveAt: 1 }) && St.needsTeaching({ brain: {}, returned: 2, proveAt: 1 }) && !St.needsTeaching({ brain: {}, returned: 0 }), 'after a fail, proving waits for teaching and a new press of Prove it');
   ok(St.stepNames(0).join() === 'Request,Teach,Prove' && St.stepNames(1).join() === 'Request,Body,Teach,Prove' && St.stepNames(2).join() === 'Request,Body and grounds,Teach,Prove', 'the strip names its steps by what has arrived');
   ok(JSON.stringify([0, 1, 2, 3].map(St.rowOf)) === JSON.stringify([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]].map(([b, g, p]) => ({ body: !!b, grounds: !!g, par: !!p }))), 'things arrive one at a time');
   const old = { v: 1, rep: 4, served: 3, issued: 9, desk: [{ id: 'x', job: 'forage', target: 0.5, client: { name: 'A', role: 'B' } }], cases: [], bests: {}, notes: [],

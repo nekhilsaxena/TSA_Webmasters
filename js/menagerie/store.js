@@ -40,7 +40,12 @@ export const rowOf = (served) => ({ body: served >= 1, grounds: served >= 2, par
 export const stepNames = (served) => ['Request', ...(served >= 2 ? ['Body and grounds'] : served >= 1 ? ['Body'] : []), 'Teach', 'Prove'];
 
 /** Where the creature in progress goes next: to be taught until it has a brain, and again after the client sends it back. */
-export const nextScreen = (a) => (!a.brain || a.returned ? 'raise' : 'prove');
+// proveAt: the number of times it had been sent back when the visitor last pressed "Prove it". After a fail they
+// must teach it (and press it again) before the next proving; old saves with returned set have no proveAt and teach first.
+export const needsTeaching = (a) => !a.brain || (!!a.returned && a.proveAt !== a.returned);
+export const nextScreen = (a) => (needsTeaching(a) ? 'raise' : 'prove');
+/** For store.update: the visitor chose to prove it now. */
+export const markProve = (s) => { if (s.active) s.active.proveAt = s.active.returned || 0; };
 
 /** The grounds a creature practises on: its chosen ones fitted to the job, or a copy of the job site. */
 export function homesOf(a) {
