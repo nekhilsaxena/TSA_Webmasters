@@ -197,12 +197,12 @@ function act(world, a, out) {
 
 // At a door: right or wrong for this round's lamp, then back to the start for the next round.
 function messenger(world, a, t) {
-  let near = Infinity;
+  let near = Infinity; // partial credit: how near it came to this round's door, never the other
   for (const d of world.doors) {
-    const dd = Math.sqrt(dist2(a.x, a.y, d.x, d.y));
-    if (dd < near) near = dd;
+    const dd = Math.sqrt(dist2(a.x, a.y, d.x, d.y)), match = d.cue === world.cues[a.round % world.cues.length];
+    if (match) near = dd;
     if (dd >= d.r + RADIUS) continue;
-    if (d.cue === world.cues[a.round % world.cues.length]) t.right++; else t.wrong++;
+    if (match) t.right++; else t.wrong++;
     a.round++; a.x = world.start.x; a.y = world.start.y; a.heading = world.start.heading; a.hold = HOLD; t.near = 0;
     return;
   }

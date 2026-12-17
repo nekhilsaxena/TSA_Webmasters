@@ -96,7 +96,7 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
       return (running = (async () => {
         try {
           const was = best || pop[0];
-          const r = await run.practise({ pop, body, request, grounds: gs, likes: lk, seed: seed('gen'), gen, lessons, copyWeight: COPY, onRound });
+          const r = await run.practise({ pop, body, request, grounds: gs, likes: lk, seed: seed('gen'), gen, lessons, copyWeight: request.job === 'messenger' ? 0 : COPY, onRound }); // a messenger's steps cannot show its memory
           const top = r.pop.slice(0, ELITE), rooms = await run.live({ pop: top, body, request, grounds: gs, seeds: Array.from({ length: CHECK }, (_, k) => seed('check', k)) });
           const rank = top.map((_, i) => rooms.reduce((s, room) => s + taste(lk, counts(request, room[i])), 0)), w = rank.indexOf(Math.max(...rank));
           // "Now" is the average over the rooms that decide "ready", so the two always agree; "Before" is the last "Now"
