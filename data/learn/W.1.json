@@ -116,125 +116,133 @@
     "summary": "Jeff Su breaks a strong prompt into six parts: task, context, exemplars, persona, format and tone. He says the task matters most and should start with an action verb, and context and examples come next. Using real examples, he shows how adding each part changes the chatbot's answer, and how a clear format, like a table or bullet points, makes the output easier to use."
   },
   "comic": {
-    "title": "The plan that fit",
+    "title": "Order the dig, don't wish for it",
+    "set": "drill",
     "panels": [
       {
-        "scene": "bedroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
-            "mood": "worried",
-            "side": "left"
+            "who": "pip",
+            "mood": "happy",
+            "pose": "wave",
+            "mark": "rig"
           },
           {
-            "who": "bot",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Help me study for chemistry."
+            "who": "pip",
+            "text": "Geode, help me plan our dig."
           },
           {
-            "who": "bot",
-            "text": "Sure! Review your notes, make flashcards and get plenty of sleep."
+            "who": "geode",
+            "text": "Sure! Bring a shovel, drink water and rest well."
           }
         ]
       },
       {
-        "scene": "bedroom",
+        "shot": "close",
         "cast": [
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "confused",
-            "side": "left"
+            "pose": "shrug"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Thanks, I guess? That's what everyone says. It doesn't know anything about my test."
+            "who": "pip",
+            "text": "That's what it tells everyone. It knows nothing about our quarry."
           }
         ],
-        "caption": "The bot only knows what she typed."
+        "caption": "Geode only knows what Pip typed."
       },
       {
-        "scene": "library",
+        "shot": "medium",
         "cast": [
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "left"
+            "who": "mica",
+            "mood": "happy",
+            "pose": "point"
           },
           {
-            "who": "maya",
-            "mood": "confused",
-            "side": "right"
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Tell it the task, the topic, how much time you have and what shape you want."
+            "who": "mica",
+            "text": "Order it like lunch. Not 'food, please', but 'a veggie burrito, no onions, to go.'"
           },
           {
-            "who": "maya",
-            "text": "Like ordering food. Not just \"food, please.\""
+            "who": "pip",
+            "text": "So I give the task, our situation, the shape I want and the limits."
           }
         ]
       },
       {
-        "scene": "library",
+        "shot": "over",
         "cast": [
           {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "left"
-          },
-          {
-            "who": "bot",
-            "mood": "happy",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "maya",
-            "text": "Act as a tutor. Five-day plan, test on moles, 30 minutes a night, in a table."
-          },
-          {
-            "who": "bot",
-            "text": "Here's your table. Which part feels hardest: grams to moles, or mole ratios?"
-          }
-        ]
-      },
-      {
-        "scene": "classroom",
-        "cast": [
-          {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "maya",
+            "who": "pip",
             "mood": "proud",
-            "side": "right"
+            "pose": "point"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Mole ratios! Nice work, Maya."
+            "who": "pip",
+            "text": "Act as a field guide. Plan four days, one hour each, as a table."
           },
           {
-            "who": "maya",
-            "text": "I asked for a plan that fit my week. Then I actually did it."
+            "who": "geode",
+            "text": "Here's your table. Which layer worries you most: the clay or the chalk?"
+          }
+        ]
+      },
+      {
+        "shot": "low",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "dig"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          },
+          {
+            "who": "flint",
+            "mood": "proud",
+            "pose": "point"
           }
         ],
-        "caption": "Friday's test."
+        "say": [
+          {
+            "who": "pip",
+            "text": "Skip Monday, it rains. And make it shorter."
+          },
+          {
+            "who": "geode",
+            "text": "Done. Monday is off and the plan is three lines."
+          },
+          {
+            "who": "flint",
+            "text": "First replies are drafts. Keep talking, and check the facts yourself."
+          }
+        ],
+        "caption": "Say the task, context, format and limits. Then treat the first reply as a draft."
       }
     ]
   },

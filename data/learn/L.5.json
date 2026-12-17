@@ -139,132 +139,140 @@
     "summary": "Jabril explains recommender systems, the AI behind video suggestions on YouTube and Netflix and the ads you see online. He compares content-based recommendations, which match items by their features, social recommendations, which use what similar people liked, and personalized ones built from your own history. Collaborative filtering combines these ideas by finding patterns in what many users rate. The episode also shows why recommenders often fail, including how personalized feeds can make it hard to find new kinds of content."
   },
   "comic": {
-    "title": "Bloopers all the way down",
+    "title": "The gallery guide who loved trilobites",
+    "set": "fossils",
     "panels": [
       {
-        "scene": "library",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "confused",
-            "side": "left"
+            "pose": "shrug",
+            "mark": "case"
           },
           {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Why is my whole feed basketball bloopers now?"
+            "who": "pip",
+            "text": "Why does the gallery guide always send me to trilobites?"
           },
           {
-            "who": "maya",
-            "text": "You watched three of them last night, all the way through."
+            "who": "geode",
+            "text": "Visitors who liked your cases liked trilobites too. I learn from everyone at once."
           }
         ]
       },
       {
-        "scene": "library",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold"
           },
           {
-            "who": "leo",
-            "mood": "worried",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "maya",
-            "text": "People who watched those also watched more bloopers. So the feed served you more."
-          },
-          {
-            "who": "leo",
-            "text": "I used to get science videos too. They're gone."
-          }
-        ]
-      },
-      {
-        "scene": "library",
-        "cast": [
-          {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "teacher",
-            "text": "That's a filter bubble. The feed keeps taking its safest bet."
-          },
-          {
-            "who": "leo",
-            "text": "So how do I get out?"
-          }
-        ]
-      },
-      {
-        "scene": "library",
-        "cast": [
-          {
-            "who": "maya",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "teacher",
-            "mood": "thinking",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "maya",
-            "text": "Search for something new, and tap 'not interested' on a few bloopers."
-          },
-          {
-            "who": "teacher",
-            "text": "Good feeds also add variety on purpose. That's called exploration."
-          }
-        ]
-      },
-      {
-        "scene": "bedroom",
-        "cast": [
-          {
-            "who": "leo",
+            "who": "geode",
             "mood": "proud",
-            "side": "left"
-          },
-          {
-            "who": "bot",
-            "mood": "happy",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Science, cooking and only some bloopers. My feed is back."
+            "who": "mica",
+            "text": "It also matches tags on each case. That helps with new cases nobody has rated."
           },
           {
-            "who": "bot",
-            "text": "Thanks for the new signals. I learn from every tap."
+            "who": "geode",
+            "text": "But tags only find more of the same."
           }
         ]
+      },
+      {
+        "shot": "low",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "worried",
+            "pose": "point"
+          },
+          {
+            "who": "pip",
+            "mood": "surprised"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "You follow its top pick, it shows more of that, you follow more. That loop is a filter bubble."
+          },
+          {
+            "who": "pip",
+            "text": "The ammonites vanished and I never chose that!"
+          }
+        ]
+      },
+      {
+        "shot": "over",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "How do I get out?"
+          },
+          {
+            "who": "geode",
+            "text": "Now and then I will show a case I am unsure about. That is called exploration."
+          }
+        ]
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "proud",
+            "pose": "point"
+          },
+          {
+            "who": "pip",
+            "mood": "happy",
+            "pose": "wave"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "You can help too. Search new things and tap not interested."
+          },
+          {
+            "who": "pip",
+            "text": "Ammonites, shells and some trilobites. My tour is back."
+          },
+          {
+            "who": "geode",
+            "text": "Thanks for the new signals."
+          }
+        ],
+        "caption": "A feed shows what it expects you will like, so add variety on purpose."
       }
     ]
   },

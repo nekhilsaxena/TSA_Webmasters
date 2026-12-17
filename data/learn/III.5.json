@@ -119,131 +119,141 @@
   },
   "comic": {
     "title": "Forty tries",
+    "set": "drill",
     "panels": [
       {
-        "scene": "lab",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "happy",
-            "side": "left"
+            "mark": "left"
           },
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "thinking",
-            "side": "right"
+            "mark": "rig"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "I made forty AI images for our poster and picked the best one."
+            "who": "pip",
+            "text": "Geode painted forty trilobite pictures for our poster. I picked the best one."
           },
           {
-            "who": "maya",
-            "text": "Forty. Do you know how much energy that took?"
+            "who": "mica",
+            "text": "Forty. Do you know how much power that took?"
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "thinking",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "right"
+            "who": "pip",
+            "mood": "surprised"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "One image can use more than ten times the energy of a text answer."
+            "who": "mica",
+            "text": "One picture can use over ten times the energy of a text answer."
           },
           {
-            "who": "leo",
+            "who": "pip",
             "text": "Really? It's just one click."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "low",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "happy",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "teacher",
+            "who": "flint",
             "text": "Each click runs big chips in a data center. They need power, and water to stay cool."
           },
           {
-            "who": "leo",
-            "text": "So forty images is about ten phone charges."
+            "who": "pip",
+            "text": "So forty pictures is about ten phone charges."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "set": "camp",
+        "shot": "top",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "thinking",
-            "side": "left"
+            "mark": "desk"
           },
           {
-            "who": "maya",
-            "mood": "happy",
-            "side": "right"
+            "who": "mica",
+            "mood": "happy"
+          },
+          {
+            "who": "flint",
+            "mood": "worried"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "One image isn't much. But the whole school doing this every day adds up."
+            "who": "pip",
+            "text": "One picture isn't much. But everyone doing it every day adds up."
           },
           {
-            "who": "maya",
+            "who": "flint",
+            "text": "Data centers used about 1.5 percent of the world's electricity in 2024."
+          },
+          {
+            "who": "mica",
             "text": "So plan first, then generate. Fewer tries, same poster."
           }
         ]
       },
       {
-        "scene": "lab",
+        "set": "drill",
+        "shot": "over",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "proud",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
+            "who": "geode",
             "mood": "happy",
-            "side": "right"
+            "mark": "rig"
           }
         ],
         "say": [
           {
-            "who": "leo",
+            "who": "pip",
             "text": "I sketched it first. Three tries this time."
           },
           {
-            "who": "maya",
-            "text": "And it's better, because you knew what you wanted."
+            "who": "geode",
+            "text": "And the poster is better, because you knew what you wanted."
           }
-        ]
+        ],
+        "caption": "Small costs times billions of prompts add up. Plan first, then generate."
       }
     ]
   },

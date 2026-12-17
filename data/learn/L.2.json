@@ -124,133 +124,139 @@
     "summary": "MIT researcher Joy Buolamwini describes how face detection software failed to find her face until she put on a white mask, because the faces it learned from did not include enough people with darker skin. She saw the same failure in another country, because developers reuse the same code and training sets, so one gap in the data spreads widely. She calls this the coded gaze and argues for training sets that cover the full range of people, testing systems for bias, and asking who builds the code and why."
   },
   "comic": {
-    "title": "The puppy on the couch",
+    "title": "The fish tray shortcut",
+    "set": "fossils",
     "panels": [
       {
-        "scene": "lab",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
-            "mood": "proud",
-            "side": "left"
+            "who": "pip",
+            "mood": "happy",
+            "pose": "wave",
+            "mark": "case"
           },
           {
-            "who": "leo",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "proud"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "My model sorts the shelter's photos into dogs and cats. It's 98 percent right."
+            "who": "pip",
+            "text": "Geode sorts fish fossils from bird fossils, and it never misses on our trays."
           },
           {
-            "who": "leo",
-            "text": "Try the new puppy photo."
+            "who": "geode",
+            "text": "Easy. Every fish tray is blue. Every bird tray is gold or red."
           }
-        ],
-        "caption": "Maya is building a sorter for the animal shelter's website."
+        ]
       },
       {
-        "scene": "lab",
+        "shot": "low",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "surprised",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
+            "who": "geode",
             "mood": "confused",
-            "side": "right"
+            "pose": "shrug"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "It says cat. That's clearly a puppy on a couch."
+            "who": "pip",
+            "text": "This bird is on a blue tray. What is it?"
           },
           {
-            "who": "maya",
-            "text": "But it was so accurate."
+            "who": "geode",
+            "text": "Fish. Did I get it wrong? I never looked at wings."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold"
           },
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "right"
+            "who": "geode",
+            "mood": "worried"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Wait. Every dog photo we had was outside on grass. Every cat was inside."
+            "who": "mica",
+            "text": "A model learns whatever clue splits the examples most easily. Tray color was easiest. That is a shortcut."
           },
           {
-            "who": "leo",
-            "text": "So it learned grass means dog, and couch means cat."
+            "who": "geode",
+            "text": "Nobody told me wings mattered."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "over",
         "cast": [
           {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "maya",
+            "who": "flint",
             "mood": "worried",
-            "side": "right"
+            "pose": "point"
+          },
+          {
+            "who": "mica",
+            "mood": "thinking"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "That's a shortcut. Models learn whatever splits the examples most easily."
+            "who": "flint",
+            "text": "Real data hides gaps too. In 2018, face systems missed darker-skinned women about a third of the time."
           },
           {
-            "who": "maya",
-            "text": "And my test photos had the same pattern, so I never caught it."
+            "who": "mica",
+            "text": "Their training faces were mostly lighter-skinned. Test each group, not only the average."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
-            "mood": "proud",
-            "side": "left"
+            "who": "mica",
+            "mood": "happy",
+            "pose": "point"
           },
           {
-            "who": "leo",
-            "mood": "happy",
-            "side": "right"
+            "who": "pip",
+            "mood": "happy"
+          },
+          {
+            "who": "geode",
+            "mood": "proud"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "I added dogs inside and cats outside, then tested on another shelter's photos."
+            "who": "mica",
+            "text": "Fix the data. Put fish and birds on every color of tray."
           },
           {
-            "who": "leo",
-            "text": "Now it looks at the animal instead of the furniture."
+            "who": "pip",
+            "text": "Then test on trays it has never seen."
+          },
+          {
+            "who": "geode",
+            "text": "Now I look at the wings."
           }
-        ]
+        ],
+        "caption": "The data, not the code, decided what it learned."
       }
     ]
   },

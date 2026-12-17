@@ -11,7 +11,16 @@
           "The model guesses, checks the label and adjusts itself. After thousands of rounds, it gets very good at the examples it has seen.",
           "The model never sees a wolf the way you do. It only sees pixels and a label, and it hunts for anything in those pixels that predicts the label."
         ],
-        "figure": { "type": "flow", "nodes": ["Labeled photos", "Model guesses", "Check the label", "Adjust", "Better guesses"] }
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Labeled photos",
+            "Model guesses",
+            "Check the label",
+            "Adjust",
+            "Better guesses"
+          ]
+        }
       },
       {
         "heading": "Any pattern that works",
@@ -21,8 +30,20 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "What we meant it to learn", "points": ["Ear and face shape", "Fur and size"] },
-          "right": { "title": "What it learned", "points": ["Snow means wolf", "Grass means husky"] }
+          "left": {
+            "title": "What we meant it to learn",
+            "points": [
+              "Ear and face shape",
+              "Fur and size"
+            ]
+          },
+          "right": {
+            "title": "What it learned",
+            "points": [
+              "Snow means wolf",
+              "Grass means husky"
+            ]
+          }
         }
       },
       {
@@ -31,7 +52,10 @@
           "This isn't just a lab trick. In 2018, a team trained a model to spot pneumonia in chest X-rays from several hospitals. It learned to tell which hospital took each X-ray, partly from a small metal marker that technicians place in the picture.",
           "One hospital had far more pneumonia patients, so \"which hospital\" was a useful clue. It had nothing to do with lungs, and the model did worse at hospitals it hadn't trained on."
         ],
-        "figure": { "type": "callout", "text": "A high score on familiar examples doesn't prove the model learned the right thing." }
+        "figure": {
+          "type": "callout",
+          "text": "A high score on familiar examples doesn't prove the model learned the right thing."
+        }
       },
       {
         "heading": "Breaking the trap",
@@ -43,9 +67,18 @@
       }
     ],
     "terms": [
-      { "term": "label", "def": "The right answer attached to a training example, like \"wolf\" or \"husky.\"" },
-      { "term": "shortcut", "def": "An easy clue that splits the training examples but isn't the real reason, like snow behind every wolf." },
-      { "term": "training data", "def": "The examples a model learns from." }
+      {
+        "term": "label",
+        "def": "The right answer attached to a training example, like \"wolf\" or \"husky.\""
+      },
+      {
+        "term": "shortcut",
+        "def": "An easy clue that splits the training examples but isn't the real reason, like snow behind every wolf."
+      },
+      {
+        "term": "training data",
+        "def": "The examples a model learns from."
+      }
     ],
     "deeper": [
       {
@@ -74,40 +107,178 @@
     "summary": "This video explains that machine learning is only as good as its training data. Some data is collected quietly, like what you watch, and some you give directly, like picking out street signs in a photo puzzle. If medical X-rays came only from men, a model might miss disease in women. That blind spot is called bias. The video says the data is the code, so the people choosing it are really programming the model."
   },
   "comic": {
-    "title": "The porch problem",
+    "title": "The red cloth problem",
+    "set": "fossils",
     "panels": [
       {
-        "scene": "lab",
-        "cast": [{ "who": "leo", "mood": "proud", "side": "left" }, { "who": "maya", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "leo", "text": "My science fair model tells my dog from my cat. Perfect score on my photos!" }, { "who": "maya", "text": "Nice. Can I try a new one?" }]
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "geode",
+            "mood": "happy",
+            "pose": "wave"
+          },
+          {
+            "who": "mica",
+            "mood": "thinking"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "Geode learned to tell gold ore from plain rock. Perfect score on my samples!"
+          },
+          {
+            "who": "mica",
+            "text": "Nice. Can I test it on a new rock?"
+          }
+        ]
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Here's your cat, sitting on the porch." }, { "who": "bot", "text": "Dog. Definitely a dog." }]
+        "set": "assay",
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "geode",
+            "mood": "happy",
+            "pose": "point"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "Here is plain rock, on the grey tray."
+          },
+          {
+            "who": "geode",
+            "text": "Gold ore. Definitely gold ore."
+          }
+        ]
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "leo", "mood": "surprised", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
-        "say": [{ "who": "leo", "text": "What? That's obviously Mochi!" }, { "who": "maya", "text": "Where did you take your training photos?" }]
+        "set": "assay",
+        "shot": "close",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "surprised"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "What? That is obviously plain rock! Why would it say ore?"
+          }
+        ]
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "leo", "mood": "worried", "side": "left" }, { "who": "maya", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "leo", "text": "The dog photos were all in the yard. The cat photos were all inside." }, { "who": "maya", "text": "So it learned \"outside means dog.\"" }]
+        "shot": "low",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "thinking",
+            "pose": "hold",
+            "mark": "case"
+          },
+          {
+            "who": "pip",
+            "mood": "worried",
+            "pose": "shrug"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Where did you photograph your samples?"
+          },
+          {
+            "who": "pip",
+            "text": "All the ore sat on the red cloth. The plain rocks sat on bare ground."
+          }
+        ]
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "leo", "mood": "proud", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "leo", "text": "New photos: cat on the porch, dog on the couch. Mix everything up." }, { "who": "bot", "text": "Cat. Final answer." }],
-        "caption": "A model learns whatever clue splits its examples. Mix the backgrounds so the only clue left is the animal."
+        "shot": "over",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "happy",
+            "pose": "point"
+          },
+          {
+            "who": "geode",
+            "mood": "proud"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "So it learned red cloth means ore. Easiest clue that worked."
+          },
+          {
+            "who": "geode",
+            "text": "The cloth predicted the label. I never saw the rock."
+          }
+        ]
+      },
+      {
+        "shot": "top",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          },
+          {
+            "who": "flint",
+            "mood": "proud"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "New photos: ore on bare ground, plain rock on the cloth. Mix it all up."
+          },
+          {
+            "who": "geode",
+            "text": "Plain rock. Ore. Both right this time."
+          }
+        ],
+        "caption": "A model learns whatever clue splits its examples. Mix the backgrounds so the only clue left is the rock."
       }
     ]
   },
   "sources": [
-    { "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier", "publisher": "Ribeiro, Singh and Guestrin, KDD", "url": "https://arxiv.org/abs/1602.04938", "year": 2016 },
-    { "title": "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study", "publisher": "Zech et al., PLOS Medicine", "url": "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002683", "year": 2018 },
-    { "title": "Shortcut Learning in Deep Neural Networks", "publisher": "Geirhos et al., Nature Machine Intelligence", "url": "https://arxiv.org/abs/2004.07780", "year": 2020 }
+    {
+      "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier",
+      "publisher": "Ribeiro, Singh and Guestrin, KDD",
+      "url": "https://arxiv.org/abs/1602.04938",
+      "year": 2016
+    },
+    {
+      "title": "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study",
+      "publisher": "Zech et al., PLOS Medicine",
+      "url": "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002683",
+      "year": 2018
+    },
+    {
+      "title": "Shortcut Learning in Deep Neural Networks",
+      "publisher": "Geirhos et al., Nature Machine Intelligence",
+      "url": "https://arxiv.org/abs/2004.07780",
+      "year": 2020
+    }
   ],
   "docent": {
     "intro": "Let's find out what a model really learns from examples. You're the detective.",

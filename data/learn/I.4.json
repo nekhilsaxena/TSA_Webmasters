@@ -160,160 +160,150 @@
   },
   "comic": {
     "title": "Captain Pancake Thunderlamp",
+    "set": "drill",
     "panels": [
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
-            "mood": "happy",
-            "side": "left"
+            "who": "flint",
+            "mood": "happy"
           },
           {
-            "who": "teacher",
+            "who": "pip",
             "mood": "happy",
-            "side": "right"
+            "pose": "wave",
+            "mark": "rig"
           }
         ],
-        "caption": "The robotics club needs a name for its new robot.",
         "say": [
           {
-            "who": "teacher",
-            "text": "Best name wins. Entries are due Friday."
+            "who": "flint",
+            "text": "The survey bought a new core drill. It needs a name by Friday."
           },
           {
-            "who": "maya",
-            "text": "I'll ask the chatbot to brainstorm."
+            "who": "pip",
+            "text": "I will ask Geode to brainstorm."
           }
         ]
       },
       {
-        "scene": "bedroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
-            "mood": "confused",
-            "side": "left"
+            "who": "pip",
+            "mood": "confused"
           },
           {
-            "who": "bot",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
-        "caption": "That night.",
         "say": [
           {
-            "who": "maya",
-            "text": "Give me ten names for a robot."
+            "who": "pip",
+            "text": "Give me ten names for the drill."
           },
           {
-            "who": "bot",
-            "text": "Robo. Robby. Robo One. Robby Two. Robo Three. Robo Four."
+            "who": "geode",
+            "text": "Drill. Drilly. Drill One. Drilly Two. Drill Three. Drill Four."
           }
         ]
       },
       {
-        "scene": "library",
+        "shot": "close",
         "cast": [
           {
-            "who": "maya",
-            "mood": "worried",
-            "side": "left"
-          },
-          {
-            "who": "leo",
+            "who": "mica",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "It keeps giving me the same boring names."
-          },
-          {
-            "who": "leo",
-            "text": "Your temperature is set really low. It always takes the safest word."
+            "who": "mica",
+            "text": "Same boring names. Geode always grabs the likeliest word. Its temperature is set very low."
           }
         ]
       },
       {
-        "scene": "library",
+        "shot": "over",
         "cast": [
           {
-            "who": "maya",
-            "mood": "surprised",
-            "side": "left"
+            "who": "geode",
+            "mood": "proud",
+            "pose": "point"
           },
           {
-            "who": "bot",
-            "mood": "proud",
-            "side": "right"
+            "who": "pip",
+            "mood": "surprised"
           }
         ],
-        "caption": "Leo turns the temperature way up.",
         "say": [
           {
-            "who": "bot",
+            "who": "geode",
             "text": "Sir Bolts-a-Lot! Gearwhisker! Captain Pancake Thunderlamp!"
           },
           {
-            "who": "maya",
+            "who": "pip",
             "text": "Pancake? Okay, that one is amazing."
           }
-        ]
+        ],
+        "caption": "Mica turns the temperature way up."
       },
       {
-        "scene": "lab",
+        "set": "camp",
+        "shot": "low",
         "cast": [
           {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "left"
+            "who": "pip",
+            "mood": "thinking"
           },
           {
-            "who": "leo",
-            "mood": "happy",
-            "side": "right"
+            "who": "flint",
+            "mood": "proud",
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "maya",
+            "who": "pip",
             "text": "So why not leave it high all the time?"
           },
           {
-            "who": "leo",
+            "who": "flint",
             "text": "Wild picks are great for ideas. For facts, you want the likely word."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "set": "camp",
+        "shot": "top",
         "cast": [
           {
-            "who": "maya",
-            "mood": "proud",
-            "side": "left"
+            "who": "pip",
+            "mood": "proud"
           },
           {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "right"
+            "who": "flint",
+            "mood": "happy"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
           }
         ],
-        "caption": "Friday.",
         "say": [
           {
-            "who": "teacher",
-            "text": "And the winner is Captain Pancake Thunderlamp!"
+            "who": "flint",
+            "text": "And the winning name is Captain Pancake Thunderlamp!"
           },
           {
-            "who": "maya",
+            "who": "pip",
             "text": "Thanks to one little setting."
           }
-        ]
+        ],
+        "caption": "Temperature sets how bold each pick is: low is safe and repeats, high is surprising."
       }
     ]
   },

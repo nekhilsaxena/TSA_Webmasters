@@ -123,132 +123,133 @@
     "summary": "NOVA looks at how technology fights deepfakes: invisible watermarks added when content is made, records that work like a nutrition label for media, and detectors such as one from Intel that looks for signs of blood flow in a face. Each has limits: watermarks can be skipped or removed, records get stripped, and detectors haven't been independently tested. Old tells like an extra finger have mostly disappeared, and people often can't spot fakes even when they think they can. The video suggests pausing before you share and using the SIFT steps: stop, investigate the source, find better coverage and trace claims to their origin."
   },
   "comic": {
-    "title": "The moose in the hallway",
+    "title": "The moose in the trench",
+    "set": "assay",
     "panels": [
       {
-        "scene": "phone",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "surprised",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "A moose in our school hallway. This is wild. I'm sending it to everyone."
+            "who": "pip",
+            "text": "A moose standing in our trench! I'm sending this to everyone."
           },
           {
-            "who": "maya",
+            "who": "mica",
             "text": "Hold on. Who posted it first?"
           }
         ]
       },
       {
-        "scene": "phone",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "thinking",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "confused",
-            "side": "right"
+            "pose": "shrug"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "The account was made yesterday. It has twelve followers."
+            "who": "mica",
+            "text": "The account is a day old, with twelve followers."
           },
           {
-            "who": "leo",
-            "text": "But it looks so real. Even the floor tiles match."
+            "who": "pip",
+            "text": "But it looks so real. Even the timber props match."
           }
         ]
       },
       {
-        "scene": "library",
+        "shot": "top",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "happy",
-            "side": "left"
+            "mark": "bench"
           },
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "right"
+            "who": "pip",
+            "mood": "thinking"
           }
         ],
         "say": [
           {
-            "who": "maya",
+            "who": "mica",
             "text": "Looking real isn't proof anymore. Is anyone trusted reporting it?"
           },
           {
-            "who": "leo",
-            "text": "Local news has nothing. The school's page says it's a normal day."
+            "who": "pip",
+            "text": "The survey newsletter has nothing. Its page says it's a normal day."
           }
         ]
       },
       {
-        "scene": "library",
+        "set": "fossils",
+        "shot": "low",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold",
+            "mark": "case"
           },
           {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "right"
+            "who": "pip",
+            "mood": "surprised"
           }
         ],
         "say": [
           {
-            "who": "teacher",
+            "who": "flint",
             "text": "Try a reverse image search. Find where the photo first appeared."
           },
           {
-            "who": "leo",
-            "text": "Same hallway, last spring, no moose. Someone added it with AI."
+            "who": "pip",
+            "text": "Same trench, last spring, no moose. Someone added it with AI."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "proud",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
-            "mood": "happy",
-            "side": "right"
+            "who": "mica",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "leo",
+            "who": "pip",
             "text": "Stop, check the source, find better coverage, trace the original."
           },
           {
-            "who": "maya",
-            "text": "Five minutes, and nobody got fooled."
+            "who": "mica",
+            "text": "Four moves, five minutes, and nobody got fooled."
           }
-        ]
+        ],
+        "caption": "Looking real isn't proof. Step away from the picture and check around it."
       }
     ]
   },

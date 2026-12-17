@@ -4,7 +4,7 @@ A static museum website about how AI works, for the TSA Webmaster event. The ful
 
 ## Rules
 
-- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. Outside code, loaded from CDNs with exact versions: `@supabase/supabase-js` (only in `js/supabase.js`), `three` (in `js/museum/`, `js/auditorium/`, `js/menagerie/` and `plaques.html`, plus its Draco decoder for the Blender models in `models/`), and TensorFlow.js + MobileNet + knn-classifier (only in `js/widgets/trainer-lab.js`, loaded when a Lab station opens). Both are listed on the Visitor Desk, as the TSA rules require.
+- Plain HTML, CSS and JS modules. No framework, no build step, no npm packages. Outside code, loaded from CDNs with exact versions: `@supabase/supabase-js` (only in `js/supabase.js`), `three` (in `js/museum/`, `js/auditorium/`, `js/menagerie/`, `js/learn/dig/` and `plaques.html`, plus its Draco decoder for the Blender models in `models/`), and TensorFlow.js + MobileNet + knn-classifier (only in `js/widgets/trainer-lab.js`, loaded when a Lab station opens). Both are listed on the Visitor Desk, as the TSA rules require.
 - The home page (`index.html`) is a walkable 3D museum (click to walk). Clicking an exhibit opens that room as a glass panel over the 3D view. The panel's expand button fills the window (Esc steps back); Lab stations open that way on screens 1024px and wider. `classic.html` is the same museum without 3D.
 - Rooms are data. A room is one JSON file in `data/rooms/`. Widgets read their content from the room file.
 - Everything except field trips works with no backend.
@@ -54,10 +54,10 @@ Use a port of your own if 8000 is taken. Look at your screenshots (desktop 1440 
 | `menagerie.html`, `js/pages/menagerie.js`, `js/menagerie/`, `css/pages/menagerie*.css`, `data/menagerie/notes.json` | The Menagerie (wing 7, peridot `--wing-7`), the flagship game: raise creatures with real neural network brains for endless requests. Design and module contract in `docs/superpowers/specs/2026-12-16-menagerie-design.md`. Engine: `rng`, `parts` (senses are brain inputs), `brain`, `world`, `jobs` (requests, grounds, foods, thorns, easing), `points` (points, what a job needs, the goal in words, scoring, reports), `taste` (what the picks taught, and the game's guess in yes, no and not sure), `evolve` (neuroevolution; `live` and `practise`), `school` (one creature's loop: watch three, pick one, practise, ready), `practice` + `practice-worker` (practice in a module worker, or on the page if one will not start), `draw`; save in `store.js` (`glassbox.menagerie`). It is a 3D game: `js/menagerie/stage/` holds one three.js stage behind every screen (`stage.js`: sets, camera flights, clicks on 3D objects, frame work; `look.js`: the Blender props `models/menagerie-*.glb` with code stand-ins, foods, painted floors; `creature.js`: a glass body whose network beads light from the real brain; `arena.js`: any world in 3D), passed to screens as `ctx.stage` (null without WebGL, when screens fall back to `draw.js`); each screen's DOM is a slim HUD over it (`.mg-hud`). Screens (`mount(el, ctx)`, routed by `?screen=`): `desk` + `gallery` (the hall), `design`, `raise`, `prove`, `bench`, `case`; `goal.js` is the goal strip kept above the working screens. The loop: one letter with the goal in points, three creatures run side by side, the visitor picks one, creatures practise what the picks taught, and three unseen rooms decide the job. The first creature skips the workbench; later letters add body, then grounds, then par. `?demo=1` runs a sample menagerie in memory (cases, letters of different jobs, a creature with picks); `?demo=first` runs an empty one as a new player sees it, with a See the full game link to `?demo=1`. Neither writes to the visitor's save. Field notes name an idea the first time the visitor causes it. Check the engine with `node tools/menagerie-check.mjs`, and the pass bar (the same `school.js` the player runs, on random couriers and the rest) with `node tools/menagerie-bar.mjs`. Hand-over dispatches `glassbox:menagerie` |
 | `js/museum/menagerie-hall.js` | The Menagerie's glasshouse gallery in the 3D museum, through a door in the rotunda's north-west wall (area 7, stop `menagerie`). Clicking a case opens `menagerie.html`, whose exit comes back to `index.html?view=menagerie` |
 | `js/museum/workshop-hall.js`, `js/museum/models/workshop.js` | The Workshop (wing 5) hall, the arch cut into the Lab's side wall, and its six exhibit models |
-| `blender/models/` | Scripts that build the web models in Blender 5.3 (`D:/Blender/blender.exe -b --python blender/models/blackbox.py`, `pedestals.py`, `statues.py`, `menagerie.py` (the Menagerie's props; its art kit is `menagerie_kit.py`); room objects: run `export_rooms.js` in the museum page's console, save to `blender/source/`, then `rooms.py -- <wing>`): bevelled parts, marble and walnut baked to textures, baked ambient occlusion, Draco + WebP export. 400 KB max per model |
+| `blender/models/` | Scripts that build the web models in Blender 5.3 (`"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --python blender/models/blackbox.py`, `pedestals.py`, `statues.py`, `menagerie.py` (the Menagerie's props; its art kit is `menagerie_kit.py`), `dig.py` (the comics' crew and dig sets); room objects: run `export_rooms.js` in the museum page's console, save to `blender/source/`, then `rooms.py -- <wing>`): bevelled parts, marble and walnut baked to textures, baked ambient occlusion, Draco + WebP export. 400 KB max per model |
 | `js/museum/failures-case.js` | Hall of Failures board in the 3D Hall of Justice and its reading panel |
 | `js/learn/docent.js` | Ask tab: offline Socratic tutor from a lesson's `docent` field |
-| `js/learn/comic.js`, `comic-stage.js`, `comic-motion.js`, `comic-cast.js`, `comic-poses.js`, `comic-scenes.js` | Comic tab: one big 16:10 panel at a time with filmstrip, keys, swipe and auto-play; art, bubbles, cast poses, scenes and panel motion. Optional data: `shot: "close"`, cast `pose` (`wave`, `point`, `shrug`, `phone`), say `kind: "thought"` |
+| `js/learn/comic.js`, `comic-stage.js`, `js/learn/dig/`, `models/dig-*.glb` | Comic tab ("dig comics", design in `docs/superpowers/specs/2026-12-16-dig-comics-design.md`): one big 16:10 panel at a time with filmstrip, keys, swipe and auto-play. Each comic is a 3D diorama: the crew (`models/dig-crew.glb`) on their marks in a dig set (`models/dig-<set>.glb`), each panel a camera shot, bubbles as real text placed over each speaker. `js/learn/dig/` is the three.js stage (its own small GLTF + Draco loader, not the museum's). The museum stops drawing while a comic plays (`glassbox:comic` `{ live }`). Low performance mode draws each panel once; no WebGL opens on "Read it as text". Check comics with `node tools/comic-check.mjs` |
 | `sw.js`, `offline.json`, `manifest.webmanifest` | Offline support and install. After adding or removing site files, rebuild the offline list with `python tools/offline.py` |
 | `data/worklog.json` | Work log for the Visitor Desk; rebuild with `python tools/worklog.py` before submitting |
 | `data/museum.json` | Wings, room order, short titles and hooks for every room |
@@ -259,7 +259,7 @@ Unlocks dispatch `glassbox:achievement` `{ id, tier }`.
 
 ## Lessons: Learn step in every exhibit (added 2026-11-30)
 
-Each room panel runs **Guess → Learn → Try it → Check → Reward**. The Guess is the room's `predict`, one tap. **Learn** has three tabs: **Read** (illustrated article), **Watch** (one YouTube video) and **Comic** (a short story drawn in SVG). Lessons live in `data/learn/<id>.json`, one per room (`I.1`–`III.6`, `II.T`, `L.1`–`L.5`); escape rooms have none. The engine is in `js/learn/lesson.js`, `article.js`, `video.js` and `comic.js`, with `css/learn.css`. The panel shows the Learn step only when the lesson file exists.
+Each room panel runs **Guess → Learn → Try it → Check → Reward**. The Guess is the room's `predict`, one tap. **Learn** has three tabs: **Read** (illustrated article), **Watch** (one YouTube video) and **Comic** (a dig told as a 3D diorama). Lessons live in `data/learn/<id>.json`, one per room (`I.1`–`III.6`, `II.T`, `L.1`–`L.5`); escape rooms have none. The engine is in `js/learn/lesson.js`, `article.js`, `video.js` and `comic.js`, with `css/learn.css`. The panel shows the Learn step only when the lesson file exists.
 
 ```json
 {
@@ -280,12 +280,13 @@ Each room panel runs **Guess → Learn → Try it → Check → Reward**. The Gu
     "summary": "Three or four sentences covering what the video teaches, for when YouTube is blocked."
   },
   "comic": {
-    "title": "The essay that wrote itself",
+    "title": "The layer that saw edges",
+    "set": "trench",
     "panels": [
       {
-        "scene": "classroom",
-        "cast": [{ "who": "maya", "mood": "confused", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Twenty words or fewer." }, { "who": "bot", "text": "..." }],
+        "shot": "wide",
+        "cast": [{ "who": "pip", "mood": "confused", "mark": "left" }, { "who": "geode", "mood": "happy", "mark": "right", "pose": "point" }],
+        "say": [{ "who": "pip", "text": "Twenty words or fewer." }, { "who": "geode", "text": "..." }],
         "caption": "Optional narrator line."
       }
     ]
@@ -310,8 +311,9 @@ Each room panel runs **Guess → Learn → Try it → Check → Reward**. The Gu
 - **Video:** it must be a real, verified YouTube video. Check it with `curl -s "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=ID&format=json"`, which must return its title and channel. Use a trusted educational channel with content suitable for grades 9–12, ideally under 10 minutes, or set `start`/`end` to the relevant part. It is embedded with `youtube-nocookie.com` and loads only after a click.
 - **Comic:**
   - 4–6 panels. Each speech bubble is 20 words or fewer.
-  - Cast `who`: `maya`, `leo` (students), `bot` (a chatbot character), `teacher`, `parent`.
-  - `mood`: `happy`, `confused`, `thinking`, `surprised`, `worried`, `proud`.
-  - `scene`: `classroom`, `bedroom`, `library`, `lab`, `courtroom`, `phone`, `kitchen`, `museum`.
-  - Comics are original stories that teach the room's idea through a school-life situation.
+  - The world: the Survey, a crew digging at its own quarry (not the Undercroft: no iron, brass or turquoise), shown by the museum as dioramas in glass cases. Each comic is one dig that teaches the room's idea.
+  - Cast `who`: `pip` (apprentice, asks the visitor's questions), `mica` (field engineer), `flint` (Professor Flint, lead geologist), `geode` (the survey's AI: a split rock with a crystal mind and a gold eye; the chatbot role). At most three per panel.
+  - `set` (on the comic, a panel may override; at most two per comic): `trench`, `cave`, `fossils`, `camp`, `drill`, `assay`.
+  - `shot`: `wide` (default), `medium`, `close`, `over`, `low`, `top`. `mark`: `left`, `center`, `right` or a set's named mark.
+  - `mood`: `happy`, `confused`, `thinking`, `surprised`, `worried`, `proud`. `pose` (optional, else from mood): `idle`, `wave`, `point`, `shrug`, `hold`, `dig`. Say `kind: "thought"` allowed.
 - **Events:** when a tab is opened the panel dispatches `glassbox:learn` `{ room, format }`, which achievements can use.

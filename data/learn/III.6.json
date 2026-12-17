@@ -116,132 +116,139 @@
     "summary": "PBS NewsHour visits colleges where professors set their own AI rules. At the University of Arkansas at Little Rock, each professor states the rule in the syllabus, and one philosophy professor bans AI entirely, while Ohio State requires every undergraduate to learn to use AI tools. Students describe using AI to quiz themselves and to analyze music recordings, and some describe being falsely flagged by detectors. The report cites a survey finding that 86 percent of college students use AI for schoolwork."
   },
   "comic": {
-    "title": "Our class, our rules",
+    "title": "The camp rules",
+    "set": "camp",
     "panels": [
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "happy",
-            "side": "left"
+            "mark": "desk"
           },
           {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "right"
+            "who": "pip",
+            "mood": "thinking"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "This year, you're writing our class AI rules. What should they cover?"
+            "who": "flint",
+            "text": "This season you're writing the camp's AI rules. What should they cover?"
           },
           {
-            "who": "maya",
-            "text": "When AI is allowed. Right now nobody really knows."
+            "who": "pip",
+            "text": "When Geode is allowed to help. Right now nobody really knows."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "leo",
+            "who": "mica",
             "mood": "confused",
-            "side": "left"
+            "pose": "shrug"
           },
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Can't we just say 'use AI responsibly'?"
+            "who": "mica",
+            "text": "Can't we just say use AI responsibly?"
           },
           {
-            "who": "maya",
+            "who": "pip",
             "text": "What does that mean at eleven on a Tuesday night?"
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "low",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "thinking",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "leo",
+            "who": "mica",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Good point. Make every rule something a new student could follow without asking."
+            "who": "flint",
+            "text": "Good point. Make every rule something a new crew member could follow without asking."
           },
           {
-            "who": "leo",
-            "text": "Okay. AI can quiz you and check grammar. Drafts are yours."
+            "who": "mica",
+            "text": "Okay. Geode can quiz you and check grammar. Drafts are yours."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "top",
         "cast": [
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "happy",
-            "side": "left"
+            "mark": "desk"
           },
           {
-            "who": "leo",
-            "mood": "happy",
-            "side": "right"
+            "who": "mica",
+            "mood": "happy"
+          },
+          {
+            "who": "geode",
+            "mood": "proud"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Add one line at the end saying how you used it."
+            "who": "pip",
+            "text": "End with one line saying how you used it."
           },
           {
-            "who": "leo",
+            "who": "mica",
             "text": "And never paste anyone's private info into a chatbot."
+          },
+          {
+            "who": "geode",
+            "text": "So four rules: when I help, when I don't, how to say it, what never to paste."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "proud",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
-            "mood": "proud",
-            "side": "right"
+            "who": "pip",
+            "mood": "proud"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Four clear rules. We'll check them again at midterm."
+            "who": "flint",
+            "text": "Four clear rules. We'll check them again at midseason."
           },
           {
-            "who": "maya",
+            "who": "pip",
             "text": "The tools keep changing, so our rules can too."
           }
-        ]
+        ],
+        "caption": "A clear rule says when AI helps, when it's off-limits, how to say you used it, and what never to paste."
       }
     ]
   },

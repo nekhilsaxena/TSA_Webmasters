@@ -36,7 +36,13 @@
         ],
         "figure": {
           "type": "flow",
-          "nodes": ["Explain your code", "Spot the gap", "Ask for a hint", "Write the fix", "Test it"]
+          "nodes": [
+            "Explain your code",
+            "Spot the gap",
+            "Ask for a hint",
+            "Write the fix",
+            "Test it"
+          ]
         }
       },
       {
@@ -47,16 +53,42 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "Pasting the fix", "points": ["Program runs", "You can't explain it", "Same bug fools you next time"] },
-          "right": { "title": "Writing the fix", "points": ["Program runs", "You know why it broke", "You'll spot it next time"] }
+          "left": {
+            "title": "Pasting the fix",
+            "points": [
+              "Program runs",
+              "You can't explain it",
+              "Same bug fools you next time"
+            ]
+          },
+          "right": {
+            "title": "Writing the fix",
+            "points": [
+              "Program runs",
+              "You know why it broke",
+              "You'll spot it next time"
+            ]
+          }
         }
       }
     ],
     "terms": [
-      { "term": "bug", "def": "A mistake in code that makes a program crash or do the wrong thing." },
-      { "term": "error message", "def": "The text a program prints when it crashes. It names the problem and often the line." },
-      { "term": "rubber duck debugging", "def": "Explaining your code out loud, line by line, to find a bug. The listener can be a toy duck." },
-      { "term": "debugging", "def": "Finding and fixing bugs." }
+      {
+        "term": "bug",
+        "def": "A mistake in code that makes a program crash or do the wrong thing."
+      },
+      {
+        "term": "error message",
+        "def": "The text a program prints when it crashes. It names the problem and often the line."
+      },
+      {
+        "term": "rubber duck debugging",
+        "def": "Explaining your code out loud, line by line, to find a bug. The listener can be a toy duck."
+      },
+      {
+        "term": "debugging",
+        "def": "Finding and fixing bugs."
+      }
     ],
     "deeper": [
       {
@@ -89,61 +121,165 @@
     "summary": "David Malan explains how Harvard's CS50 course brought AI into its classes. Regular chatbots, he says, are too helpful: they hand students finished answers. So CS50 added guardrails and built its own AI rubber duck, named after the old trick of explaining code to a toy duck. The video shows the duck explaining highlighted code, suggesting style fixes, giving feedback on design, and answering students' questions by guiding them instead of writing the code for them."
   },
   "comic": {
-    "title": "The game that crashed at level five",
+    "title": "The count that fell off the rack",
+    "set": "drill",
     "panels": [
       {
-        "scene": "lab",
-        "cast": [{ "who": "leo", "mood": "worried", "side": "left" }],
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "worried",
+            "pose": "shrug",
+            "mark": "rig"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "My game crashes every time the last enemy spawns." }
+          {
+            "who": "pip",
+            "text": "My core-counting script crashes at the very last sample."
+          }
         ],
         "caption": "IndexError: list index out of range"
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "leo", "mood": "confused", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "confused"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "Fix my code." },
-          { "who": "bot", "text": "Here's your whole program, rewritten and improved!" },
-          { "who": "leo", "text": "Wait. I don't recognize half of this." }
+          {
+            "who": "pip",
+            "text": "Fix my code."
+          },
+          {
+            "who": "geode",
+            "text": "Here's your whole program, rewritten and improved!"
+          },
+          {
+            "who": "pip",
+            "text": "Wait. I don't recognize half of this."
+          }
         ]
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "teacher", "mood": "thinking", "side": "left" }, { "who": "leo", "mood": "worried", "side": "right" }],
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "pip",
+            "mood": "worried"
+          }
+        ],
         "say": [
-          { "who": "teacher", "text": "Could you explain that code to me? If not, it isn't your fix yet." }
+          {
+            "who": "flint",
+            "text": "Can you explain that code to me? If not, it isn't your fix yet."
+          },
+          {
+            "who": "flint",
+            "text": "Every bug you track down teaches you how the machine reads your code."
+          }
         ]
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "leo", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "shot": "over",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "Here's the error and line 12. I tried printing i. Don't fix it. Why does it crash?" },
-          { "who": "bot", "text": "Your loop goes one step past the end. What's the last valid index in a list of 5?" }
+          {
+            "who": "pip",
+            "text": "Here's the error and line 12. I printed i. Don't fix it. Why does it crash?"
+          },
+          {
+            "who": "geode",
+            "text": "Your loop steps one past the end. What's the last valid index in a rack of five?"
+          }
         ]
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "leo", "mood": "surprised", "side": "left" }, { "who": "bot", "mood": "proud", "side": "right" }],
+        "shot": "close",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "surprised"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "Index 4! My range should stop at len(enemies), not len(enemies) + 1." }
+          {
+            "who": "pip",
+            "text": "Index four! My range should stop at len(cores), not len(cores) plus one."
+          }
         ]
       },
       {
-        "scene": "lab",
-        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "flint",
+            "mood": "happy",
+            "pose": "point"
+          },
+          {
+            "who": "mica",
+            "mood": "happy"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "Fixed it myself, and I know why it broke." },
-          { "who": "teacher", "text": "That's the part that sticks." }
-        ]
+          {
+            "who": "pip",
+            "text": "Fixed it myself, and I know why it broke."
+          },
+          {
+            "who": "mica",
+            "text": "Test odd cases too, like an empty rack."
+          }
+        ],
+        "caption": "Share the error and what you tried, and ask for a hint. Code you can explain is code you can call your own."
       }
     ]
   },
   "sources": [
-    { "title": "Teaching CS50 with AI: Leveraging generative artificial intelligence in computer science education", "publisher": "Liu et al., SIGCSE", "url": "https://cs.harvard.edu/malan/publications/V1fp0567-liu.pdf", "year": 2024 },
-    { "title": "CS50 Duck", "publisher": "CS50, Harvard University", "url": "https://cs50.ai/" },
-    { "title": "How to create a minimal, reproducible example", "publisher": "Stack Overflow Help Center", "url": "https://stackoverflow.com/help/minimal-reproducible-example" }
+    {
+      "title": "Teaching CS50 with AI: Leveraging generative artificial intelligence in computer science education",
+      "publisher": "Liu et al., SIGCSE",
+      "url": "https://cs.harvard.edu/malan/publications/V1fp0567-liu.pdf",
+      "year": 2024
+    },
+    {
+      "title": "CS50 Duck",
+      "publisher": "CS50, Harvard University",
+      "url": "https://cs50.ai/"
+    },
+    {
+      "title": "How to create a minimal, reproducible example",
+      "publisher": "Stack Overflow Help Center",
+      "url": "https://stackoverflow.com/help/minimal-reproducible-example"
+    }
   ],
   "docent": {
     "intro": "Your code crashed. I could fix it, but then you'd learn nothing. Let's talk.",

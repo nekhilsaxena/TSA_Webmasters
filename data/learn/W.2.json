@@ -133,124 +133,146 @@
     "summary": "This short video from the Digital Inquiry Group, based on Stanford research with professional fact-checkers, shows why reading one page closely isn't enough. Fact-checkers leave the page almost right away and open new tabs to learn who is behind a source and what others say about it. That habit, called lateral reading, helped them judge sources faster and more accurately than students and professors. The same move works on AI answers: search for the source and see what trusted sites say."
   },
   "comic": {
-    "title": "Six perfect sources",
+    "title": "Five sources, three ghosts",
+    "set": "camp",
     "panels": [
       {
-        "scene": "library",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "happy",
-            "side": "left"
+            "pose": "wave",
+            "mark": "desk"
           },
           {
-            "who": "bot",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Give me five sources on microplastics in drinking water."
+            "who": "pip",
+            "text": "Five sources on quarry water, please."
           },
           {
-            "who": "bot",
-            "text": "Here are five studies with authors, journals and page numbers."
+            "who": "geode",
+            "text": "Five studies, with authors, journals and page numbers. All done."
           }
         ]
       },
       {
-        "scene": "library",
+        "shot": "close",
         "cast": [
           {
-            "who": "leo",
-            "mood": "proud",
-            "side": "left"
-          },
-          {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "right"
+            "who": "pip",
+            "mood": "proud"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Bibliography done in ten seconds."
-          },
-          {
-            "who": "maya",
-            "text": "Did you open any of them?"
+            "who": "pip",
+            "text": "Bibliography in ten seconds! Report almost finished."
           }
         ]
       },
       {
-        "scene": "library",
+        "shot": "top",
         "cast": [
           {
-            "who": "leo",
+            "who": "mica",
             "mood": "surprised",
-            "side": "left"
+            "pose": "point",
+            "mark": "desk"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "The library database has never heard of this journal. Or this one."
-          }
-        ],
-        "caption": "Three of the five don't exist."
-      },
-      {
-        "scene": "library",
-        "cast": [
-          {
-            "who": "maya",
-            "mood": "happy",
-            "side": "left"
+            "who": "mica",
+            "text": "I searched the library. Three of these journals don't exist."
           },
           {
-            "who": "leo",
+            "who": "mica",
+            "text": "Fake citations look real. Authors, volumes, page numbers."
+          }
+        ]
+      },
+      {
+        "set": "assay",
+        "shot": "over",
+        "cast": [
+          {
+            "who": "flint",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold",
+            "mark": "bench"
+          },
+          {
+            "who": "pip",
+            "mood": "worried"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Use it for search terms. Then find the real studies yourself."
+            "who": "pip",
+            "text": "But Geode sounded so sure!"
           },
           {
-            "who": "leo",
-            "text": "Leads, not sources. Got it."
+            "who": "flint",
+            "text": "One 2023 study found 55% of one chatbot's citations didn't exist."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "set": "assay",
+        "shot": "medium",
         "cast": [
           {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "left"
+            "who": "pip",
+            "mood": "confused",
+            "pose": "shrug"
           },
           {
-            "who": "leo",
-            "mood": "proud",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Every source checks out. How did you find them?"
+            "who": "pip",
+            "text": "So is anything you give me useful?"
           },
           {
-            "who": "leo",
-            "text": "AI gave me ideas. I opened and read every source myself."
+            "who": "geode",
+            "text": "Use me for search terms and ideas. Then find the real studies yourself."
           }
         ]
+      },
+      {
+        "set": "assay",
+        "shot": "low",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "happy",
+            "pose": "point"
+          },
+          {
+            "who": "pip",
+            "mood": "proud"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "Open each source. Read the part you cite. Can't find it? Don't use it."
+          },
+          {
+            "who": "pip",
+            "text": "Leads, not evidence. I'll cite the original, not the chatbot."
+          }
+        ],
+        "caption": "A chatbot can sound sure and still be wrong. Find the source yourself before you cite it."
       }
     ]
   },

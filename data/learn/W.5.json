@@ -133,123 +133,128 @@
     "summary": "Josh Starmer explains the confusion matrix with a model that predicts whether patients have heart disease. Rows and columns compare what the model predicted with what was actually true, giving four boxes: true positives, false positives, false negatives and true negatives. The correct guesses sit on the diagonal. He then compares confusion matrices from different methods on the same test data to decide which model works best, and notes that more detailed measures can be built from those four numbers."
   },
   "comic": {
-    "title": "The 99% filter",
+    "title": "Ninety-nine percent of nothing",
+    "set": "assay",
     "panels": [
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "proud",
-            "side": "left"
+            "pose": "wave",
+            "mark": "bench"
           },
           {
-            "who": "maya",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Our club's spam filter is 99% accurate!"
+            "who": "pip",
+            "text": "Geode's fossil sorter is 99% accurate! Ship it!"
           },
           {
-            "who": "maya",
-            "text": "Ship it to the whole club!"
+            "who": "geode",
+            "text": "Plain rock. Plain rock. Plain rock."
           }
         ]
       },
       {
-        "scene": "phone",
+        "shot": "close",
         "cast": [
           {
-            "who": "maya",
-            "mood": "worried",
-            "side": "left"
-          }
-        ],
-        "say": [
-          {
-            "who": "maya",
-            "text": "Wait. Coach's message about practice went to spam. And the field trip form."
-          }
-        ]
-      },
-      {
-        "scene": "classroom",
-        "cast": [
-          {
-            "who": "teacher",
+            "who": "mica",
             "mood": "thinking",
-            "side": "left"
-          },
-          {
-            "who": "leo",
-            "mood": "confused",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Accuracy counts every email. How many real emails did it send to spam?"
-          },
-          {
-            "who": "leo",
-            "text": "Um. I only checked the total."
+            "who": "mica",
+            "text": "Only one rock in a hundred has a fossil. Saying 'plain' every time scores 99%."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "over",
         "cast": [
           {
-            "who": "maya",
-            "mood": "surprised",
-            "side": "left"
-          },
-          {
-            "who": "leo",
+            "who": "flint",
             "mood": "thinking",
-            "side": "right"
+            "pose": "point"
+          },
+          {
+            "who": "pip",
+            "mood": "surprised"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Most emails are normal, so 99% hides the important mistakes."
+            "who": "flint",
+            "text": "Check precision, how many flagged rocks held fossils. And recall, how many fossils it caught."
           },
           {
-            "who": "leo",
-            "text": "False alarms here are worse than misses. Let's raise the threshold."
+            "who": "pip",
+            "text": "It caught none. Recall is zero. Accuracy hid it."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "top",
         "cast": [
           {
-            "who": "teacher",
+            "who": "mica",
             "mood": "happy",
-            "side": "left"
+            "pose": "point",
+            "mark": "bench"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "Each rock gets a score. We pick the cutoff."
           },
           {
-            "who": "leo",
+            "who": "mica",
+            "text": "High: fewer false alarms, more misses. Low: more caught, more false alarms."
+          }
+        ]
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "flint",
             "mood": "proud",
-            "side": "right"
+            "pose": "point"
+          },
+          {
+            "who": "mica",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "So what's your report now?"
+            "who": "pip",
+            "text": "Missing a fossil is worse than rechecking a plain rock."
           },
           {
-            "who": "leo",
-            "text": "One false alarm in 500 real emails. A little more spam gets through. Worth it."
+            "who": "flint",
+            "text": "Then set it low, and say why. There's no perfect setting."
+          },
+          {
+            "who": "mica",
+            "text": "Now it finds nine of ten fossils."
           }
-        ]
+        ],
+        "caption": "Accuracy can lie. Check precision and recall, then choose a threshold you can explain."
       }
     ]
   },
