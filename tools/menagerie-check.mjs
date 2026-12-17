@@ -12,6 +12,7 @@ const B = await load('brain.js');
 const W = await load('world.js');
 const J = await load('jobs.js');
 const E = await load('evolve.js');
+const S = await load('points.js');
 
 const fmt = (x) => x.toFixed(2);
 const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
@@ -56,6 +57,20 @@ ok(agent.inputs[3 + 8] > 0.8 && Math.abs(agent.inputs[3 + 9] - food.feat[0]) < 1
 for (let i = 0; i < W.STEPS; i++) W.step(world, [agent]);
 ok(Math.abs(world.t - 20) < 1e-6 && agent.tally.energy > 0, 'an episode lasts 20 s and costs energy');
 
+// points: whole numbers, the same for every job
+const T = (o) => ({ eaten: {}, flags: 0, thorns: 0, cells: 0, open: 100, right: 0, wrong: 0, total: 4, rounds: 3, ...o });
+const eat = { job: 'forage', good: ['greenberry'], bad: ['thistle'], need: 3, site: { thorns: 0 } };
+ok(S.points(eat, T({ eaten: { greenberry: 5, thistle: 2, goldseed: 1 } })) === 0, 'forage points: +1, -2, -1');
+ok(S.points(eat, T({ eaten: { greenberry: 3 }, thorns: 1 })) === 2, 'a thorn costs a point');
+ok(S.points({ job: 'courier' }, T({ flags: 3, thorns: 1 })) === 2, 'courier points');
+ok(S.points({ job: 'survey' }, T({ cells: 37 })) === 7, 'a point for every 5% of the floor');
+ok(S.points({ job: 'messenger' }, T({ right: 2, wrong: 1 })) === 1, 'messenger points');
+ok(S.isPass(eat, 3) && !S.isPass(eat, 2.9), 'a pass is the needed points');
+ok(S.needOf({ job: 'forage', target: 0.5 }) === 3 && S.needOf({ job: 'courier', target: 0.5, flags: 4 }) === 2, 'old saves get a need');
+ok(S.pointsText(1) === '1 point' && S.pointsText(-3) === '-3 points' && S.pointsText(8 / 3) === '2.7 points', 'points in words');
+ok(S.goalText(eat) === 'Eat green berries (+1). Never thistles (-2). Needs 3 points.', 'the goal in words');
+ok(JSON.stringify(S.gains(S.lines(eat, T({ eaten: { greenberry: 1 } })), S.lines(eat, T({ eaten: { greenberry: 1, thistle: 1 } })))) === '[{"id":"thistle","value":-2}]', 'gains');
+
 // 1. Learning: a forager raised on the orchard gets clearly better than generation 0.
 const tr = E.createTrainer({ body, request: req0, grounds: ['orchard'], seed: 11 });
 for (let g = 0; g < 30; g++) await tr.generation();
@@ -63,7 +78,7 @@ const h = tr.history, late = avg(h.slice(-3).map((e) => e.best));
 console.log(`forage learning: gen 0 best ${fmt(h[0].best)} mean ${fmt(h[0].mean)} -> gen 27-29 best ${fmt(late)} mean ${fmt(avg(h.slice(-3).map((e) => e.mean)))}`);
 ok(late > h[0].best + 0.2, 'evolution clearly improves the forager');
 const proof = tr.prove(6);
-console.log(`  proved on fresh orchards: ${fmt(proof.score)} (${J.report(req0, proof.tallies[0])})`);
+console.log(`  proved on fresh orchards: ${fmt(proof.score)} (${S.report(req0, proof.tallies[0])})`);
 
 // 2. Overfitting: raised where every red food is good, then sent where red spikes are bad.
 const reqSpike = { ...req0, bad: ['blueberry', 'redspike'], site: { ...J.GROUNDS.orchard, name: 'The orchard with spikes', foods: { redberry: 12, blueberry: 7, redspike: 6 } } };
@@ -72,7 +87,7 @@ const train = seeds.map((s) => E.evaluate(tr.best.brain, body, reqSpike, 'orchar
 const test = seeds.map((s) => E.evaluate(tr.best.brain, body, reqSpike, reqSpike.site, s));
 const spikes = avg(test.map((r) => r.tally.eaten.redspike));
 console.log(`overfitting: train ${fmt(avg(train.map((r) => r.score)))} vs site with red spikes ${fmt(avg(test.map((r) => r.score)))}, ${fmt(spikes)} spikes eaten per run`);
-console.log(`  report: ${J.report(reqSpike, test[0].tally)}`);
+console.log(`  report: ${S.report(reqSpike, test[0].tally)}`);
 ok(avg(test.map((r) => r.score)) < avg(train.map((r) => r.score)) - 0.1 && spikes > 0.5, 'narrow grounds give a creature that fails on the red spikes');
 
 // 3. Memory earns its unlock: a messenger sees the lamp only while it waits at the start, so without a
@@ -84,7 +99,7 @@ for (const seed of [1, 2, 3]) for (const [key, senses] of [['with', ['eyes', 'me
   for (let g = 0; g < 60; g++) await t.generation();
   const p = t.prove(6);
   msg[key].push(p.score);
-  if (seed === 1) console.log(`messenger ${senses.join('+')}: proved ${fmt(p.score)} (${J.report(reqMsg, p.tallies[0])})`);
+  if (seed === 1) console.log(`messenger ${senses.join('+')}: proved ${fmt(p.score)} (${S.report(reqMsg, p.tallies[0])})`);
 }
 console.log(`messenger after 60 generations, 3 seeds: with memory ${msg.with.map(fmt).join(', ')}; without ${msg.without.map(fmt).join(', ')}`);
 ok(msg.with.every((v) => v >= 0.6) && msg.without.every((v) => v <= 0.55), 'a memory loop is what lets a messenger pass');
@@ -95,7 +110,7 @@ const ts = E.createTrainer({ body: { senses: ['whiskers'], neurons: 4, move: 'le
 for (let g = 0; g < 15; g++) await ts.generation();
 const ps = ts.prove(3);
 ok(ps.score >= 0 && ps.score <= 1, 'survey scores are 0..1');
-console.log(`survey whiskers: train ${fmt(ts.best.score)}, proved ${fmt(ps.score)} (${J.report(reqSurvey, ps.tallies[0])})`);
+console.log(`survey whiskers: train ${fmt(ts.best.score)}, proved ${fmt(ps.score)} (${S.report(reqSurvey, ps.tallies[0])})`);
 
 // 4. Requests: deterministic, varied, fair, and harder with reputation.
 ok(JSON.stringify(J.generateRequest(77, 3)) === JSON.stringify(J.generateRequest(77, 3)), 'generateRequest is deterministic');

@@ -8,7 +8,7 @@ import { h } from '../shell.js';
 import { countUp } from '../motion.js';
 import { fromJSON, toJSON, clone, brainFor, resize } from './brain.js';
 import { inputCount, memoryCells } from './parts.js';
-import { report } from './jobs.js';
+import { report } from './points.js';
 import { evaluate } from './evolve.js';
 import { rng, hashSeed } from './rng.js';
 import { requestOf } from './gallery-sim.js';

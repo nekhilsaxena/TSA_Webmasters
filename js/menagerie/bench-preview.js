@@ -3,7 +3,7 @@
 // with the path it took before the edit left behind as a faint trail, so cause and effect sit side by side.
 // Calm: nothing runs on its own; run() plays a whole day at once and draws its path.
 import { createWorld, createAgent, step, STEPS } from './world.js';
-import { score } from './jobs.js';
+import { score } from './points.js';
 import { rng, hashSeed } from './rng.js';
 import { drawWorld, drawCreature, fit } from './draw.js';
 

@@ -1,4 +1,4 @@
-// Jobs, foods and grounds; the endless request generator; scoring and plain-words reports.
+// Jobs, foods and grounds; the endless request generator.
 import { rng, hashSeed, pick } from './rng.js';
 import { unlocked, energyCost } from './parts.js';
 
@@ -36,72 +36,9 @@ export const GROUNDS = {
 };
 for (const id in GROUNDS) GROUNDS[id].id = id;
 
-// Raw job score (can go below 0 or above 1); evolution selects on it, score() clamps it.
-export function raw(request, t) {
-  const prick = 0.04 * t.thorns;
-  if (request.job === 'courier') return (t.flags + t.near) / Math.max(1, t.total) - prick;
-  if (request.job === 'survey') return t.cells / Math.max(1, t.open) / 0.7 - prick; // 70% of the floor is a full score
-  // Messenger: right doors minus wrong ones, over the rounds the room allows (t.rounds); reaching any door, and heading for one, count a little
-  // toward selection only (score() leaves them out), so a guesser scores about 0 and only memory gets past it.
-  if (request.job === 'messenger') return (t.right - t.wrong + 0.3 * (t.right + t.wrong) + 0.3 * t.near) / Math.max(1, t.rounds || 3) - prick;
-  let net = 0;
-  for (const k in t.eaten) {
-    const n = t.eaten[k];
-    if (n) net += request.good.includes(k) ? n : request.bad.includes(k) ? -2 * n : -n;
-  }
-  return net / Math.min(6, Math.max(2, Math.ceil(t.avail * 0.6))) - prick; // 6 net good bites is a full score
-}
-export function score(request, t) {
-  const v = request.job === 'messenger' ? (t.right - t.wrong) / Math.max(1, t.rounds || 3) - 0.04 * t.thorns : raw(request, t);
-  return Math.max(0, Math.min(1, v));
-}
-
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-const many = (n, k) => `${n} ${n === 1 ? lower(FOODS[k].name) : FOODS[k].plural}`;
 const list = (ks, joiner) => (ks.length > 2 ? 'anything else' : ks.map((k) => FOODS[k].plural).join(joiner));
-
-export function report(request, t) {
-  const pass = score(request, t) >= request.target, site = request.site || {};
-  const say = (a, b) => (b ? `${a} ${b}` : a);
-  let tail = '';
-  if (t.thorns >= 3) tail = `It walked into thorns ${t.thorns} times.`;
-  else if (t.bumps >= 8) tail = `It bumped into walls ${t.bumps} times.`;
-  if (request.job === 'courier') {
-    const a = `It reached ${t.flags} of ${t.total} flags.`;
-    if (pass) return say(a, 'Every one in order.');
-    return say(a, t.flags === 0 ? 'It never found its way to the first flag.' : tail || 'It ran out of time between flags.');
-  }
-  if (request.job === 'survey') {
-    const a = `It looked over ${Math.round((100 * t.cells) / Math.max(1, t.open))}% of the room.`;
-    if (pass) return say(a, 'Hardly a corner missed.');
-    return say(a, t.bumps >= 8 ? 'It spent much of its time pressed against walls.' : 'It kept going over the same ground.');
-  }
-  if (request.job === 'messenger') {
-    const n = (k) => (k === 1 ? 'once' : k === 2 ? 'twice' : `${k} times`);
-    if (!t.right && !t.wrong) return say('It never reached a door.', tail || 'It wandered until time ran out.');
-    const a = !t.wrong ? `It took the right door ${n(t.right)} and never the wrong one.` : !t.right ? `It took the wrong door ${n(t.wrong)}.`
-      : `It took the right door ${n(t.right)} and the wrong one ${n(t.wrong)}.`;
-    if (pass) return say(a, t.wrong ? 'It remembered the lamp most of the time.' : 'It remembered the lamp every time.');
-    return say(a, t.wrong ? "It forgot the lamp's color halfway and guessed." : 'It was too slow to carry enough messages.');
-  }
-  let good = 0, worst = null;
-  for (const k in t.eaten) {
-    if (request.good.includes(k)) good += t.eaten[k];
-    else if (t.eaten[k] && (!worst || t.eaten[k] > t.eaten[worst])) worst = k;
-  }
-  const g0 = request.good[0];
-  const a = `It ate ${request.good.length === 1 ? many(good, g0) : `${good} good ${good === 1 ? 'bite' : 'bites'}`}${worst ? ` and ${many(t.eaten[worst], worst)}` : ''}.`;
-  if (pass) return say(a, worst ? 'Close enough to do the job.' : 'It did exactly what was asked.');
-  if (worst && t.eaten[worst] >= 2) {
-    if (FOODS[worst].spiky && !FOODS[g0].spiky) return say(a, 'It never learned that spikes were bad.');
-    if (site.light < 0.5) return say(a, 'In the dim light its eyes could not tell the food apart.');
-    return say(a, `It never learned to tell ${FOODS[worst].plural} from ${FOODS[g0].plural}.`);
-  }
-  if (good + (worst ? t.eaten[worst] : 0) === 0) return say(a, 'It never took a bite; its brain never learned when to eat.');
-  if (site.wet && site.water) return say(a, 'Much of the food floated on water it could not reach.');
-  return say(a, tail || 'It was too slow to find enough before time ran out.');
-}
 
 const CLIENTS = [
   { name: 'The archivist', role: 'Keeps the old letters',

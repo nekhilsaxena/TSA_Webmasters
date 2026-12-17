@@ -2,7 +2,8 @@
 import { rng, hashSeed } from './rng.js';
 import { brainFor, clone, mutate, resize } from './brain.js';
 import { createWorld, createAgent, step, STEPS } from './world.js';
-import { raw, score, GROUNDS } from './jobs.js';
+import { GROUNDS } from './jobs.js';
+import { raw, score } from './points.js';
 import { inputCount, memoryCells } from './parts.js';
 
 const groundOf = (g) => (typeof g === 'string' ? GROUNDS[g] : g);
