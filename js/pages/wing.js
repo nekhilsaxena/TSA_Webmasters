@@ -16,11 +16,12 @@ init().catch((err) => {
 // Load the index, find this wing, then redraw on every saved change.
 async function init() {
   const museum = await getJSON('data/museum.json');
-  // The Lab upstairs gets a page of its own too: its stations are its rooms, and arches end it instead of an escape room
+  // The Lab and the Workshop upstairs get pages of their own too: arches end them instead of an escape room
+  const area = [museum.lab, museum.workshop].find((a) => a?.n === n);
   const wing = museum.wings.find((w) => w.n === n)
-    ?? (museum.lab?.n === n ? { ...museum.lab, rooms: museum.lab.stations, area: true } : null);
+    ?? (area ? { ...area, rooms: area.stations ?? area.rooms, area: true } : null);
   if (!wing) {
-    notFound('Glassbox has wings I, II and III, and the Lab upstairs.');
+    notFound('Glassbox has wings I, II and III, and the Lab and the Workshop upstairs.');
     return;
   }
   document.title = `${named(wing)} · Glassbox`;
@@ -29,6 +30,9 @@ async function init() {
   render(museum, wing);
   P.onChange(() => render(museum, wing));
 }
+
+// The ticket stub of an upstairs hall, where a wing's says whether its latch is open
+const STUB = { 4: ['Stays here', 'Every model trains in your browser'], 5: ['Your toolkit', 'Each room hangs a tool on the rack'] };
 
 const named = (w) => (w.area ? w.name : `Wing ${w.numeral}: ${w.name}`);
 
@@ -60,7 +64,8 @@ function hero(wing) {
   const img = wing.object ? h('img', { src: wing.object, alt: wing.objectAlt, decoding: 'async', fetchpriority: 'high', width: 640, height: 640 }) : null;
   const object = img ? h('div', { class: 'wing-hero__object' }, img) : null;
   img?.addEventListener('error', () => object.remove(), { once: true });
-  const noun = wing.area ? 'stations' : 'rooms';
+  const noun = wing.stations ? 'stations' : 'rooms';
+  const [stub, note] = STUB[wing.n] ?? [];
 
   return h('section', { class: 'band wing-hero', 'aria-labelledby': 'wing-title' },
     h('div', { class: 'wrap wing-hero__grid' },
@@ -74,15 +79,15 @@ function hero(wing) {
           h('div', { class: 'ticket__main' },
             h('p', { class: 'label' }, `${wing.area ? wing.name : `Wing ${wing.numeral}`} ticket`),
             h('p', { class: 'wing-ticket__count' }, `${done.length} of ${wing.rooms.length} ${noun} visited`),
-            h('ol', { class: 'punches', 'aria-label': `${wing.area ? 'Stations' : 'Rooms'} visited` }, wing.rooms.map((r) =>
+            h('ol', { class: 'punches', 'aria-label': `${wing.stations ? 'Stations' : 'Rooms'} visited` }, wing.rooms.map((r) =>
               h('li', { class: 'punch', 'data-done': done.includes(r.id), title: `${r.id} ${r.title}` }, r.id.split('.')[1])))),
           h('div', { class: 'ticket__stub' },
             wing.escape ? h('div', {},
               h('p', { class: 'wing-ticket__latch' }, latch ? 'Latch open' : 'Latch shut'),
               latch ? null : h('p', { class: 'small' }, `Escape room ${wing.escape.id} opens it`))
               : h('div', {},
-                h('p', { class: 'wing-ticket__latch' }, 'Stays here'),
-                h('p', { class: 'small' }, 'Every model trains in your browser')))),
+                h('p', { class: 'wing-ticket__latch' }, stub),
+                h('p', { class: 'small' }, note)))),
       ),
       object));
 }
@@ -106,7 +111,7 @@ function plan(museum, wing) {
   });
 
   const end = Math.ceil(wing.rooms.length / 2) + 1;
-  const escape = wing.area ? arches(museum, end, wing.rooms.length + 1) : h('li', { class: 'wing-room wing-room--escape', style: '--row: 4; --mrow: 7' },
+  const escape = wing.area ? arches(museum, wing, end, wing.rooms.length + 1) : h('li', { class: 'wing-room wing-room--escape', style: '--row: 4; --mrow: 7' },
     h('a', { class: 'wing-room__door', href: `room.html?id=${wing.escape.id}`, 'data-done': latch },
       h('span', { class: 'sign wing-room__sign' },
         h('span', { class: 'sign__num' }, wing.escape.id),
@@ -134,17 +139,19 @@ function plan(museum, wing) {
       museum.lab && museum.lab.n !== wing.n ? h('a', { class: 'sign wing-next__sign', 'data-wing': 4, href: `wing.html?w=${museum.lab.n}` },
         h('span', { class: 'sign__num' }, museum.lab.numeral),
         h('span', { class: 'sign__text' }, museum.lab.name)) : null,
-      museum.workshop ? h('a', { class: 'sign wing-next__sign', 'data-wing': 5, href: 'classic.html#workshop' },
+      museum.workshop && museum.workshop.n !== wing.n ? h('a', { class: 'sign wing-next__sign', 'data-wing': 5, href: `wing.html?w=${museum.workshop.n}` },
         h('span', { class: 'sign__num' }, museum.workshop.numeral),
         h('span', { class: 'sign__text' }, museum.workshop.name)) : null));
 }
 
-// The end of the Lab: arches in its side walls, to the Workshop and the Auditorium (as in the 3D museum).
-function arches(museum, row, mrow) {
+// The end of an upstairs hall: the Lab's arches to the Workshop and the Auditorium, or the Workshop's arch back to the Lab.
+function arches(museum, wing, row, mrow) {
   const arch = (href, n, numeral, title, hook) => h('a', { class: 'wing-room__door wing-arch', href, 'data-wing': n },
     h('span', { class: 'sign wing-room__sign' }, numeral ? h('span', { class: 'sign__num' }, numeral) : null, h('span', { class: 'sign__text' }, title, h('small', {}, 'Through the arch'))),
     h('span', { class: 'wing-room__hook' }, hook));
-  return h('li', { class: 'wing-room wing-room--arches', style: `--row: ${row}; --mrow: ${mrow}` },
-    museum.workshop ? arch('classic.html#workshop', 5, museum.workshop.numeral, museum.workshop.name, 'Use AI well, and build your own.') : null,
-    arch('auditorium.html', 3, null, 'The Auditorium', 'Take a seat for the Expedition, a film about how AI works.'));
+  const ends = wing.n === museum.lab?.n
+    ? [museum.workshop ? arch(`wing.html?w=${museum.workshop.n}`, museum.workshop.n, museum.workshop.numeral, museum.workshop.name, 'Use AI well, and build your own.') : null,
+      arch('auditorium.html', 3, null, 'The Auditorium', 'Take a seat for the Expedition, a film about how AI works.')]
+    : [arch(`wing.html?w=${museum.lab.n}`, museum.lab.n, museum.lab.numeral, museum.lab.name, 'Back to the stations where you train models yourself.')];
+  return h('li', { class: `wing-room wing-room--arches${ends.length === 1 ? ' wing-room--arch' : ''}`, style: `--row: ${row}; --mrow: ${mrow}` }, ends);
 }

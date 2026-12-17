@@ -571,6 +571,112 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
   transform: skewY(-24deg); transform-origin: left top;
 }
 
+/* ---------- The Workshop: the page's hero ---------- */
+.wing-hero[data-hall="workshop"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-8) + 2.5rem); }
+.wing-hero[data-hall="workshop"] > .wrap { position: relative; z-index: 1; }
+.wk-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.wk-coffers {
+  /* copper coffers in walnut frames, either side of a long skylight */
+  position: absolute; left: 0; right: 0; top: 0; height: 3.6rem;
+  background:
+    linear-gradient(color-mix(in srgb, var(--marble) 75%, var(--lamp)), color-mix(in srgb, var(--marble) 35%, var(--wing))) 50% 0.6rem / 40% 2.4rem no-repeat,
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gold) 45%, var(--wing)) 0 0.25rem, transparent 0.3rem) 0 0 / 3rem 3.6rem,
+    linear-gradient(135deg, color-mix(in srgb, var(--wing-ink) 25%, var(--wing)), color-mix(in srgb, var(--walnut-deep) 45%, var(--wing))) 0.45rem 0.45rem / 2.1rem 2.7rem,
+    var(--walnut-deep);
+  border-bottom: 0.3rem solid var(--gold-ink);
+}
+.wk-lamp {
+  /* a copper pendant lamp on its chain, swaying a little */
+  position: absolute; top: 3.6rem; width: 3.4rem; height: 5.5rem; translate: -50% 0; transform-origin: 50% 0;
+  background:
+    radial-gradient(ellipse 1.7rem 1.1rem at 50% 100%, var(--gold) 0 80%, var(--gold-ink) 80% 96%, transparent) 50% 4.4rem / 100% 1.1rem no-repeat,
+    linear-gradient(var(--gold-ink), var(--gold-ink)) 50% 0 / 2px 4.5rem no-repeat;
+  animation: wk-sway calc(5s * var(--motion)) ease-in-out calc(var(--i) * -1.7s) infinite alternate;
+}
+.wk-lamp::after { content: ""; position: absolute; left: 50%; top: 5.3rem; width: 9rem; height: 6rem; translate: -50% 0; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--lamp) 45%, transparent), transparent 70%); }
+.wk-bench {
+  /* the workbench along the floor: marble top, walnut body with drawers */
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2.8rem;
+  background: linear-gradient(var(--marble), var(--marble-deep)) 0 0 / 100% 0.7rem no-repeat, repeating-linear-gradient(90deg, var(--walnut) 0 9rem, var(--walnut-deep) 9rem 9.2rem), var(--walnut);
+  box-shadow: 0 -0.3rem 0.8rem color-mix(in srgb, var(--walnut-deep) 45%, transparent);
+}
+.wk-rack {
+  /* the pegboard in a walnut frame, painted with the shape of each tool */
+  position: absolute; z-index: 0; right: 4%; top: 7rem; width: min(30rem, 40%); padding: 1.2rem 1rem 0.8rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--walnut-deep) 55%, transparent) 0 0.14rem, transparent 0.18rem) 0 0 / 1.1rem 1.1rem, linear-gradient(color-mix(in srgb, var(--marble) 30%, var(--lamp)), color-mix(in srgb, var(--marble-deep) 70%, var(--lamp)));
+  border: 0.55rem solid var(--walnut); box-shadow: inset 0 0 0 1px var(--gold-line), var(--shadow-2);
+}
+.wk-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; }
+.wk-tool { position: relative; aspect-ratio: 40 / 90; }
+.wk-tool::before { content: ""; position: absolute; left: 50%; top: -0.55rem; width: 0.45rem; height: 0.45rem; translate: -50% 0; border-radius: 50%; background: var(--walnut-deep); }
+.wk-tool .hall-emblem { width: 100%; height: 100%; }
+.wk-tool svg { stroke-width: 1.6; }
+.wk-tool .shadow { fill: none; stroke: color-mix(in srgb, var(--wing) 70%, transparent); stroke-dasharray: 3 2.5; }
+.wk-tool .gilt { fill: var(--gold); stroke: var(--gold-ink); visibility: hidden; }
+.wk-tool[data-hung="true"] .gilt { visibility: visible; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.35)); }
+@media (max-width: 860px) {
+  .wing-hero[data-hall="workshop"] { padding-top: 12rem; }
+  .wk-rack { right: 0.75rem; left: 0.75rem; top: 4.5rem; width: auto; padding: 0.9rem 0.8rem 0.6rem; }
+  .wk-board { gap: 0.9rem; max-width: 20rem; margin-inline: auto; }
+  .wk-lamp { display: none; }
+}
+
+/* ---------- The Workshop: the floor plan ---------- */
+/* Signs are brass tags, a hole punched at the pointed end */
+body[data-hall="workshop"] .sign {
+  color: var(--walnut-deep); border: 0; border-radius: 0; padding-left: 0.9rem;
+  background: radial-gradient(circle at 0.75rem 50%, var(--walnut-deep) 0 0.2rem, transparent 0.24rem), linear-gradient(170deg, var(--gold-bright), var(--gold) 50%, var(--gold-ink));
+  clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
+  box-shadow: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35));
+}
+body[data-hall="workshop"] .sign__num { margin-left: 0.6rem; }
+body[data-hall="workshop"] .sign__text small { color: var(--walnut); }
+body[data-hall="workshop"] .wing-floor__head::after {
+  /* a steel rule with its marks for the section rule */
+  content: ""; display: block; height: 1rem; margin-top: var(--s-2); border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 2.5rem) 0 0 / 100% 0.7rem no-repeat, repeating-linear-gradient(90deg, var(--ink-soft) 0 1px, transparent 1px 0.5rem) 0 0 / 100% 0.35rem no-repeat, linear-gradient(var(--marble), var(--marble-deep));
+  box-shadow: inset 0 0 0 1px var(--ink-faint);
+}
+body[data-hall="workshop"] .wing-plan__corridor {
+  /* a copper runner with gilt borders */
+  background: linear-gradient(90deg, transparent 28%, var(--gold) 28% 31%, var(--wing) 31% 69%, var(--gold) 69% 72%, transparent 72%);
+  -webkit-mask: none;
+}
+/* Each room is a blueprint in a gilt frame: white lines on deep blue that draw themselves in as the plan comes into view */
+body[data-hall="workshop"] .wing-room:not(.wing-room--arches) .wing-room__door {
+  color: var(--marble); border-color: var(--gold-ink);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--marble) 10%, transparent) 0 1px, transparent 1px 1.5rem), repeating-linear-gradient(color-mix(in srgb, var(--marble) 10%, transparent) 0 1px, transparent 1px 1.5rem), var(--wing-2);
+  box-shadow: inset 0 0 0 0.3rem var(--gold), inset 0 0 0 0.4rem var(--gold-ink);
+}
+body[data-hall="workshop"] .wing-room:not(.wing-room--arches) .wing-room__door:hover { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--marble) 16%, transparent) 0 1px, transparent 1px 1.5rem), repeating-linear-gradient(color-mix(in srgb, var(--marble) 16%, transparent) 0 1px, transparent 1px 1.5rem), var(--wing-2); }
+body[data-hall="workshop"] .wing-room__door::after { background: var(--paper); }
+body[data-hall="workshop"] .wing-room .wing-room__state { color: color-mix(in srgb, var(--marble) 75%, transparent); }
+body[data-hall="workshop"] .wing-room__door[data-done] .wing-room__state { color: var(--marble); }
+body[data-hall="workshop"] .wing-room__door[data-done] .wing-room__state::before { background: var(--gold); }
+body[data-hall="workshop"] .wing-room .hall-emblem { color: var(--marble); }
+body[data-hall="workshop"] .wing-plan .hall-emblem :is(path, rect, circle) { stroke-dasharray: 1; }
+body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem :is(path, rect, circle) { animation: wk-draw calc(1.4s * var(--motion)) var(--ease-glide) calc(300ms * var(--motion)) backwards; }
+body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem .lit { animation-name: wk-draw, wk-fill; }
+.wing-room--arch { grid-template-columns: minmax(0, 26rem); justify-content: center; }
+
+/* ---------- The Workshop: its band in the lobby ---------- */
+.lobby-wing[data-hall="workshop"] { position: relative; overflow: hidden; isolation: isolate; padding-top: calc(var(--s-8) + 1.5rem); }
+.lobby-wing[data-hall="workshop"] > .wrap { position: relative; z-index: 1; }
+.lobby-wing[data-hall="workshop"]::before {
+  /* copper coffers and the long skylight overhead */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.4rem;
+  background:
+    linear-gradient(color-mix(in srgb, var(--marble) 70%, var(--lamp)), color-mix(in srgb, var(--marble) 30%, var(--wing))) 50% 0.4rem / 40% 1.6rem no-repeat,
+    linear-gradient(135deg, color-mix(in srgb, var(--wing-ink) 25%, var(--wing)), color-mix(in srgb, var(--walnut-deep) 45%, var(--wing))) 0.35rem 0.35rem / 2rem 1.7rem,
+    var(--walnut-deep);
+  border-bottom: 0.25rem solid var(--gold-ink);
+}
+.lobby-wing[data-hall="workshop"]::after {
+  /* a corner of pegboard */
+  content: ""; position: absolute; right: -1rem; bottom: -1rem; width: 18rem; height: 12rem; opacity: 0.35; border: 0.5rem solid var(--walnut-deep);
+  background: radial-gradient(circle, var(--walnut-deep) 0 0.14rem, transparent 0.18rem) 0 0 / 1.1rem 1.1rem, color-mix(in srgb, var(--marble) 40%, var(--lamp));
+}
+
 @keyframes mx-spin { to { rotate: 360deg; } }
 @keyframes mx-steam { 0%, 50% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
 @keyframes mx-blink { 50% { opacity: 0.25; } }
@@ -578,13 +684,17 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
 @keyframes js-settle { 0% { rotate: 9deg; } 30% { rotate: -6deg; } 55% { rotate: 3deg; } 80% { rotate: -1deg; } 100% { rotate: 0deg; } }
 @keyframes lb-step { from { opacity: 0; transform: translateY(18px); } }
 @keyframes lb-rail { from { stroke-dashoffset: 1; } }
+@keyframes wk-sway { from { rotate: -2deg; } to { rotate: 2deg; } }
+@keyframes wk-draw { from { stroke-dashoffset: 1; } }
+@keyframes wk-fill { from { fill-opacity: 0; } 60% { fill-opacity: 0; } }
 @keyframes rd-on { from { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0.4; } to { opacity: 1; } }
 
 html[data-calm] .mx-pipes::after, html[data-calm] .hall-emblem .blink, html[data-calm] .wing-room__door .wheel,
 html[data-calm] .lobby-wing[data-hall="machines"]::before, html[data-calm] .rd-lamp::after,
 html[data-calm] .js-drape, html[data-calm] .js-scales .beam,
-html[data-calm] .lb-orrery .orbit, html[data-calm] .lb-stair .step, html[data-calm] .lb-stair .rail { animation: none; }
+html[data-calm] .lb-orrery .orbit, html[data-calm] .lb-stair .step, html[data-calm] .lb-stair .rail,
+html[data-calm] .wk-lamp, html[data-calm] [data-hall="workshop"] .wing-plan .hall-emblem * { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after, .js-drape, .js-scales .beam,
-  .lb-orrery .orbit, .lb-stair .step, .lb-stair .rail { animation: none; }
+  .lb-orrery .orbit, .lb-stair .step, .lb-stair .rail, .wk-lamp, [data-hall="workshop"] .wing-plan .hall-emblem * { animation: none; }
 }
