@@ -23,6 +23,7 @@ const near = (p, o, r) => (p.x - o.x) ** 2 + (p.y - o.y) ** 2 < (r + 0.5) ** 2; 
 
 // What the point is on: { id, index } (index is the food to bite, else null), or null.
 export function thingAt(world, agent, request, point) {
+  if (point.x < 0 || point.y < 0 || point.x >= world.w || point.y >= world.h) return null;
   let best = null, bd = Infinity;
   world.objects.forEach((o, i) => {
     const d = (point.x - o.x) ** 2 + (point.y - o.y) ** 2;
@@ -63,6 +64,7 @@ export function startNudge(world, agent, request, point) {
 }
 
 export function moveNudge(nudge, point) {
+  if (nudge.done) return; // a late pointer move must not start a lead nothing ends
   nudge.point = { ...point };
   lead(nudge.agent, point, thingAt(nudge.world, nudge.agent, nudge.request, point)?.index ?? null);
 }

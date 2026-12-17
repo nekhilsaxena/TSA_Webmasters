@@ -133,8 +133,8 @@ export function createAgent(body, brain, world, rand) {
 
 // Lead an agent to a point { x, y } (null lets go); it may bite only world.objects[bite]. What it earns goes to ledTally, never to tally.
 export function lead(a, point, bite = null) {
-  if (!point) { a.led = null; return; }
-  if (!a.led) { a.led = { px: 0, py: 0, bite: null, bit: null, y: [0, 0, 0] }; a.steps = []; a.ledTally = newTally({ avail: 0, goals: [], cells: { n: 0 } }); }
+  if (!point) { if (a.led && (a.next !== a.led.next || a.round !== a.led.round)) a.tally.near = 0; a.led = null; return; } // a taken flag or door leaves no credit for the next
+  if (!a.led) { a.led = { px: 0, py: 0, bite: null, bit: null, y: [0, 0, 0], next: a.next, round: a.round }; a.steps = []; a.ledTally = newTally({ avail: 0, goals: [], cells: { n: 0 } }); }
   a.led.px = point.x; a.led.py = point.y; a.led.bite = bite;
 }
 

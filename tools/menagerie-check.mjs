@@ -344,6 +344,18 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
     const f = N.createClock(); f.press(0);
     ok(Math.abs(f.left(125) - 0.75) < 1e-9 && f.left(10000) === 0, 'left runs from 1 to 0');
   }
+  { // letting go sticks, and a taken flag does not carry its credit to the next
+    const g = room('forage'), n = N.startNudge(g.w, g.a, g.r, { x: 9, y: 8 });
+    N.endNudge(n); N.moveNudge(n, { x: 9, y: 9 });
+    ok(g.a.led === null, 'a pointer move after the nudge ended does not lead again');
+    const c = room('courier', (w) => w.goals.push({ x: 7, y: 8, r: 0.6, order: 0 }, { x: 15, y: 8, r: 0.6, order: 1 }));
+    c.a.tally.near = 0.5; const m = N.startNudge(c.w, c.a, c.r, { x: 7, y: 8 });
+    for (let i = 0; i < 20; i++) W.step(c.w, [c.a]);
+    N.endNudge(m);
+    ok(c.a.next === 1 && c.a.tally.near === 0, 'a flag taken while led clears the credit toward it');
+    const sv = room('survey');
+    ok(N.thingAt(sv.w, sv.a, sv.r, { x: -1, y: 8 }) === null, 'a point outside the room is on nothing');
+  }
   { // the lesson: what the point was on, what it had been heading for, once
     const g = room('forage', (w) => { w.objects.push({ ...thistle }, { ...thistle, id: 1, kind: 'redberry', x: 7, y: 8.4 }); }), t = N.thingAt(g.w, g.a, g.r, { x: 8.1, y: 8 });
     ok(t && t.id === 'thistle' && t.index === 0 && N.thingAt(g.w, g.a, g.r, { x: 20, y: 3 }) === null && N.heading(g.w, g.a, g.r) === 'redberry', 'thingAt and heading name what they find');
