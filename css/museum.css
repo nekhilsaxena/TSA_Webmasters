@@ -524,9 +524,23 @@ body[data-open] .mu-walk { opacity: 0; visibility: hidden; }
 .mu-list__toggle { display: none; }
 .mu-links a, .mu-tool { white-space: nowrap; }
 /* [perf] Mid-width screens: Calm and Low performance show their icons only (the name stays for screen readers) */
-@media (min-width: 761px) and (max-width: 1279px) {
+@media (min-width: 761px) and (max-width: 1599px) {
   .mu-tool:not(.mu-tool--plain) { min-width: 40px; justify-content: center; }
   .mu-tool:not(.mu-tool--plain) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+
+/* Tablets and small laptops: the site links fold behind Menu, as in shell.js's header */
+@media (min-width: 761px) and (max-width: 1279px) {
+  .mu-menu { display: inline-flex; }
+  .mu-tools { margin-left: auto; }
+  .mu-links {
+    display: none; position: absolute; top: 100%; left: var(--gutter); margin: 0; min-width: 14rem;
+    flex-direction: column; padding: var(--s-1);
+    background: var(--walnut-deep); border: 1px solid var(--gold); box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.8);
+  }
+  .mu-bar[data-open] .mu-links { display: flex; }
+  .mu-bar[data-open] .mu-menu { background: var(--gold); color: var(--walnut-deep); border-color: var(--gold); }
+  .mu-links a { min-height: 44px; }
 }
 
 @media (max-width: 760px), (max-height: 500px) {
