@@ -39,6 +39,9 @@ export const rowOf = (served) => ({ body: served >= 1, grounds: served >= 2, par
 /** The steps named on the goal strip: Body arrives with the second creature, and grounds join it on the third (one screen, one step). */
 export const stepNames = (served) => ['Request', ...(served >= 2 ? ['Body and grounds'] : served >= 1 ? ['Body'] : []), 'Teach', 'Prove'];
 
+/** Where the creature in progress goes next: to be taught until it has a brain, and again after the client sends it back. */
+export const nextScreen = (a) => (!a.brain || a.returned ? 'raise' : 'prove');
+
 /** The grounds a creature practises on: its chosen ones fitted to the job, or a copy of the job site. */
 export function homesOf(a) {
   const homes = (a.grounds || []).filter((id) => GROUNDS[id]).map((id) => fitGround(a.request, GROUNDS[id]));

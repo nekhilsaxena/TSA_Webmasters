@@ -5,7 +5,7 @@ import { settleIn, flip, rectOf, sheen } from '../motion.js';
 import { JOBS } from './jobs.js';
 import { PARTS, unlocked } from './parts.js';
 import { mountDesk3D } from './hall-desk.js';
-import { rowOf } from './store.js';
+import { rowOf, nextScreen } from './store.js';
 import { goalText } from './points.js';
 import { kindsOf, suggestOf } from './goal.js';
 
@@ -28,14 +28,8 @@ export function needsOf(r) {
   return [...new Set(out)];
 }
 
-/** Where the creature in progress should go next. */
-export function nextScreen(a) {
-  if (!a.body) return 'design';
-  if (!a.brain || !a.gen) return 'raise';
-  if (a.test == null) return 'prove';
-  return a.returned ? 'bench' : 'prove';
-}
-export const NEXT = { design: 'choose its body', raise: 'raise it', prove: 'prove it', bench: 'heal it on the bench' };
+export { nextScreen };
+export const NEXT = { raise: 'teach it', prove: 'prove it' };
 
 export default function mount(el, ctx) {
   if (ctx.stage) return mountDesk3D(el, ctx); // the desk in 3D; below is the flat desk for browsers without WebGL

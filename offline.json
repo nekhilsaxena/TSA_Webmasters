@@ -101,6 +101,8 @@
   "js/menagerie/points.js",
   "js/menagerie/practice-worker.js",
   "js/menagerie/practice.js",
+  "js/menagerie/prove-flat.js",
+  "js/menagerie/prove-result.js",
   "js/menagerie/prove-stage.js",
   "js/menagerie/prove.js",
   "js/menagerie/raise-cards.js",

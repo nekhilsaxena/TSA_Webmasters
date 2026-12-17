@@ -3,7 +3,8 @@
 // Same view shape as prove.js's 2D view: { start(world, agent, opts), mark(x, y), draw(live) }.
 import { createArena } from './stage/arena.js';
 import { createCreature } from './stage/creature.js';
-import { trailLine, farOf } from './raise-stage.js';
+import { trailLine, farOf, floater } from './raise-stage.js';
+import { tags } from './workbench-tags.js';
 
 const LIT = { key: 1.8, fill: 0.6, env: 0.35, bg: '#B9AC92' }; // arena.lighting() of a fully lit room
 const mix = (a, b, e) => a + (b - a) * e;
@@ -15,10 +16,10 @@ function dim(stage, to, ms) {
     bg: bg.copy(from).lerp(end, e), fog: to.fog && e > 0.05 ? [to.fog[0] / e, to.fog[1] / e] : null }));
 }
 
-export function proveScene(stage, body, brain) {
-  const rig = createCreature(body, { brain }), trail = trailLine(stage.THREE);
-  let arena = null, agent = null, lights = 0;
-  if (!stage.calm) stage.onFrame((dt, t) => { if (agent) rig.animate(dt, t); });
+export function proveScene(stage, body, brain, el) {
+  const rig = createCreature(body, { brain }), trail = trailLine(stage.THREE), label = tags(stage, el), fl = floater(stage.THREE, label);
+  let arena = null, agent = null, lights = 0, w = 0, h = 0;
+  const off = stage.onFrame((dt, t) => { if (!stage.calm && agent) rig.animate(dt, t); if (dt) fl.tick(dt); });
   return {
     /** A fresh room with agent at its start. enter: fly in from outside, then (dark sites) the lights go down. */
     start(world, a, { enter = false } = {}) {
@@ -27,7 +28,7 @@ export function proveScene(stage, body, brain) {
       arena.group.add(rig.group, trail.line);
       stage.set.add(arena.group);
       if (old) { stage.set.remove(old.group); old.dispose(); }
-      agent = a; trail.clear(); arena.follow(a); this.draw(false);
+      agent = a; w = world.w; h = world.h; fl.clear(); trail.clear(); arena.follow(a); this.draw(false);
       const p = arena.pose(), lit = arena.lighting(), dark = (world.light ?? 1) < 1, n = ++lights;
       if (!enter) { stage.light(lit); return; }
       stage.orbit(false);
@@ -40,10 +41,12 @@ export function proveScene(stage, body, brain) {
       });
     },
     mark(x, y) { trail.push(x, y); },
+    /** A gain floats up from where the creature stands: a sign and a number, never colour alone. */
+    float(id, value) { if (agent) fl.add(agent.x - w / 2, agent.y - h / 2, value, id); },
     draw(live) { rig.place(agent); arena.update(agent); arena.rays(agent, live); },
     dispose() {
       if (arena) { arena.group.remove(rig.group, trail.line); stage.set.remove(arena.group); arena.dispose(); }
-      rig.dispose(); trail.dispose();
+      off(); fl.clear(); label.dispose(); rig.dispose(); trail.dispose();
     },
   };
 }

@@ -33,6 +33,26 @@ export function trailLine(THREE, max = TRAIL_MAX) {
 /** A pose further out along the same line of sight, so a flight in from it never turns the camera. */
 export const farOf = ({ pos, look }, k = 2) => ({ pos: pos.map((p, i) => look[i] + (p - look[i]) * k), look });
 
+/** Points that rise from a spot in the room and fade: add(x, z, value, id) in room units, tick(dt) each frame. */
+export function floater(THREE, label) {
+  const list = [];
+  return {
+    add(x, z, value, id) {
+      const at = new THREE.Vector3(x, 1.1, z);
+      const tag = label.add(sign(value), at, { cls: `mg-raise-float ${value > 0 ? 'is-up' : 'is-down'}`, ay: '-100%' });
+      tag.el.dataset.id = id;
+      list.push({ tag, at, age: 0 });
+    },
+    tick(dt) {
+      for (const f of [...list]) {
+        f.age += dt; f.at.y = 1.1 + f.age * 1.4; f.tag.el.style.opacity = String(Math.max(0, 1 - f.age / RISE));
+        if (f.age >= RISE) { f.tag.remove(); list.splice(list.indexOf(f), 1); }
+      }
+    },
+    clear() { for (const f of list.splice(0)) f.tag.remove(); },
+  };
+}
+
 export const sign = (v) => (v > 0 ? `+${v}` : `${v}`);
 /** Room i's share of the row, for lining the cards up under the rooms: the gap between rooms over the whole row. */
 export const gapOf = (w) => GAP / (3 * w + 2 * GAP);
@@ -61,7 +81,7 @@ export function trioScene(stage, el, body) {
   lawn.rotation.x = -Math.PI / 2; lawn.position.y = -0.32; lawn.receiveShadow = true;
   stage.set.add(lawn);
   const letters = holders.map((g, i) => label.add('ABC'[i], new THREE.Vector3(0, -99, 0), { cls: 'mg-raise-room' }));
-  const floats = [], brains = [];
+  const fl = floater(THREE, label), brains = [];
   let base = null, rooms = [], key = '', shown = null, flown = false, builds = 0, agents = [[], [], []], ghostly = false, focused = null, w = 0, h = 0, slow = 0, lean = false;
   const api = { show, mark, float, frame, focus, dispose, onPick: null };
   const offs = holders.map((g, i) => stage.pickable(g, () => api.onPick?.(i)));
@@ -95,7 +115,7 @@ export function trioScene(stage, el, body) {
   function show(worlds, lists, { ghosts: many = false } = {}) {
     const wd = worlds[0], k = `${wd.seed}|${wd.ground?.id || wd.ground?.name}|${wd.w}x${wd.h}`;
     agents = lists; ghostly = many;
-    for (const f of floats.splice(0)) f.tag.remove();
+    fl.clear();
     lists.forEach((l, i) => {
       mains[i].group.visible = trails[i].line.visible = !many;
       trails[i].clear();
@@ -111,10 +131,7 @@ export function trioScene(stage, el, body) {
   function float(i, id, value) {
     const a = agents[i][0];
     if (!a) return;
-    const at = new THREE.Vector3(x(i) - w / 2 + a.x, 1.1, -h / 2 + a.y);
-    const tag = label.add(sign(value), at, { cls: `mg-raise-float ${value > 0 ? 'is-up' : 'is-down'}`, ay: '-100%' });
-    tag.el.dataset.id = id;
-    floats.push({ tag, at, age: 0 });
+    fl.add(x(i) - w / 2 + a.x, -h / 2 + a.y, value, id);
   }
   function frame(dt, t, sees) {
     // Slow frames: the ghosts go first, down to two a room
@@ -128,10 +145,7 @@ export function trioScene(stage, el, body) {
       r.rays(l[0], sees && !ghostly);
     });
     if (!dt) return; // Calm and stills: the points stay where they were earned
-    for (const f of [...floats]) {
-      f.age += dt; f.at.y = 1.1 + f.age * 1.4; f.tag.el.style.opacity = String(Math.max(0, 1 - f.age / RISE));
-      if (f.age >= RISE) { f.tag.remove(); floats.splice(floats.indexOf(f), 1); }
-    }
+    fl.tick(dt);
   }
 
   // Frame a span of the rooms inside the part of the canvas the strip and the cards leave free
@@ -167,7 +181,7 @@ export function trioScene(stage, el, body) {
     holders.forEach((g) => stage.set.remove(g));
     stage.set.remove(lawn); lawn.geometry.dispose(); lawn.material.dispose(); turf.dispose();
     label.dispose();
-    for (const f of floats.splice(0)) f.tag.remove();
+    fl.clear();
     mains.forEach((m) => m.dispose()); glass.dispose(); ghosts.flat().forEach((g) => g.dispose()); trails.forEach((t) => t.dispose());
   }
   return api;

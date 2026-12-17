@@ -6,6 +6,18 @@ import { sign } from './raise-stage.js';
 
 const RISE = 0.9;
 
+/** Points as small walnut tags rising from where they were earned: floats are { x, y, text, age } in room units. */
+export function paintFloats(g, v, floats, pal, family) {
+  g.save(); g.font = `700 ${Math.round(13 * v.dpr)}px ${family}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const f of floats) {
+    const X = v.ox + f.x * v.scale, Y = v.oy + f.y * v.scale, y = Y - (12 + f.age * 40) * v.dpr, wd = g.measureText(f.text).width + 10 * v.dpr;
+    g.globalAlpha = Math.max(0, 1 - f.age / RISE);
+    g.fillStyle = pal.walnut; g.fillRect(X - wd / 2, y - 9 * v.dpr, wd, 18 * v.dpr);
+    g.fillStyle = pal.paper; g.fillText(f.text, X, y);
+  }
+  g.restore();
+}
+
 export function trioFlat(el, body) {
   const pal = palette();
   const rooms = ['A', 'B', 'C'].map((n) => h('figure', { class: 'mg-raise-flat__room' },
@@ -35,16 +47,7 @@ export function trioFlat(el, body) {
       }
       if (ghostly) for (const a of l) drawCreature(g, a, v, { ghost: true });
       else drawCreature(g, l[0], v, { rays: sees, attention: sees, glow: 1 });
-      // Points: a small walnut tag with a sign and a number
-      g.save(); g.font = `700 ${Math.round(13 * v.dpr)}px ${getComputedStyle(c).fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      for (const f of floats) {
-        if (f.i !== i) continue;
-        const [X, Y] = P(f.x, f.y), y = Y - (12 + f.age * 40) * v.dpr, wd = g.measureText(f.text).width + 10 * v.dpr;
-        g.globalAlpha = Math.max(0, 1 - f.age / RISE);
-        g.fillStyle = pal.walnut; g.fillRect(X - wd / 2, y - 9 * v.dpr, wd, 18 * v.dpr);
-        g.fillStyle = pal.paper; g.fillText(f.text, X, y);
-      }
-      g.restore();
+      paintFloats(g, v, floats.filter((f) => f.i === i), pal, getComputedStyle(c).fontFamily);
     });
   }
 

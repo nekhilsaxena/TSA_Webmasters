@@ -17,6 +17,9 @@ const THINGS = { flags: 'Flags', floor: 'Covering the floor', right: 'The right 
 const MARK = { flags: 'flag', floor: 'floor', right: 'door', wrong: 'door', thorns: 'thorn' };
 const icon = (id) => (FOODS[id] ? foodIcon(id, 20) : markIcon(MARK[id] || 'thorn', 20));
 
+/** The rows of a card: what it did as a count, and the points that earned, apart. */
+export const tallyList = (ls) => ls.map((l) => h('li', {}, icon(l.id), h('span', { class: 'mg-raise-card__did' }, did(l)), h('b', { class: 'mg-raise-card__pts' }, sign(l.value))));
+
 export function cards() {
   const totals = [], lists = [], looks = [], tabs = [], picks = [];
   const api = { tab: 0, onTab: null, onCloser: null, onPick: null, select, tally, closer, pickable };
@@ -53,7 +56,7 @@ export function cards() {
   }
   /** Card i: what its points came from ("+3 green berries", "-8 thistles") and its total. */
   function tally(i, ls, total) {
-    lists[i].replaceChildren(...ls.map((l) => h('li', {}, icon(l.id), h('span', { class: 'mg-raise-card__did' }, did(l)), h('b', { class: 'mg-raise-card__pts' }, sign(l.value)))));
+    lists[i].replaceChildren(...tallyList(ls));
     totals[i].textContent = pointsText(total);
     tabs[i].lastChild.textContent = pointsText(total);
   }

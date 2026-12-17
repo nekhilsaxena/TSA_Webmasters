@@ -3,7 +3,7 @@ import { rng, hashSeed } from './rng.js';
 import { brainFor, mutate, resize, toJSON, fromJSON } from './brain.js';
 import { inputCount, memoryCells } from './parts.js';
 import { GROUNDS } from './jobs.js';
-import { points, isPass } from './points.js';
+import { points, score, isPass } from './points.js';
 import { counts, fit, likes as likesOf, says as saysOf, trio, complaint as complain, idsFor } from './taste.js';
 import { live, practise, evaluate, SIZE, POOL, ELITE, MUTATION } from './evolve.js';
 
@@ -29,10 +29,11 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
   let pop = base.slice();
   while (pop.length < size) pop.push(base.length ? mutate(base[pop.length % base.length], R, MUTATION) : brainFor(body, hashSeed(request.seed, 'brain', pop.length)));
 
-  const home = (b = best) => {                                // points over three home rooms, the same rooms every time
+  // The three home rooms, the same every time: the average of f over their tallies (points, or the gallery's score)
+  const home = (b = best, f = points) => {
     if (!b) return null;
     let t = 0;
-    for (let k = 0; k < HOME; k++) t += points(request, evaluate(b, body, request, gs[k % gs.length], seed('home', k)).tally);
+    for (let k = 0; k < HOME; k++) t += f(request, evaluate(b, body, request, gs[k % gs.length], seed('home', k)).tally);
     return t / HOME;
   };
   const seen = () => {
@@ -86,6 +87,7 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
     get picks() { return picks.length; },
     get best() { return best; },
     home,
+    homeScore: () => home(best, score),
     save: () => ({ brain: best ? toJSON(best) : null, elite: picks.length ? pop.slice(0, KEEP).map(toJSON) : [], picks: picks.map(({ xs, c }) => ({ xs, c })), gen, now }),
   };
 }
