@@ -1,6 +1,6 @@
 // The Hall of Honors: a 3D rotunda with every plaque on a pedestal, guided stops, a description card,
 // an "Inspect" viewer for earned plaques, and an accessible list (the main view when WebGL is missing).
-import { h, isCalm } from '../shell.js';
+import { h, isCalm, navLinks } from '../shell.js';
 import * as A from '../achievements.js';
 import * as S from '../settings.js';
 import { openInspect, refreshName, isOpen } from './plaque-inspect.js';
@@ -198,3 +198,17 @@ async function start() {
   if (deep) choose(deep, $(`plaque-${deep}`));
 }
 start();
+
+// The site's main links (same list as every other page). Below 1280px they fold behind Menu.
+const bar = document.querySelector('.hall-bar');
+const menuBtn = bar.querySelector('.hall-menu');
+const siteNav = document.getElementById('hall-nav');
+siteNav.append(...navLinks('plaques').map(({ href, label, current }) => h('a', { href, 'aria-current': current && 'page' }, label)));
+const setMenu = (open, focus = false) => {
+  bar.toggleAttribute('data-open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  if (focus) (open ? siteNav.querySelector('a') : menuBtn).focus();
+};
+menuBtn.addEventListener('click', () => setMenu(!bar.hasAttribute('data-open'), true));
+bar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.hasAttribute('data-open')) { e.preventDefault(); setMenu(false, true); } });
+document.addEventListener('pointerdown', (e) => { if (bar.hasAttribute('data-open') && !bar.contains(e.target)) setMenu(false); });
