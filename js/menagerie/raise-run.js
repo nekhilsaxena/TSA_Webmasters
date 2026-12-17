@@ -17,7 +17,7 @@ import { rowOf } from './store.js';
 import { trioScene, gapOf } from './raise-stage.js';
 import { trioFlat } from './raise-flat.js';
 import { cards, thinks } from './raise-cards.js';
-import { startNudge, moveNudge, endNudge, copy, learned } from './nudge.js';
+import { startNudge, moveNudge, endNudge, copy, teach, learned } from './nudge.js';
 import { mountNudge } from './raise-nudge.js';
 
 const PLAY = 7000, EVERY = 4, GHOSTS = 8, FAST = 8, PAUSE = 1800;
@@ -216,7 +216,7 @@ export function mountRun(el, ctx) {
       }
     }
   }
-  // Let go: the network copies what it was shown, and carries on with the changed brain
+  // Let go: the network copies what it was shown, keeps it only if it then does better at it, and carries on
   function taught(i) {
     const l = cur && endNudge(cur);
     cur = null;
@@ -225,7 +225,7 @@ export function mountRun(el, ctx) {
     const a = run.lists[i][0];
     taughtBy = i;
     lessons[i].push(l); nudged = true;
-    a.brain = copy(a.brain, body, [l], hashSeed(shown.seed, 'copy', i, lessons[i].length));
+    a.brain = teach(a.brain, body, req, shown.ground, hashSeed(shown.seed, 'copy', i, lessons[i].length), l);
     view.setBrain(i, a.brain);
     deck.taught(i, lessons[i].length);
     nudge.say(learned(req, l));

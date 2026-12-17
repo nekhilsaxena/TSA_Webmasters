@@ -14,7 +14,7 @@ const { points, isPass } = await load('points.js');
 const { evaluate } = await load('evolve.js');
 const { createSchool } = await load('school.js');
 const { createWorld, createAgent, step, STEPS, RADIUS } = await load('world.js');
-const { createClock, startNudge, endNudge, copy, heading } = await load('nudge.js');
+const { createClock, startNudge, endNudge, teach, heading } = await load('nudge.js');
 
 export const PLAY = 7000; // how long a run plays on the player's clock, in ms
 const WHO = ['slip', 'watcher', 'wrong', 'random'], TWISTS = ['dark', 'newfood', 'thorns', 'big', 'maze', 'water', 'lookalike'];
@@ -27,7 +27,7 @@ const atMost = (who) => who === 'random' || who === 'wrong';
 
 // One round as the page plays it: three worlds from the watched ground and seed, one creature in each, PLAY ms on the real clock.
 // hand.press(now, free, worlds, agents) -> { k, point } | null starts a nudge (free: when the clock last fell idle);
-// hand.hold(now, worlds, agents) -> false lets go. On every release the creature copies its lesson and runs on with that brain.
+// hand.hold(now, worlds, agents) -> false lets go. On every release the creature is taught its lesson (nudge.teach) and runs on with that brain.
 export function playRound(shown, body, request, hand, play = PLAY) {
   const clock = createClock(), ms = play / STEPS, lessons = [[], [], []];
   const worlds = shown.brains.map(() => createWorld(shown.ground, request, shown.seed));
@@ -38,7 +38,7 @@ export function playRound(shown, body, request, hand, play = PLAY) {
     nudge = null;
     if (!l) return;
     lessons[k].push(l);
-    agents[k].brain = copy(agents[k].brain, body, [l], hashSeed(shown.seed, 'copy', k, lessons[k].length));
+    agents[k].brain = teach(agents[k].brain, body, request, shown.ground, hashSeed(shown.seed, 'copy', k, lessons[k].length), l);
   };
   for (let s = 0; s < STEPS; s++) {
     const now = s * ms;

@@ -1,9 +1,9 @@
 // Stepping in: how long a player may lead a creature, what a lead was on and away from. Pure; time arrives as an argument.
-import { lead, CELL } from './world.js';
-import { clone, tanh } from './brain.js';
-import { rng } from './rng.js';
+import { lead, CELL, createWorld, createAgent, step } from './world.js';
+import { clone, tanh, mutate } from './brain.js';
+import { rng, hashSeed } from './rng.js';
 import { PARTS, SENSE_ORDER } from './parts.js';
-import { thing, kinds, forbids, asks } from './taste.js';
+import { thing, kinds, forbids, asks, counts } from './taste.js';
 
 export const HOLD_MS = 500, WAIT_MS = 3000; // lead for half a second, then 3 seconds with none; both on the player's clock
 
@@ -197,4 +197,46 @@ export function learned(request, { yes, no }) {
   if (yes && cost.has(yes)) return { text: `Learned: ${name(yes)} ${thing(yes).plural ? 'are' : 'is'} fine. ${forbids(request, yes)}`, against: true };
   const said = yes && no ? `${name(yes)} over ${name(no)}` : yes ? (yes === 'floor' ? 'cover new floor' : `go to ${name(yes)}`) : no ? `keep away from ${name(no)}` : 'go this way';
   return no && all.includes(no) && !cost.has(no) && !yes ? { text: `Learned: ${said}. ${asks(no)}`, against: true } : { text: `Learned: ${said}.`, against: false };
+}
+
+// How well a brain does what a lesson taught, in closed-loop runs of the real sim. A messenger runs a trip for each lamp
+// colour in two rooms (+2 the taught door, -2 the other, else how near it came); other jobs run one short episode,
+// +1 for each thing it was led to and -2 for each it was led away from. null: the lesson says nothing to check.
+export function trial(brain, body, request, ground, seed, { yes, no }) {
+  if (request.job === 'messenger') {
+    const right = yes === 'right' || no === 'wrong', wrong = yes === 'wrong' || no === 'right';
+    if (right === wrong) return null;
+    let s = 0;
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+      const w = createWorld(ground, request, hashSeed(seed, 'trial', r)), a = createAgent(body, brain, w), d = w.doors.find((o) => (o.cue === c) === right);
+      a.round = w.cues[0] === c ? 0 : 1;
+      let near = Infinity;
+      for (let k = 0; k < 260 && a.tally.right + a.tally.wrong === 0; k++) { step(w, [a]); near = Math.min(near, Math.hypot(a.x - d.x, a.y - d.y)); }
+      s += a.tally.right + a.tally.wrong ? ((a.tally.right > 0) === right ? 2 : -2) : Math.max(0, 1 - near / (w.w - 2.5));
+    }
+    return s;
+  }
+  if (!yes && !no) return null;
+  const w = createWorld(ground, request, seed), a = createAgent(body, brain, w);
+  for (let k = 0; k < 200; k++) step(w, [a]);
+  const c = counts(request, a.tally);
+  return (yes ? c[yes] || 0 : 0) - 2 * (no ? c[no] || 0 : 0);
+}
+
+// Learning from a lesson: the copied brain and a few small variations are tried against what was taught; the best is kept
+// only if it does better (the copy on a tie), so a nudge never undoes what the creature could already do.
+export function teach(brain, body, request, ground, seed, lesson, budget = 80) {
+  const copied = copy(brain, body, [lesson], seed), t0 = performance.now();
+  const test = (b) => trial(b, body, request, ground, seed, lesson);
+  let best = brain, bs = test(brain);
+  if (bs === null) return request.job === 'messenger' ? brain : copied; // a messenger led nowhere learns nothing: copying single steps breaks its memory
+  const R = rng(hashSeed(seed, 'teach')), cs = test(copied);
+  if (cs >= bs) { best = copied; bs = cs; }
+  for (let g = 0, gens = request.job === 'messenger' ? 6 : 1; g < gens && performance.now() - t0 < budget; g++) {
+    for (let k = 0; k < 8; k++) {
+      const m = mutate(best, R, { rate: 0.1, scale: 0.6 }), s = test(m);
+      if (s > bs) { best = m; bs = s; }
+    }
+  }
+  return best;
 }
