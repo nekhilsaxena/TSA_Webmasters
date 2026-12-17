@@ -145,7 +145,7 @@ export function firstRequest(seed) {
   return {
     id: `req-first-${seed}`, first: true, seed, tier: 0, rep: 0, client: { name: 'The gardener', role: 'Tends the courtyard beds' }, job: 'forage',
     good: ['greenberry'], bad: ['thistle'], text: 'The glasshouse is full of fruit. Raise me something that eats green berries and never touches thistles.',
-    hints: [], site, twists: [], flags: 0, need: needFor('forage'), target: 0.5, par: { neurons: 6, energy: energyCost(FIRST_BODY) },
+    hints: [], site, twists: [], flags: 0, need: needFor('forage'), par: { neurons: 6, energy: energyCost(FIRST_BODY) },
     suggest: { body: { ...FIRST_BODY, senses: [...FIRST_BODY.senses] }, grounds: [] },
   };
 }
@@ -203,7 +203,7 @@ export function generateRequest(seed, rep = 0) {
   }
   return {
     id: `req-${hashSeed(seed, rep).toString(36)}`, seed, tier, rep, client: { name: client.name, role: client.role }, job, good, bad,
-    text, hints, site, twists, flags, need: needFor(job), suggest, target: Math.round(Math.min(0.7, 0.5 + 0.03 * tier) * 100) / 100,
+    text, hints, site, twists, flags, need: needFor(job), suggest,
     par: { neurons, energy: energyCost(parBody) },
   };
 }

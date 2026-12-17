@@ -152,7 +152,7 @@ export default function mount(el, ctx) {
         won = { creature, rep: s.rep, gained: s.rep - before, fresh, news: arrived(row, rowOf(s.served)), energy };
       }
     } else store.update((st) => { if (ours(st)) { Object.assign(st.active, done); st.active.returned = (st.active.returned || 0) + 1; } });
-    const why = pass ? null : blame(req, tallies, school.says()) || `Room ${tallies.indexOf(worst(rooms)) + 1}: ${report(req, worst(rooms))}`;
+    const blamed = pass ? null : blame(req, tallies, school.says()), why = pass ? null : blamed || `Room ${tallies.indexOf(worst(rooms)) + 1}: ${report(req, worst(rooms))}`;
     const { parts, plaque, num } = resultParts({ a, req, pass: pass && !!won, avg, home, why, row, go: ctx.go, won });
     tools.hidden = sofar.hidden = true;
     say(parts);
@@ -165,6 +165,7 @@ export default function mount(el, ctx) {
     } else {
       crack(plaque);
       window.dispatchEvent(new CustomEvent('glassbox:menagerie', { detail: { type: 'handover', success: false } }));
+      if (blamed) ctx.note('meant');   // the more specific one first; 'returned' comes at the next return
       ctx.note('returned');
     }
     // Home against somewhere new: only once the visitor chooses grounds

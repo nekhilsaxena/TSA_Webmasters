@@ -148,6 +148,7 @@ export default function mount(el, ctx) {
       // The brain is resized, keeping what fits (a head start); its scores are void until it is raised again
       if (a.brain) a.brain = toJSON(resize(fromJSON(a.brain), final));
       a.train = 0; a.test = null; a.history = [];
+      a.elite = []; a.now = null; a.ready = false;   // the next generation grows from the resized brain; Before is measured again
     });
     go('raise');
   }

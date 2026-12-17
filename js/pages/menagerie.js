@@ -96,7 +96,7 @@ addEventListener('popstate', (e) => {
 /* ---------- Field notes: a plaque the first time the visitor causes an idea ---------- */
 async function note(id) {
   const s = store.load();
-  if (s.notes.includes(id)) return;
+  if (s.notes.includes(id) || notesEl.children.length) return;   // one at a time; a waiting note is asked for again later
   const n = notes.find((x) => x.id === id);
   if (!n) { console.warn(`No field note "${id}"`); return; }
   store.update((st) => { st.notes.push(id); });

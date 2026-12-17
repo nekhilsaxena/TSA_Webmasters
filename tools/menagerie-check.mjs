@@ -228,7 +228,7 @@ for (const rep of [0, 1, 2, 3, 4, 6, 9, 14]) {
   for (const r of rs) {
     const words = r.text.split(/\s+/).length;
     ok(words <= 30 && /^[A-Z]/.test(r.text) && !/[→·]|\p{Extended_Pictographic}/u.test(r.text + r.hints.join(' ')), `request text is short and plain: "${r.text}"`);
-    ok(r.hints.length > 0 && Array.isArray(r.twists) && r.target >= 0.5 && r.target <= 0.75 && r.par.neurons >= 2 && r.par.energy > 1, 'hints, target and par');
+    ok(r.hints.length > 0 && Array.isArray(r.twists) && r.target === undefined && r.need >= 1 && r.par.neurons >= 2 && r.par.energy > 1, 'hints, need and par');
     ok(rep >= 3 || (r.job !== 'survey' && r.job !== 'messenger'), 'survey and messenger only once memory unlocks');
     ok(r.job !== 'messenger' || (r.hints.some((x) => /lamp/.test(x)) && r.par.energy >= 2), 'messenger requests warn about the lamp');
     ok(rep >= 4 || !r.twists.includes('water'), 'water only once fins unlock');
@@ -273,6 +273,16 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
     ok(!r.twists.includes('newfood') || r.bad.some((k) => !base.foods[k] && r.site.foods[k]), 'a new food is one the base ground lacks');
     ok(r.job !== 'forage' || r.suggest.grounds.every((id) => r.good.every((k) => J.fitGround(r, J.GROUNDS[id]).foods[k] > 0)), 'every forage home ground holds each good food');
   }
+}
+
+// Every field note a screen asks for exists, and plateau is gone
+{
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const have = new Set(JSON.parse(readFileSync(join(root, '..', '..', 'data', 'menagerie', 'notes.json'), 'utf8')).map((n) => n.id));
+  const asked = new Set();
+  for (const f of readdirSync(root)) if (f.endsWith('.js')) for (const m of readFileSync(join(root, f), 'utf8').matchAll(/\bnote\('([\w-]+)'/g)) asked.add(m[1]);
+  ok(asked.size >= 10 && [...asked].every((id) => have.has(id)), `every asked field note exists (missing: ${[...asked].filter((id) => !have.has(id)).join(', ') || 'none'})`);
+  ok(!have.has('plateau') && have.has('choices') && have.has('meant'), 'plateau gone, choices and meant added');
 }
 
 // 5. Speed: one round, 48 brains in 3 rooms.

@@ -24,7 +24,7 @@ export function mountRun(el, ctx, { onGrounds }) {
   const a0 = ctx.store.load().active, req = a0.request, body = a0.body, homes = ctx.store.homesOf(a0), calm = ctx.calm;
   const row = rowOf(ctx.store.load().served), pr = runner();
   const school = createSchool({ body, request: req, grounds: homes, saved: a0, run: pr });
-  let state = '', alive = true, sees = false, ready = !!a0.ready && school.picks > 0, change = '', shown = null, picked = 0, run = null, timer = 0, last = performance.now();
+  let state = '', alive = true, sees = false, ready = !!a0.ready && school.picks > 0, change = '', shown = null, picked = 0, practised = (a0.practised || 0) > 0, run = null, timer = 0, last = performance.now();
 
   /* ---------- Layout: the state in a slim banner above the rooms; below them the Before and Now line, a card
      under each room (with its Pick button), and the tools. The rooms (3D or 2D) get the rest ---------- */
@@ -90,7 +90,16 @@ export function mountRun(el, ctx, { onGrounds }) {
     proveBtn.disabled = next === 'practising' || !ctx.store.load().active?.brain;
     proveBtn.className = `btn btn--small ${ready && ok ? 'btn--wing' : 'btn--ghost'}`;
     proveBtn.textContent = 'Prove it';
+    if (['picking', 'learned'].includes(next)) notes(next);
     if (ready && ok && ['watching', 'picking'].includes(next)) live.append(h('p', { class: 'mg-raise-ready' }, 'It looks ready. Prove it, or keep teaching.'));
+  }
+
+  // Field notes only once the player can read them (never while the three run). One shows at a time: the others
+  // are not recorded as seen, so they come back at the next chance
+  function notes(next) {
+    if (school.picks > 0) ctx.note('choices');
+    if (next === 'learned' && school.picks >= 3 && school.complaint()) ctx.note('meant');
+    if (practised) ctx.note('evolution');
   }
 
   /* ---------- Saving: right after a pick, and again after practice; never once the screen is left ---------- */
@@ -129,7 +138,7 @@ export function mountRun(el, ctx, { onGrounds }) {
       ready = r.ready;
       change = `Before: ${pointsText(r.before)} on average. Now: ${pointsText(r.after)}.`;
       save({ practised: school.picks, ready });
-      ctx.note('evolution');
+      practised = true;
       shown = null; run = null;
       watch();
     } catch { if (alive) { run = null; set('stopped'); } }
