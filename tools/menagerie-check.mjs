@@ -80,6 +80,40 @@ ok(/1 thistle/.test(S.report(eat, T({ eaten: { greenberry: 3, thistle: 1 } }))),
     ok(!/undefined|NaN/.test(S.report({ job, target: 0.5, flags: 4 }, tl)), `${job} report is clean`);
 }
 
+// taste: what the picks taught
+const Ta = await load('taste.js');
+{
+  const g = 'greenberry', t = 'thistle', ids = [g, t];
+  const A = { [g]: 3 }, B2 = { [g]: 5, [t]: 4 }, C2 = { [g]: 1 };
+  const heard = (picks, i = ids) => Ta.says(Ta.fit(picks, i));
+  ok(heard([])[g] === 'not sure' && heard([])[t] === 'not sure', 'no picks, no opinion');
+  const careful = [{ xs: [A, B2, C2], c: 0 }, { xs: [{ [g]: 2, [t]: 1 }, { [g]: 4 }, { [g]: 1, [t]: 3 }], c: 1 }, { xs: [{ [g]: 5 }, { [g]: 4, [t]: 3 }, { [t]: 2 }], c: 0 }];
+  ok(heard(careful)[g] === 'yes' && heard(careful)[t] === 'no', 'careful picks teach the letter');
+  const slip = [...careful, { xs: [{ [g]: 4 }, { [g]: 1, [t]: 5 }, { [g]: 3 }], c: 1 }];
+  ok(heard(slip)[g] === 'yes' && heard(slip)[t] === 'no', 'one slip does not undo them');
+  const odd = [{ xs: [A, B2, C2], c: 1 }, { xs: [{ [g]: 2, [t]: 1 }, { [g]: 4 }, { [g]: 1, [t]: 3 }], c: 2 }, { xs: [{ [g]: 1 }, { [g]: 2, [t]: 4 }, { [t]: 1 }], c: 1 }];
+  ok(heard(odd)[t] === 'yes' && /thinks thistles are fine/.test(Ta.complaint(eat, heard(odd))), 'picking thistle eaters teaches thistles, and it says so');
+  for (const xs of [[{}, {}, {}], [A, A, A]]) ok(heard([{ xs, c: 1 }])[g] === 'not sure', 'creatures that did nothing, or the same, teach nothing');
+  ok(new Set(Ta.trio([{}, {}, {}, {}], [0, 0, 0, 0])).size === 3, 'always three different creatures');
+  ok(Ta.trio([{ [g]: 2, [t]: 2 }, { [g]: 3 }, { [g]: 5, [t]: 4 }, { [g]: 1 }], [4, 3, 2, 1]).join() === '1,2,0', 'single-minded, biggest eater, next best');
+  ok(Ta.complaint(eat, heard(careful)) === null && Ta.blame(eat, [T({ eaten: { thistle: 4 } })], heard(odd)) === 'It ate 4 thistles. Your picks taught it that thistles were fine.', 'blame');
+  // every job: ids, counts, sentences are clean, singular and plural
+
+  const reqs = [eat, { job: 'forage', good: ['greenberry', 'goldseed'], bad: [], site: J.GROUNDS.glasshouse }, { job: 'forage' }, { job: 'courier', flags: 4 }, { job: 'survey' }, { job: 'messenger' }];
+  const tls = [T({ eaten: { thistle: 1, greenberry: 2 }, thorns: 1, flags: 1, near: 1, cells: 50, right: 1, wrong: 1 }), T({ eaten: { thistle: 4 }, thorns: 3, flags: 0, cells: 5, wrong: 3 }), T()];
+  for (const r of reqs) {
+    const i = Ta.idsFor(r, ['glasshouse']);
+    ok(Array.isArray(i) && new Set(i).size === i.length, `ids for ${r.job}`);
+    for (const tl of tls) ok(Object.values(Ta.counts(r, tl)).every(Number.isFinite), `counts for ${r.job}`);
+    for (const v of ['yes', 'no', 'not sure']) {
+      const s = Object.fromEntries(i.map((id) => [id, v]));
+      for (const x of [Ta.complaint(r, s), Ta.blame(r, [tls[0], tls[1]], s), Ta.blame(r, [tls[1]], s)]) ok(x === null || (typeof x === 'string' && !/undefined|NaN/.test(x)), `sentence for ${r.job} ${v}`);
+    }
+  }
+  ok(Ta.blame(eat, [T({ eaten: { thistle: 1 } })], { thistle: 'no' }) === null && /never showed it that thistles were bad/.test(Ta.blame(eat, [T({ eaten: { thistle: 2 } })], { thistle: 'not sure' })), 'blame needs twice, and not a no');
+  ok(Ta.complaint({ job: 'courier', flags: 4 }, { flags: 'no' }) && Ta.complaint({ job: 'messenger' }, { wrong: 'yes' }), 'other jobs complain too');
+}
+
 // 1. Learning: a forager raised on the orchard gets clearly better than generation 0.
 const tr = E.createTrainer({ body, request: req0, grounds: ['orchard'], seed: 11 });
 for (let g = 0; g < 30; g++) await tr.generation();
