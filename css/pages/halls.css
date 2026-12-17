@@ -1,0 +1,156 @@
+/* Themed halls without 3D (js/pages/halls.js): the wing pages and their lobby bands, dressed like the 3D halls.
+   Wing I, the Hall of Machines: glass roof on iron ribs, brass pipes, the great gear, riveted iron plates. */
+
+/* ---------- Emblems: each room's 3D object, engraved in line ---------- */
+.hall-emblem { display: block; color: var(--wing); }
+.hall-emblem svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.hall-emblem .lit { fill: var(--gold); stroke: var(--gold-ink); }
+.hall-emblem .dot { fill: currentColor; stroke: none; }
+.hall-emblem .wheel { transform-box: fill-box; transform-origin: center; }
+
+/* In a room door: beside the question, turning a little when the door is pointed at */
+.wing-room:not(.wing-room--escape) .wing-room__door:has(.hall-emblem) .wing-room__hook { grid-column: 1; }
+.wing-room:not(.wing-room--escape) .hall-emblem { grid-column: 2; grid-row: 2; justify-self: end; width: 4.5rem; height: 4.5rem; }
+.wing-room--escape .wing-room__door:has(.hall-emblem) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.wing-room--escape .hall-emblem { grid-column: 3; grid-row: 1 / span 2; width: 6rem; height: 6rem; color: var(--gold-bright); }
+.wing-room--escape .hall-emblem .lit { fill: var(--wing); stroke: none; }
+.wing-room__door .hall-emblem { transition: transform calc(450ms * var(--motion)) var(--ease-thud); }
+.wing-room__door:hover .hall-emblem, .wing-room__door:focus-visible .hall-emblem { transform: rotate(-6deg) scale(1.08); }
+.wing-room__door:hover .wheel, .wing-room__door:focus-visible .wheel { animation: mx-spin calc(2.4s * var(--motion)) linear infinite; }
+.hall-emblem .blink { animation: mx-blink calc(1.4s * var(--motion)) steps(2, jump-none) infinite; }
+.hall-emblem .blink + .blink { animation-delay: -0.5s; }
+
+@container wing-floor (max-width: 42rem) {
+  .wing-room:not(.wing-room--escape) .hall-emblem { grid-column: 1; grid-row: auto; justify-self: start; width: 3.5rem; height: 3.5rem; }
+  .wing-room--escape .wing-room__door:has(.hall-emblem) { grid-template-columns: 1fr; }
+  .wing-room--escape .hall-emblem { grid-column: 1; grid-row: auto; width: 4.5rem; height: 4.5rem; }
+}
+
+/* ---------- Hall of Machines: the wing page's hero ---------- */
+.wing-hero[data-hall="machines"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: var(--s-9); }
+.wing-hero[data-hall="machines"] > .wrap { position: relative; z-index: 1; }
+.mx-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.mx-roof {
+  /* the glass barrel roof seen down the nave: iron ribs over panes, fading to emerald */
+  position: absolute; right: 4%; top: 1.5rem; bottom: 4rem; width: min(34rem, 48%);
+  border-radius: 50% 50% 0 0 / 14rem 14rem 0 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3.25rem, var(--walnut-deep) 3.25rem 3.6rem),
+    repeating-linear-gradient(0deg, transparent 0 2.2rem, color-mix(in srgb, var(--walnut-deep) 80%, transparent) 2.2rem 2.4rem),
+    linear-gradient(color-mix(in srgb, var(--marble) 80%, transparent), color-mix(in srgb, var(--wing) 30%, transparent) 80%);
+  box-shadow: inset 0 0 0 0.5rem var(--walnut-deep), inset 0 0 0 0.65rem var(--gold-line);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+          mask-image: linear-gradient(#000 55%, transparent);
+}
+.mx-column { position: absolute; top: 5rem; bottom: 4rem; width: 1.4rem; background: linear-gradient(90deg, var(--walnut-deep), var(--walnut-lift) 45%, var(--walnut-deep)); border-top: 0.9rem solid var(--walnut-lift); }
+.mx-column--a { right: calc(4% + min(34rem, 48%) + 0.75rem); }
+.mx-column--b { right: 1%; }
+.mx-pipes {
+  position: absolute; left: 0; right: 0; bottom: 1rem; height: 2.2rem;
+  background:
+    linear-gradient(var(--gold-bright), var(--gold) 45%, var(--gold-ink)) 0 0 / 100% 0.9rem no-repeat,
+    linear-gradient(var(--gold-bright), var(--gold) 45%, var(--gold-ink)) 0 1.4rem / 100% 0.6rem no-repeat;
+}
+.mx-pipes::before {
+  /* flanges along the pipes */
+  content: ""; position: absolute; left: 0; right: 0; top: -0.15rem; height: 1.2rem;
+  background: repeating-linear-gradient(90deg, transparent 0 9rem, var(--gold-ink) 9rem 9.5rem);
+}
+.mx-pipes::after {
+  /* steam: a pale pulse runs along the brass */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--wing-ink) 75%, transparent) 50%, transparent 70%) no-repeat;
+  background-size: 25% 100%;
+  animation: mx-steam calc(6s * var(--motion)) ease-in-out infinite;
+}
+.mx-valve { position: absolute; top: -0.6rem; width: 2.1rem; height: 2.1rem; translate: -50% 0; }
+.mx-valve .hall-emblem { width: 100%; height: 100%; rotate: calc(var(--turn, 0deg) * 3); }
+.mx-valve svg path { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1.5; }
+
+/* The great gear: turns with the page, and a notch for each click (three finds the secret) */
+.mx-gear { position: absolute; z-index: 1; right: -5rem; bottom: -6rem; width: 19rem; height: 19rem; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.mx-gear .hall-emblem { width: 100%; height: 100%; rotate: calc(var(--notch, 0deg) + var(--turn, 0deg)); transition: rotate calc(500ms * var(--motion)) var(--ease-thud); }
+.mx-gear svg path { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 3; }
+.mx-gear svg .ring { fill: none; stroke: var(--gold-ink); stroke-width: 10; }
+.mx-gear:hover svg path { fill: var(--gold-bright); }
+.mx-gear:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: -3rem; }
+.mx-gear--small { z-index: 0; right: 11.5rem; bottom: -1.75rem; width: 7.5rem; height: 7.5rem; cursor: default; }
+.mx-gear--small .hall-emblem { rotate: calc((var(--notch, 0deg) + var(--turn, 0deg)) * -2.6); } /* 26 teeth to 10 */
+.mx-gear--small svg path { fill: var(--gold-bright); }
+
+@media (max-width: 860px) {
+  .mx-roof { right: 0.75rem; bottom: auto; height: 17rem; width: 16rem; opacity: 0.7; }
+  .mx-column { display: none; }
+  .mx-gear { width: 12rem; height: 12rem; right: -4rem; bottom: -4.5rem; }
+  .mx-gear--small { width: 5rem; height: 5rem; right: 7rem; bottom: -1.5rem; }
+}
+
+/* ---------- Hall of Machines: the floor plan ---------- */
+[data-hall="machines"] .wing-floor { background: repeating-linear-gradient(90deg, transparent 0 7rem, color-mix(in srgb, var(--walnut) 5%, transparent) 7rem 7.4rem); }
+[data-hall="machines"] .wing-floor__head::after {
+  /* a brass pipe for the section rule, flanged every few feet */
+  content: ""; display: block; height: 0.7rem; margin-top: var(--s-2); border-radius: 0.35rem;
+  background: repeating-linear-gradient(90deg, transparent 0 8rem, var(--gold-ink) 8rem 8.4rem), linear-gradient(var(--gold-bright), var(--gold) 45%, var(--gold-ink));
+}
+[data-hall="machines"] .wing-plan { --wall: 0.45rem; }
+[data-hall="machines"] .wing-plan__corridor {
+  /* an emerald inlay down the nave, edged in brass */
+  background: linear-gradient(var(--wing), var(--wing)) center / 6px 100% no-repeat, linear-gradient(var(--gold), var(--gold)) center / 12px 100% no-repeat;
+  -webkit-mask: none;
+}
+[data-hall="machines"] .wing-room__door {
+  border-color: var(--walnut-deep);
+  background:
+    radial-gradient(circle at 0.9rem 0.9rem, var(--gold) 0 0.2rem, var(--gold-ink) 0.22rem 0.28rem, transparent 0.3rem),
+    radial-gradient(circle at calc(100% - 0.9rem) 0.9rem, var(--gold) 0 0.2rem, var(--gold-ink) 0.22rem 0.28rem, transparent 0.3rem),
+    radial-gradient(circle at 0.9rem calc(100% - 0.9rem), var(--gold) 0 0.2rem, var(--gold-ink) 0.22rem 0.28rem, transparent 0.3rem),
+    radial-gradient(circle at calc(100% - 0.9rem) calc(100% - 0.9rem), var(--gold) 0 0.2rem, var(--gold-ink) 0.22rem 0.28rem, transparent 0.3rem),
+    var(--veins), var(--paper-lift);
+  box-shadow: inset 0 0 0 1px var(--gold-line), 0 3px 0 var(--walnut-deep), var(--shadow-1);
+  transition: transform calc(300ms * var(--motion)) var(--ease-thud), box-shadow calc(300ms * var(--motion));
+}
+[data-hall="machines"] .wing-room:not(.wing-room--escape) .wing-room__door:hover { transform: translateY(calc(-3px * var(--motion))); box-shadow: inset 0 0 0 1px var(--gold), 0 6px 0 var(--walnut-deep), var(--shadow-2); }
+[data-hall="machines"] .wing-room--escape .wing-room__door { background: radial-gradient(ellipse at 85% 50%, color-mix(in srgb, var(--wing) 35%, transparent), transparent 55%), var(--stone-veins), var(--grain); }
+
+/* Signs are riveted iron plates */
+body[data-hall="machines"] .sign {
+  background:
+    radial-gradient(circle at 0.45rem 0.45rem, var(--gold) 0 0.13rem, transparent 0.17rem),
+    radial-gradient(circle at calc(100% - 0.45rem) 0.45rem, var(--gold) 0 0.13rem, transparent 0.17rem),
+    radial-gradient(circle at 0.45rem calc(100% - 0.45rem), var(--gold) 0 0.13rem, transparent 0.17rem),
+    radial-gradient(circle at calc(100% - 0.45rem) calc(100% - 0.45rem), var(--gold) 0 0.13rem, transparent 0.17rem),
+    linear-gradient(180deg, var(--walnut-lift), var(--walnut-deep));
+}
+
+/* the escape room's sign stays a marble plate on its dark door */
+[data-hall="machines"] .wing-room--escape .wing-room__sign { background: var(--veins), var(--paper-lift); }
+
+/* ---------- Hall of Machines: Wing I's band in the lobby ---------- */
+.lobby-wing[data-hall="machines"] {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: repeating-linear-gradient(90deg, transparent 0 6rem, color-mix(in srgb, var(--walnut-deep) 30%, transparent) 6rem 6.35rem), var(--stone-veins), var(--wing);
+}
+.lobby-wing[data-hall="machines"] > .wrap { position: relative; z-index: 1; }
+.lobby-wing[data-hall="machines"]::before {
+  /* a great gear turning slowly behind the wing's object */
+  content: ""; position: absolute; right: -5rem; bottom: -5rem; width: 18rem; aspect-ratio: 1; border-radius: 50%; opacity: 0.4;
+  background: radial-gradient(circle, transparent 0 13%, var(--gold) 14% 64%, transparent 65%), repeating-conic-gradient(var(--gold) 0 6deg, transparent 6deg calc(360deg / 26));
+  -webkit-mask: radial-gradient(circle, transparent 0 13%, #000 14% 71%, transparent 72%);
+          mask: radial-gradient(circle, transparent 0 13%, #000 14% 71%, transparent 72%);
+  animation: mx-spin calc(80s * var(--motion)) linear infinite;
+}
+.lobby-wing[data-hall="machines"]::after {
+  /* the brass pipe along the foot of the band */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0.75rem; height: 0.8rem;
+  background: repeating-linear-gradient(90deg, transparent 0 9rem, var(--gold-ink) 9rem 9.5rem), linear-gradient(var(--gold-bright), var(--gold) 45%, var(--gold-ink));
+}
+
+@keyframes mx-spin { to { rotate: 360deg; } }
+@keyframes mx-steam { 0%, 50% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
+@keyframes mx-blink { 50% { opacity: 0.25; } }
+
+html[data-calm] .mx-pipes::after, html[data-calm] .hall-emblem .blink, html[data-calm] .wing-room__door .wheel,
+html[data-calm] .lobby-wing[data-hall="machines"]::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before { animation: none; }
+}

@@ -2,6 +2,7 @@
 import { h, getJSON, observeReveals, speak, toast } from '../shell.js';
 import * as P from '../progress.js';
 import { mountRank, mountHero, mountStage, mountPlan } from './rotunda.js';
+import { HALL } from './halls.js';
 
 const main = document.getElementById('main');
 
@@ -99,7 +100,7 @@ function wingBand(w, museum) {
   const object = h('div', { class: 'lobby-wing__object' }, img);
   img.addEventListener('error', () => object.remove(), { once: true });
 
-  return h('section', { class: 'band lobby-wing', 'data-wing': w.n, id: `wing-${w.n}`, 'aria-labelledby': `wing-${w.n}-title` },
+  return h('section', { class: 'band lobby-wing', 'data-wing': w.n, 'data-hall': HALL[w.n] || false, id: `wing-${w.n}`, 'aria-labelledby': `wing-${w.n}-title` },
     h('div', { class: 'wrap' },
       h('div', { class: 'lobby-wing__grid reveal' },
         h('div', { class: 'lobby-wing__head' },

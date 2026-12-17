@@ -2,6 +2,7 @@
 import { h, getJSON, observeReveals } from '../shell.js';
 import * as P from '../progress.js';
 import { capstoneSection } from './capstone.js';
+import { HALL, emblem, dressHero, dressVault } from './halls.js';
 
 const main = document.getElementById('main');
 // The wing number from ?w=. The page checks it before it draws anything.
@@ -22,6 +23,7 @@ async function init() {
   }
   document.title = `Wing ${wing.numeral}: ${wing.name} · Glassbox`;
   document.body.dataset.wing = wing.n;
+  if (HALL[wing.n]) document.body.dataset.hall = HALL[wing.n];
   render(museum, wing);
   P.onChange(() => render(museum, wing));
 }
@@ -38,7 +40,11 @@ function notFound(message) {
 }
 
 function render(museum, wing) {
-  main.replaceChildren(...[hero(wing), plan(museum, wing), capstoneSection(wing)].filter(Boolean));
+  const top = hero(wing);
+  main.replaceChildren(...[top, plan(museum, wing), capstoneSection(wing)].filter(Boolean));
+  dressHero(top, wing.n);
+  const vault = main.querySelector('.wing-room--escape .wing-room__door');
+  if (HALL[wing.n] && vault) dressVault(vault);
   observeReveals(main);
 }
 
@@ -87,6 +93,7 @@ function plan(museum, wing) {
         h('span', { class: 'sign wing-room__sign' },
           h('span', { class: 'sign__num' }, r.id),
           h('span', { class: 'sign__text' }, r.title)),
+        emblem(r.id),
         h('span', { class: 'wing-room__hook' }, r.hook),
         h('span', { class: 'wing-room__state' }, isDone ? 'Visited' : '')));
   });
@@ -96,6 +103,7 @@ function plan(museum, wing) {
       h('span', { class: 'sign wing-room__sign' },
         h('span', { class: 'sign__num' }, wing.escape.id),
         h('span', { class: 'sign__text' }, wing.escape.title, h('small', {}, 'Escape room'))),
+      emblem(wing.escape.id),
       h('span', { class: 'wing-room__hook' }, P.escapeOpen(wing.n) ? wing.escape.hook : `Opens after ${P.ESCAPE_NEEDS} rooms in this wing. ${wing.escape.hook}`),
       h('span', { class: 'wing-room__state' }, latch ? 'Solved' : '')));
 
