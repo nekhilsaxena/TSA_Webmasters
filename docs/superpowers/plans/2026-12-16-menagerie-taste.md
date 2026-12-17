@@ -217,7 +217,7 @@ Rewrite the moved sections with `practise` and the client's own taste as `likes`
 | FIRST_JOB | Value |
 | --- | --- |
 | Room | `glasshouse`, size 16 by 11, no walls, thorns or water |
-| Food | FIRST_FOOD |
+| Food | 10 green berries, 6 thistles |
 | Needs | 3 points |
 | Body | eyes and nose, 6 neurons, legs |
 | Client and text | The gardener: "The glasshouse is full of fruit. Raise me something that eats green berries and never touches thistles." |

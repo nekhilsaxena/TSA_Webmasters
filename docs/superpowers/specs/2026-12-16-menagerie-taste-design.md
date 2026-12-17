@@ -126,18 +126,18 @@ The bar is measured by simulated players on the real engine, in a script kept in
 - **The check that picks matter:** players who pick at random pass less than half the time, for every kind of job.
 - The full script is slow, so it can also run one job at a time.
 
-Throwaway simulations before this design (12 rounds of practice between picks, 48 creatures):
+Throwaway simulations before this design (12 rounds of practice between picks unless a row says otherwise, 48 creatures):
 
 | Job | Careful players | One pick in four random | Random |
 | --- | --- | --- | --- |
-| **The new first job, by the rule above, 6 picks** | 20 of 20 | 16 of 20 (17 of 20 with 18 rounds of practice) | 7 of 20 |
+| **The new first job, by the rule above, 6 picks: 10 green berries, 6 thistles, 3 points, 18 rounds** | 19 of 20 | 17 of 20 | 7 of 20 |
 | Today's starting couriers | 8 of 8 by pick 2 | 5 of 8 | not run |
 | Today's starting foragers, 24 rounds between picks | 7 of 8 by pick 5 | 4 of 8 | not run |
 | Today's messengers at reputation 3 | 4 of 8 by pick 6 | 4 of 8 by pick 6 | not run |
 | Today's foragers at reputation 6, 24 rounds | 1 of 8 | not run | not run |
 | Surveyors | not run | not run | not run |
 
-So the first job meets the bar with almost nothing to spare, and later jobs do not meet it yet. Jobs that miss it are made easier until they meet it: smaller rooms, more of the right food, milder twists, fewer points needed, more practice between picks, in whatever mix keeps the job recognizable. A kind of job or twist that still misses it is not offered. Saving messengers comes first, because memory is the one idea no other job teaches; a twist is the first thing to go.
+So the first job meets the bar with little to spare, and later jobs do not meet it yet. Jobs that miss it are made easier until they meet it: smaller rooms, more of the right food, milder twists, fewer points needed, more practice between picks, in whatever mix keeps the job recognizable. A kind of job or twist that still misses it is not offered. Saving messengers comes first, because memory is the one idea no other job teaches; a twist is the first thing to go.
 
 Only the first-job row uses the rule above. The others are a little kinder: they counted a pass once the best creature met the target over the same three unseen rooms, checked after every pick. The first job, and the couriers with slips, used the forgiving way of learning described below; the rest used an earlier, less forgiving one.
 
