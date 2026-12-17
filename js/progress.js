@@ -177,7 +177,8 @@ export const punches = (wing) => ROOM_IDS[wing].filter((id) => isDone(id));
 
 /** Clear everything this browser has saved: progress, Freeplay mastery and plaques. */
 export function reset() {
-  try { ['glassbox.mastery', 'glassbox.achievements'].forEach((k) => localStorage.removeItem(k)); } catch {}
+  // The Curator Key fills in every room, and a judge tour's backup would bring old progress back when the tour ends.
+  try { ['glassbox.mastery', 'glassbox.achievements', 'glassbox.judge.backup', CURATOR_KEY].forEach((k) => localStorage.removeItem(k)); } catch {}
   save(empty());
 }
 
