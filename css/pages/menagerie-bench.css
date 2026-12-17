@@ -1,0 +1,155 @@
+/* The Menagerie: the brain bench (js/menagerie/bench.js). The brain sits in a walnut-and-glass case, wired in
+   gilt (pushes up) and silver (holds back); beads glow with what each part computes as the creature works. */
+
+.mg-bench { display: grid; gap: var(--s-5); --mg-bench-pos: var(--gold-bright); --mg-bench-neg: var(--tier-silver-lift); }
+.mg-bench-head { display: grid; gap: var(--s-2); }
+.mg-bench-head .mg-h2 { margin: 0; }
+.mg-bench-note { margin: 0; font: 500 var(--t-sm)/1.4 var(--font-sign); color: var(--wing-text); }
+.mg-bench-bar { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+.mg-bench-grid { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 64rem) {
+  .mg-bench-grid { grid-template-columns: minmax(0, 1.45fr) minmax(19rem, 1fr); }
+  .mg-bench-side { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px; }
+}
+.mg-bench-side { display: grid; gap: var(--s-4); min-width: 0; }
+
+/* ---------- The case: walnut, lit glass, a gilt frame ---------- */
+.mg-bench-case {
+  min-width: 0; padding: var(--s-4) var(--s-4) var(--s-3);
+  background: var(--light-top-dark), var(--stone-veins), var(--grain);
+  border-radius: var(--r-paper);
+  box-shadow: var(--frame-gilt-dark), var(--shadow-2);
+  color: var(--case-ink-soft);
+}
+.mg-bench-legend {
+  display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0 0 var(--s-2); padding: 0 var(--s-2); list-style: none;
+  font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--case-ink-soft);
+}
+.mg-bench-legend li { display: flex; align-items: center; gap: var(--s-2); }
+.mg-bench-legend i { display: inline-block; width: 1.5rem; height: 3px; border-radius: 2px; background: var(--mg-bench-pos); }
+.mg-bench-legend i.is-neg { background: var(--mg-bench-neg); }
+.mg-bench-legend i.is-cut { background: repeating-linear-gradient(90deg, var(--case-ink-faint) 0 4px, transparent 4px 8px); }
+.mg-bench-legend i.is-lit { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1.5px solid var(--gold); background: var(--mg-bench-pos); box-shadow: 0 0 6px var(--gold-bright); }
+.mg-bench-scroll { overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--r-sign); }
+.mg-bench-slide { display: none; margin: var(--s-2) 0 0; color: var(--case-ink-faint); }
+@media (max-width: 40rem) {
+  .mg-bench-case { padding: var(--s-3) var(--s-2) var(--s-2); }
+  .mg-bench-slide { display: block; }
+}
+
+/* ---------- The network (SVG) ---------- */
+.mg-bench-svg { display: block; width: 100%; min-width: 600px; height: auto; user-select: none; -webkit-user-select: none; }
+.mg-bench-bed { fill: transparent; }
+.mg-bench-colhead { font: 600 14px var(--font-sign); fill: var(--case-ink-faint); }
+.mg-bench-group { font: 700 15px var(--font-carve); fill: var(--gold-bright); letter-spacing: 0.03em; }
+.mg-bench-label { font: 500 14px var(--font-sign); fill: var(--case-ink-soft); }
+.mg-bench-num { font: 600 14px var(--font-sign); fill: var(--case-ink-faint); }
+.mg-bench-outname { font: 700 17px var(--font-carve); fill: var(--gold-bright); }
+.mg-bench-readout { font: 500 14px var(--font-sign); fill: var(--case-ink-faint); }
+
+.mg-bench-hit { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: pointer; }
+.mg-bench-line { fill: none; pointer-events: none; stroke: var(--mg-bench-pos); stroke-linecap: round; stroke-opacity: calc(0.2 + 0.75 * var(--a, 0)); }
+.mg-bench-wire.is-neg .mg-bench-line { stroke: var(--mg-bench-neg); }
+.mg-bench-wire.is-cut .mg-bench-line { stroke-dasharray: 3 5; stroke-opacity: 0.3; stroke-width: 1.2; }
+.mg-bench-wire:hover .mg-bench-line { stroke-opacity: 1; }
+.is-focus .mg-bench-wire:not(.is-hot) .mg-bench-line { stroke-opacity: 0.06; }
+.is-focus .mg-bench-wire.is-hot .mg-bench-line { stroke-opacity: calc(0.75 + 0.25 * var(--a, 0)); }
+.is-focus .mg-bench-wire.is-hot.is-cut .mg-bench-line { stroke-opacity: 0.6; }
+.mg-bench-wire.is-picked .mg-bench-line { stroke-opacity: 1; filter: drop-shadow(0 0 3px var(--gold-bright)); }
+
+.mg-bench-node { cursor: pointer; outline: none; }
+.mg-bench-hitnode { fill: transparent; stroke: none; }
+.mg-bench-bead { fill: var(--walnut-deep); }
+.mg-bench-glow { pointer-events: none; }
+.mg-bench-ring { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+.mg-bench-node:hover .mg-bench-ring { stroke: var(--gilt-pale); stroke-width: 2.5; }
+.mg-bench-node:focus-visible .mg-bench-hitnode { stroke: var(--gilt-pale); stroke-width: 2.5; stroke-dasharray: 4 3; }
+.mg-bench-node.is-picked .mg-bench-ring { stroke: var(--gilt-pale); stroke-width: 3.5; }
+.mg-bench-node.is-picked .mg-bench-label { fill: var(--gilt-pale); }
+.mg-bench-node.is-bias .mg-bench-ring { stroke: var(--case-ink-faint); stroke-dasharray: 2 2; }
+.mg-bench-node.is-off .mg-bench-bead { fill: var(--case-paper-deep); }
+.mg-bench-node.is-off .mg-bench-glow { display: none; }
+.mg-bench-node.is-off .mg-bench-ring { stroke: var(--case-ink-faint); stroke-dasharray: 3 3; }
+.is-focus .mg-bench-node:not(.is-hot):not(.is-picked) { opacity: 0.45; }
+
+/* ---------- Beside the case: arena, inspector, quick test ---------- */
+.mg-bench-fig { margin: 0; display: grid; gap: var(--s-3); }
+.mg-bench-fig .btn { justify-self: start; }
+.mg-bench-bar-meter { position: relative; }
+.mg-bench-bar-meter::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--target); width: 2px; background: var(--ink); }
+.mg-bench-target { margin: 0; }
+.mg-bench-panel { padding: var(--s-4); display: grid; gap: var(--s-2); }
+.mg-bench-inspect { display: grid; gap: var(--s-2); }
+.mg-bench-inspect > * , .mg-bench-panel > * { margin: 0; }
+.mg-bench-k { margin: 0; font: 600 var(--t-xs)/1.2 var(--font-sign); color: var(--ink-faint); }
+.mg-bench-title { margin: 0; font: 700 var(--t-md)/1.2 var(--font-carve); color: var(--ink); text-shadow: var(--engrave); }
+.mg-bench-title:focus { outline: none; }
+.mg-bench-title:focus-visible { outline: 3px solid var(--focus); }
+.mg-bench-say { margin: 0; font: 400 var(--t-sm)/1.55 var(--font-wall); color: var(--ink-soft); }
+.mg-bench-strength { margin: 0; font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--ink-soft); display: flex; align-items: baseline; gap: var(--s-2); }
+.mg-bench-strength b { font: 700 var(--t-lg)/1 var(--font-carve); }
+.mg-bench-panel b { color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.mg-bench-panel b.is-neg { color: var(--ink-soft); }
+.mg-bench-tag {
+  margin-left: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--rule-strong); border-radius: 999px;
+  font: 500 var(--t-xs)/1.5 var(--font-sign); color: var(--ink-soft); vertical-align: middle;
+}
+.mg-bench-tools { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.mg-bench-links ul { margin: var(--s-1) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.mg-bench-link {
+  display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: var(--s-3);
+  min-height: 2.5rem; padding: var(--s-1) var(--s-1); border: 0; border-bottom: 1px solid var(--rule); background: none;
+  font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--ink); text-align: left; cursor: pointer;
+}
+.mg-bench-link:hover { background: var(--lamp-soft); }
+@media (pointer: coarse) { .mg-bench-link { min-height: 2.75rem; } }
+
+.mg-bench-quick .btn { justify-self: start; }
+.mg-bench-quick-out { display: grid; gap: var(--s-2); }
+.mg-bench-quick-out:empty { display: none; }
+.mg-bench-quick-out p { margin: 0; }
+.mg-bench-scores { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin: 0; }
+.mg-bench-scores div { padding-top: var(--s-2); border-top: 1px solid var(--gold-line); }
+.mg-bench-scores dt { font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--ink-faint); }
+.mg-bench-scores dd { margin: 0; font: 700 var(--t-xl)/1.1 var(--font-carve); color: var(--ink); font-variant-numeric: tabular-nums; }
+.mg-bench-scores dd b { color: inherit; }
+.mg-bench-scores .is-pass dd { color: var(--right); }
+.mg-bench-stale { font-style: italic; }
+
+.mg-bench-leave { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.mg-bench-leave p { margin: 0; }
+
+/* ---------- On the 3D stage (js/menagerie/bench-3d.js): small walnut HUD panels around the glass case ---------- */
+.mg-bench-hud { --mg-bench-pos: var(--gold-bright); --mg-bench-neg: var(--tier-silver-lift); display: grid; gap: var(--s-3); }
+.mg-bench-hud > * { margin: 0; }
+.mg-bench-hud .mg-hud__title { font-size: var(--t-lg); margin: 0; }
+.mg-bench-hud--head { width: 19rem; }
+.mg-bench-hud--head .mg-hud__text { margin: 0; }
+.mg-bench-hud .mg-bench-legend { padding: 0; margin: 0; }
+.mg-bench-hud--run { width: 19rem; max-height: calc(100% - 22rem); }
+.mg-bench-hud--side { width: 22rem; }
+.mg-bench-hud .mg-bench-note { color: var(--gold-bright); }
+.mg-bench-hud .mg-bench-k, .mg-bench-hud .mg-meter__label, .mg-bench-hud .mg-bench-scores dt { color: var(--case-ink-faint); }
+.mg-bench-hud .mg-bench-title, .mg-bench-hud .mg-bench-scores dd { color: var(--walnut-ink); text-shadow: none; }
+.mg-bench-hud .mg-bench-say, .mg-bench-hud .mg-bench-strength, .mg-bench-hud .small { color: var(--case-ink-soft); }
+.mg-bench-hud b { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.mg-bench-hud b.is-neg { color: var(--tier-silver-lift); }
+.mg-bench-hud .mg-bench-tag { color: var(--case-ink-soft); border-color: var(--gold-line); }
+.mg-bench-hud .mg-bench-link { color: var(--walnut-ink); }
+.mg-bench-hud .mg-bench-links ul, .mg-bench-hud .mg-bench-link { border-color: var(--gold-line); }
+.mg-bench-hud .mg-bench-link:hover { background: rgba(255, 255, 255, 0.06); }
+.mg-bench-hud .mg-bench-bar-meter::after { background: var(--walnut-ink); }
+.mg-bench-hud .mg-bench-scores .is-pass dd { color: var(--gold-bright); }
+.mg-bench-hud .mg-bench-leave { padding-top: var(--s-3); border-color: var(--gold-line); }
+.mg-bench-hud .mg-bench-quick { display: grid; gap: var(--s-2); }
+.mg-bench-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-3); }
+.mg-bench-pick label { font: 500 var(--t-xs)/1.2 var(--font-sign); color: var(--case-ink-faint); }
+.mg-bench-select { min-width: 0; width: 100%; min-height: 2.5rem; padding: 0 var(--s-2); border: 1px solid var(--gold-line); border-radius: var(--r-sign);
+  background: var(--walnut-deep); color: var(--walnut-ink); font: 500 var(--t-sm)/1.2 var(--font-sign); }
+.mg-bench-select:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 1px; }
+.mg-bench-tag3d { color: var(--case-ink-soft); }
+.mg-bench-tag3d.is-head { color: var(--gold-bright); }
+.mg-bench-tag3d.is-out { font-weight: 700; color: var(--gold-bright); }
+.mg-bench-tag3d.is-hover { color: var(--walnut-ink); border: 1px solid var(--gold-line); }
+@media (max-width: 47.99rem) { .mg-bench-hud--head, .mg-bench-hud--run, .mg-bench-hud--side { width: auto; max-height: none; } }

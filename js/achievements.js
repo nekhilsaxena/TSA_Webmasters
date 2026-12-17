@@ -3,7 +3,7 @@
 //   import * as A from './achievements.js';
 //   A.list()  A.status(id)  A.name() / A.setName(text)  A.fit(id, tier)  A.onChange(fn)
 // Events in: P.onChange, glassbox:open, glassbox:answer, glassbox:secret, glassbox:train,
-//   glassbox:widget, glassbox:settings, museumNav.onArrive. Event out: glassbox:achievement { id, tier }.
+//   glassbox:widget, glassbox:settings, glassbox:menagerie, museumNav.onArrive. Event out: glassbox:achievement { id, tier }.
 import * as P from './progress.js';
 import * as S from './settings.js';
 import * as M from './learn/mastery.js';
@@ -66,6 +66,9 @@ const longestRun = (dates) => {
 const MASTER = { text: 'Reach Director with all 18 rooms and 3 latches done', ok: (c) => c.rank >= 4 && roomsDone(c) === 18 && c.s.latches.length === 3 };
 const TOP = [R('Curator'), R('Director'), MASTER];
 
+// The Menagerie keeps its own save (js/menagerie/store.js); read it plainly so this file needs no game code.
+const menagerie = () => { try { return JSON.parse(localStorage.getItem('glassbox.menagerie')) || {}; } catch { return {}; } };
+
 export const DEFS = [
   { id: 'first-guess', title: 'Forecaster', icon: 'eye', what: 'Call predictions right before a room explains itself.', unit: 'right predictions', need: [5, 10, 15, 18], metric: (c) => Object.values(c.s.rooms).filter((r) => r.predict).length },
   { id: 'opening-day', title: 'Room by room', icon: 'door', what: 'Finish rooms across the three wings.', unit: 'rooms finished', need: [6, 12, 18, R('Director')], metric: roomsDone },
@@ -89,6 +92,8 @@ export const DEFS = [
   { id: 'comeback', title: 'Comeback', icon: 'again', what: 'Miss a question, then get that room right later.', unit: 'comebacks', need: [3, 9, 18, 30], metric: (c) => c.a.n.comebacks },
   { id: 'full-passport', title: 'Full passport', icon: 'book', what: 'Finish all eighteen rooms and earn the certificate.', unit: 'rooms', need: [18, ...TOP], metric: roomsDone },
   { id: 'workshop', title: 'Master builder', icon: 'square', what: 'Finish the rooms of the Workshop, upstairs beside the Lab.', unit: 'Workshop rooms', need: [2, 4, 6, R('Director')], metric: (c) => P.ROOM_IDS[5].filter((id) => c.s.rooms[id]?.done).length },
+  { id: 'keeper', title: 'Keeper of the Menagerie', icon: 'eye', what: 'Raise creatures that pass their job and fill the Menagerie\u2019s cases.', unit: 'creatures', need: [1, 5, 12, 25], metric: () => menagerie().cases?.length || 0 },
+  { id: 'small-and-good', title: 'Small and good', icon: 'target', what: 'Earn gold seals: a job done at or under par on neurons and energy.', unit: 'gold seals', need: [1, 3, 8, 15], metric: () => (menagerie().cases || []).filter((c) => c.seal).length },
   { id: 'tool-tester', title: 'Tool tester', icon: 'wrench', what: 'Finish the Tool Gallery in Wing II.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['II.T']?.done ? 1 : 0) },
   { id: 'rising', title: 'Rising rank', icon: 'crown', what: 'Climb the museum ranks with XP.', unit: '', need: [R('Docent'), ...TOP], metric: () => 0 },
   // Secret plaques: hidden as ??? until found, each behind a deliberate action. Bronze on discovery, then the top ranks.
@@ -330,6 +335,7 @@ window.addEventListener('glassbox:answer', (e) => {
   });
 });
 window.addEventListener('glassbox:secret', (e) => trigger(e.detail?.id));
+window.addEventListener('glassbox:menagerie', () => evaluate()); // a creature handed over
 // A station can fire many train events while a student tweaks it; count at most one per station every 20 seconds.
 const lastTrain = new Map();
 window.addEventListener('glassbox:train', (e) => {

@@ -1,7 +1,8 @@
 // The museum plan in one place: a domed rotunda at the centre, three themed halls on a cross, each
 // reached through a short vaulted vestibule, a grand stair hall to the south that climbs to the Lab, and a
 // narrow stair through the north-east diagonal wall down to the Undercroft (wing 6), a dig below ground.
-// Upstairs, a grand arch in the Lab's side wall opens into the Workshop (wing 5).
+// Upstairs, a grand arch in the Lab's side wall opens into the Workshop (wing 5). Through the north-west diagonal
+// wall, level with the rotunda, a short passage leads to the Menagerie (wing 7), a gallery of glass cases.
 // scene.js, halls.js and decor.js build from it, exhibits.js places objects at its slots, and nav.js
 // reads its stops and the waypoints between areas.
 //
@@ -24,6 +25,7 @@ export const WINGS = {
   // The Workshop: its frame starts on the Lab's side wall (Lab x = 8, z = -24.75) and runs away from the Lab
   5: { pos: new THREE.Vector3(-8, 0, ROT.r + 24.75), ry: PI / 2, type: 'workshop', title: 'The Workshop' },
   6: { pos: new THREE.Vector3(ROT.r * Math.SQRT1_2, 0, -ROT.r * Math.SQRT1_2), ry: -PI / 4, type: 'undercroft', title: 'The Undercroft' },
+  7: { pos: new THREE.Vector3(-ROT.r * Math.SQRT1_2, 0, -ROT.r * Math.SQRT1_2), ry: PI / 4, type: 'menagerie', title: 'The Menagerie' },
 };
 /** Hall shapes, in wing coordinates. */
 export const HALL = {
@@ -37,11 +39,15 @@ export const HALL = {
   // The Undercroft: a door in the drum, twenty steps down a cut passage, then a dig 5 m below the rotunda.
   // Its plan keeps clear of the Reading Room and the Hall of Justice, so levels never overlap (walkmap.js).
   6: { door: { w: 1.2, h: 2.4 }, stair: { hw: 1.4, z0: -1, z1: -11, steps: 20, ceil: 3.2 }, hw: 5.5, z0: -11, z1: -27, wallH: 4.4, rise: 5 },
+  // The Menagerie: the Undercroft's door mirrored in the north-west wall, a vaulted passage, then a 10 x 14 m gallery
+  // on the rotunda's floor. In its frame Wing I's hall front corner is at (-4.5, -5.4) and the Reading Room's centre
+  // at (17.3, -8.3) (R 11), so a hall 5.3 wide each side (walls included) starting at z = -7 clears both by 0.8 m.
+  7: { door: { w: 1.2, h: 2.4 }, pass: { hw: 1.5, spring: 2.7 }, hw: 5, z0: -7, z1: -21, wallH: 5.6, cases: [-9.9, -13.8, -17.7], cx: 4.1 },
 };
 /** The Auditorium's furniture, in Lab coordinates (x along the room, toward the stage at x = -20): stage depth,
  *  the seat rows' x, half the centre aisle and each seat block's length. Shared by theatre-hall.js and walkmap.js. */
 export const THEATRE = { stage: 3, rows: [-11.6, -13.1, -14.6], aisle: 0.9, seats: 3.4 };
-export const FLOOR = { 1: 0, 2: 0, 3: 0, 4: HALL[4].rise, 5: HALL[4].rise, 6: -HALL[6].rise };   // floor height of each wing's main room
+export const FLOOR = { 1: 0, 2: 0, 3: 0, 4: HALL[4].rise, 5: HALL[4].rise, 6: -HALL[6].rise, 7: 0 };   // floor height of each wing's main room
 const TOOL_GALLERY = { fy: 1.25 };                               // the II.T cabinet's focus height
 export const DESK = { x: 3.9, z: 3.9, ry: -PI * 0.75 };     // visitor desk, inside the colonnade, facing the centre
 
@@ -134,7 +140,7 @@ export function slotFor(n, i) { return SLOTS[n][i]; }
 
 /* ---------- Camera stops ---------- */
 const WING_LOOK = { 1: v3(0, 3.2, -36), 2: v3(0, 3.4, HALL[2].c - 9), 3: v3(0, 2.8, -36) };
-const S4 = HALL[4], H5 = HALL[5], H6 = HALL[6];
+const S4 = HALL[4], H5 = HALL[5], H6 = HALL[6], H7 = HALL[7];
 export const STOPS = {
   entrance: () => ({ pos: v3(0, 1.7, 7.6), target: v3(0, 2.2, -ROT.r) }),
   rotunda: () => ({ pos: v3(0.7, 2.05, 4.4), target: v3(0.35, 1.45, 0) }),   // matches HERO in blackbox.js
@@ -147,16 +153,19 @@ export const STOPS = {
   auditorium: () => { const [pos] = theatreHop(); return { pos, target: hallToWorld(4, -S4.lab.hw - S4.lab.theatre.d, S4.rise + 2.4, S4.lab.door.z) }; },
   descent: () => ({ pos: hallToWorld(6, 0, EYE, 0.9), target: hallToWorld(6, 0, -H6.rise + 0.6, -12) }),
   undercroft: () => ({ pos: hallToWorld(6, 0, -H6.rise + EYE, -12.2), target: hallToWorld(6, 0, -H6.rise + 1.4, -27) }),
+  menagerie: () => ({ pos: hallToWorld(7, 0, EYE, H7.z0 - 0.9), target: hallToWorld(7, 0, 1.5, H7.z1) }),
 };
 /** Where the window at the head of the Lab stairs is (a secret clickable). */
 export const LAB_WINDOW = { x: 0, y: S4.rise + S4.arch.spring + S4.arch.w + 2.3, z: S4.landing + 0.05, r: 1.15 };
 
 /* ---------- Zones and routes ---------- */
-/** Which area a point is in: 'lobby' (the rotunda), 1, 2, 3, 4 (stairs and Lab), 5 (the Workshop), 6 (the Undercroft) or null. */
+/** Which area a point is in: 'lobby' (the rotunda), 1, 2, 3, 4 (stairs and Lab), 5 (the Workshop), 6 (the Undercroft),
+ *  7 (the Menagerie) or null. */
 export function zoneOf(p) {
   if (Math.hypot(p.x, p.z) <= ROT.r + 0.35) return 'lobby';
   const w = worldToHall(5, p);
   if (w.z < -0.12 && w.z >= H5.z1 && Math.abs(w.x) <= H5.hw) return 5;
+  if (menagerieHas(worldToHall(7, p))) return 7;   // before Wing I: its loose test below reaches the passage's mouth
   for (const n of [1, 2, 3, 4, 6]) {
     const l = worldToHall(n, p), H = HALL[n];
     if (l.z > 1.2) continue;
@@ -168,6 +177,10 @@ export function zoneOf(p) {
   }
   return null;
 }
+/** Whether a point in Menagerie coordinates is in its passage or gallery (shared with walkmap.js zoneAt). */
+export function menagerieHas(l) {
+  return l.z <= 1.2 && ((Math.abs(l.x) <= H7.pass.hw + 0.2 && l.z >= H7.z0) || (Math.abs(l.x) <= H7.hw + 0.2 && l.z >= H7.z1 - 0.3));
+}
 /** Whether a point in Lab coordinates is inside the Auditorium, the room off the Lab's -x wall (part of area 4). */
 export function theatreHas(l) {
   const L = S4.lab, T = L.theatre;
@@ -177,7 +190,7 @@ export function theatreHas(l) {
 const theatreHop = () => { const L = S4.lab, y = S4.rise + EYE; return [hallToWorld(4, -L.hw - 1.6, y, L.door.z), hallToWorld(4, -L.hw + 1.4, y, L.door.z)]; };
 /** Points a glide passes going from a wing's mouth out to the colonnade gap on its axis. */
 function doorChain(n) {
-  const zs = n === 4 || n === 6 ? [-0.9, 0.6] : [-5.4, -2.2, 0.6];
+  const zs = n === 4 || n === 6 || n === 7 ? [-0.9, 0.6] : [-5.4, -2.2, 0.6];
   return [...zs, ROT.r - 5.8].map((z) => hallToWorld(n, 0, EYE, z));
 }
 /** Each wing's walking line, in wing coordinates (eye height included). */
@@ -187,6 +200,7 @@ const SPINE = {
   4: [v3(0, EYE, -0.9), v3(0, EYE, S4.foot), v3(0, S4.rise + EYE, S4.top), v3(0, S4.rise + EYE, -15.4), v3(0, S4.rise + EYE, -31)],
   5: [v3(0, FLOOR[5] + EYE, -1.3), v3(0, FLOOR[5] + EYE, H5.z1 + 3)],
   6: [v3(0, EYE, -0.9), v3(0, EYE, H6.stair.z0), v3(0, -H6.rise + EYE, H6.stair.z1), v3(0, -H6.rise + EYE, -12.2), v3(0, -H6.rise + EYE, -25)],
+  7: [v3(0, EYE, -0.9), v3(0, EYE, H7.z0 - 0.9), v3(0, EYE, H7.z1 + 2.4)],
 };
 const RING_R = 3.0;
 function projectPolyline(pts, p) {
@@ -225,9 +239,12 @@ function spineBetween(n, a, b) {
 const BOX_R = 2.7;
 function rotundaLeg(a, b, pts) {
   const gate = (p) => {
-    // A point outside the colonnade goes through the gap on its nearest axis
+    // A point outside the colonnade goes through the gap on its nearest axis, or on the diagonal of the
+    // Undercroft or Menagerie door (the columns leave a gap on every eighth of the ring)
     if (Math.hypot(p.x, p.z) < ROT.colR - 0.8) return null;
-    const ax = Math.abs(p.x) > Math.abs(p.z) ? v3(Math.sign(p.x), 0, 0) : v3(0, 0, Math.sign(p.z));
+    let ax = Math.abs(p.x) > Math.abs(p.z) ? v3(Math.sign(p.x), 0, 0) : v3(0, 0, Math.sign(p.z));
+    const u = v3(p.x, 0, p.z).normalize();
+    for (const n of [6, 7]) { const d = WINGS[n].pos.clone().normalize(); if (u.dot(d) > u.dot(ax)) ax = d; }
     return ax.multiplyScalar(ROT.colR - 1.6).setY(EYE);
   };
   const ga = gate(a), gb = gate(b);

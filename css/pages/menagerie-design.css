@@ -1,0 +1,137 @@
+/* Choose the body: the creature on its plinth beside the parts it can have. */
+
+.mg-design {
+  display: grid; gap: var(--s-6); align-items: start;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+.mg-design-look { position: sticky; top: var(--s-4); display: grid; gap: var(--s-4); min-width: 0; }
+.mg-design-plinth, .mg-design-brainbox { margin: 0; min-width: 0; }
+.mg-design-plinth figcaption {
+  margin-top: var(--s-2); text-align: center;
+  font: 700 var(--t-md)/1.2 var(--font-carve); color: var(--ink); text-shadow: var(--engrave);
+}
+.mg-design-brainbox {
+  padding: var(--s-3);
+  background: var(--light-top-dark), var(--grain);
+  border-radius: var(--r-paper);
+  box-shadow: var(--frame-gilt-dark), var(--shadow-1);
+}
+.mg-design-brainbox figcaption { padding: var(--s-1) var(--s-2) 0; font: 500 var(--t-xs)/1.2 var(--font-sign); color: var(--gold-bright); }
+.mg-design-brain { display: block; width: 100%; height: 9rem; }
+
+.mg-design-controls { display: grid; gap: var(--s-5); min-width: 0; }
+.mg-design-head { display: grid; gap: var(--s-2); }
+.mg-design-head .mg-h2 { margin: 0; }
+.mg-design-hints { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.mg-design-hints li {
+  padding: var(--s-1) var(--s-3); border-left: 3px solid var(--wing);
+  font: 400 var(--t-xs)/1.4 var(--font-wall); color: var(--ink-soft); background: var(--paper-lift);
+}
+
+.mg-design-set {
+  margin: 0; min-width: 0; padding: var(--s-4);
+  background: var(--light-top), var(--veins), var(--marble);
+  border: 1px solid var(--gold-line); border-radius: var(--r-paper);
+  box-shadow: var(--bevel), var(--shadow-1);
+}
+.mg-design-set legend {
+  float: left; width: 100%; margin: 0 0 var(--s-2); padding: 0;
+  font: 700 var(--t-md)/1.2 var(--font-carve); color: var(--ink);
+}
+.mg-design-set legend + * { clear: both; }
+.mg-design-help { margin: 0 0 var(--s-3); font: 400 var(--t-sm)/1.4 var(--font-wall); color: var(--ink-soft); }
+.mg-design-say { min-height: 1.4em; margin: var(--s-2) 0 0; font: 500 var(--t-xs)/1.4 var(--font-sign); color: var(--ink-faint); }
+
+/* ---------- Part tiles: ivory plaques that light in the wing color when chosen ---------- */
+.mg-design-tiles { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.mg-design-tile {
+  position: relative; overflow: hidden;
+  display: grid; gap: var(--s-1); align-content: start; text-align: left;
+  min-height: 2.75rem; padding: var(--s-3) var(--s-3) var(--s-3) 2.6rem;
+  font: inherit; color: var(--ink); cursor: pointer;
+  background: var(--light-top), var(--paper-lift);
+  border: 1px solid var(--rule-strong); border-radius: var(--r-sign);
+  box-shadow: var(--bevel), var(--shadow-1);
+  transition: background-color calc(200ms * var(--motion)), box-shadow calc(200ms * var(--motion)), transform calc(200ms * var(--motion));
+}
+/* The seal: an empty ring, filled with gilt when the part is on */
+.mg-design-tile::before {
+  content: ''; position: absolute; left: var(--s-3); top: var(--s-3); width: 1.1rem; height: 1.1rem;
+  border-radius: 50%; border: 2px solid var(--gold-ink); background: var(--paper);
+}
+.mg-design-tile:hover:not([disabled]) { transform: translateY(calc(-2px * var(--motion))); box-shadow: var(--bevel), var(--shadow-2); }
+.mg-design-tile[aria-pressed="true"] {
+  background: var(--light-top), color-mix(in srgb, var(--wing) 18%, var(--paper-lift));
+  border-color: var(--wing);
+  box-shadow: var(--bevel), inset 0 0 0 1px var(--wing), inset 4px 0 0 var(--wing), var(--shadow-1);
+}
+.mg-design-tile[aria-pressed="true"]::before { background: var(--leaf); border-color: var(--gilt-dark); }
+.mg-design-tile[disabled] { cursor: not-allowed; background: var(--paper); color: var(--ink-faint); box-shadow: none; }
+.mg-design-tile[disabled]::before { border-style: dashed; border-color: var(--ink-faint); }
+.mg-design-tile__name { font: 700 var(--t-base)/1.2 var(--font-carve); }
+.mg-design-tile__teach { font: 400 var(--t-xs)/1.4 var(--font-wall); color: var(--ink-soft); }
+.mg-design-tile__meta { font: 600 var(--t-xs)/1.3 var(--font-sign); color: var(--gold-ink); }
+.mg-design-tile[disabled] .mg-design-tile__teach, .mg-design-tile[disabled] .mg-design-tile__meta { color: var(--ink-faint); }
+
+/* ---------- Neurons and the energy tally ---------- */
+.mg-design-n { display: grid; gap: var(--s-3); }
+.mg-design-n__label { font: 700 var(--t-md)/1.2 var(--font-carve); color: var(--ink); }
+.mg-design-n__value { justify-self: start; margin-top: calc(-1 * var(--s-2)); font: 600 var(--t-sm)/1.2 var(--font-sign); color: var(--wing-text); }
+.mg-design-n input[type="range"] { width: 100%; min-height: 2.75rem; accent-color: var(--wing); }
+.mg-design-tally {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0;
+  font: 400 var(--t-sm)/1.4 var(--font-sign); color: var(--ink-soft);
+}
+.mg-design-tally strong { font: 700 var(--t-md)/1 var(--font-carve); color: var(--ink); }
+/* A short gilt rule with a point: the numbers flow this way */
+.mg-design-tally__arrow { width: 1.4rem; height: 2px; background: var(--gold-line); position: relative; }
+.mg-design-tally__arrow::after {
+  content: ''; position: absolute; right: -1px; top: -3px; border: 4px solid transparent; border-left: 5px solid var(--gold-line); border-right: 0;
+}
+.mg-design-energy .mg-meter__bar { position: relative; overflow: visible; }
+.mg-design-energy .mg-meter__fill { border-radius: 999px; }
+.mg-design-par { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--gold-ink); }
+.mg-design-parline { margin: 0; font: 400 var(--t-sm)/1.45 var(--font-wall); color: var(--ink-soft); }
+.mg-design-warn {
+  margin: 0; padding: var(--s-3) var(--s-4);
+  font: 400 var(--t-sm)/1.45 var(--font-wall); color: var(--walnut-ink);
+  background: var(--grain); border-radius: var(--r-sign); box-shadow: var(--frame-gilt-dark);
+}
+
+@media (max-width: 56rem) {
+  .mg-design { grid-template-columns: minmax(0, 1fr); }
+  .mg-design-look { position: static; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+}
+@media (max-width: 34rem) {
+  .mg-design-look { grid-template-columns: minmax(0, 1fr); }
+  .mg-design-set { padding: var(--s-3); }
+  .mg-design-brain { height: 7rem; }
+}
+
+/* ---------- On the 3D stage: the workbench HUD (js/menagerie/workbench-scene.js) ---------- */
+.mg-tags { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.mg-workbench-tag.is-locked { color: var(--case-ink-faint); }
+.mg-design-hud { width: 19.5rem; }
+.mg-design-hud .mg-hud__title { font-size: var(--t-lg); }
+.mg-design-hud .mg-hud__text { margin-bottom: var(--s-2); }
+.mg-design-hud .mg-design-hints { margin-bottom: var(--s-3); }
+.mg-design-hud .mg-design-hints li { background: none; color: var(--case-ink-soft); }
+.mg-design-tiles--hud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.mg-design-tile--hud { min-height: 2.75rem; padding: var(--s-2) var(--s-2) var(--s-2) 2.1rem; gap: 0; }
+.mg-design-tile--hud::before { left: var(--s-2); top: var(--s-2); width: 0.95rem; height: 0.95rem; }
+.mg-design-tile--hud .mg-design-tile__name { font-size: var(--t-sm); }
+.mg-design-hud .mg-design-say { color: var(--case-ink-soft); }
+.mg-design-hud--brain { display: grid; gap: var(--s-3); }
+.mg-design-hud--brain > * { margin: 0; }
+.mg-design-n--hud { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.mg-design-hud .mg-design-n__label { color: var(--walnut-ink); font-size: var(--t-base); }
+.mg-design-stepper { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.mg-design-stepper .mg-design-n__value { margin: 0; min-width: 0; text-align: center; white-space: nowrap; color: var(--gold-bright); }
+.mg-design-step { min-width: 2.75rem; min-height: 2.75rem; padding: 0; justify-content: center; font-size: var(--t-lg); }
+.mg-design-hud .mg-design-tally, .mg-design-hud .mg-design-parline, .mg-design-hud .mg-meter__label { color: var(--case-ink-soft); }
+.mg-design-hud .mg-design-tally strong { color: var(--walnut-ink); }
+.mg-design-tally__wires { flex-basis: 100%; font-size: var(--t-xs); }
+@media (max-width: 47.99rem) { .mg-design-hud { width: auto; } }
+@media (max-width: 32rem) { .mg-workbench-tag { display: none; } } /* too crowded on a phone; the HUD buttons name every part */
+.mg-design-grounds { display: grid; gap: var(--s-2); }
+.mg-design-grounds > * { margin: 0; }

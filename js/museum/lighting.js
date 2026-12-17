@@ -39,6 +39,8 @@ const AREAS = {
   5: { n: 5, box: [-6.9, 6.9, FLOOR[5], FLOOR[5] + 7.3, HALL[5].z1 - 0.5, 1.2], dir: v3(0.3, 1, -0.4), key: 3.2, fog: [18, 90] },
   // Underground: the key is weak and the lanterns and spots do the work, so the dig stays dim and warm
   6: { n: 6, box: [-5.9, 5.9, FLOOR[6], 3.4, HALL[6].z1 - 0.4, 1.0], dir: v3(0.2, 1, 0.6), key: 0.9, fog: [10, 50] },
+  // The Menagerie's glasshouse: daylight through the glazed roof, the pendants warm the cases
+  7: { n: 7, box: [-5.4, 5.4, 0, 5.8, HALL[7].z1 - 0.4, 1.0], dir: v3(0.25, 1, -0.4), key: 2.4, fog: [16, 80] },
 };
 function areaFrame(id) {
   const A = AREAS[id], [x0, x1, y0, y1, z0, z1] = A.box;
@@ -59,7 +61,7 @@ function spotFor(target, front, { up = 3.4, out = 1.3, lux = 5, angle = 0.42 } =
   return { pos, target: target.clone(), power: lux * pos.distanceToSquared(target), angle };
 }
 function spotCandidates(exhibits) {
-  const by = { lobby: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+  const by = { lobby: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
   // The oculus spot on the Black Box always comes first in the rotunda
   by.lobby.push({ key: 'oculus', fixed: true, pos: v3(0.9, 17.4, 1.5), target: v3(0, 1.5, 0), power: 4.5 * 17 * 17, angle: 0.15, penumbra: 0.6 });
   const desk = v3(DESK.x, 1.05, DESK.z);
@@ -86,6 +88,7 @@ function lampCandidates() {
     4: [L(4, 0, 10.3, -7, '#FFC58A', 40), L(4, 0, F + 4.6, lz, '#FFD9A0', 18), L(4, 0, 1.9, H4.foot + 0.15, '#FFC98A', 6), L(4, -H4.lab.hw - 6, F + 4.6, H4.lab.door.z, '#FFC98A', 16)], // ... and the Auditorium
     5: HALL[5].zs.map((z) => L(5, 0, FLOOR[5] + 4.5, z, '#FFC98A', 16)),   // the Workshop's copper pendants
     6: [L(6, 0, FLOOR[6] + 3.4, -15.5, '#FFB870', 22), L(6, 0, FLOOR[6] + 3.4, -23.5, '#FFB870', 22), L(6, 0, -1.2, -5.5, '#FFB870', 8)], // the dig's lanterns
+    7: HALL[7].cases.map((z) => L(7, 0, 3.4, z, '#FFD49A', 14)),   // the Menagerie's brass pendants
   };
 }
 

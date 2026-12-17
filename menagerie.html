@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2E2018">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>The Menagerie · Glassbox</title>
+  <meta name="description" content="Raise small creatures with real neural network brains: choose their senses, pick what they learn from, prove them somewhere new and heal them when they fail.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:ital,wght@0,300..900;1,400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/pages/menagerie.css">
+  <link rel="stylesheet" href="css/pages/menagerie-desk.css">
+  <link rel="stylesheet" href="css/pages/menagerie-goal.css">
+  <link rel="stylesheet" href="css/pages/menagerie-design.css">
+  <link rel="stylesheet" href="css/pages/menagerie-raise.css">
+  <link rel="stylesheet" href="css/pages/menagerie-prove.css">
+  <link rel="stylesheet" href="css/pages/menagerie-bench.css">
+  <link rel="stylesheet" href="css/pages/menagerie-gallery.css">
+  <script type="importmap">
+    {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="js/shell.js"></script>
+</head>
+<body data-page="menagerie" data-wing="7">
+  <header data-shell></header>
+  <main id="main" class="mg">
+    <div class="mg-play">
+      <div class="mg-stage" data-stage></div>
+      <header class="mg-top">
+        <div class="mg-top__title">
+          <h1 class="mg-top__name">The Menagerie</h1>
+          <p class="mg-top__kicker">Ground floor, north-west door</p>
+        </div>
+        <dl class="mg-top__stats">
+          <div><dt>Reputation</dt><dd data-stat="rep">0</dd></div>
+          <div><dt>Creatures</dt><dd data-stat="cases">0</dd></div>
+        </dl>
+        <a class="btn btn--ghost btn--small mg-top__exit" href="index.html?view=menagerie">Back to the museum</a>
+      </header>
+      <div class="mg-screen" data-screen aria-live="polite">
+        <p class="mg-hint">Opening the cases…</p>
+      </div>
+    </div>
+    <aside class="mg-notes" aria-live="polite" aria-label="Field notes"></aside>
+  </main>
+  <footer data-shell></footer>
+  <script type="module" src="js/pages/menagerie.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+/* The request desk: the creature in progress on a walnut card, and request letters pinned to the curator's desk. */
+
+.mg-hall__desk > * + * { margin-top: var(--s-5); }
+.mg-desk-head { display: grid; gap: var(--s-2); }
+.mg-desk-head .mg-h2 { margin: 0; }
+
+/* ---------- In progress: a walnut tray with a gilt frame ---------- */
+.mg-desk-active {
+  position: relative; overflow: hidden;
+  padding: var(--s-5);
+  background: var(--light-top-dark), var(--grain);
+  color: var(--walnut-ink);
+  border-radius: var(--r-paper);
+  box-shadow: var(--frame-gilt-dark), var(--shadow-2);
+}
+.mg-desk-active__kicker { margin: 0; font: 600 var(--t-xs)/1.2 var(--font-sign); color: var(--gold-bright); }
+.mg-desk-active__name {
+  margin: var(--s-1) 0 0; font: 700 var(--t-xl)/1.1 var(--font-carve);
+  color: var(--walnut-ink); text-shadow: var(--engrave-dark);
+}
+.mg-desk-active__for { margin: var(--s-1) 0 var(--s-4); font: italic 400 var(--t-base)/1.4 var(--font-wall); color: var(--gold-bright); }
+.mg-desk-active__facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--s-3);
+  margin: 0 0 var(--s-4);
+}
+.mg-desk-active__facts div { padding-left: var(--s-3); border-left: 1px solid var(--gold-line); }
+.mg-desk-active__facts dt { font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--gold-bright); }
+.mg-desk-active__facts dd { margin: 2px 0 0; font: 700 var(--t-md)/1.2 var(--font-wall); font-variant-numeric: tabular-nums; }
+.mg-desk-active__next { margin: 0 0 var(--s-3); font: 400 var(--t-sm)/1.4 var(--font-sign); }
+.mg-desk-active :focus-visible { outline-color: var(--gold-bright); }
+.mg-desk-confirm p { margin: 0 0 var(--s-3); font: 400 var(--t-base)/1.45 var(--font-wall); }
+
+/* ---------- The desk: a walnut top the letters are pinned to ---------- */
+.mg-desk-letters {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s-5);
+  margin: 0; padding: var(--s-5);
+  list-style: none;
+  background: var(--light-top-dark), var(--grain);
+  border-radius: var(--r-paper);
+  box-shadow: var(--frame-gilt-dark), var(--shadow-2);
+}
+.mg-desk-letter { display: flex; min-width: 0; }
+.mg-desk-letter:nth-child(3n + 1) .mg-desk-letter__paper { transform: rotate(-0.6deg); }
+.mg-desk-letter:nth-child(3n + 2) .mg-desk-letter__paper { transform: rotate(0.5deg); }
+.mg-desk-letter:nth-child(3n) .mg-desk-letter__paper { transform: rotate(-0.25deg); }
+
+.mg-desk-letter__paper {
+  position: relative; flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: var(--s-3);
+  padding: var(--s-6) var(--s-5) var(--s-5);
+  background: var(--light-top), var(--veins), var(--paper-lift);
+  color: var(--ink);
+  border-radius: 2px;
+  box-shadow: var(--bevel), var(--shadow-3);
+}
+/* A gilt pin holding the letter to the desk */
+.mg-desk-letter__paper::before {
+  content: ''; position: absolute; top: var(--s-2); left: 50%; width: 0.9rem; height: 0.9rem; margin-left: -0.45rem;
+  border-radius: 50%; background: var(--leaf); box-shadow: var(--shadow-1);
+}
+.mg-desk-letter__from { border-bottom: 1px solid var(--gold-line); padding-bottom: var(--s-2); }
+.mg-desk-letter__from h3 { margin: 0; font: 700 var(--t-md)/1.2 var(--font-carve); color: var(--wing-text); }
+.mg-desk-letter__from p { margin: 2px 0 0; font: 400 var(--t-xs)/1.3 var(--font-sign); color: var(--ink-faint); }
+.mg-desk-letter__text { margin: 0; font: italic 400 var(--t-base)/1.5 var(--font-wall); }
+.mg-desk-letter__job { margin: 0; font: 400 var(--t-sm)/1.4 var(--font-sign); color: var(--ink-soft); }
+.mg-desk-letter__job strong { color: var(--ink); }
+
+/* Hints: small notes tucked under the letter */
+.mg-desk-letter__hints { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.mg-desk-letter__hints li {
+  padding: var(--s-2) var(--s-3);
+  font: 400 var(--t-xs)/1.4 var(--font-wall); color: var(--ink-soft);
+  background: var(--paper);
+  border-left: 3px solid var(--wing);
+  border-radius: 0 var(--r-sign) var(--r-sign) 0;
+}
+.mg-desk-letter__terms {
+  display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none;
+  font: 600 var(--t-xs)/1.3 var(--font-sign);
+}
+.mg-desk-letter__terms li { padding: var(--s-1) var(--s-2); border: 1px solid var(--gold-line); border-radius: var(--r-sign); color: var(--gold-ink); }
+.mg-desk-letter__needs { margin: 0; font: 400 var(--t-xs)/1.4 var(--font-sign); color: var(--ink-soft); }
+.mg-desk-letter__lock { margin: 0; font: 600 var(--t-xs)/1.4 var(--font-sign); color: var(--wing-text); }
+.mg-desk-letter__paper .btn { align-self: flex-start; margin-top: auto; }
+
+@media (max-width: 40rem) {
+  .mg-desk-letters { padding: var(--s-3); gap: var(--s-4); }
+  .mg-desk-active { padding: var(--s-4); }
+  .mg-desk-letter__paper { padding: var(--s-5) var(--s-4) var(--s-4); }
+}
+
+/* ---------- The hall in 3D: HUD panels over the desk and the cases ---------- */
+.mg-hall-panel { width: 19rem; }
+.mg-hall-list { display: grid; gap: var(--s-1); margin: 0 0 var(--s-3); padding: 0; list-style: none; }
+.mg-hall-item {
+  display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-2) var(--s-3); border: 1px solid transparent; border-radius: var(--r-sign);
+  background: none; color: var(--walnut-ink); font: inherit; text-align: left; cursor: pointer;
+  transition: background-color calc(200ms * var(--motion)) var(--ease-out), border-color calc(200ms * var(--motion)) var(--ease-out);
+}
+.mg-hall-item:hover { background: var(--walnut-hover); border-color: var(--gold-line); }
+.mg-hall-item:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mg-hall-item__name { display: inline-flex; align-items: center; gap: var(--s-2); font: 700 var(--t-base)/1.25 var(--font-carve); color: var(--gold-bright); }
+.mg-hall-item__sub { flex: none; font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--walnut-ink); }
+
+.mg-hall-active { margin-bottom: var(--s-4); padding-bottom: var(--s-3); border-bottom: 1px solid var(--gold-line); }
+.mg-hall-active__name { margin: 0 0 var(--s-1); font: 700 var(--t-lg)/1.15 var(--font-carve); color: var(--walnut-ink); }
+
+/* An open letter's card */
+.mg-hall-card { width: 23rem; }
+.mg-hall-card:focus-visible { outline: 3px solid var(--focus); }
+.mg-hall-card__text { font-style: italic; }
+.mg-hall-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); }
+.mg-hall-facts div { padding-left: var(--s-2); border-left: 1px solid var(--gold-line); min-width: 0; }
+.mg-hall-facts .mg-hall-facts__wide { grid-column: 1 / -1; }
+.mg-hall-facts dt { font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--gold-bright); }
+.mg-hall-facts dd { margin: 1px 0 0; font: 400 var(--t-sm)/1.35 var(--font-wall); }
+.mg-hall-card__hints { display: grid; gap: var(--s-1); margin: 0 0 var(--s-3); padding: 0; list-style: none; }
+.mg-hall-card__hints li { padding-left: var(--s-2); border-left: 3px solid var(--wing); font: 400 var(--t-xs)/1.4 var(--font-wall); }
+.mg-hall-card__small { margin: 0 0 var(--s-2); font: 400 var(--t-xs)/1.4 var(--font-sign); }
+.mg-view--hall .mg-hud .btn-row, .mg-view--case .mg-hud .btn-row { margin-top: var(--s-2); }
+.mg-view--hall .mg-hud :focus-visible, .mg-view--case .mg-hud :focus-visible { outline-color: var(--gold-bright); }
+
+/* While a letter is read, the lists step aside on wide screens so the letter and its card have the room */
+@media (min-width: 48rem) {
+  .mg-hall--reading .mg-hall-panel { visibility: hidden; }
+}
+@media (max-width: 47.99rem) {
+  .mg-hall-panel, .mg-hall-card { width: auto; }
+}
