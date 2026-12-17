@@ -42,6 +42,8 @@ export function leaveBy(link, motion) {
     await motion();
     location.href = link.href;
   });
+  // Back from the room restores this page from cache with the door still mid-exit: put it back.
+  addEventListener('pageshow', (e) => { if (e.persisted) link.getAnimations({ subtree: true }).forEach((a) => a.cancel()); });
 }
 
 /** Wire every door on the wing page: the escape door's wheel or dial spins (or its gavel strikes) and it sinks; Reading Room doors turn like a page. */

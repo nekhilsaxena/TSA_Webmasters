@@ -34,8 +34,8 @@ export function hero(hero) {
     svg('0 0 80 50', '<rect class="head" x="6" y="6" width="36" height="16" rx="4"/><path class="band" d="M14 6 V22 M34 6 V22"/><path class="handle" d="M40 14 L76 22 L75 26 L40 18 Z"/>'));
   gavel.addEventListener('click', async () => {
     await play(gavel, [{ rotate: '0deg' }, { rotate: '-24deg', offset: 0.45 }, { rotate: '4deg', offset: 0.75 }, { rotate: '0deg' }], { duration: 520, easing: EASE.thud });
-    const r = gavel.getBoundingClientRect(), host = hero.getBoundingClientRect();
-    dust(hero, r.left - host.left + r.width * 0.3, r.bottom - host.top, { count: 10, spread: 30 });
+    const r = gavel.getBoundingClientRect();
+    dust(hero, r.left + r.width * 0.3, r.bottom, { count: 10, spread: 30 });
     if (!struck) { struck = true; window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id: 'gavel' } })); }
   });
   hero.prepend(h('div', { class: 'js-art', 'aria-hidden': 'true' },

@@ -919,10 +919,10 @@ html[data-calm] .lobby-wing[data-hall="machines"]::before, html[data-calm] .rd-l
 html[data-calm] .js-drape, html[data-calm] .js-scales .beam,
 html[data-calm] .lb-orrery .orbit, html[data-calm] .lb-stair .step, html[data-calm] .lb-stair .rail,
 html[data-calm] .wk-lamp, html[data-calm] [data-hall="workshop"] .wing-plan .hall-emblem *,
-html[data-calm] .mg-scene .critter, html[data-calm] .mg-scene .pupil,
+html[data-calm] .mg-scene .critter, html[data-calm] .mg-scene .critter--look .eyes .pupil,
 html[data-calm] .uc-band, html[data-calm] .uc-passage .step, html[data-calm] .uc-passage .flame, html[data-calm] [data-hall="undercroft"] .wing-room__door { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after, .js-drape, .js-scales .beam,
+  .mx-pipes::after, .hall-emblem .blink, .wing-room__door:hover .wheel, .wing-room__door:focus-visible .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after, .js-drape, .js-scales .beam,
   .lb-orrery .orbit, .lb-stair .step, .lb-stair .rail, .wk-lamp, [data-hall="workshop"] .wing-plan .hall-emblem *,
-  .mg-scene .critter, .mg-scene .pupil, .uc-band, .uc-passage .step, .uc-passage .flame, [data-hall="undercroft"] .wing-room__door { animation: none; }
+  .mg-scene .critter, .mg-scene .critter--look .eyes .pupil, .uc-band, .uc-passage .step, .uc-passage .flame, [data-hall="undercroft"] .wing-room__door { animation: none; }
 }
