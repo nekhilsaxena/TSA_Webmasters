@@ -28,7 +28,7 @@ function repair(s) {
   for (const k of ['desk', 'cases', 'notes']) if (!Array.isArray(s[k])) { s[k] = []; changed = true; }
   if (s.active && (typeof s.active !== 'object' || !s.active.request)) { s.active = null; changed = true; }
   if (s.active) for (const k of ['picks', 'elite']) if (!Array.isArray(s.active[k])) { s.active[k] = []; changed = true; }
-  const keep = s.desk.filter((r) => r && typeof r.need === 'number' && r.suggest); // letters from before needs are replaced
+  const keep = s.desk.filter((r) => r && typeof r.need === 'number' && r.suggest && !(r.job === 'messenger' && r.twists?.includes('dark'))); // replaced: letters from before needs, and messengers in the dark, who can hardly pass
   if (keep.length !== s.desk.length) { s.desk = keep; changed = true; }
   return refillDesk(s) || changed;
 }

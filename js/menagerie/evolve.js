@@ -5,10 +5,12 @@ import { createWorld, createAgent, step, STEPS } from './world.js';
 import { GROUNDS } from './jobs.js';
 import { score } from './points.js';
 import { counts } from './taste.js';
+import { agree } from './nudge.js';
 
 const groundOf = (g) => (typeof g === 'string' ? GROUNDS[g] : g);
 export const ELITE = 4, TOURNAMENT = 3, MUTATION = { rate: 0.1, scale: 1.2 };
-export const SIZE = 48, POOL = 4, ROUNDS = 18, ROOMS = 3;
+export const SIZE = 48, POOL = 4, ROUNDS = 12, ROOMS = 3;
+export const COPY = 1; // how much copying the lessons (agree, 0..1) weighs against liking per room (a liked food is +1, a disliked one -2)
 
 // One episode of one brain -> { score, tally }.
 export function evaluate(brain, body, request, ground, seed) {
@@ -35,8 +37,9 @@ async function rooms(pop, body, request, grounds, seeds, gate) {
 export const live = ({ pop, body, request, grounds, seeds }) => rooms(pop, body, request, grounds, seeds, pacer());
 
 // Rounds of evolution on what the player's picks taught: rank is the mean liking over fresh rooms,
-// the best ELITE live on unchanged, the rest are mutated tournament winners. Points play no part here.
-export async function practise({ pop, body, request, grounds, likes, seed, gen, rounds = ROUNDS, onRound }) {
+// plus copyWeight times how closely it does as the lessons showed; the best ELITE live on unchanged, the rest are mutated
+// tournament winners. Points play no part here.
+export async function practise({ pop, body, request, grounds, likes, seed, gen, rounds = ROUNDS, lessons = [], copyWeight = COPY, onRound }) {
   const gate = pacer(), R = rng(hashSeed(seed, 'select'));
   for (let r = 0; r < rounds; r++) {
     const seeds = Array.from({ length: ROOMS }, (_, k) => hashSeed(seed, gen, k)), n = pop.length;
@@ -45,6 +48,7 @@ export async function practise({ pop, body, request, grounds, likes, seed, gen, 
       const c = counts(request, t);
       for (const id in c) rank[i] += (c[id] * (likes[id] || 0)) / ROOMS;
     });
+    if (lessons.length && copyWeight) pop.forEach((b, i) => { rank[i] += copyWeight * agree(b, lessons); });
     const order = [...pop.keys()].sort((a, b) => rank[b] - rank[a] || a - b), next = order.slice(0, Math.min(ELITE, n)).map((i) => pop[i]);
     while (next.length < n) {
       let w = Math.floor(R() * n);

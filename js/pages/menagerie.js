@@ -63,6 +63,7 @@ async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
     notesEl.replaceChildren();   // an open note stays with its screen
     stage?.clear();
     host.replaceChildren(next);
+    if (current) scrollTo({ top: 0, behavior: 'instant' });   // on a phone the last button pressed may be far down; a new screen starts at its top
     current = screen;
     document.body.dataset.mgScreen = screen;
     showGoal(screen, p);
