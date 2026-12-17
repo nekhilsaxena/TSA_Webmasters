@@ -1,6 +1,6 @@
 # The Menagerie: you step in and teach
 
-Status: approved by the owner on 2026-12-17. Builds on `2026-12-16-menagerie-taste-design.md` and changes its "Raising is now a loop of picks" part. Everything not named here stays as it is.
+Status: approved by the owner on 2026-12-17, and built. Known misses: random players pass couriers and surveyors more often than the 12 of 20 allowed. Builds on `2026-12-16-menagerie-taste-design.md` and changes its "Raising is now a loop of picks" part. Everything not named here stays as it is.
 
 ## Why
 
