@@ -39,7 +39,7 @@ export async function openRoom(id, opts = {}) {
     const lesson = /\.E$/.test(id) ? null : getJSON(`data/learn/${id}.json`).catch(() => null);
     const [museum, room, learn] = await Promise.all([getJSON('data/museum.json'), getJSON(roomPath(id)), lesson]);
     if (token !== openToken) return;
-    render(museum, room, learn);
+    render(museum, room, learn, !!opts.solved);
   } catch (err) {
     console.error(err);
     if (token !== openToken) return;
@@ -71,7 +71,7 @@ export function closeRoom() {
 
 window.addEventListener('glassbox:open', (e) => {
   const id = e.detail?.id;
-  if (id && mode !== 'page') openRoom(id, { origin: e.detail.origin });
+  if (id && mode !== 'page') openRoom(id, { origin: e.detail.origin, solved: e.detail.solved });
 });
 
 document.addEventListener('keydown', (e) => {
@@ -191,7 +191,7 @@ function wingFor(museum, n) {
 }
 const wingLabel = (wing) => (wing.lab || wing.upper ? wing.name : `Wing ${wing.numeral}: ${wing.name}`);
 
-function render(museum, room, lesson) {
+function render(museum, room, lesson, solved) {
   const wing = wingFor(museum, room.wing);
   const order = exhibits(museum);
   const next = order[order.findIndex((r) => r.id === room.id) + 1] || null;
@@ -208,9 +208,10 @@ function render(museum, room, lesson) {
   panel.querySelector('.gbp-title').textContent = room.title;
   panel.querySelector('.gbp-wing').textContent = wingLabel(wing);
 
-  if (room.type === 'escape' && !P.escapeOpen(wing.n)) { renderLocked(room, wing); return; }
+  if (room.type === 'escape' && !solved && !P.escapeOpen(wing.n)) { renderLocked(room, wing); return; }
   const flow = room.type === 'escape' ? escapeSteps(room, wing, next) : roomSteps(room, wing, next, lesson);
-  stepper(flow);
+  const api = stepper(flow);
+  if (solved && room.type === 'escape') playSolved(flow, api);
   const title = panel.querySelector('.gbp-title');
   if (mode === 'overlay') title.focus({ preventScroll: true });
 }
@@ -304,6 +305,18 @@ function stepper(steps) {
     requestAnimationFrame(placeBead);
   }
   sync();
+  return api;
+}
+
+/** Settings' latch buttons (?latch=N, room.html?solved=1): every puzzle is marked found, the lock takes its
+ *  digits and opens, then the page turns to the real Reward step, which opens the latch and pays its XP. */
+function playSolved(flow, api) {
+  const lockIdx = flow.length - 2;
+  const id = current?.id;
+  flow.slice(0, lockIdx).forEach((_, i) => api.done(i));
+  flow[lockIdx].solve();
+  api.go(lockIdx);
+  setTimeout(() => { if (current?.id === id) api.go(flow.length - 1); }, isCalm() ? 0 : 1600);
 }
 
 function roomSteps(room, wing, next, lesson) {
@@ -470,6 +483,11 @@ function escapeSteps(room, wing, next) {
         api.done(lockIdx);
       });
       this.el.append(h('div', { class: 'gbp-lock__row' }, h('div', { class: 'gbp-lock__digits' }, inputs), open), msg, h('p', { class: 'gbp-prompt' }, 'Found so far'), shown);
+      this.solve = () => { // playSolved: the found digits go in and the lock opens the usual way
+        room.puzzles.forEach((p, i) => { digits[i] = p.digit; inputs[i].value = p.digit; });
+        paintFound();
+        open.click();
+      };
     },
   };
 
