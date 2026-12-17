@@ -175,6 +175,48 @@ const Sc = await load('school.js');
   }
 }
 
+// school with lessons: only the picked creature's go on, taught brains are kept, later rounds show the best in any place
+{
+  const Nu = await load('nudge.js');
+  const tiny = { ...J.GROUNDS.glasshouse, size: [16, 11], foods: { greenberry: 8, thistle: 6 }, walls: 0, thorns: 0 };
+  const job1 = { ...eat, seed: 5, site: tiny }, school = (saved, bd = body, rq = job1) => Sc.createSchool({ body: bd, request: rq, grounds: [tiny], saved });
+  const lesson = (b, n, tag, R = rng(tag * 7 + 1)) => ({ yes: 'greenberry', no: 'thistle', steps: Array.from({ length: n }, () => ({ x: Float32Array.from({ length: b.nIn }, () => R() * 2 - 1), mem: new Float32Array(b.nMem), y: [R() * 2 - 1, tag / 100, null] })) });
+  const runOf = (w, brains, lessons) => ({ brains, tallies: w.tallies, lessons });
+  const a = school(), wa = await a.watch(), br0 = B.brainFor(body, 1);
+  a.pick(1, runOf(wa, wa.brains, [[lesson(br0, 29, 1)], [], []]));
+  ok(a.lessons === 0 && a.save().lessons.length === 0, 'lessons given to a creature not picked are lost');
+  const c = school(), wc = await c.watch(), L = lesson(wc.brains[0], 29, 2), taught = Nu.copy(wc.brains[0], body, [L], 1);
+  ok(c.pick(0, runOf(wc, [taught, wc.brains[1], wc.brains[2]], [[L], [], []])) && !c.pick(0, runOf(wc, wc.brains, [[L], [], []])), 'a pick with a run, once');
+  const sc = JSON.parse(JSON.stringify(c.save()));
+  ok(c.best === taught && JSON.stringify(sc.brain) === JSON.stringify(B.toJSON(taught)) && JSON.stringify(sc.elite[0]) === JSON.stringify(sc.brain), 'the taught brain is saved at once');
+  ok(sc.lessons.length === 1 && sc.lessons[0].steps.length === 15 && sc.lessons[0].steps.every((s) => [...s.x, ...s.y].every((v) => v === null || Math.round(v * 100) / 100 === v)), 'saved steps: every second one, to 2 decimals');
+  const c2 = school(sc); await c2.practise();
+  ok(c2.lessons === 1 && c2.save().lessons[0].steps.length === 15 && Number.isFinite(c2.save().now), 'a reload between pick and practice loses nothing, and practises');
+  const places = new Set();
+  for (let k = 0; k < 20; k++) {
+    const rq = { ...job1, seed: 100 + k }, s = school({ brain: sc.brain, elite: [sc.brain], picks: sc.picks }, body, rq), w = await s.watch(), at = w.brains.indexOf(s.best);
+    const again = await school({ brain: sc.brain, elite: [sc.brain], picks: sc.picks }, body, rq).watch();
+    if (at >= 0 && w.brains.every((b, i) => i === at || (b !== s.best && b.w1.some((v, j) => v !== s.best.w1[j]))) && JSON.stringify(again.brains.map(B.toJSON)) === JSON.stringify(w.brains.map(B.toJSON))) places.add(at);
+  }
+  ok(places.size === 3, 'from round 2: the best and two variations, the best in every place, the same after a reload');
+  const n = school();
+  for (let r = 0; r < 3; r++) { const w = await n.watch(); n.pick(0, runOf(w, w.brains, [[1, 2, 3, 4, 5].map((i) => lesson(br0, 9, r * 5 + i)), [], []])); }
+  const tags = n.save().lessons.map((l) => l.steps[0].y[1]);
+  ok(n.lessons === 12 && tags.join() === Array.from({ length: 12 }, (_, i) => (i + 4) / 100).join(), '15 nudges leave the newest 12');
+  const f = school(null, full), wf = await f.watch(), bf = B.brainFor(full, 1);
+  f.pick(0, runOf(wf, wf.brains, [Array.from({ length: 12 }, (_, i) => lesson(bf, 29, i)), [], []]));
+  const kb = JSON.stringify(f.save().lessons).length / 1000;
+  console.log(`school: 12 saved lessons of 29 steps, full body: ${kb.toFixed(1)} KB`);
+  ok(kb < 60, '12 full lessons save in under 60 KB');
+  const good = sc.lessons[0].steps[0], junk = school({ ...sc, lessons: [null, 3, { steps: 'x' }, { yes: 'greenberry', no: 5, steps: [{ x: [1, 2], y: [1, 1, 1] }, good, { x: 'a' }, { ...good, y: [1, 'a', 0] }] }] });
+  ok(junk.lessons === 1 && junk.save().lessons[0].yes === 'greenberry' && junk.save().lessons[0].no === null && junk.save().lessons[0].steps.length === 1, 'junk lessons and wrong-sized steps are dropped, yes and no kept');
+  const old = school({ brain: sc.brain, picks: sc.picks });
+  ok(old.lessons === 0 && Number.isFinite((await old.practise()).after) && Number.isFinite((await junk.practise()).after), 'saves without lessons, or with junk, practise');
+  const pop = [B.brainFor(body, 3), B.brainFor(body, 4), taught, B.brainFor(body, 5)];
+  const pr = await E.practise({ pop, body, request: job1, grounds: [tiny], likes: {}, seed: 1, gen: 0, rounds: 1, lessons: [L], copyWeight: 10 });
+  ok(pr.pop[0] === taught && E.COPY > 0, 'practice ranks by how well a creature copies the lessons');
+}
+
 // A forager practises a few rounds from the client's own taste; the champion by taste on 4 rooms, then its points on 6 other rooms.
 const mk = (b, n, s) => Array.from({ length: n }, (_, i) => B.brainFor(b, hashSeed(s, 'b', i)));
 const likeOf = (rq, lk, t) => Object.entries(Ta.counts(rq, t)).reduce((s, [k, v]) => s + v * (lk[k] || 0), 0);
