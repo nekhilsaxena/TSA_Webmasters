@@ -53,13 +53,46 @@ export function floater(THREE, label) {
   };
 }
 
+/** The led line: per room a dark wide ribbon under a gilt narrow one (readable on any floor), and a mark at the point. In place, nothing per frame. */
+function ledLine(THREE) {
+  const rib = new Float32Array(72), col = new Float32Array(72), mk = new Float32Array(9).fill(-99), idx = [];
+  const dark = new THREE.Color('#1C130D'), gilt = new THREE.Color('#F5CF63');
+  for (let q = 0; q < 6; q++) { const v = q * 4; idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); for (let k = 0; k < 4; k++) (q % 2 ? gilt : dark).toArray(col, (v + k) * 3); }
+  const g = new THREE.BufferGeometry(), pg = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(rib, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx);
+  pg.setAttribute('position', new THREE.BufferAttribute(mk, 3));
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, depthTest: false, side: THREE.DoubleSide });
+  const dm = new THREE.PointsMaterial({ color: dark, size: 18, sizeAttenuation: false, depthTest: false });
+  const gm = new THREE.PointsMaterial({ color: gilt, size: 10, sizeAttenuation: false, depthTest: false });
+  const mesh = new THREE.Mesh(g, mat), pd = new THREE.Points(pg, dm), pt = new THREE.Points(pg, gm);
+  for (const o of [mesh, pd, pt]) { o.frustumCulled = false; o.renderOrder = 9; }
+  pd.renderOrder = 8;
+  const objs = [mesh, pd, pt];
+  /** Room i: from (ax, az) to (bx, bz) in world units, or null to hide it. */
+  function set(i, a) {
+    const o = i * 24;
+    if (!a) { rib.fill(0, o, o + 24); mk[i * 3 + 1] = -99; }
+    else {
+      const [ax, az, bx, bz] = a, len = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / len, nz = (bx - ax) / len;
+      [[0.13, 0.06], [0.06, 0.07]].forEach(([hw, y], l) => {
+        const k = o + l * 12;
+        [[ax, az, 1], [ax, az, -1], [bx, bz, 1], [bx, bz, -1]].forEach(([px, pz, sd], n) => { rib[k + n * 3] = px + nx * hw * sd; rib[k + n * 3 + 1] = y; rib[k + n * 3 + 2] = pz + nz * hw * sd; });
+      });
+      mk[i * 3] = bx; mk[i * 3 + 1] = 0.08; mk[i * 3 + 2] = bz;
+    }
+    g.attributes.position.needsUpdate = pg.attributes.position.needsUpdate = true;
+  }
+  return { objs, set, dispose() { g.dispose(); pg.dispose(); mat.dispose(); dm.dispose(); gm.dispose(); } };
+}
+
 export const sign = (v) => (v > 0 ? `+${v}` : `${v}`);
 /** Room i's share of the row, for lining the cards up under the rooms: the gap between rooms over the whole row. */
 export const gapOf = (w) => GAP / (3 * w + 2 * GAP);
 
 /**
  * stage: ctx.stage. el: the screen (the floating points and room letters live in it). body: the creature's body.
- * Returns { show(worlds, agentLists, { ghosts }), mark(i), float(i, id, value), frame(dt, t, sees), focus(i | null), dispose(), onPick }.
+ * Returns { show(worlds, agentLists, { ghosts }), mark(i), float(i, id, value), frame(dt, t, sees), focus(i | null), dispose(),
+ * roomAt(cx, cy, i?), led(i, point | null), setBrain(i, brain), surfaces, aiming }.
  */
 export function trioScene(stage, el, body) {
   const { THREE, camera, calm } = stage;
@@ -83,8 +116,11 @@ export function trioScene(stage, el, body) {
   const letters = holders.map((g, i) => label.add('ABC'[i], new THREE.Vector3(0, -99, 0), { cls: 'mg-raise-room' }));
   const fl = floater(THREE, label), brains = [];
   let base = null, rooms = [], key = '', shown = null, flown = false, builds = 0, agents = [[], [], []], ghostly = false, focused = null, w = 0, h = 0, slow = 0, lean = false;
-  const api = { show, mark, float, frame, focus, dispose, onPick: null };
-  const offs = holders.map((g, i) => stage.pickable(g, () => api.onPick?.(i)));
+  const api = { show, mark, float, frame, focus, dispose, roomAt, led, setBrain, surfaces: [stage.canvas], aiming: false };
+  const lines = ledLine(THREE), pts = [null, null, null], ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+  stage.set.add(...lines.objs);
+  const onMove = (e) => { stage.canvas.style.cursor = api.aiming && roomAt(e.clientX, e.clientY) ? 'crosshair' : ''; };
+  stage.canvas.addEventListener('pointermove', onMove);
   const x = (i) => (i - 1) * (w + GAP);
 
   // The rooms are built from the first world (all three are copies of it); the copies wait for the Blender props
@@ -126,6 +162,28 @@ export function trioScene(stage, el, body) {
     rooms.forEach((r, i) => r.follow(lists[i][0]));
     return shown;
   }
+  /** Where a point of the window falls on the floors, in room units; with i, always room i, kept just inside its edges. */
+  function roomAt(cx, cy, only) {
+    if (!base) return null;
+    const r = stage.canvas.getBoundingClientRect();
+    ndc.set(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2);
+    if (only == null && (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1)) return null;
+    camera.updateMatrixWorld();
+    ray.setFromCamera(ndc, camera);
+    if (!ray.ray.intersectPlane(floor, hit)) hit.set(x(only ?? 1), 0, 0); // above the horizon: only a clamped answer is still owed
+    const at = (i) => [hit.x - x(i) + w / 2, hit.z + h / 2];
+    if (only != null) { const [px, py] = at(only), c = (v, m) => Math.min(Math.max(v, 0.05), m - 0.05); return { i: only, x: c(px, w), y: c(py, h) }; }
+    for (let i = 0; i < 3; i++) { const [px, py] = at(i); if (px >= 0 && px <= w && py >= 0 && py <= h) return { i, x: px, y: py }; }
+    return null;
+  }
+  /** The gilt line from creature i to a point on its floor (room units); null hides it. It follows the creature each frame. */
+  function led(i, point) { pts[i] = point ? { x: point.x, y: point.y } : null; ledFrame(i); }
+  function ledFrame(i) {
+    const p = pts[i], a = agents[i][0], ox = x(i) - w / 2, oz = -h / 2;
+    lines.set(i, p && a ? [ox + a.x, oz + a.y, ox + p.x, oz + p.y] : null);
+  }
+  /** Room i's creature gets a new brain mid-run, so the network lit inside it matches. */
+  function setBrain(i, brain) { brains[i] = brain; mains[i].setBrain(brain); }
   function mark(i) { const a = agents[i][0]; if (a) trails[i].push(a.x, a.y); }
   /** A gain floats up from where creature i stands: a sign and a number, never colour alone. */
   function float(i, id, value) {
@@ -144,6 +202,7 @@ export function trioScene(stage, el, body) {
       r.update(l[0]);
       r.rays(l[0], sees && !ghostly);
     });
+    for (let i = 0; i < 3; i++) if (pts[i]) ledFrame(i);
     if (!dt) return; // Calm and stills: the points stay where they were earned
     fl.tick(dt);
   }
@@ -176,7 +235,8 @@ export function trioScene(stage, el, body) {
 
   function dispose() {
     removeEventListener('resize', onResize);
-    offs.forEach((off) => off());
+    stage.canvas.removeEventListener('pointermove', onMove); stage.canvas.style.cursor = '';
+    stage.set.remove(...lines.objs); lines.dispose();
     builds++; takeDown();
     holders.forEach((g) => stage.set.remove(g));
     stage.set.remove(lawn); lawn.geometry.dispose(); lawn.material.dispose(); turf.dispose();
