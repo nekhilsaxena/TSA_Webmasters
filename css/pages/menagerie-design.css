@@ -121,7 +121,7 @@
 .mg-design-tile--hud::before { left: var(--s-2); top: var(--s-2); width: 0.95rem; height: 0.95rem; }
 .mg-design-tile--hud .mg-design-tile__name { font-size: var(--t-sm); }
 .mg-design-hud .mg-design-say { color: var(--case-ink-soft); }
-.mg-design-hud--brain { display: grid; gap: var(--s-3); }
+.mg-design-hud--brain { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
 .mg-design-hud--brain > * { margin: 0; }
 .mg-design-n--hud { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .mg-design-hud .mg-design-n__label { color: var(--walnut-ink); font-size: var(--t-base); }
