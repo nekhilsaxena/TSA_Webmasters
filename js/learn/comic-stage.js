@@ -1,84 +1,44 @@
-// One comic panel on the big stage: the layered art (SVG), then the words as real text on top of it.
-// buildPage(panel, i, n, c, uid) returns the page element; layoutWords(page) places the caption and
-// bubbles over the art with tails pointing at each speaker, or under the art when they don't fit.
+// One comic panel's words over the 3D stage: buildPage(panel, i, n, uid, desc, heads) returns the page;
+// layoutWords(page, width) places the caption and bubbles over the picture with tails pointing at each
+// speaker's head (projected from 3D by js/learn/dig/stage.js), or under the picture when they don't fit.
 import { h } from '../shell.js';
-import { drawScene, W, H } from './comic-scenes.js?v=20261216-1'; // ?v= matches LEARN_V in panel.js
-import { drawPerson } from './comic-cast.js?v=20261216-1';
+import { CREW, castOf } from './dig/rules.js?v=20261217-1'; // ?v= matches LEARN_V in panel.js
 
-export const NAMES = { maya: 'Maya', leo: 'Leo', bot: 'Chatbot', teacher: 'Teacher', parent: 'Mom' };
-const HEAD_Y = { maya: 318, leo: 314, teacher: 298, parent: 302, bot: 318 };
-const HEAD_TOP = { bot: 70 };   // from the head's centre up to its top (the antenna stays out of the way)
-const CLOSE = 1.32;             // how much nearer a close shot stands
-const sideOf = (m, k, n) => (m.side === 'left' || m.side === 'right' ? m.side : n === 1 ? 'center' : k ? 'right' : 'left');
+const W = 800, H = 500; // stage units: the 16:10 picture (dig/stage.js heads())
 
-/** Where each actor stands, in stage units, after the shot's zoom. */
-export function placeCast(p) {
-  const cast = (p.cast || []).slice(0, 3);
-  const base = { left: 205, center: 400, right: 595 };
-  const groups = {};
-  cast.forEach((m, k) => (groups[sideOf(m, k, cast.length)] ??= []).push(k));
-  const z = p.shot === 'close' ? CLOSE : 1;
-  const out = [];
-  for (const [side, ks] of Object.entries(groups)) {
-    ks.forEach((k, j) => {
-      const m = cast[k];
-      const x = base[side] + (j - (ks.length - 1) / 2) * 150 * (side === 'left' ? 1 : -1);
-      const y = HEAD_Y[m.who] ?? 300;
-      out[k] = { m, side, x, y, sx: 400 + (x - 400) * z, top: H + (y - (HEAD_TOP[m.who] ?? 52) - H) * z };
-    });
-  }
-  return out;
+/** Each cast member with its head-top on the picture: { m, side, sx, top }. heads come from stage.heads(), in cast order. */
+function placeCast(p, heads) {
+  return castOf(p).map((m, k) => {
+    const hd = heads[k] || { sx: W / 2, top: H / 2 };
+    const side = ['left', 'center', 'right'].includes(m.mark) ? m.mark : hd.sx < W / 2 ? 'left' : 'right';
+    return { m, side, sx: hd.sx, top: hd.top };
+  });
 }
 
-/** The art alone: defs, three scenery layers and the cast. Used for the stage and the filmstrip. */
-export function drawArt(p, c, id) {
-  const ids = { shade: `${id}-sh`, vfade: `${id}-vf`, floor: `${id}-fl`, sky: `${id}-sk`, glow: `${id}-gl`, vig: `${id}-vg` };
-  const sc = drawScene(p.scene, c, ids);
-  const actors = placeCast(p).map((a) => `<g class="cx-actor" data-side="${a.side}">${drawPerson({ ...a.m, side: a.side === 'center' ? 'left' : a.side }, a.x, a.y, c, ids)}</g>`).join('');
-  const z = p.shot === 'close' ? CLOSE : 1;
-  const zoom = (k) => (k === 1 ? '' : ` transform="translate(${400 * (1 - k)} ${H * (1 - k)}) scale(${k})"`);
-  return `<svg class="cx-art" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-    <defs>
-      <linearGradient id="${ids.shade}" x1="0" x2="1"><stop offset="0" stop-color="${c.ink}" stop-opacity="0.24"/><stop offset="0.3" stop-color="${c.ink}" stop-opacity="0.24"/><stop offset="0.3" stop-color="${c.ink}" stop-opacity="0"/></linearGradient>
-      <linearGradient id="${ids.vfade}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.paper}" stop-opacity="0.18"/><stop offset="1" stop-color="${c.ink}" stop-opacity="0.16"/></linearGradient>
-      <linearGradient id="${ids.floor}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.ink}" stop-opacity="0.22"/><stop offset="1" stop-color="${c.ink}" stop-opacity="0"/></linearGradient>
-      <linearGradient id="${ids.sky}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky}"/><stop offset="1" stop-color="${c.cloud}"/></linearGradient>
-      <radialGradient id="${ids.glow}" cx="0.82" cy="0.62" r="0.6"><stop offset="0" stop-color="${c.lamp}" stop-opacity="0.9"/><stop offset="1" stop-color="${c.lamp}" stop-opacity="0"/></radialGradient>
-      <radialGradient id="${ids.vig}" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="${c.ink}" stop-opacity="0"/><stop offset="1" stop-color="${c.ink}" stop-opacity="0.32"/></radialGradient>
-    </defs>
-    <g${zoom(z === 1 ? 1 : 1.12)}><g class="cx-bg">${sc.bg}<rect x="-40" y="-20" width="${W + 80}" height="${H + 40}" fill="${c.paper}" opacity="0.14"/></g><g class="cx-mid">${sc.mid}</g></g>
-    <g${zoom(z)}>${actors}</g>
-    <g${zoom(z === 1 ? 1 : 1.12)}><g class="cx-fg">${sc.fg}</g></g>
-    <rect width="${W}" height="${H}" fill="url(#${ids.vig})" pointer-events="none"/>
-  </svg>`;
-}
-
-/** A full page: art, a layer for tails, the words, and a text description for screen readers. */
-export function buildPage(p, i, n, c, uid, desc) {
-  const cast = placeCast(p);
+/** A full page: a spacer the size of the picture, the words, and a text description for screen readers. */
+export function buildPage(p, i, n, uid, desc, heads = []) {
+  const cast = placeCast(p, heads);
   const words = h('div', { class: 'cx-words' },
     p.caption ? h('p', { class: 'cx-cap' }, p.caption) : null,
     (p.say || []).map((s) => {
       const a = cast.find((x) => x.m.who === s.who);
       return h('p', { class: `cx-bubble${s.kind === 'thought' ? ' cx-bubble--thought' : ''}`, 'data-side': a ? a.side : 'center', 'data-who': s.who },
-        h('span', { class: 'cx-who' }, `${NAMES[s.who] || s.who}: `), s.text);
+        h('span', { class: 'cx-who' }, `${CREW[s.who] || s.who}: `), s.text);
     }));
   const page = h('div', { class: 'cx-page', role: 'group', 'aria-roledescription': 'panel', 'aria-label': `Panel ${i + 1} of ${n}` },
-    h('div', { class: 'cx-art-wrap', html: drawArt(p, c, `${uid}-p${i}`) }),
+    h('div', { class: 'cx-art-wrap', 'aria-hidden': 'true' }),
     h('div', { class: 'cx-sr' }, desc),
     words);
   page.cxCast = cast;
-  page.cxSay = p.say || [];
   return page;
 }
 
 /** Place the words over the art; if anything would cover a face, set them under the art instead. */
-export function layoutWords(page, c) {
-  const art = page.querySelector('.cx-art');
+export function layoutWords(page, width) {
   const words = page.querySelector('.cx-words');
   page.querySelectorAll('.cx-tails').forEach((t) => t.remove());
   page.classList.remove('cx-page--below');
-  const w = art.clientWidth;
+  const w = width;
   if (!w) return;
   const k = w / W;
   const hp = w * (H / W);

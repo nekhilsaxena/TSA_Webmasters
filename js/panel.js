@@ -7,7 +7,7 @@ import { h, getJSON, isCalm, toast, exhibits, roomPath } from './shell.js';
 import * as P from './progress.js';
 import { unfold, fold, sheen, turnPage, settleIn, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
 
-const LEARN_V = '20261216-1'; // cache key for js/learn/ (see the Learn step below)
+const LEARN_V = '20261217-1'; // cache key for js/learn/ (see the Learn step below)
 
 let panel = null;       // the panel element (one per page)
 let mode = 'overlay';

@@ -311,7 +311,7 @@
 .lx-vid__watch ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-2); font-size: var(--t-sm); line-height: 1.5; }
 .lx-vid__watch li::marker { color: var(--wing); }
 
-/* ---------- Comic: one big panel at a time (js/learn/comic.js, comic-stage.js) ---------- */
+/* ---------- Comic: one 3D panel at a time (js/learn/comic.js, comic-stage.js, dig/) ---------- */
 .lx-comic__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-3); }
 .lx-comic__title { font-family: var(--font-carve); font-size: clamp(1.2rem, 1rem + 2cqi, 1.6rem); font-weight: 600; letter-spacing: 0.03em; line-height: 1.15; }
 .cx-body { display: grid; gap: var(--s-3); }
@@ -324,20 +324,23 @@
 }
 .cx-stage:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .cx-frame {
-  container: cxs / inline-size; display: grid; position: relative; margin-inline: auto;
+  container: cxs / inline-size; display: grid; position: relative; margin-inline: auto; overflow: hidden;
   width: min(100%, calc((100dvh - 17rem) * 1.6)); min-width: min(100%, 18rem);
-}
-body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); } /* room for the panel chrome and the controls under the stage */
-.cx-page {
-  grid-area: 1 / 1; position: relative; min-width: 0; overflow: hidden;
   background: var(--cm-paper); border: 3px solid var(--cm-ink); border-radius: 3px;
   box-shadow: 0 10px 28px color-mix(in srgb, var(--cm-stage) 70%, transparent);
-  transform-origin: 0 50%; backface-visibility: hidden;
 }
-.cx-page--leaving, .cx-page--returning { z-index: 2; }
-.cx-art-wrap { line-height: 0; }
-.cx-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
-.cx-art .cx-head, .cx-art .cx-mark { transform-box: fill-box; transform-origin: 50% 100%; }
+body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); } /* room for the panel chrome and the controls under the stage */
+/* The 3D picture (js/learn/dig/stage.js draws its canvas in here). Until the first frame: a glass case on a plinth */
+.cx-view {
+  grid-area: 1 / 1; align-self: start; aspect-ratio: 16 / 10; min-width: 0; overflow: hidden;
+  background:
+    linear-gradient(var(--gold), var(--gold)) 50% 75% / 64% 1.5% no-repeat,
+    linear-gradient(180deg, var(--walnut-lift), var(--walnut-deep)) 50% 90% / 60% 16% no-repeat,
+    linear-gradient(115deg, color-mix(in srgb, var(--cm-paper) 5%, transparent) 40%, color-mix(in srgb, var(--cm-paper) 20%, transparent) 48%, color-mix(in srgb, var(--cm-paper) 5%, transparent) 56%) 50% 30% / 60% 62% no-repeat,
+    radial-gradient(ellipse at 50% 40%, var(--walnut), var(--cm-stage) 75%);
+}
+.cx-page { grid-area: 1 / 1; position: relative; min-width: 0; }
+.cx-art-wrap { aspect-ratio: 16 / 10; } /* holds the picture's place, so words set below it start under it */
 .cx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Words over the art: real text, placed by layoutWords() */
@@ -405,13 +408,17 @@ body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); 
 .cx-strip { display: flex; gap: 0.5rem; margin: 0; padding: 0.35rem 0.25rem 0.5rem; list-style: none; overflow-x: auto; scrollbar-width: thin; justify-content: safe center; }
 .cx-strip li { flex: none; }
 .cx-thumb {
-  display: block; width: clamp(4.25rem, 14cqi, 7.5rem); padding: 0; cursor: pointer; line-height: 0;
-  background: var(--cm-paper); border: 2px solid var(--cm-ink); border-radius: 2px; opacity: 0.7;
+  display: block; width: clamp(4.25rem, 14cqi, 7.5rem); aspect-ratio: 16 / 10; overflow: hidden; padding: 0; cursor: pointer; line-height: 0;
+  background: var(--cm-stage); border: 2px solid var(--cm-ink); border-radius: 2px; opacity: 0.7;
   transition: transform calc(200ms * var(--motion)) var(--ease-out), opacity calc(200ms * var(--motion));
 }
-.cx-thumb svg { display: block; width: 100%; height: auto; }
+.cx-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cx-thumb:hover { opacity: 1; }
 .cx-thumb[aria-current] { opacity: 1; transform: translateY(-3px); box-shadow: 0 0 0 2px var(--cm-paper), 0 0 0 4px var(--cm-gilt); }
+
+/* The note above the text version when the 3D can't be drawn */
+.lx-comic__note { margin-bottom: var(--s-3); font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--marble-ink-soft); }
+.lx-comic__note[hidden] { display: none; }
 
 /* Text version */
 .lx-comic__text { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }

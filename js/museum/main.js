@@ -291,6 +291,9 @@ async function boot() {
     if (slow.secs >= 3 && 'started' in document.body.dataset) { slow.done = true; hud.offerPerf(); }
   }
   document.addEventListener('visibilitychange', () => { slow.t0 = 0; needFrame = true; });
+  // [comic] While a lesson comic's 3D stage is live (js/learn/dig/stage.js), the museum behind it stops drawing
+  let comicLive = false;
+  window.addEventListener('glassbox:comic', (e) => { comicLive = e.detail?.live === true; if (!comicLive) needFrame = true; });
 
   const clock = new THREE.Clock();
   let lastZone = 'lobby';
@@ -311,7 +314,7 @@ async function boot() {
     const eye = flying ? camera.position : nav.pos;
     // [perf] A room panel covers the view and the camera has settled: keep showing the last frame
     const still = cameraStill();
-    if (perf && openId && still && !needFrame) return;
+    if (((perf && openId && still) || comicLive) && !needFrame) return; // [comic] a lesson comic's 3D stage is drawing over the view
     needFrame = false;
     // [walk] No raycasting while the view moves (it stutters walking): hide the hover marks, re-pick once it stops
     const moving = nav.moving;

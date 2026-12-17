@@ -6,9 +6,9 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { isCalm } from '../../shell.js';
 import { get } from '../../settings.js';
-import { checkComic, setOf } from './rules.js?v=20261216-1';
-import { createWorld } from './world.js?v=20261216-1';
-import { frameShot, glide, place } from './shots.js?v=20261216-1';
+import { checkComic, setOf } from './rules.js?v=20261217-1';
+import { createWorld } from './world.js?v=20261217-1';
+import { frameShot, glide, place } from './shots.js?v=20261217-1';
 
 const W = 800, H = 500; // stage units, the frame's 16:10 (comic-stage.js layoutWords)
 const DARK = 0x1c130d; // --walnut-deep: the dark gallery around the case
