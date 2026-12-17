@@ -251,13 +251,29 @@ const msg = { with: [], without: [] };
 for (const seed of [1, 2, 3]) for (const [key, senses] of [['with', ['eyes', 'memory']], ['without', ['eyes']]]) {
   const bd = { senses, neurons: 4, move: 'legs' }, lk = { right: 1, wrong: -2 };
   const r = await E.practise({ pop: mk(bd, E.SIZE, seed), body: bd, request: reqMsg, grounds: ['orchard'], likes: lk, seed, gen: 0, rounds: 60 });
-  const p = await earns(await champ(r.pop.slice(0, E.ELITE), bd, reqMsg, ['orchard'], lk, 'm' + seed), bd, reqMsg, ['orchard']);
+  const best = await champ(r.pop.slice(0, E.ELITE), bd, reqMsg, ['orchard'], lk, 'm' + seed), p = await earns(best, bd, reqMsg, ['orchard']);
   msg[key].push(p);
+  if (key === 'with') (msg.brains ||= []).push([best, bd]);
 }
 console.log(`messenger after 60 rounds, 3 seeds, points: with memory ${msg.with.map(fmt).join(', ')}; without ${msg.without.map(fmt).join(', ')}`);
 ok(avg(msg.with) > avg(msg.without) && msg.with.every((v, i) => v > msg.without[i]), 'a messenger with memory earns more points than one without, on each seed');
 
-// a surveyor can still cover the floor by bouncing off walls
+// A nudge never undoes a messenger: teach() keeps a change only if the trial of the taught door is better, and the doors stay as good.
+{
+  const Nu = await load('nudge.js'), ground = J.GROUNDS.orchard, record = (b, bd) => {
+    let d = 0;
+    for (let k = 0; k < 10; k++) { const t = E.evaluate(b, bd, reqMsg, 'orchard', hashSeed('teach-check', k)).tally; d += t.right - t.wrong; }
+    return d;
+  };
+  for (const [b, bd] of msg.brains) for (const yes of ['right', 'wrong']) {
+    const lesson = { yes, no: null, steps: [] }, after = Nu.teach(b, bd, reqMsg, ground, 7, lesson);
+    ok(Nu.trial(after, bd, reqMsg, ground, 7, lesson) >= Nu.trial(b, bd, reqMsg, ground, 7, lesson), `teach never scores lower on what it was taught (${yes})`);
+    if (yes === 'right') ok(record(after, bd) >= record(b, bd), 'a right-door lesson keeps the messenger\'s doors as good');
+  }
+  ok(Nu.teach(msg.brains[0][0], msg.brains[0][1], reqMsg, ground, 7, { yes: null, no: null, steps: [] }) === msg.brains[0][0], 'a messenger led nowhere keeps its brain');
+}
+
+// Survey still runs (bouncing off walls covers a room; it does not need memory).
 const reqSurvey = { seed: 3, job: 'survey', good: [], bad: [], site: J.GROUNDS.hall, target: 0.55 };
 const bdS = { senses: ['whiskers'], neurons: 4, move: 'legs' };
 const rs = await E.practise({ pop: mk(bdS, E.SIZE, 5), body: bdS, request: reqSurvey, grounds: ['hall'], likes: { floor: 1 }, seed: 5, gen: 0, rounds: 15 });

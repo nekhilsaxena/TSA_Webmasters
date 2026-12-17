@@ -13,7 +13,7 @@ const { points, isPass } = await load('points.js');
 const { evaluate } = await load('evolve.js');
 const { createSchool } = await load('school.js');
 const { createWorld, createAgent, step, STEPS, RADIUS } = await load('world.js');
-const { createClock, startNudge, endNudge, copy, heading } = await load('nudge.js');
+const { createClock, startNudge, endNudge, teach, heading } = await load('nudge.js');
 
 export const PLAY = 7000; // how long the player sees a run in milliseconds
 const WHO = ['slip', 'watcher', 'wrong', 'random'], TWISTS = ['dark', 'newfood', 'thorns', 'big', 'maze', 'water', 'lookalike'];
@@ -34,7 +34,7 @@ export function playRound(shown, body, request, hand, play = PLAY) {
     nudge = null;
     if (!l) return;
     lessons[k].push(l);
-    agents[k].brain = copy(agents[k].brain, body, [l], hashSeed(shown.seed, 'copy', k, lessons[k].length));
+    agents[k].brain = teach(agents[k].brain, body, request, shown.ground, hashSeed(shown.seed, 'copy', k, lessons[k].length), l);
   };
   for (let s = 0; s < STEPS; s++) {
     const now = s * ms;
