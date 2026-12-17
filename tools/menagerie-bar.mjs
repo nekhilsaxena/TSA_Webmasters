@@ -9,7 +9,7 @@ import { cpus } from 'node:os';
 const here = fileURLToPath(import.meta.url), root = join(dirname(here), '..', 'js', 'menagerie');
 const load = (f) => import(pathToFileURL(join(root, f)).href);
 const { rng, hashSeed } = await load('rng.js');
-const { generateRequest, firstRequest, fitGround, GROUNDS } = await load('jobs.js');
+const { generateRequest, firstRequest, EASE, fitGround, GROUNDS } = await load('jobs.js');
 const { points, isPass } = await load('points.js');
 const { evaluate } = await load('evolve.js');
 const { createSchool } = await load('school.js');
@@ -154,7 +154,7 @@ function plain(job, p) {
   const q = find((r) => r.job === job, (i) => hashSeed('bar', job, p, i), 3), id = q.suggest.grounds[0], base = GROUNDS[id];
   const good = q.good.filter((k) => base.foods[k]), bad = q.bad.filter((k) => base.foods[k]);
   const senses = q.suggest.body.senses.filter((s) => s !== 'whiskers' || job === 'survey' || job === 'courier');
-  return { ...q, good, bad, twists: [], site: fitGround({ ...q, good }, base), suggest: { body: { ...q.suggest.body, senses, move: 'legs' }, grounds: [id] } };
+  return { ...q, good, bad, twists: [], need: EASE[job].need, site: fitGround({ ...q, good }, base), suggest: { body: { ...q.suggest.body, senses, move: 'legs' }, grounds: [id] } };
 }
 function withTwist(job, twist, p) {                     // the first reputation that offers this twist on this job
   for (let rep = 2; rep <= 6; rep++) try { return find((r) => r.job === job && r.twists.includes(twist), (i) => hashSeed('bar', job, twist, p, i), rep, 150); } catch {}
