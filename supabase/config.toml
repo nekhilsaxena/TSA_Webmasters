@@ -1,112 +1,112 @@
-# For detailed configuration reference documentation, visit:
-# https://supabase.com/docs/guides/local-development/cli/config
-# A string used to distinguish different Supabase projects on the same host. Defaults to the
-# working directory name when running `supabase init`.
+# need the full list of settings?
+# check https://supabase.com/docs/guides/local-development/cli/config
+# this tells local projects apart. by default Supabase picks
+# the folder name you ran supabase init in
 project_id = "TSA_Webmasters"
 
 [api]
 enabled = true
-# Port to use for the API URL.
+# where the local API listens
 port = 54321
-# Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
-# endpoints. `public` and `graphql_public` schemas are included by default.
+# the API makes routes for what's in these schemas
+# you start with public and graphql_public
 schemas = ["public", "graphql_public"]
-# Extra schemas to add to the search_path of every request.
+# check these extra schemas on every request
 extra_search_path = ["public", "extensions"]
-# The maximum number of rows returns from a view, table, or stored procedure. Limits payload size
-# for accidental or malicious requests.
+# cap how many rows come back in one go
+# so a huge query can't flood the response
 max_rows = 1000
-# Controls whether new tables, views, sequences and functions created in the `public` schema by
-# `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
-# without explicit GRANTs. When unset, new entities are NOT auto-exposed, matching the new cloud
-# default. Set to `true` to keep the legacy behaviour of auto-exposing new entities; this is
-# deprecated and the field is removed on 2026-10-30 once the always-revoked behaviour is permanent.
+# when postgres adds something to public, this used to decide
+# if anon, authenticated and service_role could get to it right away
+# the default now is to give access yourself with GRANT
+# older setups used true to share everything automatically
+# that option was due to go away on 2026-10-30
 # auto_expose_new_tables = true
 
 [api.tls]
-# Enable HTTPS endpoints locally using a self-signed certificate.
+# use a self-signed certificate to try HTTPS locally
 enabled = false
-# Paths to self-signed certificate pair.
+# where to find the certificate and key
 # cert_path = "../certs/my-cert.pem"
 # key_path = "../certs/my-key.pem"
 
 [db]
-# Port to use for the local database URL.
+# which port the local database uses
 port = 54322
-# Port used by db diff command to initialize the shadow database.
+# db diff needs another port for its temporary database
 shadow_port = 54320
-# Maximum amount of time to wait for health check when starting the local database.
+# how long to give the database to start up
 health_timeout = "2m"
-# The database major version to use. This has to be the same as your remote database's. Run `SHOW
-# server_version;` on the remote database to check.
+# match the major version on the remote database
+# run SHOW server_version; over there to check
 major_version = 17
 
 [db.pooler]
 enabled = false
-# Port to use for the local connection pooler.
+# connect to the pool here
 port = 54329
-# Specifies when a server connection can be reused by other clients.
-# Configure one of the supported pooler modes: `transaction`, `session`.
+# when can someone else reuse this connection?
+# pick transaction or session
 pool_mode = "transaction"
-# How many server connections to allow per user/database pair.
+# how many connections each user can have per database
 default_pool_size = 20
-# Maximum number of client connections allowed.
+# how many clients can connect at once
 max_client_conn = 100
 
 # [db.vault]
 # secret_key = "env(SECRET_VALUE)"
 
 [db.migrations]
-# If disabled, migrations will be skipped during a db push or reset.
+# turn this off to skip migrations on push or reset
 enabled = true
-# Specifies an ordered list of schema files, directories, or glob patterns that describe your database.
-# Supports paths relative to supabase directory: "./schemas/*.sql", "./database".
+# read the schema files in this order
+# start paths like ./schemas/*.sql or ./database from supabase/
 schema_paths = []
 
 [db.seed]
-# If enabled, seeds the database after migrations during a db reset.
+# load starter data after a reset runs the migrations
 enabled = true
-# Specifies an ordered list of seed files to load during db reset.
-# Supports glob patterns relative to supabase directory: "./seeds/*.sql"
+# load the seed files in this order
+# paths like ./seeds/*.sql start inside supabase/
 sql_paths = ["./seed.sql"]
 
 [db.network_restrictions]
-# Enable management of network restrictions.
+# turn the network rules on here
 enabled = false
-# List of IPv4 CIDR blocks allowed to connect to the database.
-# Defaults to allow all IPv4 connections. Set empty array to block all IPs.
+# which IPv4 ranges can reach the database
+# all IPv4 addresses get in by default. use [] to block them all
 allowed_cidrs = ["0.0.0.0/0"]
-# List of IPv6 CIDR blocks allowed to connect to the database.
-# Defaults to allow all IPv6 connections. Set empty array to block all IPs.
+# which IPv6 ranges can reach the database
+# all IPv6 addresses get in by default. use [] to block them all
 allowed_cidrs_v6 = ["::/0"]
 
-# Uncomment to reject non-secure connections to the database.
+# uncomment this to require a secure connection
 # [db.ssl_enforcement]
 # enabled = true
 
 [realtime]
 enabled = true
-# Bind realtime via either IPv4 or IPv6. (default: IPv4)
+# Realtime starts on IPv4 and can use IPv6 too
 # ip_version = "IPv6"
-# The maximum length in bytes of HTTP request headers. (default: 4096)
+# allow up to 4096 bytes of headers by default
 # max_header_length = 4096
 
 [studio]
 enabled = true
-# Port to use for Supabase Studio.
+# open Studio on this port
 port = 54323
-# External URL of the API server that frontend connects to.
+# where the frontend reaches the API
 api_url = "http://127.0.0.1"
-# OpenAI API Key to use for Supabase AI in the Supabase Studio.
+# the key Studio uses for Supabase AI
 openai_api_key = "env(OPENAI_API_KEY)"
 
-# Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
-# are monitored, and you can view the emails that would have been sent from the web interface.
+# the local mail server catches test emails before they go out
+# open its inbox in the browser to see what would've been sent
 [local_smtp]
 enabled = true
-# Port to use for the email testing server web interface.
+# the test inbox opens on this port
 port = 54324
-# Uncomment to expose additional ports for testing user applications that send emails.
+# uncomment these if your mail tests need the extra ports
 # smtp_port = 54325
 # pop3_port = 54326
 # admin_email = "admin@email.com"
@@ -114,126 +114,126 @@ port = 54324
 
 [storage]
 enabled = true
-# The maximum file size allowed (e.g. "5MB", "500KB").
+# how big one upload can be, like 5MB or 500KB
 file_size_limit = "50MiB"
 
-# Uncomment to configure local storage buckets
+# uncomment these to set up local buckets
 # [storage.buckets.images]
 # public = false
 # file_size_limit = "50MiB"
 # allowed_mime_types = ["image/png", "image/jpeg"]
 # objects_path = "./images"
 
-# Allow connections via S3 compatible clients
+# let S3 clients connect
 [storage.s3_protocol]
 enabled = true
 
-# Image transformation API is available to Supabase Pro plan.
+# Pro includes the image resizing API
 # [storage.image_transformation]
 # enabled = true
 
-# Store analytical data in S3 for running ETL jobs over Iceberg Catalog
-# This feature is only available on the hosted platform.
+# keep analytics data in S3 for Iceberg jobs
+# this part runs on hosted Supabase only
 [storage.analytics]
 enabled = false
 max_namespaces = 5
 max_tables = 10
 max_catalogs = 2
 
-# Analytics Buckets is available to Supabase Pro plan.
+# analytics buckets come with Pro
 # [storage.analytics.buckets.my-warehouse]
 
-# Store vector embeddings in S3 for large and durable datasets
+# keep large collections of embeddings in S3
 [storage.vector]
 enabled = true
 max_buckets = 10
 max_indexes = 5
 
-# Vector Buckets is available to Supabase Pro plan.
+# vector buckets come with Pro
 # [storage.vector.buckets.documents-openai]
 
 [auth]
 enabled = true
-# The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
-# in emails.
+# use this site address for redirects
+# and for links we put in emails
 site_url = "https://glassbox-dun.vercel.app"
-# The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
+# Auth defaults to the API address plus /auth/v1
 # external_url = ""
-# A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
+# where sign-in can send you back. the whole URL has to match
 additional_redirect_urls = ["https://glassbox-dun.vercel.app/**", "http://localhost:8000/**"]
-# How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
+# tokens last an hour by default and up to a week. enter seconds here
 jwt_expiry = 3600
-# JWT issuer URL. If not set, defaults to auth.external_url.
+# use auth.external_url as the JWT issuer unless we set another one
 # jwt_issuer = ""
-# Path to JWT signing key. DO NOT commit your signing keys file to git.
+# point to the signing key here and keep the file out of git
 # signing_keys_path = "./signing_keys.json"
-# If disabled, the refresh token will never expire.
+# turn this off and refresh tokens never expire
 enable_refresh_token_rotation = true
-# Allows refresh tokens to be reused after expiry, up to the specified interval in seconds.
-# Requires enable_refresh_token_rotation = true.
+# how many seconds an old refresh token still works
+# this only works with enable_refresh_token_rotation on
 refresh_token_reuse_interval = 10
-# Allow/disallow new user signups to your project.
+# let new people sign up
 enable_signup = true
-# Allow/disallow anonymous sign-ins to your project.
+# let people sign in anonymously
 enable_anonymous_sign_ins = true
-# Allow/disallow testing manual linking of accounts
+# try linking accounts by hand
 enable_manual_linking = false
-# Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
+# pick a minimum length of at least 6 characters. 8 or more is better
 minimum_password_length = 6
-# Passwords that do not meet the following requirements will be rejected as weak. Supported values
-# are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
+# choose which characters passwords have to include
+# pick letters_digits, lower_upper_letters_digits or lower_upper_letters_digits_symbols
 password_requirements = ""
 
-# Configure passkey sign-ins.
+# set up signing in with passkeys
 # [auth.passkey]
 # enabled = false
 
-# Configure WebAuthn relying party settings (required when passkey is enabled).
+# tell WebAuthn which site the passkeys belong to
 # [auth.webauthn]
 # rp_display_name = "Supabase"
 # rp_id = "localhost"
 # rp_origins = ["http://127.0.0.1:3000"]
 
 [auth.rate_limit]
-# Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
+# hourly email limit once SMTP is on
 email_sent = 2
-# Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
+# hourly text limit once SMS is on
 sms_sent = 30
-# Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
+# anonymous sign-ins per IP per hour if we allow them
 anonymous_users = 30
-# Number of sessions that can be refreshed in a 5 minute interval per IP address.
+# session refreshes per IP every five minutes
 token_refresh = 150
-# Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
+# signups and regular sign-ins per IP every five minutes
 sign_in_sign_ups = 30
-# Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
+# code and magic link checks per IP every five minutes
 token_verifications = 30
-# Number of Web3 logins that can be made in a 5 minute interval per IP address.
+# Web3 logins per IP every five minutes
 web3 = 30
 
-# Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
+# choose hcaptcha or turnstile
 # [auth.captcha]
 # enabled = true
 # provider = "hcaptcha"
 # secret = ""
 
 [auth.email]
-# Allow/disallow new user signups via email to your project.
+# let people sign up by email
 enable_signup = true
-# If enabled, a user will be required to confirm any email change on both the old, and new email
-# addresses. If disabled, only the new email is required to confirm.
+# turn this on to confirm a change from both email addresses
+# otherwise confirming the new one is enough
 double_confirm_changes = true
-# If enabled, users need to confirm their email address before signing in.
+# check the email address before letting someone sign in
 enable_confirmations = false
-# If enabled, users will need to reauthenticate or have logged in recently to change their password.
+# ask for a fresh login before changing a password
 secure_password_change = false
-# Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
+# how long to wait between signup or reset emails
 max_frequency = "1s"
-# Number of characters used in the email OTP.
+# how long the email code is
 otp_length = 6
-# Number of seconds before the email OTP expires (defaults to 1 hour).
+# how many seconds the code works for. the default is an hour
 otp_expiry = 3600
 
-# Use a production-ready SMTP server
+# plug in a real SMTP server here
 # [auth.email.smtp]
 # enabled = true
 # host = "smtp.sendgrid.net"
@@ -243,67 +243,67 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
+# uncomment this to write your own email
 # [auth.email.template.invite]
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
 
-# Uncomment to customize notification email template
+# uncomment this to change the notification email
 # [auth.email.notification.password_changed]
 # enabled = true
 # subject = "Your password has been changed"
 # content_path = "./templates/password_changed_notification.html"
 
 [auth.sms]
-# Allow/disallow new user signups via SMS to your project.
+# let people sign up by text
 enable_signup = false
-# If enabled, users need to confirm their phone number before signing in.
+# verify the phone number before signing in
 enable_confirmations = false
-# Template for sending OTP to users
+# what the text with the code says
 template = "Your code is {{ `{{ .Code }}` }}"
-# Controls the minimum amount of time that must pass before sending another sms otp.
+# how long to wait before texting another code
 max_frequency = "5s"
 
-# Use pre-defined map of phone number to OTP for testing.
+# pair a test number with a code you know
 # [auth.sms.test_otp]
 # 4152127777 = "123456"
 
-# Configure logged in session timeouts.
+# decide when a session ends
 # [auth.sessions]
-# Force log out after the specified duration.
+# sign out after this much time
 # timebox = "24h"
-# Force log out if the user has been inactive longer than the specified duration.
+# sign out after this much time away
 # inactivity_timeout = "8h"
 
-# This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
+# check the signup details here before creating the account
 # [auth.hook.before_user_created]
 # enabled = true
 # uri = "pg-functions://postgres/auth/before-user-created-hook"
 
-# This hook runs before a token is issued and allows you to add additional claims based on the authentication method used.
+# add extra details to the token before it goes out
 # [auth.hook.custom_access_token]
 # enabled = true
 # uri = "pg-functions://<database>/<schema>/<hook_name>"
 
-# Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+# pick twilio, twilio_verify, messagebird, textlocal or vonage
 [auth.sms.twilio]
 enabled = false
 account_sid = ""
 message_service_sid = ""
-# DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
+# keep the Twilio token in an environment variable and out of git
 auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 
-# Multi-factor-authentication is available to Supabase Pro plan.
+# Pro includes extra sign-in checks
 [auth.mfa]
-# Control how many MFA factors can be enrolled at once per user.
+# how many verification methods one person can add
 max_enrolled_factors = 10
 
-# Control MFA via App Authenticator (TOTP)
+# set up rotating codes from an authenticator app
 [auth.mfa.totp]
 enroll_enabled = false
 verify_enabled = false
 
-# Configure MFA via Phone Messaging
+# send the second code by phone
 [auth.mfa.phone]
 enroll_enabled = false
 verify_enabled = false
@@ -311,75 +311,75 @@ otp_length = 6
 template = "Your code is {{ `{{ .Code }}` }}"
 max_frequency = "5s"
 
-# Configure MFA via WebAuthn
+# use WebAuthn for the extra check
 # [auth.mfa.web_authn]
 # enroll_enabled = true
 # verify_enabled = true
 
-# Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
-# `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
-# `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.
+# you can also sign in through apple, azure, bitbucket,
+# discord, facebook, github, gitlab, google, keycloak, linkedin_oidc, notion, twitch,
+# twitter, x, slack, spotify, workos or zoom
 [auth.external.apple]
 enabled = false
 client_id = ""
-# DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
+# keep the OAuth secret in an environment variable and out of git
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
-# Overrides the default auth callback URL derived from auth.external_url.
+# send users back here instead of the usual auth.external_url callback
 redirect_uri = ""
-# Overrides the default auth provider URL. Used to support self-hosted gitlab, single-tenant Azure,
-# or any other third-party OIDC providers.
+# set a custom provider address for things like your own GitLab server,
+# a single Azure tenant or another OIDC provider
 url = ""
-# If enabled, the nonce check will be skipped. Required for local sign in with Google auth.
+# skip the nonce check for local Google sign-in
 skip_nonce_check = false
-# If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
+# let people in even if the provider leaves out their email
 email_optional = false
 
-# Allow Solana wallet holders to sign in to your project via the Sign in with Solana (SIWS, EIP-4361) standard.
-# You can configure "web3" rate limit in the [auth.rate_limit] section and set up [auth.captcha] if self-hosting.
+# let people sign in with a Solana wallet
+# set limits in auth.rate_limit and use auth.captcha if you're hosting it yourself
 [auth.web3.solana]
 enabled = false
 
-# Use Firebase Auth as a third-party provider alongside Supabase Auth.
+# let Firebase handle sign-in too
 [auth.third_party.firebase]
 enabled = false
 # project_id = "my-firebase-project"
 
-# Use Auth0 as a third-party provider alongside Supabase Auth.
+# let Auth0 handle sign-in too
 [auth.third_party.auth0]
 enabled = false
 # tenant = "my-auth0-tenant"
 # tenant_region = "us"
 
-# Use AWS Cognito (Amplify) as a third-party provider alongside Supabase Auth.
+# let AWS Cognito handle sign-in too
 [auth.third_party.aws_cognito]
 enabled = false
 # user_pool_id = "my-user-pool-id"
 # user_pool_region = "us-east-1"
 
-# Use Clerk as a third-party provider alongside Supabase Auth.
+# let Clerk handle sign-in too
 [auth.third_party.clerk]
 enabled = false
-# Obtain from https://clerk.com/setup/supabase
+# grab this from https://clerk.com/setup/supabase
 # domain = "example.clerk.accounts.dev"
 
-# OAuth server configuration
+# set up our own OAuth server
 [auth.oauth_server]
-# Enable OAuth server functionality
+# turn the server on here
 enabled = false
-# Path for OAuth consent flow UI
+# where people review what they're granting access to
 authorization_url_path = "/oauth/consent"
-# Allow dynamic client registration
+# let new clients register themselves
 allow_dynamic_registration = false
 
 [edge_runtime]
 enabled = true
-# Supported request policies: `oneshot`, `per_worker`.
-# `per_worker` (default) — enables hot reload during local development.
-# `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
+# choose per_worker or oneshot
+# per_worker reloads local changes as you work
+# try oneshot if reloads break with symlinks or a big project
 policy = "per_worker"
-# Port to attach the Chrome inspector for debugging edge functions.
+# connect Chrome's debugger here to inspect an edge function
 inspector_port = 8083
-# The Deno major version to use.
+# which major release of Deno to run
 deno_version = 2
 
 # [edge_runtime.secrets]
@@ -388,27 +388,27 @@ deno_version = 2
 [analytics]
 enabled = true
 port = 54327
-# Configure one of the supported backends: `postgres`, `bigquery`.
+# save analytics in postgres or bigquery
 backend = "postgres"
 
-# Experimental features may be deprecated any time
+# these settings are still experimental and could go away
 [experimental]
-# Configures Postgres storage engine to use OrioleDB (S3)
+# store Postgres data in S3 through OrioleDB
 orioledb_version = ""
-# Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com
+# where the bucket lives, like <bucket_name>.s3-<region>.amazonaws.com
 s3_host = "env(S3_HOST)"
-# Configures S3 bucket region, eg. us-east-1
+# the bucket's region, like us-east-1
 s3_region = "env(S3_REGION)"
-# Configures AWS_ACCESS_KEY_ID for S3 bucket
+# where S3 gets AWS_ACCESS_KEY_ID
 s3_access_key = "env(S3_ACCESS_KEY)"
-# Configures AWS_SECRET_ACCESS_KEY for S3 bucket
+# where S3 gets AWS_SECRET_ACCESS_KEY
 s3_secret_key = "env(S3_SECRET_KEY)"
 
-# pg-delta is the schema diff engine for db diff / db pull / db remote commit.
-# Set enabled = false to fall back to the legacy migra engine.
+# pg-delta compares schemas for db diff, db pull and db remote commit
+# turn it off to go back to migra
 [experimental.pgdelta]
 enabled = true
-# Directory under `supabase/` where declarative files are written.
+# where under supabase/ to put the schema files
 # declarative_schema_path = "./database"
-# JSON string passed through to pg-delta SQL formatting.
+# pass formatting options to pg-delta as JSON
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"

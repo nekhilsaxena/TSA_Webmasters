@@ -1,5 +1,4 @@
-// Renderer, light, materials, and the building shell from layout.js: the rotunda drum and portals,
-// the vestibules, and marble floors. Hall architecture and ornament are in halls.js and decor.js.
+// set up the renderer and build the shell from the floor plan
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { get as getSetting } from '../settings.js';
@@ -12,7 +11,7 @@ export const C = {
 export const NUMERAL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII' };
 export const FONT = '"Libre Franklin", "Helvetica Neue", Arial, sans-serif';
 
-// The plan lives in layout.js; these names stay for older callers.
+// keep these older names pointing to layout.js
 import { ROT, DOOR, VEST, HALL, WINGS, DESK, FLOOR, hallToWorld, worldToHall } from './layout.js';
 export { WINGS, hallToWorld, worldToHall };
 export const LOBBY = ROT.r;
@@ -23,21 +22,21 @@ export const HALL_H = HALL[1].wallH;
 export const DOOR_W = DOOR.w;
 export const DOOR_H = DOOR.h;
 
-/* ---------- Materials and small builders shared with exhibits ---------- */
+/* share materials and shapes with the exhibits */
 const matCache = new Map();
 export function mat(key, opts) {
   if (!matCache.has(key)) {
     const Cls = opts.physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
     const o = { ...opts }; delete o.physical;
     const m = new Cls(o);
-    m.name = key; // models/glb.js picks out a code model's solid parts by this name
+    m.name = key; // let glb.js recognize the parts it can replace
     matCache.set(key, m);
   }
   return matCache.get(key);
 }
 export const M = {
   wall: () => mat('wall', { color: '#E7DCC6', roughness: 0.85 }),
-  white: () => mat('white', { color: '#EFE8DB', roughness: 0.45 }), // ivory marble, not gallery white
+  white: () => mat('white', { color: '#EFE8DB', roughness: 0.45 }), // give the marble a warm tint
   stone: () => mat('stone', { color: C.stone, roughness: 0.8 }),
   ink: () => mat('ink', { color: C.ink, roughness: 0.4 }),
   brass: () => mat('brass', { color: C.brass, metalness: 1, roughness: 0.32 }),
@@ -53,7 +52,7 @@ export function cyl(rt, rb, h, m, seg = 20) { return new THREE.Mesh(new THREE.Cy
 export function sph(r, m, ws = 20, hs = 14) { return new THREE.Mesh(new THREE.SphereGeometry(r, ws, hs), m); }
 export function at(o, x, y, z) { o.position.set(x, y, z); return o; }
 
-/* ---------- Canvas text ---------- */
+/* paint labels onto a canvas */
 export function canvasTexture(w, h, draw) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -75,7 +74,7 @@ export function wrapText(g, text, maxW) {
   if (line) lines.push(line);
   return lines;
 }
-/** A wall sign: wing-colored number block, black title on white. */
+/** pair a colored room number with the title */
 export function signTexture(id, title, wing) {
   return canvasTexture(1024, 400, (g, w, h) => {
     g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h);
@@ -99,23 +98,22 @@ export function signMesh(tex, w, h) {
   return m;
 }
 
-/* ---------- Renderer and lighting ---------- */
+/* set up the view and lights */
 export function createRenderer(canvas) {
-  performance.mark?.('glassbox:build');            // build-to-first-frame timing starts here
-  // [perf] Antialiasing is fixed when the context is made, so low performance mode drops it from the next load
+  performance.mark?.('glassbox:build');            // start timing how long the first picture takes
+  // pick edge smoothing now since we can't change it later
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: getSetting('performance') !== true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.4; // brighter overall; the lighting pass keeps its contrast
-  renderer.shadowMap.enabled = true;               // lighting.js turns it off on the low tier
+  renderer.toneMappingExposure = 1.4; // brighten the view and let lighting.js handle contrast
+  renderer.shadowMap.enabled = true;               // let lighting.js switch it off on low
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.info.autoReset = false;                 // blur.js resets once per frame, so info counts the whole frame
+  renderer.info.autoReset = false;                 // let blur.js count all the work in one frame
   return renderer;
 }
 
-/** A warm palace interior for reflections and ambient light: dark walnut and stone walls,
- *  a bright skylight overhead and a few warm windows, so polished floors and gilt pick up warm highlights. */
+/** give shiny objects a warm interior to reflect */
 function warmRoom() {
   const s = new THREE.Scene();
   const basic = (hex, k = 1, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side });
@@ -139,15 +137,15 @@ export function createScene(renderer) {
   scene.background = new THREE.Color('#2E241B');
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(warmRoom(), 0.035).texture;
-  scene.environmentIntensity = 0.42;                // fill only; lighting.js adds the key, spots and lamps
+  scene.environmentIntensity = 0.42;                // fill in the shadows before adding the main lights
   pmrem.dispose();
   scene.add(new THREE.HemisphereLight('#FFE7C7', '#3B2C1E', 0.42));
   return scene;
 }
 
-/* ---------- Marble and stone ---------- */
+/* make the stone surfaces */
 function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-/** Draw marble veining into a rect: cloudy ground plus a few wandering veins. */
+/** layer thin veins over a cloudy base */
 export function drawMarble(g, x, y, w, h, { base = '#EDE4D3', vein = '90,78,64', seed = 1, veins = 5, cloud = 'rgba(160,140,112,0.07)' } = {}) {
   const r = rand(seed);
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -173,7 +171,7 @@ export function drawMarble(g, x, y, w, h, { base = '#EDE4D3', vein = '90,78,64',
   g.restore();
 }
 function floorTexture() {
-  // Four cream slabs per tile, dark green cabochons where the corners meet
+  // join four slabs with green stones at the corners
   const t = canvasTexture(1024, 1024, (g, w) => {
     const s = w / 2;
     for (let i = 0; i < 4; i++) drawMarble(g, (i % 2) * s, Math.floor(i / 2) * s, s, s, { seed: 11 + i * 7, veins: 6 });
@@ -195,7 +193,7 @@ function floorTexture() {
 }
 let ashlar, ashlarRough;
 function ashlarTexture() {
-  // 2 m square of warm limestone: 0.5 m courses, 1 m blocks, offset each course; each block its own tint
+  // stagger the limestone blocks across a two meter tile
   ashlar ??= canvasTexture(512, 512, (g, w) => {
     const r = rand(5);
     g.fillStyle = '#CDB993'; g.fillRect(0, 0, w, w);
@@ -204,7 +202,7 @@ function ashlarTexture() {
       const x = col * (w / 2) + (row % 2) * (w / 4), y = row * ch;
       const v = Math.floor(r() * 26) - 13, warm = Math.floor(r() * 10);
       g.fillStyle = `rgb(${214 + v + warm},${196 + v},${164 + v - warm})`; g.fillRect(x + 1, y + 1, w / 2 - 2, ch - 2);
-      // soft mottling and a darker lower edge on each block
+      // darken each block along the bottom
       for (let k = 0; k < 6; k++) {
         const cx = x + r() * (w / 2), cy = y + r() * ch, rad = 18 + r() * 50;
         const grd = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
@@ -224,7 +222,7 @@ function ashlarTexture() {
   return ashlar;
 }
 function ashlarRoughness() {
-  // Honed block faces with rougher patches, mortar joints fully rough (green channel is read)
+  // rough up the joints more than the stone
   ashlarRough ??= canvasTexture(256, 256, (g, w) => {
     const r = rand(9);
     g.fillStyle = 'rgb(200,200,200)'; g.fillRect(0, 0, w, w);
@@ -238,7 +236,7 @@ function ashlarRoughness() {
   ashlarRough.wrapS = ashlarRough.wrapT = THREE.RepeatWrapping;
   return ashlarRough;
 }
-/** Rescale a box's UVs so a texture repeats every `tile` meters on every face. */
+/** repeat the texture every tile meters */
 export function meterUV(geo, w, h, d, tile = 2) {
   const uv = geo.attributes.uv;
   const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
@@ -247,7 +245,7 @@ export function meterUV(geo, w, h, d, tile = 2) {
 }
 export function stoneM() { return mat('stoneWall', { color: '#FFFFFF', map: ashlarTexture(), roughnessMap: ashlarRoughness(), roughness: 0.95, envMapIntensity: 0.6 }); }
 
-/* ---------- The building ---------- */
+/* put up the building */
 function blobTexture() {
   return canvasTexture(128, 128, (g, w) => {
     const grd = g.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2);
@@ -267,10 +265,10 @@ export function blobShadow(w, d) {
   return m;
 }
 
-/** Wall segment: a box in warm ashlar stone. */
+/** make one stretch of stone wall */
 function wallBox(w, h, d) { return new THREE.Mesh(meterUV(new THREE.BoxGeometry(w, h, d), w, h, d), stoneM()); }
 const stoneDS = () => mat('stoneWallDS', { color: '#FFFFFF', map: ashlarTexture(), roughnessMap: ashlarRoughness(), roughness: 0.95, side: THREE.DoubleSide });
-/** A wall `hw` wide either side of x = 0 and `h` tall, with a round-arched doorway (half width dw) cut through it. */
+/** leave a doorway in the middle of the wall */
 export function archWall(hw, h, depth, dw = DOOR_W, spring = DOOR_H) {
   const s = new THREE.Shape();
   s.moveTo(-hw, 0); s.lineTo(-hw, h); s.lineTo(hw, h); s.lineTo(hw, 0); s.lineTo(dw, 0); s.lineTo(dw, spring);
@@ -280,20 +278,19 @@ export function archWall(hw, h, depth, dw = DOOR_W, spring = DOOR_H) {
   const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, uv.getY(i) / 2);
   return new THREE.Mesh(geo, stoneM());
 }
-/** Floor geometry in world space with UVs from world x/z, so the marble runs on across rooms. */
+/** line up floor textures using the same x and z coordinates */
 let floorM;
 function floorPiece(geo, matrix, y = 0) {
   geo.rotateX(-Math.PI / 2).applyMatrix4(matrix).translate(0, y, 0);
   const p = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 3, -p.getZ(i) / 3);
-  floorM ??= new THREE.MeshStandardMaterial({ map: floorTexture(), color: '#E4D8C4', roughness: 0.13, metalness: 0, envMapIntensity: 0.7 }); // polished: lighting.js gives it its own env strength
+  floorM ??= new THREE.MeshStandardMaterial({ map: floorTexture(), color: '#E4D8C4', roughness: 0.13, metalness: 0, envMapIntensity: 0.7 }); // let lighting.js control how shiny the floor is
   const m = new THREE.Mesh(geo, floorM);
   m.userData.action = { type: 'floor' };
   return m;
 }
 const frameOf = (n) => new THREE.Matrix4().makeRotationY(WINGS[n].ry).setPosition(WINGS[n].pos);
-/** The drum's solid arcs, [start, length] in radians (0 = +z, going toward +x): the wall between the four axis
- *  portals, the Undercroft door on the north-east diagonal and the Menagerie door on the north-west. decor.js dresses the same arcs. */
+/** mark the solid stretches of the curved wall in radians */
 export function drumArcs() {
   const R = ROT.r, gap = Math.asin((DOOR_W + 0.35) / R), g6 = Math.asin((HALL[6].door.w + 0.3) / R), t6 = WINGS[6].ry + Math.PI;
   const g7 = Math.asin((HALL[7].door.w + 0.3) / R), t7 = WINGS[7].ry + Math.PI;
@@ -303,10 +300,10 @@ export function drumArcs() {
 
 export function buildBuilding(scene) {
   const building = new THREE.Group();
-  const pick = []; // meshes that block or receive clicks
+  const pick = []; // track what can catch or block a click
   const R = ROT.r, H = ROT.wallH;
 
-  // Rotunda: a round marble floor and a drum wall opened by four arched portals and the Undercroft door
+  // cut the entrances into the round lobby
   const floor = floorPiece(new THREE.CircleGeometry(R + 0.2, 72), new THREE.Matrix4());
   building.add(floor); pick.push(floor);
   const pw = DOOR_W + 0.35, gap = Math.asin(pw / R);
@@ -320,7 +317,7 @@ export function buildBuilding(scene) {
   const portals = [1, 2, 3, 4].map((n) => ({ m: frameOf(n), n }));
   const door6 = archWall(pw6, H, 0.7, U.door.w, U.door.h); door6.geometry.translate(0, 0, -0.18); door6.applyMatrix4(frameOf(6));
   building.add(door6); pick.push(door6);
-  // The Menagerie door: a thinner wall, flush with the drum, so the wordmark above it stays in front (decor.js)
+  // keep the thinner Menagerie wall flush with the curve
   const pw7 = HALL[7].door.w + 0.3, door7 = archWall(pw7, H, 0.4, HALL[7].door.w, HALL[7].door.h);
   door7.geometry.translate(0, 0, -0.4); door7.applyMatrix4(frameOf(7));
   building.add(door7); pick.push(door7);
@@ -329,7 +326,7 @@ export function buildBuilding(scene) {
     building.add(p); pick.push(p);
     building.add(portalRing(n, m));
     if (n < 4) {
-      // Click target filling the opening
+      // let the whole opening count as a click
       const door = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W * 2, DOOR_H), new THREE.MeshBasicMaterial({ visible: false }));
       door.position.set(0, DOOR_H / 2, 0.1); door.applyMatrix4(m);
       door.userData.action = { type: 'door', wing: n };
@@ -337,10 +334,10 @@ export function buildBuilding(scene) {
     }
   }
 
-  // Vestibules and hall floors, in each wing's frame
+  // lay the floors relative to each wing
   const halls = {};
   {
-    // The Undercroft (undercroft.js builds its stair and walls): the threshold floor at ground level, and the dig 5 m down
+    // start at lobby level and put the dig five meters down
     const F = frameOf(6), g = new THREE.Group();
     g.position.copy(WINGS[6].pos); g.rotation.y = WINGS[6].ry;
     building.add(g); halls[6] = g;
@@ -350,7 +347,7 @@ export function buildBuilding(scene) {
     building.add(sill, dig); pick.push(sill, dig);
   }
   {
-    // The Menagerie (menagerie-hall.js builds its passage and gallery): the passage floor, then the gallery's
+    // let menagerie-hall.js finish the passage and gallery
     const M7 = HALL[7], F = frameOf(7), g = new THREE.Group();
     g.position.copy(WINGS[7].pos); g.rotation.y = WINGS[7].ry;
     building.add(g); halls[7] = g;
@@ -366,33 +363,33 @@ export function buildBuilding(scene) {
     building.add(g);
     halls[n] = g;
     if (n === 5) {
-      // The Workshop upstairs, from the face of the Lab wall to its end wall (walls are in workshop-hall.js)
+      // extend the Workshop floor from the Lab wall
       const wf = floorPiece(new THREE.PlaneGeometry(Hh.hw * 2, -Hh.z1 + 0.1).translate(0, -(Hh.z1 - 0.1) / 2, 0), F, FLOOR[5] - 0.004);
       wf.userData.deepHall = 5; building.add(wf); pick.push(wf);
       continue;
     }
     if (n === 4) {
-      // The stair hall at ground level, the landing and the Lab upstairs (stairs and walls are in halls.js)
+      // connect the ground floor to the upstairs landing
       const piece = (w, z0, z1, y) => floorPiece(new THREE.PlaneGeometry(w, z0 - z1).translate(0, -(z0 + z1) / 2, 0), F, y);
-      // Pieces that tuck under a neighbouring floor sit 4 mm below it (never at an inlay's height), so nothing z-fights
+      // lower overlapping floor pieces 4 mm so they don't flicker
       building.add(piece(Hh.hw * 2, 2.8, Hh.top, -0.004), piece(Hh.hw * 2, Hh.top, Hh.landing - 0.3, FLOOR[4]), Object.assign(piece(Hh.lab.hw * 2, Hh.lab.z0 + 0.1, Hh.lab.z1, FLOOR[4] - 0.004), { userData: { action: { type: 'floor' }, deepHall: 4 } }));
       continue;
     }
     const vl = VEST.z0 + 0.1 - VEST.z1;
-    building.add(floorPiece(new THREE.PlaneGeometry(VEST.hw * 2 + 0.5, vl), new THREE.Matrix4().makeTranslation(0, 0, (VEST.z0 + 0.1 + VEST.z1) / 2).premultiply(F), -0.004)); // under the rotunda and hall floors
+    building.add(floorPiece(new THREE.PlaneGeometry(VEST.hw * 2 + 0.5, vl), new THREE.Matrix4().makeTranslation(0, 0, (VEST.z0 + 0.1 + VEST.z1) / 2).premultiply(F), -0.004)); // tuck this below the main floors
     for (const s of [-1, 1]) {
       const w = at(wallBox(0.24, 4.6, vl), s * (VEST.hw + 0.12), 2.3, (VEST.z0 + 0.1 + VEST.z1) / 2);
       g.add(w); pick.push(w);
     }
-    // The hall-side portal wall, as wide as the hall front
+    // fill the width of the hall around the doorway
     const front = n === 2 ? VEST.hw + 0.24 : Hh.hw + 0.24, fh = n === 3 ? Hh.clereH : 8.6;
     const fw = archWall(front, fh, 0.3); fw.position.z = VEST.z1 - 0.3;
     g.add(fw); pick.push(fw);
-    // Hall floor
+    // lay the main floor
     let geo;
     if (n === 2) geo = new THREE.CircleGeometry(Hh.R + 0.1, 72).translate(0, -Hh.c, 0);
     else geo = new THREE.PlaneGeometry(Hh.hw * 2, Hh.z0 - Hh.z1 + 0.6).translate(0, -(Hh.z0 + Hh.z1) / 2, 0);
-    const hf = floorPiece(geo, F, 0); hf.userData.deepHall = n; building.add(hf); pick.push(hf);   // decor.js hides it where it can't be seen
+    const hf = floorPiece(geo, F, 0); hf.userData.deepHall = n; building.add(hf); pick.push(hf);   // let decor.js hide it out of view
     if (n === 3) {
       const apse = floorPiece(new THREE.CircleGeometry(Hh.apseR, 40, 0, Math.PI).translate(0, -Hh.z1, 0), F, -0.004);
       apse.userData.deepHall = n; building.add(apse);
@@ -402,7 +399,7 @@ export function buildBuilding(scene) {
   return { building, pick, floor, halls };
 }
 
-/* ---------- Portal completion: a gold arc over each hall portal fills as its rooms are finished ---------- */
+/* fill the gold arch as you finish rooms */
 const portalArcs = {};
 const arcM = () => mat('portalArc', { color: '#F2C14E', emissive: '#E8A317', emissiveIntensity: 1.4, metalness: 0.6, roughness: 0.3 });
 const trackM = () => mat('portalTrack', { color: '#3A2E1E', roughness: 0.6 });
@@ -418,7 +415,7 @@ function portalRing(n, m) {
   portalArcs[n] = { arc, r0, r1 };
   return g;
 }
-/** Show how much of wing n is finished (0..1) on its portal: n 1-3 the hall portals, 4 the stair to the Lab. */
+/** show this wing's progress from 0 to 1 over the door */
 export function setPortalProgress(n, fraction) {
   const p = portalArcs[n];
   if (!p) return;
@@ -429,7 +426,7 @@ export function setPortalProgress(n, fraction) {
   p.arc.geometry = new THREE.RingGeometry(p.r0, p.r1, 48, 1, Math.PI - Math.PI * f, Math.PI * f);
 }
 
-/* ---------- Info desk ---------- */
+/* build the visitor desk */
 export function buildDesk(scene) {
   const g = new THREE.Group();
   g.position.set(DESK.x, 0, DESK.z);

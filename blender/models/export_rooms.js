@@ -1,7 +1,4 @@
-// Exports the solid parts of the code-built room objects, one wing per file, for blender/models/rooms.py.
-// The Blender model then stands in for exactly these parts; screens, lettering, glass and glows stay in code.
-// Run in the browser console on the museum page (index.html), then save the file as blender/source/rooms-<n>.glb:
-//   (await import('/blender/models/export_rooms.js')).download(1)
+// save the solid parts of the props we made in code
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { buildModel } from '/js/museum/exhibits.js';
@@ -16,7 +13,7 @@ import { LAB } from '/js/museum/models/lab.js';
 const SETS = { 1: W1, 2: W2, 3: W3, 4: LAB };
 export const nodeName = (id) => id.replace('.', '_');
 
-/** A .glb of wing n: one group per room (named I_1, L_3, ...) holding its solid meshes, in the object's own frame. */
+/** group the rooms by name in one file per wing */
 export async function exportWing(n) {
   const scene = new THREE.Scene();
   for (const id of Object.keys(SETS[n])) {
@@ -26,7 +23,7 @@ export async function exportWing(n) {
     for (const m of inner.children) {
       if (!m.isMesh || !isSolid(m.material)) continue;
       const c = m.clone();
-      c.material = m.material.clone(); // same name; the canvas wood grain stays behind, Blender draws its own
+      c.material = m.material.clone(); // keep the name so we can put the grain back
       c.material.map = null;
       node.add(c);
     }
@@ -36,7 +33,7 @@ export async function exportWing(n) {
   return new Blob([buf], { type: 'model/gltf-binary' });
 }
 
-/** pieces.glb: the escape-room pieces (I_E, II_E, III_E, without their moving part) and the Tool Gallery cabinet (II_T). */
+/** pack the escape props together in pieces.glb */
 export async function exportPieces() {
   const scene = new THREE.Scene();
   const add = (name, root, skip) => {
@@ -62,7 +59,7 @@ export async function exportPieces() {
   return new Blob([buf], { type: 'model/gltf-binary' });
 }
 
-/** Save blender/source/<name>.glb: download(1) .. download(4) for a wing, download('pieces') for the rest. */
+/** save these downloads in blender/source/ */
 export async function download(n) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(n === 'pieces' ? await exportPieces() : await exportWing(n));

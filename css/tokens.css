@@ -1,35 +1,35 @@
-/* Glassbox design tokens. Every color on the site comes from here. */
+/* keep our shared colors and sizes here */
 :root {
-  /* A classical marble palace: Portland stone walls, ivory marble plates, walnut ink */
-  --paper: #DCD3C4;        /* stone wall behind everything */
-  --paper-deep: #C9BDA8;   /* darker stone: plinth sides, tracks, insets */
-  --paper-lift: #EFEAE0;   /* ivory marble: panels, plinth tops, card faces */
-  --ink: #241811;          /* walnut ink */
-  --ink-soft: #4A3A2D;     /* secondary text */
-  --ink-faint: #5E4C3D;    /* captions, 5.6:1 on --paper */
+  /* build the palette around pale stone */
+  --paper: #DCD3C4;        /* stone behind the page */
+  --paper-deep: #C9BDA8;   /* shade the sides and grooves */
+  --paper-lift: #EFEAE0;   /* light marble for the top surfaces */
+  --ink: #241811;          /* dark ink for reading */
+  --ink-soft: #4A3A2D;     /* tone down supporting text */
+  --ink-faint: #5E4C3D;    /* keep captions at 5.6 to 1 on --paper */
   --rule: rgba(60, 40, 22, 0.16);
   --rule-strong: rgba(60, 40, 22, 0.42);
 
-  /* Walnut paneling and antique gold trim */
+  /* pair walnut with aged gold */
   --walnut: #2E2018;
   --walnut-deep: #1C130D;
   --walnut-lift: #3D2B20;
-  --gold: #C3A050;         /* trim, rules, highlights on walnut */
-  --gold-bright: #DDBF74;  /* gold text on walnut */
-  --gold-ink: #6E5016;     /* gold text on stone and marble, AA */
+  --gold: #C3A050;         /* highlight the edges on wood */
+  --gold-bright: #DDBF74;  /* write in gold on walnut */
+  --gold-ink: #6E5016;     /* keep gold readable on light stone */
   --gold-line: rgba(195, 160, 80, 0.78);
 
-  /* Wings: jewel tones set into the marble */
-  --wing-1: #11654A;       /* How It Works: emerald */
-  --wing-2: #1F3C86;       /* Learning With It: sapphire */
-  --wing-3: #8A1C2E;       /* Living With It: garnet */
-  --wing-4: #5B2E86;       /* The Lab (upstairs): amethyst */
-  --wing-6: #17666A;       /* The Undercroft (below): turquoise. 5.6:1 with --wing-ink */
-  --wing: var(--ink);      /* the current wing, switched by [data-wing] */
-  --wing-ink: #F3ECDD;     /* text on a wing color */
-  --wing-text: var(--wing);/* the wing color when used as text (lightened on walnut) */
+  /* give each wing its own jewel color */
+  --wing-1: #11654A;       /* green for How It Works */
+  --wing-2: #1F3C86;       /* blue for Learning With It */
+  --wing-3: #8A1C2E;       /* red for Living With It */
+  --wing-4: #5B2E86;       /* purple for the upstairs Lab */
+  --wing-6: #17666A;       /* turquoise for the dig downstairs */
+  --wing: var(--ink);      /* let data-wing pick the current color */
+  --wing-ink: #F3ECDD;     /* keep text readable over the wing color */
+  --wing-text: var(--wing);/* lighten the wing color for lettering */
 
-  /* Plaque tiers (achievements): cast bronze, silver, gilt, and marble with a gold inlay */
+  /* match the metal to the award level */
   --tier-plaster: #A79C8E;
   --tier-plaster-deep: #7E7466;
   --tier-bronze: #9A6236;
@@ -41,45 +41,45 @@
   --tier-marble: #F4F0E8;
   --tier-marble-vein: #CFC6B6;
 
-  /* The one highlight: "you are here", the gold punch, focus */
+  /* draw attention to where you are */
   --lamp: #C9A24E;
   --lamp-soft: rgba(201, 162, 78, 0.2);
-  --focus: #7A5716;        /* focus ring on stone and marble */
+  --focus: #7A5716;        /* show keyboard focus against marble */
 
-  /* Feedback */
+  /* colors for how you did */
   --right: #1A6E4E;
   --wrong: #9A2433;
 
-  /* Walnut glass panels over the 3D museum */
+  /* tint the glass over the museum */
   --glass: rgba(34, 23, 16, 0.9);
   --glass-edge: rgba(195, 160, 80, 0.6);
   --glass-blur: 16px;
-  /* Inside the walnut case (css/panel.css): ivory ink on dark wood */
+  /* switch to the dark panel palette */
   --case-ink-soft: #D9CDB6;
   --case-ink-faint: #B9AA8F;
   --case-paper: #1E150F;
   --case-paper-deep: #45342A;
   --case-paper-lift: #33251C;
-  --case-deep: #120C08;     /* the lock's sunk digit wells, the sticky footer */
+  --case-deep: #120C08;     /* shade the lock slots and controls */
   --case-right: #1E7A57;
   --case-right-lift: #23855F;
   --case-right-deep: #145239;
-  --case-wrong: #E58A93;    /* readable red on walnut, 6:1 */
+  --case-wrong: #E58A93;    /* keep red readable on wood at 6 to 1 */
   --walnut-hover: #4A3527;
 
-  /* Gilt: cast gold from its lit face to its shaded foot */
+  /* shade the gold from bright to dark */
   --gilt-pale: #F0DA9E;
   --gilt-hi: #E4CA88;
   --gilt-lo: #A4823A;
   --gilt-dark: #8E6E2A;
   --gilt: linear-gradient(180deg, var(--gilt-hi), var(--gold) 52%, var(--gilt-lo));
   --gilt-hover: linear-gradient(180deg, var(--gilt-pale), var(--gold-bright) 50%, var(--gold));
-  /* A carved gilt frame on stone: 2px gold, a dark reveal, ivory margin, an engraved inner rule */
+  /* edge the stone with a gold frame */
   --frame-gilt-dark: inset 0 0 0 2px var(--gold), inset 0 0 0 3px rgba(0, 0, 0, 0.55), inset 0 0 0 6px rgba(20, 13, 8, 0.55), inset 0 0 0 7px var(--gold-line);
-  /* Pressed in: a control set into the surface */
+  /* make the control look pressed in */
   --press: inset 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
 
-  /* Surfaces drawn with gradients only */
+  /* draw the textures with gradients */
   --veins:
     linear-gradient(118deg, transparent 0 31%, rgba(110, 92, 70, 0.2) 31.4%, rgba(110, 92, 70, 0.06) 32%, transparent 33.2%, transparent 100%),
     linear-gradient(104deg, transparent 0 57%, rgba(110, 92, 70, 0.16) 57.3%, transparent 58.3%, transparent 100%),
@@ -99,13 +99,13 @@
     linear-gradient(150deg, transparent 0 20%, rgba(255, 240, 210, 0.08) 20.3%, transparent 21.8%, transparent 100%),
     radial-gradient(ellipse 70% 50% at 80% 0%, rgba(255, 230, 180, 0.08), transparent 70%);
 
-  /* Type: carved inscriptions, a Caslon book face, a plain face for controls */
+  /* pair carved headings with book text */
   --font-carve: "Cinzel", "Trajan Pro", Georgia, serif;
   --font-wall: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
   --font-sign: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
 
-  /* Classical scale (Bringhurst), with a 14px floor: 14 15 17 21 24 30 36 48 60 72 */
-  --t-xs: 0.875rem;   /* the floor for small UI type: 14px */
+  /* use the Bringhurst size steps */
+  --t-xs: 0.875rem;   /* keep small controls at 14px or bigger */
   --t-sm: 0.9375rem;
   --t-base: 1.0625rem;
   --t-md: 1.3125rem;
@@ -118,7 +118,7 @@
   --measure: 62ch;
   --carve-track: 0.06em;
 
-  /* Space (4px base) */
+  /* space things in steps of 4px */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
@@ -131,58 +131,57 @@
   --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
   --page-max: 76rem;
 
-  /* Shape: carved stone is crisp; frames are mitred, not rounded */
+  /* keep the stone edges sharp */
   --r-sign: 4px;
   --r-paper: 6px;
-  /* Light comes from above and a little left, as from the oculus: a tight contact shadow, a soft
-     ambient one, and a long key shadow. Lift raises the same object higher off the floor. */
+  /* picture the light up to the left */
   --shadow-1: 0 1px 1px rgba(36, 24, 17, 0.2), 0 2px 4px -1px rgba(36, 24, 17, 0.16);
   --shadow-2: 0 1px 1px rgba(36, 24, 17, 0.22), 0 4px 8px -3px rgba(36, 24, 17, 0.22), 0 14px 22px -12px rgba(36, 24, 17, 0.4), 0 32px 46px -30px rgba(36, 24, 17, 0.55);
   --shadow-3: 0 2px 2px rgba(36, 24, 17, 0.2), 0 8px 14px -4px rgba(36, 24, 17, 0.24), 0 24px 34px -14px rgba(36, 24, 17, 0.45), 0 52px 70px -36px rgba(36, 24, 17, 0.6);
   --shadow-plinth: var(--shadow-2);
   --shadow-lift: var(--shadow-3);
-  /* Bevels: the lit top edge and the shaded bottom edge of a cut surface */
+  /* light the top and shade the bottom */
   --bevel: inset 0 1px 0 rgba(255, 252, 244, 0.85), inset 0 -2px 3px -1px rgba(80, 62, 44, 0.2), inset 0 0 0 1px rgba(110, 92, 70, 0.1);
   --bevel-dark: inset 0 1px 0 rgba(255, 225, 160, 0.28), inset 0 -3px 5px -2px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 225, 160, 0.06);
-  /* Top light falling across a surface, and the shade gathering at its foot */
+  /* let the light fall across the surface */
   --light-top: linear-gradient(180deg, rgba(255, 252, 244, 0.6), rgba(255, 252, 244, 0) 34%, rgba(60, 44, 30, 0) 72%, rgba(60, 44, 30, 0.07));
   --light-top-dark: linear-gradient(180deg, rgba(255, 230, 180, 0.1), rgba(255, 230, 180, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.22));
-  /* Letters cut into stone: lit lower lip, shaded upper lip */
+  /* highlight the lower edge of carved letters */
   --engrave: 0 1px 0 rgba(255, 252, 244, 0.8), 0 -1px 0 rgba(36, 24, 17, 0.2);
   --engrave-dark: 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 230, 170, 0.12);
-  /* a gilt frame: 2px of gold, a shaded reveal, an ivory margin, an engraved inner rule */
+  /* give the 2px gold frame a shadow */
   --frame-gilt: inset 0 0 0 2px var(--gold), inset 0 0 0 3px var(--gilt-dark), inset 0 0 0 7px var(--paper-lift), inset 0 0 0 8px var(--gold-line), inset 0 0 0 9px rgba(255, 252, 244, 0.7);
 
-  /* Lessons (Learn step): the ivory marble reading leaf, with its own ink */
+  /* use light marble behind the lesson */
   --marble: #EFEAE0;
   --marble-deep: #E2DACB;
   --marble-ink: #241811;
   --marble-ink-soft: #4A3A2D;
   --marble-ink-faint: #5E4C3D;
-  --walnut-ink: #F1E9D8;  /* light text on walnut: term definitions, the video poster */
+  --walnut-ink: #F1E9D8;  /* lighten the definitions on dark wood */
 
-  /* Lesson comics: bubble and caption ink, and the chat avatar in lessons (css/learn.css) */
+  /* pick ink colors for comic dialogue */
   --cm-ink: #2A1C14;
   --cm-paper: #FFFCF4;
   --cm-caption: #F2E1A6;
-  --cm-bot: #EAE0C8;      /* ivory body */
+  --cm-bot: #EAE0C8;      /* fill the bubble with ivory */
   --cm-screen: #1B2522;
   --cm-glow: #9BEBD0;
 
-  /* Motion */
+  /* how the movement feels */
   --motion: 1;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-thud: cubic-bezier(0.3, 1.6, 0.5, 1);
-  --ease-glide: cubic-bezier(0.22, 0.8, 0.24, 1);   /* camera-like travel */
-  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);     /* a long soft landing */
-  --ease-unfold: cubic-bezier(0.65, 0, 0.18, 1.12); /* a hinge opening, a touch past and back */
+  --ease-glide: cubic-bezier(0.22, 0.8, 0.24, 1);   /* glide like a camera */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);     /* slow down gently at the end */
+  --ease-unfold: cubic-bezier(0.65, 0, 0.18, 1.12); /* swing a bit past the stop and settle back */
   --sheen: linear-gradient(100deg, transparent 20%, rgba(255, 244, 214, 0.28) 45%, rgba(255, 250, 235, 0.55) 50%, rgba(255, 244, 214, 0.28) 55%, transparent 80%);
   --leaf: radial-gradient(circle at 30% 25%, #F6E3A8, var(--gold-bright) 35%, var(--gold) 65%, #8E6E2A);
 
-  /* The comic stage: gilt and the dark mat (css/learn.css) */
+  /* match the gold trim to the dark comic stage */
   --cm-gilt: #C9A24A;
   --cm-gilt-deep: #8A6A24;
-  --cm-stage: #1E1510;    /* the dark mat behind the stage and filmstrip */
+  --cm-stage: #1E1510;    /* put a dark backing behind the frames */
 }
 
 [data-wing="1"] { --wing: var(--wing-1); --wing-text: var(--wing-1); }
@@ -196,14 +195,14 @@ html[data-calm] { --motion: 0; }
   :root { --motion: 0; }
 }
 
-/* feat/workshop-wing */
+/* add the Workshop colors */
 :root {
-  --wing-5: #8A4416;       /* The Workshop (upstairs, beside the Lab): topaz copper. 6.0:1 with --wing-ink, 4.8:1 on --paper */
+  --wing-5: #8A4416;       /* copper for the room beside the Lab */
 }
 [data-wing="5"] { --wing: var(--wing-5); --wing-text: var(--wing-5); }
 
-/* feat/menagerie */
+/* bring in the greenhouse colors */
 :root {
-  --wing-7: #4F5F17;       /* The Menagerie (off the rotunda): peridot olive. 6.0:1 with --wing-ink, 4.7:1 on --paper */
+  --wing-7: #4F5F17;       /* green for the Menagerie off the rotunda */
 }
 [data-wing="7"] { --wing: var(--wing-7); --wing-text: var(--wing-7); }

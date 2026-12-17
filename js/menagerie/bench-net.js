@@ -1,6 +1,4 @@
-// The brain bench's network: every input, neuron and output as an SVG wired exactly as the brain is.
-// Lines are gilt when they push up and silver when they hold back, thicker when stronger, dashed when cut.
-// Nodes glow with the live activations. One Tab stop: arrow keys move between nodes, Enter selects.
+// draw the inputs, neurons and actions on the flat bench
 import { inputLabels, OUTPUTS } from './parts.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -17,7 +15,7 @@ function s(tag, attrs = {}, ...kids) {
 const shortLabel = (l) => l.replace(/^(Smell|Whisker|Antennae): /, '').replace(':', '');
 const curve = (x1, y1, x2, y2) => { const m = (x1 + x2) / 2; return `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`; };
 
-/** Names every screen uses for the brain's parts, in plain words. */
+/** call the same parts the same thing on every screen */
 export function names(brain, body) {
   const labels = inputLabels(body);
   return {
@@ -27,16 +25,16 @@ export function names(brain, body) {
   };
 }
 
-/** Build the network in host. on: { select(sel), trace(o | null) }; sel = { kind: 'in'|'hid'|'out'|'wire', i, layer, k }. */
+/** build the network and connect the selection controls */
 export function createNet(host, brain, body, on) {
   const nIn = brain.nIn + brain.nMem, nH = brain.nHid, nO = brain.nOut, labels = inputLabels(body);
-  // Inputs, grouped by sense with a carved header per group, the bias row last
+  // give each sense its own heading
   const inY = [], parts = [];
   let y = TOP + 28, group = '';
   for (let i = 0; i <= nIn; i++) {
     const g = i < nIn ? GROUPS[labels[i].split(/[ :]/)[0]] || '' : '';
     if (g !== group || i === nIn) { y += i ? GAP * 2 : 0; if (g) { parts.push(s('text', { class: 'mg-bench-group', x: X.label + R + 8, y: y + 18, 'text-anchor': 'end' }, g)); y += HEAD; } group = g; }
-    else if (g === 'Eyes' && /: near$/.test(labels[i])) y += GAP; // a breath between eye rays
+    else if (g === 'Eyes' && /: near$/.test(labels[i])) y += GAP; // separate the sight lines a bit
     inY.push(y + ROW / 2); y += ROW;
   }
   const H = y + TOP, mid = (TOP + H) / 2;
@@ -50,7 +48,7 @@ export function createNet(host, brain, body, on) {
     ...[['Senses', X.label + R + 8, 'end'], ['Neurons', X.hid, 'middle'], ['Actions', X.out - R, 'start']].map(([t, x, a]) => s('text', { class: 'mg-bench-colhead', x, y: TOP + 12, 'text-anchor': a }, t)),
     ...parts, wires, nodes);
 
-  // Wires: a fat invisible path for the finger, a thin visible one on top
+  // draw a thin wire with a bigger invisible tap area
   const wire = (layer, k, d) => {
     const g = s('g', { class: 'mg-bench-wire', 'data-layer': layer, 'data-k': k }, s('path', { class: 'mg-bench-hit', d }), s('path', { class: 'mg-bench-line', d }));
     wires.append(g);
@@ -60,7 +58,7 @@ export function createNet(host, brain, body, on) {
   for (let i = 0; i <= nIn; i++) for (let j = 0; j < nH; j++) w1[i * nH + j] = wire(1, i * nH + j, curve(X.in + R, inY[i], X.hid - R, hidY[j]));
   for (let j = 0; j <= nH; j++) for (let o = 0; o < nO; o++) w2[j * nO + o] = wire(2, j * nO + o, curve(X.hid + R, hidY[j], X.out - R, outY[o]));
 
-  // Nodes: a dark glass bead, its glow, a brass ring
+  // make each neuron look like a glass bead
   const cols = [[], [], []], glows = [[], [], []], readouts = [];
   const node = (col, kind, i, x, cy, label, text, anchor) => {
     const glow = s('circle', { class: 'mg-bench-glow', cx: x, cy, r: R - 1.5 });
@@ -85,7 +83,7 @@ export function createNet(host, brain, body, on) {
   cols[0][0].setAttribute('tabindex', 0);
   host.append(svg);
 
-  /* ---------- Picking, by pointer and by keyboard ---------- */
+  /* let a tap or key choose a part */
   const selOf = (t) => {
     const w = t.closest('.mg-bench-wire');
     if (w) return { kind: 'wire', layer: +w.dataset.layer, k: +w.dataset.k };
@@ -94,7 +92,7 @@ export function createNet(host, brain, body, on) {
   };
   let tracing = -1;
   const traceTo = (o) => { if (o !== tracing) { tracing = o; on.trace(o < 0 ? null : o); } };
-  svg.addEventListener('click', (e) => on.select(selOf(e.target))); // empty glass puts the selection down
+  svg.addEventListener('click', (e) => on.select(selOf(e.target))); // tap blank glass to clear the selection
   svg.addEventListener('pointerover', (e) => { const n = e.target.closest('.mg-bench-node--out'); traceTo(n ? +n.dataset.i : -1); });
   svg.addEventListener('pointerleave', () => traceTo(-1));
   svg.addEventListener('focusin', (e) => {
@@ -124,13 +122,13 @@ export function createNet(host, brain, body, on) {
     to.focus();
   });
 
-  /* ---------- Painting ---------- */
+  /* refresh how the network looks */
   const look = (g, w, cut) => {
     g.classList.toggle('is-neg', w < 0);
     g.classList.toggle('is-cut', cut);
     g.lastChild.setAttribute('stroke-width', (0.6 + Math.min(4, Math.abs(w) * 1.3)).toFixed(2));
   };
-  // Weights, cuts and silenced neurons as they are now
+  // show which wires are cut and which neurons are off
   function refresh() {
     for (let k = 0; k < w1.length; k++) look(w1[k], brain.w1[k], !!brain.cut1[k]);
     for (let k = 0; k < w2.length; k++) look(w2[k], brain.w2[k], !!brain.cut2[k]);
@@ -141,7 +139,7 @@ export function createNet(host, brain, body, on) {
   }
   const glow = (el, a) => { el.style.fill = a < 0 ? 'var(--mg-bench-neg)' : 'var(--mg-bench-pos)'; el.style.fillOpacity = Math.min(1, Math.abs(a)).toFixed(2); };
   const TURN = (v) => (v > 0.15 ? 'right' : v < -0.15 ? 'left' : 'straight'), SAY = [TURN, (v) => `${Math.round((v + 1) * 50)}% speed`, (v) => (v > 0 ? 'biting' : 'not biting')];
-  // Light the brain with one step's activations: nodes glow, wires carry what flows through them
+  // light the parts that fired this step
   function light(act, mem) {
     if (!act) return;
     const val = (i) => (i < brain.nIn ? act.in[i] || 0 : i < nIn ? mem?.[i - brain.nIn] || 0 : 1);
@@ -151,7 +149,7 @@ export function createNet(host, brain, body, on) {
     for (let i = 0; i <= nIn; i++) { const v = val(i); for (let j = 0; j < nH; j++) w1[i * nH + j].style.setProperty('--a', Math.min(1, Math.abs(v * brain.w1[i * nH + j]) / 1.5).toFixed(2)); }
     for (let j = 0; j <= nH; j++) { const v = j < nH ? act.hid[j] : 1; for (let o = 0; o < nO; o++) w2[j * nO + o].style.setProperty('--a', Math.min(1, Math.abs(v * brain.w2[j * nO + o]) / 1.5).toFixed(2)); }
   }
-  // Bring some wires and nodes forward and dim the rest; null clears
+  // dim everything outside the path you're following
   let hot = [];
   function highlight(set) {
     for (const el of hot) el.classList.remove('is-hot');

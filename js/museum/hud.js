@@ -1,22 +1,22 @@
-// 2D overlay: title card, top bar, minimap, the accessible exhibit list, hover label.
+// keep the map and controls over the 3D view
 import { h, isCalm, toast, navLinks } from '../shell.js';
 import { NUMERAL } from './scene.js';
-import { ROT, VEST, HALL, hallToWorld } from './layout.js'; // [walk] the minimap is drawn from the plan
-import * as S from '../settings.js'; // [perf]
+import { ROT, VEST, HALL, hallToWorld } from './layout.js'; // draw the map from the same plan we walk through
+import * as S from '../settings.js'; // read the graphics preferences
 const PI = Math.PI;
 
-const CALM_KEY = 'glassbox.calm'; // same key shell.js reads
+const CALM_KEY = 'glassbox.calm'; // match the key in shell.js
 const WING_NAMES = { 1: 'How It Works', 2: 'Learning With It', 3: 'Living With It', 4: 'The Lab', 5: 'The Workshop', 6: 'The Undercroft', 7: 'The Menagerie' };
 const svgNS = 'http://www.w3.org/2000/svg';
-// A tiny SVG builder. The HUD draws its map instead of loading pictures.
+// draw the map with little SVG shapes
 const s = (tag, attrs = {}) => { const el = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
 
 export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate, onJump, onTour, onWalk }) {
   const root = document.documentElement;
   document.querySelector('.mu-bar .mu-links')?.prepend(...navLinks('museum').map(({ href, label, current }) => h('a', { href, 'aria-current': current && 'page' }, label)));
 
-  /* ---------- Calm mode ---------- */
-  // The Calm mode switch in the top bar shows what the data-calm attribute says.
+  /* set up calm mode */
+  // keep the switch matched to the current choice
   const calmBtn = document.querySelector('[data-hud="calm"]');
   const syncCalm = () => calmBtn?.setAttribute('aria-pressed', String(root.hasAttribute('data-calm')));
   syncCalm();
@@ -28,7 +28,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     toast(on ? 'Calm mode on.' : 'Calm mode off.');
   });
 
-  /* ---------- [perf] Low performance mode: a toggle beside Calm mode, and an offer when frames run slow ---------- */
+  /* put the performance switch beside Calm */
   const gauge = s('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
   gauge.append(s('path', { d: 'M2.2 11.6a6 6 0 1 1 11.6 0', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' }),
     s('path', { d: 'M8 10.4 L4.6 6.6', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' }),
@@ -63,12 +63,12 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
         h('button', { class: 'btn btn--small btn--ghost', type: 'button', onclick: () => close(true) }, 'No thanks')));
     perfHint.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
     document.body.append(perfHint);
-    setTimeout(() => { text.textContent = 'Running slowly? Try low performance mode.'; }, 60); // a live region announces text set after it exists
-    // It leaves on its own after about 12 seconds, unless the visitor is using it
+    setTimeout(() => { text.textContent = 'Running slowly? Try low performance mode.'; }, 60); // create the live region before giving it something to say
+    // let the suggestion fade after about 12 seconds
     const auto = setInterval(() => { if (!perfHint) clearInterval(auto); else if (!perfHint.matches(':hover, :focus-within')) { clearInterval(auto); close(false); } }, 12000);
   }
 
-  /* ---------- Minimap: the plan from layout.js, in world metres (x right, z down the page) ---------- */
+  /* use the same meters as layout.js for the map */
   const mapEl = document.querySelector('[data-hud="map"]');
   const svg = s('svg', { viewBox: '-55 -38 105 85', role: 'group', 'aria-label': 'Floor plan. Choose an area to go there.' });
   const W = (n, pts) => pts.map(([x, z]) => { const v = hallToWorld(n, x, 0, z); return `${v.x.toFixed(2)} ${v.z.toFixed(2)}`; });
@@ -87,7 +87,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     4: () => [poly(4, [[-H4.hw, 0.6], [-H4.hw, H4.landing], [H4.hw, H4.landing], [H4.hw, 0.6]]),
       ...Array.from({ length: 8 }, (_, k) => line(4, [-H4.stairHW, H4.foot - k * 1.8], [H4.stairHW, H4.foot - k * 1.8])),
       poly(4, [[-H4.lab.hw, H4.lab.z0], [-H4.lab.hw, H4.lab.z1], [H4.lab.hw, H4.lab.z1], [H4.lab.hw, H4.lab.z0]], 'mu-map__shape mu-map__upper'),
-      poly(4, [[-H4.lab.hw, H4.lab.door.z + H4.lab.theatre.hw], [-H4.lab.hw - H4.lab.theatre.d, H4.lab.door.z + H4.lab.theatre.hw], [-H4.lab.hw - H4.lab.theatre.d, H4.lab.door.z - H4.lab.theatre.hw], [-H4.lab.hw, H4.lab.door.z - H4.lab.theatre.hw]], 'mu-map__shape mu-map__upper'), // the Auditorium
+      poly(4, [[-H4.lab.hw, H4.lab.door.z + H4.lab.theatre.hw], [-H4.lab.hw - H4.lab.theatre.d, H4.lab.door.z + H4.lab.theatre.hw], [-H4.lab.hw - H4.lab.theatre.d, H4.lab.door.z - H4.lab.theatre.hw], [-H4.lab.hw, H4.lab.door.z - H4.lab.theatre.hw]], 'mu-map__shape mu-map__upper'), // add the theater to the map
       label(4, 0, (H4.lab.z0 + H4.lab.z1) / 2, 'Lab'), label(4, -H4.lab.hw - 11, (H4.lab.z0 + H4.lab.z1) / 2, 'Upstairs', 'mu-map__note')],
     5: () => [poly(5, [[-H5.arch.w, 0.3], [-H5.arch.w, 0], [-H5.hw, 0], [-H5.hw, H5.z1], [H5.hw, H5.z1], [H5.hw, 0], [H5.arch.w, 0], [H5.arch.w, 0.3]], 'mu-map__shape mu-map__upper'),
       label(5, 0, H5.z1 / 2, NUMERAL[5])],
@@ -98,7 +98,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
       label(7, 0, (H7.z0 + H7.z1) / 2, NUMERAL[7])],
     lobby: () => [s('circle', { cx: 0, cy: 0, r: ROT.r, class: 'mu-map__shape' })],
   };
-  // Map areas in reading order: three wings, the Lab, the Workshop beside it, then the lobby.
+  // put the areas in reading order
   const regions = [
     [1, `Wing I: ${WING_NAMES[1]}`, 'w1'], [2, `Wing II: ${WING_NAMES[2]}`, 'w2'], [3, `Wing III: ${WING_NAMES[3]}`, 'w3'],
     [4, 'The Lab, up the grand stair', 'w4'], [5, 'The Workshop, through the Lab', 'w5'], [6, 'The Undercroft, down the stair', 'w6'],
@@ -119,7 +119,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   const you = s('g', { class: 'mu-map__you' });
   you.append(s('path', { d: 'M0 0 L-4.2 -9 A10 10 0 0 1 4.2 -9 Z', class: 'mu-map__cone' }), s('circle', { r: 2.3 }));
   svg.append(you);
-  // Collapsible on phones (CSS shows the toggle only on narrow screens)
+  // let small screens fold the map up
   const plan = h('div', { class: 'mu-map__plan', id: 'mu-map-plan' });
   plan.append(svg);
   const mapToggle = h('button', { class: 'mu-map__toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'mu-map-plan' }, 'Map');
@@ -130,14 +130,14 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   });
   mapEl?.append(mapToggle, plan);
 
-  /* ---------- Exhibit list (Tab cycles, Enter opens) ---------- */
+  /* use Tab to browse and Enter to open */
   const listEl = document.querySelector('[data-hud="list"]');
   const tabs = listEl.querySelector('[data-hud="tabs"]');
   const ul = listEl.querySelector('ul');
   const here = listEl.querySelector('[data-hud="here"]');
   let zone = 'lobby';
 
-  // The lobby lists doors; a wing lists its own rooms and a way back.
+  // list doors in the lobby and rooms inside a wing
   function itemsFor(z) {
     if (z === 'lobby') {
       return [
@@ -153,8 +153,8 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     ];
   }
   function render() {
-    // The wing name is carved on the hall itself, so the list only says which wing you are in.
-    here.textContent = zone === 'lobby' ? 'Lobby' : zone >= 4 ? WING_NAMES[zone] : `Wing ${NUMERAL[zone]}`; // the hall's name is on its sign; the chip row says which wing
+    // the hall already has its name above the door
+    here.textContent = zone === 'lobby' ? 'Lobby' : zone >= 4 ? WING_NAMES[zone] : `Wing ${NUMERAL[zone]}`; // use the chips to tell you what's inside
     listEl.dataset.zone = String(zone);
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === String(zone))));
     ul.replaceChildren(...itemsFor(zone).map((it) => {
@@ -181,7 +181,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   });
   render();
 
-  /* ---------- Hover label ---------- */
+  /* name what you're hovering over */
   const tip = document.querySelector('[data-hud="tip"]');
   function showTip(info, x, y) {
     if (!info) { tip.hidden = true; return; }
@@ -195,12 +195,12 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     tip.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px)`;
   }
 
-  /* ---------- Hint ---------- */
+  /* show a quick tip */
   const hint = document.querySelector('[data-hud="hint"]');
   if (hint) hint.textContent = 'Click the floor to walk. Click an exhibit to open it.';
   const dismissHint = () => hint?.classList.add('is-gone');
 
-  /* ---------- Walk pad: forward, back, turn left and right (styles: .mu-walk in museum.css) ---------- */
+  /* set up the walk and turn buttons */
   const chevron = (d) => { const g = s('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }); g.append(s('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); return g; };
   const PAD = [
     ['l', 'Turn left', 'M10.5 3.5 L5.5 8 L10.5 12.5'],
@@ -217,22 +217,22 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     b.addEventListener('pointerdown', on);
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, off);
     b.addEventListener('contextmenu', (e) => e.preventDefault());
-    // Keyboard (Enter or Space on the button): one short step
+    // take one step for Enter or Space
     b.addEventListener('click', (e) => { if (e.detail === 0) { onWalk?.(dir, true); setTimeout(() => onWalk?.(dir, false), 380); } });
     walkPad.append(b);
   }
   document.body.append(walkPad);
 
-  /* ---------- Tour control: Prev / current stop / Next (styles: .mu-tour in museum.css) ---------- */
+  /* move between guided stops */
   const tourBtn = (dir, label) => h('button', { class: `mu-tour__btn mu-tour__btn--${dir}`, type: 'button', 'data-tour': dir },
     h('span', { class: 'mu-tour__arrow', 'aria-hidden': 'true' }),
     h('span', { class: 'mu-tour__label' }, label));
   const prevBtn = tourBtn('prev', 'Back');
   const nextBtn = tourBtn('next', 'Next');
-  prevBtn.setAttribute('aria-keyshortcuts', '['); nextBtn.setAttribute('aria-keyshortcuts', ']'); // [walk] arrows walk now
+  prevBtn.setAttribute('aria-keyshortcuts', '['); nextBtn.setAttribute('aria-keyshortcuts', ']'); // leave the arrow keys for walking
   prevBtn.title = 'Back ( [ )'; nextBtn.title = 'Next ( ] )';
   const stopName = h('strong', { class: 'mu-tour__name' }, 'Entrance');
-  const kicker = h('span', { class: 'mu-tour__kicker', hidden: true }, 'Near'); // only shown when off the stop
+  const kicker = h('span', { class: 'mu-tour__kicker', hidden: true }, 'Near'); // show this when you've wandered off
   const tour = h('nav', { class: 'mu-tour', 'aria-label': 'Guided tour' },
     prevBtn,
     h('p', { class: 'mu-tour__stop', 'aria-live': 'polite' }, kicker, stopName),
@@ -248,7 +248,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     nextBtn.setAttribute('aria-label', nextName ? `Next: ${nextName}` : 'Next');
   }
 
-  /* ---------- Black Box card (blackbox.js fills it) ---------- */
+  /* let blackbox.js fill in the card */
   let boxCard = null;
   const hideBoxCard = () => { if (boxCard && !boxCard.hidden) boxCard.hidden = true; };
   function showBoxCard({ title, text, pips = [], actions = [], tone = 'status', focus = false }) {
@@ -274,12 +274,12 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
   return {
     setZone(z, { force } = {}) {
       if (z == null || z === zone) return;
-      if (!force && listEl.contains(document.activeElement)) return; // don't pull the list out from under the keyboard
+      if (!force && listEl.contains(document.activeElement)) return; // leave the list alone while someone is tabbing through it
       zone = z; render();
     },
     refresh: render,
     setYou(x, z, yaw) {
-      // [walk] cheap enough for every few frames: skip unchanged writes, touch the area classes only on a zone change
+      // skip map updates when the view hasn't changed
       const tr = `translate(${x.toFixed(1)} ${z.toFixed(1)}) rotate(${(-yaw * 180 / Math.PI).toFixed(0)})`;
       if (tr !== lastYou) { lastYou = tr; you.setAttribute('transform', tr); }
       if (zone !== youZone) { youZone = zone; for (const [k, el] of Object.entries(regionEls)) el.classList.toggle('is-here', String(k) === String(zone)); }
@@ -290,7 +290,7 @@ export function createHUD({ exhibits, isDone, latchCount, onPreview, onActivate,
     calm: isCalm,
     showBoxCard,
     hideBoxCard,
-    setPerf, // [perf]
-    offerPerf, // [perf]
+    setPerf, // switch to lighter graphics
+    offerPerf, // offer the switch when things slow down
   };
 }

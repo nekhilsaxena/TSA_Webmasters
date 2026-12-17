@@ -1,4 +1,4 @@
-/* feed (L.5 The feed): a rating ledger, the next picks with their reasons, and a reel of autoplayed videos */
+/* put ratings beside the recommendations */
 .feed { display: grid; gap: var(--s-4); container-type: inline-size; }
 .feed [hidden] { display: none !important; }
 .feed-task { font-size: var(--t-md); line-height: 1.4; max-width: 50ch; padding-left: var(--s-4); border-left: 3px solid var(--wing); }
@@ -22,7 +22,7 @@
 .feed-rate[aria-pressed="true"] { background: var(--wing); color: var(--wing-ink); border-color: var(--gold); }
 .feed-rate[data-v="1"][aria-pressed="true"] { background: var(--paper-deep); color: var(--ink); }
 
-/* Topic tags: the name is always written, the color only helps */
+/* name each topic as well as coloring it */
 .feed-tag { --tag: var(--gold); display: inline-block; padding: 0 var(--s-2); font: 600 var(--t-xs) / 1.6 var(--font-sign); color: var(--ink-soft); border-left: 3px solid var(--tag); background: color-mix(in srgb, var(--tag) 16%, transparent); }
 .feed-tag--science { --tag: color-mix(in srgb, var(--wing-2) 55%, var(--wing-ink)); }
 .feed-tag--sports { --tag: color-mix(in srgb, var(--wing-1) 60%, var(--wing-ink)); }
@@ -51,7 +51,7 @@
 .feed-ends { display: flex; justify-content: space-between; font: var(--t-xs) var(--font-sign); color: var(--ink-faint); margin-bottom: var(--s-3); }
 .feed .btn[aria-pressed="true"] { background: var(--paper-deep); border-color: var(--gold-bright); box-shadow: inset 0 -3px 0 var(--gold); }
 
-/* The autoplay reel: one tick per video, colored by its first topic */
+/* mark each video autoplay picked */
 .feed-timeline { display: grid; gap: 2px; margin-top: var(--s-3); }
 .feed-tl { --tag: var(--gold); display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: var(--s-2); align-items: baseline; padding: 2px var(--s-2); border-left: 4px solid var(--tag); background: color-mix(in srgb, var(--tag) 12%, transparent); font-size: var(--t-sm); }
 .feed-tl__n { font: 600 var(--t-xs) var(--font-sign); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
@@ -63,7 +63,7 @@
   .feed-out { grid-template-columns: 1fr; }
 }
 
-/* ---------- Phones and touch: 44px rating buttons with room between them ---------- */
+/* leave 44px for each rating on phones */
 @media (max-width: 720px), (pointer: coarse) {
   .feed-rate { min-height: 2.75rem; min-width: 2.75rem; }
   .feed-item__rate { gap: var(--s-2); }

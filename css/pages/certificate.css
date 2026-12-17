@@ -1,7 +1,7 @@
-/* Certificate: an engraved-style sheet, letter landscape, that prints on one page */
+/* lay the certificate out like a print */
 
 .cert-page { padding-block: var(--s-8) 0; display: grid; gap: var(--s-7); }
-/* Title on the left, name and print on the right, both on the sheet's edges */
+/* keep the name and print controls on the right */
 .cert-tools { width: 100%; max-width: 66rem; margin-inline: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-5) var(--s-6); }
 .cert-tools__note { margin-top: var(--s-4); color: var(--ink-soft); max-width: 44ch; }
 .cert-tools__form { display: flex; align-items: end; gap: var(--s-3); }
@@ -18,7 +18,7 @@
   box-shadow: var(--shadow-plinth);
   container-type: inline-size;
 }
-/* Engraved frame: a heavy outer rule, a hairline inside it, and a cut corner at each angle */
+/* double up the border like an engraving */
 .cert__frame {
   position: relative;
   height: 100%;
@@ -75,7 +75,7 @@
 .cert__seal { width: max(4.5rem, 11cqi); aspect-ratio: 1; color: var(--lamp); }
 .cert__seal img, .cert__seal svg { width: 100%; height: 100%; object-fit: contain; }
 
-/* Not finished yet: the rooms still ahead, by wing */
+/* show which rooms are left */
 .cert-wait { display: grid; gap: var(--s-5); }
 .cert-wait__wings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--s-5); margin-block: var(--s-3); }
 .cert-wait__wing { border-top: 4px solid var(--wing); padding-top: var(--s-3); }
@@ -86,7 +86,7 @@
 .cert-wait__id { font-family: var(--font-sign); font-weight: 700; font-size: var(--t-sm); color: var(--ink-faint); }
 .cert-wait__done { font-family: var(--font-wall); color: var(--ink-soft); }
 
-/* Phones: let the sheet grow tall instead of shrinking the type */
+/* let the certificate grow down on phones */
 @media (max-width: 640px) {
   .cert { aspect-ratio: auto; }
   .cert-tools__form { width: 100%; flex-wrap: wrap; }
@@ -115,7 +115,7 @@
   }
 }
 
-/* Capstones printed under the certificate */
+/* print the final activities underneath */
 .cert-caps { display: grid; gap: var(--s-3); margin-top: var(--s-6); max-width: 52rem; }
 .cert-caps__item { padding: var(--s-3) var(--s-4); border-left: 3px solid var(--wing); }
 .cert-caps__item h3 { font-family: var(--font-carve); font-size: var(--t-base); }

@@ -1,6 +1,4 @@
-// Trainer, bias mode (Lab L.2): train on lopsided drawings, watch a stress test fail, fix the data, retrain.
-// The shortcut is the paper color: one class is only ever drawn on one solid color, like wolves only ever in snow.
-// Thin, light ink on solid paper lets the background dominate what MobileNet sees, so the shortcut is easy to learn.
+// see if the model learned the drawing or just the paper color, then fix the examples
 import { h } from '../shell.js';
 import * as L from './trainer-lab.js';
 import { PRIVACY, loader, embed, announceTrain } from './trainer.js';
@@ -13,7 +11,7 @@ function paperColor(p) {
   return `rgb(${base.map((b, i) => Math.round(b + (c[i] - b) * t)).join(',')})`;
 }
 
-/** A new case, not a copy: the same drawing flipped and shrunk a little */
+/** flip it and shrink it so the test drawing is a little different */
 function varied(ink, j) {
   const c = document.createElement('canvas');
   c.width = c.height = L.SIZE;
@@ -24,7 +22,7 @@ function varied(ink, j) {
   return c;
 }
 
-/** Built-in example drawings for "Show me a bias example": a fish or a bird, a little different each seed */
+/** vary the sample fish and birds a bit each time */
 function sampleInk(shape, seed, sc) {
   let v = (seed * 7919 + 13) % 233280;
   const r = () => ((v = (v * 9301 + 49297) % 233280) / 233280);
@@ -90,7 +88,7 @@ export default function mountBias(el, config, ctx) {
     h('div', { class: 'trainer-trainrow' }, trainBtn, trainNote),
     results, status));
 
-  /** Which paper the next drawing for class i goes on, in the current phase */
+  /** pick the paper for this class at this point in the activity */
   function paperFor(i) {
     const onlyOne = phase === 'lopsided' ? i === skewed : i !== skewed;
     return onlyOne ? papers[0] : other[spins[i] % other.length];
@@ -126,7 +124,7 @@ export default function mountBias(el, config, ctx) {
     phase = 'lopsided'; spins = [0, 0]; before = null; results.hidden = true;
   }
 
-  /** A built-in lopsided set, so the effect always shows */
+  /** give each group its own paper color so the shortcut is easy to learn */
   function loadExample() {
     if (!ml) return;
     reset();
@@ -178,7 +176,7 @@ export default function mountBias(el, config, ctx) {
     trainNote.textContent = `Trained on ${n} drawings.`;
     if (phase === 'lopsided') {
       phase = 'stress';
-      // Every drawing again on the paper its class never had, plus one familiar case per class as a control
+      // swap the paper for the test and keep a familiar example from each group to compare
       stress = classes.flatMap((c, i) => [
         ...c.ex.map((e, j) => ({ truth: i, ink: e.ink, j, swapped: true, paper: i === skewed ? other[j % other.length] : papers[0] })),
         { truth: i, ink: c.ex[0].ink, j: 1, swapped: false, paper: c.ex[0].paper },

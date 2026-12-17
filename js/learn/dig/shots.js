@@ -1,7 +1,6 @@
-// Dig comic cameras: where each shot stands and looks, and the glide between two shots.
-// No three.js import, so node can test glideAt: vectors are cloned from the world's own Vector3s.
+// pick a camera angle for each panel
 
-// EASE.glide in js/motion.js: cubic-bezier(0.22, 0.8, 0.24, 1). Solve x(s) = t by bisection, return y(s).
+// match the glide curve in motion.js
 const bez = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
 export function glideAt(t) {
   if (t <= 0) return 0;
@@ -12,17 +11,17 @@ export function glideAt(t) {
 }
 
 const FOV = { wide: 40, low: 44, top: 36, medium: 32, close: 26, over: 32 };
-const rad = (deg) => (deg * Math.PI) / 360; // half the angle, in radians
+const rad = (deg) => (deg * Math.PI) / 360; // halve the angle in radians
 
-// A set camera: its empty's place, looking down its -z as far as mark-center.
+// look down the camera marker's -z axis
 function fromEmpty(world, i, shot) {
   const cam = world.cam(i, shot), pos = cam.getWorldPosition(world.scene.position.clone());
-  const dir = cam.getWorldDirection(pos.clone()).negate(); // getWorldDirection gives +z; cameras look down -z
+  const dir = cam.getWorldDirection(pos.clone()).negate(); // flip the direction since the camera looks down -z
   const dist = world.centre(i).distanceTo(pos);
   return { pos, look: pos.clone().addScaledVector(dir, dist), fov: FOV[shot] };
 }
 
-/** The camera for panel i (the world must be staged at panel i). */
+/** position the cast before framing the shot */
 export function frameShot(world, i, aspect) {
   const shot = world.shot(i);
   const cast = world.heads();
@@ -33,33 +32,32 @@ export function frameShot(world, i, aspect) {
     const dir = wide.look.clone().sub(wide.pos).normalize();
     const lo = Math.min(...cast.map((c) => c.feet.y)), hi = Math.max(...cast.map((c) => c.at.y));
     const xs = cast.flatMap((c) => [c.at.x, c.feet.x]);
-    const width = Math.max(...xs) - Math.min(...xs) + 1; // + a figure's width
+    const width = Math.max(...xs) - Math.min(...xs) + 1; // leave room for one more body width
     const mid = cast.reduce((s, c) => s.add(c.at).add(c.feet), up.clone().set(0, 0, 0)).multiplyScalar(0.5 / cast.length);
     const t = Math.tan(rad(FOV.medium));
     const dist = Math.max((hi - lo) / 0.8 / 2 / t, width / 0.8 / 2 / (t * aspect));
-    if (dist >= wide.pos.distanceTo(mid)) return { ...wide, fov: FOV.medium }; // never farther back than the wide
+    if (dist >= wide.pos.distanceTo(mid)) return { ...wide, fov: FOV.medium }; // stay inside the wide shot
     return { pos: mid.clone().addScaledVector(dir, -dist), look: mid, fov: FOV.medium };
   }
   const first = cast.find((c) => c.who === world.speaker(i)) || cast[0];
-  // The crew are chibi (a 0.6 m head on a 1.5 m figure), so the brief's 1.1 m close and 0.9 m over cameras are
-  // pulled back to frame a head and shoulders and to keep the near head from filling the picture.
+  // allow for the crew's oversized heads
   if (shot === 'close' || cast.length < 2) {
     const front = first.front.clone().setY(0).normalize();
     const pos = first.at.clone().addScaledVector(up, -0.38).addScaledVector(front, 2);
     return { pos, look: first.at.clone().addScaledVector(up, -0.36), fov: FOV.close };
   }
-  // over: behind cast[0]'s shoulder and toward the diorama's front, looking past it at cast[1]'s head
+  // look over the first character's shoulder
   const a = cast[0], b = cast[1];
   const dir = b.at.clone().sub(a.at).setY(0).normalize();
   const side = up.clone().cross(dir);
   if (side.z < 0) side.negate();
   const shoulder = a.at.clone().addScaledVector(up, a.who === 'geode' ? -0.4 : -0.62);
   const pos = shoulder.addScaledVector(dir, -0.8).addScaledVector(side, 1.2).addScaledVector(up, 0.4);
-  // Aim a little behind cast[1], so the view runs into the set (not past its open sides) and cast[0] stays in frame
+  // aim past the second character for depth
   return { pos, look: b.at.clone().addScaledVector(up, -0.3).addScaledVector(side, -0.9), fov: FOV.over };
 }
 
-/** Put a camera at a shot at once. */
+/** cut straight to the shot */
 export function place(camera, s) {
   camera.position.copy(s.pos);
   camera.fov = s.fov;
@@ -67,7 +65,7 @@ export function place(camera, s) {
   camera.lookAt(s.look);
 }
 
-/** Glide a camera from one shot to another; onStep(k) gets the eased progress 0..1 each frame. */
+/** glide between shots and report progress along the way */
 export function glide(camera, from, to, ms = 700, onStep = () => {}) {
   let raf = 0, finish;
   const done = new Promise((r) => { finish = r; });

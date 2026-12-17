@@ -1,6 +1,4 @@
-/* ---------- gallery (II.T Tool Gallery) ----------
-   Each tool sits in a walnut display case: a velvet-backed glass vitrine in the wing color,
-   a gold line emblem inside, and an engraved brass plate below. Loaded once by js/widgets/gallery.js. */
+/* put the tools on display */
 
 .gallery [hidden] { display: none !important; }
 .gallery { display: grid; gap: var(--s-5); }
@@ -11,7 +9,7 @@
   max-width: 52ch;
 }
 
-/* Filter chips: small brass tabs */
+/* use brass tabs to filter the cases */
 .gallery-filters { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .gallery-chip {
   min-height: 2.5rem;
@@ -34,7 +32,7 @@
 }
 .gallery-status { margin-top: calc(-1 * var(--s-3)); }
 
-/* The hall: cases stand in a row on the floor */
+/* stand the cases in a row */
 .gallery-hall {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr));
@@ -57,7 +55,7 @@
   cursor: pointer;
 }
 
-/* Vitrine: velvet back, gilt edge, a sheet of glass with one diagonal glare */
+/* put velvet behind the glass */
 .gallery-vitrine {
   position: relative;
   display: grid;
@@ -91,7 +89,7 @@
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
 }
 
-/* Brass plate on a walnut plinth */
+/* label the wood base in brass */
 .gallery-plate {
   display: grid;
   align-content: start;
@@ -124,7 +122,7 @@
 
 .gallery-note { max-width: 62ch; }
 
-/* ---------- The label (dialog) ---------- */
+/* open the tool details */
 .gallery-label {
   width: min(40rem, calc(100vw - 2rem));
   max-height: min(88vh, 52rem);
@@ -153,14 +151,14 @@
 .gallery-label__body { overflow-y: auto; padding: var(--s-4) var(--s-5) var(--s-5); line-height: 1.55; }
 .gallery-label__lede { font-size: var(--t-md); line-height: 1.4; color: var(--ink); max-width: 46ch; }
 
-/* The three things to know first: good for (full width), then cost and age side by side */
+/* lead with what it does, cost and age */
 .gallery-key { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4) var(--s-5); margin: var(--s-5) 0 0; }
 .gallery-key__good { grid-column: 1 / -1; }
 .gallery-key dt { font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--gold-bright); }
 .gallery-key dd { margin: var(--s-1) 0 0; color: var(--ink); }
 .gallery-key__good li + li { margin-top: var(--s-1); }
 
-/* Everything else, folded */
+/* fold up the extra info */
 .gallery-more { margin-top: var(--s-5); border-top: 1px solid var(--gold-line); }
 .gallery-more summary {
   display: flex; align-items: center; gap: var(--s-2);
@@ -188,7 +186,7 @@
 .gallery-label__sources a { color: var(--gold-bright); text-underline-offset: 0.2em; }
 .gallery-label :focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
 
-/* ---------- Which tool for this job? ---------- */
+/* match a tool to the task */
 .gallery-quiz {
   display: grid;
   gap: var(--s-3);
@@ -240,7 +238,7 @@
   .gallery-key { grid-template-columns: 1fr; gap: var(--s-3); }
 }
 
-/* ---------- Phones: the label dialog fills the screen inside the safe areas; its close button stays in reach ---------- */
+/* let the details fill the phone screen */
 @media (max-width: 720px) {
   .gallery-label {
     width: calc(100vw - 1rem);

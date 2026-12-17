@@ -1,14 +1,5 @@
-"""Exhibit pedestals, one per hall: models/pedestal-1.glb to pedestal-4.glb (node 'pedestal').
-
-Each dresses buildPedestal(n) in js/museum/exhibits.js (y = 0 to 1.0, front +z), in its hall's materials:
-  1 Hall of Machines   cream stone in a cast-iron frame, brass rivets, iron corner columns with emerald bands
-  2 Reading Room       walnut desk, sapphire leather panels and top in brass frames, drawer pulls
-  3 Hall of Justice    white marble, garnet panels framed in gold, gilt rosettes
-  4 The Lab            dark walnut and brass, glowing amethyst panels, glass corner tubes
-The shape follows js/museum/models/pedestal.js, with real mouldings, fielded panels and baked shade.
-
-Run: D:/Blender/blender.exe -b --python blender/models/pedestals.py   (or with -- 3 for one hall)
-"""
+"""run blender -b --python blender/models/pedestals.py to make the stands or add -- 3 for just hall three
+keep the pedestal node facing +z and one meter tall so the display sits on top"""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

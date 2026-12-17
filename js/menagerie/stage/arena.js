@@ -1,6 +1,4 @@
-// An arena in 3D: any world from world.js (orchard, glasshouse, cellar, maze, pond, market, sculptures, hall)
-// built as a terrarium on the stage. World (x, y) is three.js (x, 0, y) inside arena.group, which is centred on
-// the origin. Food eaten by the followed creature disappears; the messenger's lamp shows this round's colour.
+// turn a world from world.js into a 3D room
 import * as THREE from 'three';
 import { prop, food, floorTexture, glow, MAT } from './look.js';
 import { RAYS } from '../parts.js';
@@ -9,14 +7,14 @@ const WALL_H = 0.45;
 const hex = (rgb) => new THREE.Color(...rgb);
 const shadowed = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
 
-/** Build world's arena. Returns { group, size, ready, follow(agent), rays(agent, on), update(agent), copy(), pose(), lighting(), dispose() }. */
+/** build the room and let us know when it's ready */
 export function createArena(world) {
   const { w, h } = world, ground = world.ground || {};
   const group = new THREE.Group();
   group.position.set(-w / 2, 0, -h / 2);
   const kind = ground.floor || 'marble';
 
-  // Floor and the low walnut wall with its gilt rail
+  // edge the floor with wood and a gold rail
   const tex = floorTexture(kind).clone();
   tex.needsUpdate = true;
   tex.repeat.set(w / 4, h / 4);
@@ -31,7 +29,7 @@ export function createArena(world) {
     group.add(shadowed(wall), shadowed(rail));
   }
 
-  // Inner walls take the ground's look: hedges, plinths, crates or walnut blocks
+  // match the inside walls to the location
   for (const r of world.walls) {
     const tall = kind === 'gravel' && ground.layout === 'maze' ? 1.1 : 0.9;
     let o;
@@ -45,7 +43,7 @@ export function createArena(world) {
     o.position.x = r.x + r.w / 2; o.position.z = r.y + r.h / 2;
     group.add(shadowed(o));
   }
-  // Ponds with lily pads; thorn bushes
+  // add lily pads and thorns
   const waterMat = new THREE.MeshPhysicalMaterial({ color: '#3E7F86', roughness: 0.08, metalness: 0, transmission: 0.3, clearcoat: 1, transparent: true, opacity: 0.85 });
   for (const p of world.water) {
     const pond = new THREE.Mesh(new THREE.CircleGeometry(p.r, 48), waterMat);
@@ -60,10 +58,10 @@ export function createArena(world) {
   }
   for (const t of world.thorns) { const b = prop('bush'); b.scale.setScalar(t.r); b.position.set(t.x, 0, t.y); group.add(b); }
 
-  // Food, one model per object, so each can vanish when it is eaten
+  // give each food its own model so we can hide it when eaten
   const foods = world.objects.map((o) => { const m = food(o.kind, o.r); m.position.set(o.x, 0, o.y); group.add(m); return m; });
 
-  // Courier flags: gilt poles with a numbered pennant
+  // number the flags along the courier's route
   const flags = world.goals.map((g) => {
     const f = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 8), MAT.gilt); pole.position.y = 0.7;
@@ -75,7 +73,7 @@ export function createArena(world) {
     return f;
   });
 
-  // Messenger: two doors on the far wall and a lamp by the start
+  // put the messenger's doors opposite the cue lamp
   let globe = null;
   for (const d of world.doors) {
     const door = prop('door', { tint: { door_paint: hex(d.feat).getStyle() } });
@@ -95,18 +93,18 @@ export function createArena(world) {
   }
   decorate(group, world, kind);
 
-  // Eye rays for the creature being watched: five gilt threads, each as long as what it sees
+  // show the five directions it's looking
   const rayMat = new THREE.LineBasicMaterial({ color: '#FFE7A0', transparent: true, opacity: 0.85 });
   const rayGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(30), 3));
   const rayLines = new THREE.LineSegments(rayGeo, rayMat);
   rayLines.visible = false; rayLines.frustumCulled = false;
   group.add(rayLines);
 
-  // What changes per creature: the food it ate, the flags it passed, the lamp's colour and its eye rays
+  // track what changes for each creature
   function live(g, fs, fl, gl, rl) {
     let followed = null;
     return {
-      /** Food eaten by this agent hides; everything else shows. */
+      /** hide just the food this one ate */
       follow(agent) { followed = agent; this.update(agent); },
       rays(agent, on) {
         rl.visible = on && !!agent?.body.senses.includes('eyes');
@@ -130,12 +128,12 @@ export function createArena(world) {
     };
   }
 
-  // Props swap their stand-ins for the Blender models when those arrive: copy only after that, or copies keep the stand-ins
+  // swap in the Blender props as they arrive
   const props = [];
   group.traverse((o) => { if (o.userData.ready) props.push(o.userData.ready); });
   return {
     group, size: Math.max(w, h), ready: Promise.all(props), ...live(group, foods, flags, globe, rayLines),
-    /** Another arena of the same world that shares this one's geometry and materials; only what changes per creature is its own. */
+    /** share the scenery with another copy of the room */
     copy() {
       const g = group.clone(), at = (o) => g.children[group.children.indexOf(o)];
       const rl = at(rayLines), gl = globe && at(globe);
@@ -143,12 +141,12 @@ export function createArena(world) {
       if (gl) gl.material = globe.material.clone();
       return { group: g, ...live(g, foods.map(at), flags.map(at), gl, rl), dispose() { rl.geometry.dispose(); gl?.material.dispose(); } };
     },
-    /** A camera pose that shows the whole arena from the near side. */
+    /** back up enough to see the whole room */
     pose(scale = 1) {
       const s = Math.max(w * 0.55, h) * scale;
       return { pos: [0, s * 0.85, s * 0.9], look: [0, 0, 0.8] };
     },
-    /** Lighting suited to this ground (the cellar is dim). */
+    /** match the light to the place */
     lighting() {
       const L = world.light ?? 1;
       return { from: [w * 0.3, 14, h * 0.5], at: [0, 0, 0], size: Math.max(w, h) + 4, key: 0.4 + 1.4 * L, fill: 0.2 + 0.4 * L, env: 0.1 + 0.25 * L,
@@ -161,7 +159,7 @@ export function createArena(world) {
   };
 }
 
-// Around the walls: palms for the glasshouse and orchard, mossy mounds for the gardens
+// dress the edges with plants and props
 function decorate(group, world, kind) {
   const { w, h } = world, id = world.ground?.id;
   const out = (fn, n) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, o = fn(); const side = i % 4;

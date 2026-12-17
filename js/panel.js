@@ -1,22 +1,18 @@
-// Glass panel: plays one room as a short stepper (Guess, Learn, Try it, Check, Reward).
-// Learn appears only when data/learn/<id>.json exists; js/learn/lesson.js renders it.
-// Overlay mode (index.html): listens for `glassbox:open` { detail: { id } } and slides in from the right.
-// Page mode (room.html): openRoom(id, { mode: 'page' }) renders the same panel centered in <main>.
-// Escape rooms run their puzzles and the three-digit lock as steps instead.
+// one panel handles the whole room, from your first guess to the reward
 import { h, getJSON, isCalm, toast, exhibits, roomPath } from './shell.js';
 import * as P from './progress.js';
 import { unfold, fold, sheen, turnPage, settleIn, play, countUp, gild, crack, flyTo, EASE } from './motion.js';
 
-const LEARN_V = '20261217-3'; // cache key for js/learn/ (see the Learn step below)
+const LEARN_V = '20261217-3'; // change this when the lesson files change
 
-let panel = null;       // the panel element (one per page)
+let panel = null;       // reuse this panel across rooms
 let mode = 'overlay';
-let current = null;     // { id, cleanups: [] }
+let current = null;     // which room's open and what to clean up
 let returnFocus = null;
 let openToken = 0;
-let origin = null;     // where the exhibit stands on screen: the panel unfolds from it and folds back into it
+let origin = null;     // where the panel opens from and folds back to
 
-/* ---------- Public API ---------- */
+/* how other pages open and close a room */
 
 export async function openRoom(id, opts = {}) {
   mode = opts.mode === 'page' ? 'page' : 'overlay';
@@ -24,18 +20,18 @@ export async function openRoom(id, opts = {}) {
   ensurePanel(opts.mount);
   teardown();
   if (opts.origin) origin = opts.origin;
-  if (mode === 'overlay' && panel.classList.contains('is-open')) sheen(panel); // the next exhibit: light crosses the glass
+  if (mode === 'overlay' && panel.classList.contains('is-open')) sheen(panel); // flash the glass when we switch exhibits
   if (mode === 'overlay' && !panel.classList.contains('is-open')) {
     const active = document.activeElement;
     returnFocus = active && active !== document.body ? active : null;
-    // Lab and Undercroft stations are benches that need room: on wide screens they open filling the window
+    // give lab benches the full screen if there's room
     setWide(/^[LU]\./.test(id) && matchMedia('(min-width: 1024px)').matches);
   }
   current = { id, cleanups: [] };
   panel.querySelector('.gbp-body').replaceChildren(h('p', { class: 'gbp-loading' }, 'Opening the room…'));
   show();
   try {
-    // The Learn step's lesson is optional: escape rooms have none, and a missing file just skips the step.
+    // no lesson file? skip Learn and keep going
     const lesson = /\.E$/.test(id) ? null : getJSON(`data/learn/${id}.json`).catch(() => null);
     const [museum, room, learn] = await Promise.all([getJSON('data/museum.json'), getJSON(roomPath(id)), lesson]);
     if (token !== openToken) return;
@@ -50,11 +46,11 @@ export async function openRoom(id, opts = {}) {
 export function closeRoom() {
   if (!panel || mode === 'page') return;
   const id = current?.id;
-  openToken++; // a room still loading won't render into the closed panel
+  openToken++; // ignore late replies once the panel closes
   teardown();
   current = null;
   const done = () => {
-    if (current) return; // reopened while folding: show() has taken over
+    if (current) return; // already open again, so let show() finish
     delete panel.dataset.folding;
     panel.classList.remove('is-open');
     setWide(false);
@@ -76,12 +72,12 @@ window.addEventListener('glassbox:open', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !panel || mode === 'page' || !panel.classList.contains('is-open')) return;
-  if (e.defaultPrevented || document.querySelector('dialog[open]')) return; // let widget dialogs close first
-  if (panel.classList.contains('gbp--wide')) expand(false); // first Esc steps back to the side panel
+  if (e.defaultPrevented || document.querySelector('dialog[open]')) return; // give the widget first dibs on Esc
+  if (panel.classList.contains('gbp--wide')) expand(false); // first Esc shrinks the panel
   else closeRoom();
 });
 
-/* ---------- Fill the window ---------- */
+/* give the exhibit the whole window */
 const EXPAND_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const COLLAPSE_SVG = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 
@@ -94,7 +90,7 @@ function setWide(on) {
   btn.firstChild.innerHTML = on ? COLLAPSE_SVG : EXPAND_SVG;
 }
 
-// The vitrine's left wall slides out to the window edge; the exhibit inside re-lays itself out as it goes.
+// slide the left edge out and let the contents spread out
 function expand(on) {
   if (mode !== 'overlay' || on === panel.classList.contains('gbp--wide')) return;
   const from = panel.getBoundingClientRect().left;
@@ -104,7 +100,7 @@ function expand(on) {
     .then(() => { if (on) sheen(panel); });
 }
 
-/* ---------- Panel frame ---------- */
+/* the frame around the room */
 
 function ensurePanel(mountEl) {
   if (panel) return;
@@ -134,7 +130,7 @@ function show() {
   delete panel.dataset.folding;
   if (panel.classList.contains('is-open') && !folding) return;
   if (isCalm()) { panel.getBoundingClientRect(); panel.classList.add('is-open'); return; }
-  // The vitrine opens out of its exhibit instead of sliding in
+  // open right where you clicked
   panel.getAnimations().forEach((a) => a.cancel());
   panel.style.transition = 'none';
   panel.classList.add('is-open');
@@ -166,7 +162,7 @@ function renderMissing(id) {
   panel.querySelector('.gbp-foot').replaceChildren(h('button', { class: 'gbp-btn gbp-btn--ghost', type: 'button', onclick: backToHall }, 'Back to the hall'));
 }
 
-/** An escape room stays shut until the visitor has finished enough rooms in its wing. */
+/** finish enough rooms in this wing to unlock the escape */
 function renderLocked(room, wing) {
   const left = wing.rooms.filter((r) => !P.isDone(r.id));
   const need = P.ESCAPE_NEEDS - (wing.rooms.length - left.length);
@@ -180,12 +176,12 @@ function renderLocked(room, wing) {
   if (mode === 'overlay') panel.querySelector('.gbp-title').focus({ preventScroll: true });
 }
 
-/* ---------- Room flow ---------- */
+/* how we move through a room */
 
-/** The Lab upstairs behaves like a fourth wing with stations and no escape room; the Workshop beside it is a fifth, the Undercroft below a sixth. */
+/** treat the extra halls like wings so we can reuse the same room layout */
 function wingFor(museum, n) {
   if (n === 4 && museum.lab) return { n: 4, numeral: museum.lab.numeral || 'IV', name: museum.lab.name, rooms: museum.lab.stations, lab: true };
-  if (n === 5 && museum.workshop) return { ...museum.workshop, upper: true }; // named like the Lab: no escape room or latch
+  if (n === 5 && museum.workshop) return { ...museum.workshop, upper: true }; // no escape or latch in this hall
   if (n === 6 && museum.undercroft) return { n: 6, numeral: museum.undercroft.numeral || 'VI', name: museum.undercroft.name, rooms: museum.undercroft.stations, lab: true, ticket: 'Undercroft ticket' };
   return museum.wings.find((w) => w.n === n) || museum.wings[0];
 }
@@ -201,7 +197,7 @@ function render(museum, room, lesson, solved) {
   if (mode === 'page') {
     document.body.dataset.wing = room.wing;
     document.title = `${room.id} ${room.title} · Glassbox`;
-    // absolute URL: a relative url() inside a custom property resolves against the stylesheet using it
+    // use a full URL so CSS doesn't look in its own folder
     if (room.render) document.body.style.setProperty('--room-render', `url("${new URL(room.render, document.baseURI).href}")`);
   }
   panel.querySelector('.gbp-plate__num').textContent = room.id.replace('.E', '');
@@ -216,7 +212,7 @@ function render(museum, room, lesson, solved) {
   if (mode === 'overlay') title.focus({ preventScroll: true });
 }
 
-/** Builds the dots, the step sections and the footer. Each step: { label, el, done, mount?, onShow?, onHide? } */
+/** build the dots, steps and buttons together so they stay in sync */
 function stepper(steps) {
   const body = panel.querySelector('.gbp-body');
   const nav = panel.querySelector('.gbp-steps');
@@ -228,7 +224,7 @@ function stepper(steps) {
     class: 'gbp-dot', type: 'button', 'aria-label': `Step ${i + 1}: ${s.label}`, onclick: () => go(i),
   }));
   const label = h('p', { class: 'gbp-steps__label', 'aria-live': 'polite' });
-  const bead = h('span', { class: 'gbp-bead', 'aria-hidden': 'true' }); // a gold bead that travels the rail to the current step
+  const bead = h('span', { class: 'gbp-bead', 'aria-hidden': 'true' }); // move the gold dot to the step you're on
   nav.replaceChildren(h('ol', { class: 'gbp-dots', role: 'list' }, dots.map((d) => h('li', {}, d))), label, bead);
   let beadAt = null;
   const placeBead = () => {
@@ -253,11 +249,11 @@ function stepper(steps) {
     s.el.hidden = i !== 0;
     return s.el;
   }));
-  // The first step's pieces are set down one after another as the vitrine opens (motion.js skips it in calm)
+  // bring in one piece at a time unless Calm is on
   settleIn([...steps[0].el.children], mode === 'overlay' ? 380 : 120);
 
   const api = {
-    done(step) { // a step index, or the step object itself (indices shift when Learn is present)
+    done(step) { // Learn can shift the numbers, so a step object works too
       const i = typeof step === 'number' ? step : steps.indexOf(step);
       if (i < 0) return;
       steps[i].done = true;
@@ -274,12 +270,12 @@ function stepper(steps) {
     steps[from].onHide?.();
     at = i;
     sync();
-    // The page turns: forward leafs left, back leafs right
+    // flip left to go forward, right to go back
     turnPage(steps[from].el, steps[i].el, i > from ? 1 : -1, () => {
-      if (at !== i) return; // the visitor already moved on
+      if (at !== i) return; // we've already left this step
       steps.forEach((s, j) => { s.el.hidden = j !== i; });
       body.scrollTop = 0;
-      // phones in page mode scroll the page itself: bring the new step's top back into view
+      // on phones the page scrolls too, so bring the new heading back up
       if (mode === 'page' && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start' });
       steps[i].onShow?.();
       sync();
@@ -308,8 +304,7 @@ function stepper(steps) {
   return api;
 }
 
-/** Settings' latch buttons (?latch=N, room.html?solved=1): every puzzle is marked found, the lock takes its
- *  digits and opens, then the page turns to the real Reward step, which opens the latch and pays its XP. */
+/** settings can replay the latch with the digits already found */
 function playSolved(flow, api) {
   const lockIdx = flow.length - 2;
   const id = current?.id;
@@ -324,7 +319,7 @@ function roomSteps(room, wing, next, lesson) {
   let predictCorrect = false;
   let checkCorrect = false;
 
-  /* Guess: the hook as the headline, then one tap */
+  /* take a guess before we give anything away */
   const predict = {
     label: 'Guess', cta: 'Continue',
     el: h('section', { class: 'gbp-predict' },
@@ -344,7 +339,7 @@ function roomSteps(room, wing, next, lesson) {
     },
   };
 
-  /* Learn: Read, Watch or Comic. Never a gate: Continue is ready as soon as the step opens. */
+  /* you can keep going even if you skip the lesson */
   const learn = lesson && (lesson.article || lesson.video || lesson.comic) ? {
     label: 'Learn', cta: 'Learn the idea',
     el: h('section', { class: 'gbp-learn' },
@@ -355,10 +350,9 @@ function roomSteps(room, wing, next, lesson) {
       if (this.started) return;
       this.started = true;
       const owner = current;
-      // The ?v= query keeps a returning visitor from mixing cached lesson modules with new ones.
-      // Bump LEARN_V here, in lesson.js and in comic.js whenever js/learn/ or css/learn.css changes.
+      // bump LEARN_V here and in lesson.js and comic.js together so old and new files don't mix
       import(`./learn/lesson.js?v=${LEARN_V}`).then(({ renderLesson }) => {
-        if (!owner || owner !== current) return; // closed (or moved on) while it loaded
+        if (!owner || owner !== current) return; // we left while the lesson was loading
         this.view = renderLesson(this.el, lesson, { wing: wing.n, calm: isCalm() });
         owner.cleanups.push(() => this.view?.destroy());
       }).catch((err) => {
@@ -369,7 +363,7 @@ function roomSteps(room, wing, next, lesson) {
     onHide() { this.view?.pause(); },
   } : null;
 
-  /* Try it: the key idea, then the widget */
+  /* show the idea, then let them try it */
   const play = {
     label: 'Try it', cta: 'Try the exhibit',
     el: h('section', { class: 'gbp-play' }),
@@ -388,7 +382,7 @@ function roomSteps(room, wing, next, lesson) {
     },
   };
 
-  /* Check: a question that can change every visit */
+  /* ask a fresh question if we have one */
   const check = {
     label: 'Check', cta: 'Before you leave',
     el: h('section', { class: 'gbp-check' }),
@@ -409,7 +403,7 @@ function roomSteps(room, wing, next, lesson) {
     },
   };
 
-  /* Reward: XP, the card, the punch, next exhibit */
+  /* hand out XP, stamp the passport and show what's next */
   const reward = {
     label: 'Reward', cta: 'Collect your reward',
     el: h('section', { class: 'gbp-reward' }),
@@ -483,7 +477,7 @@ function escapeSteps(room, wing, next) {
         api.done(lockIdx);
       });
       this.el.append(h('div', { class: 'gbp-lock__row' }, h('div', { class: 'gbp-lock__digits' }, inputs), open), msg, h('p', { class: 'gbp-prompt' }, 'Found so far'), shown);
-      this.solve = () => { // playSolved: the found digits go in and the lock opens the usual way
+      this.solve = () => { // use the real lock animation with the digits filled in
         room.puzzles.forEach((p, i) => { digits[i] = p.digit; inputs[i].value = p.digit; });
         paintFound();
         open.click();
@@ -511,13 +505,13 @@ function escapeSteps(room, wing, next) {
   return [...puzzles, lock, reward];
 }
 
-/* ---------- Pieces ---------- */
+/* bits we reuse across steps */
 
-/** One short line from the wall text, with the full text behind "Read more". */
+/** keep it to one line until someone taps Read more */
 function keyIdea(room) {
   const paras = room.wallText || [];
   if (!paras.length) return null;
-  // No regex lookbehind: Safari before 16.4 (older school iPads) can't parse it, which would break the whole panel
+  // skip regex lookbehind or older iPads can't even open the room
   const firstSentence = (p) => (p.match(/^[\s\S]*?[.!?](?=\s+[A-Z<"])/) || [p])[0];
   const lines = [room.keyIdea || firstSentence(paras[0])];
   const more = h('div', { class: 'gbp-more', id: `gbp-more-${room.id.replace('.', '-')}`, hidden: true, 'data-read': '' }, paras.map((p) => h('p', { html: p })));
@@ -534,7 +528,7 @@ function keyIdea(room) {
     toggle, more);
 }
 
-/** The room's and its lesson's sources, once each, folded away under the exhibit. */
+/** tuck the sources underneath and skip repeats */
 function sourcesList(room, lesson) {
   const seen = new Set();
   const all = [...(room.sources || []), ...(lesson?.sources || [])].filter((s) => {
@@ -551,11 +545,11 @@ function sourcesList(room, lesson) {
       [s.publisher, s.year].filter(Boolean).map((x) => `, ${x}`).join('')))));
 }
 
-/** Big answer buttons. reveal=true marks right and wrong and shows `why`. */
+/** turn on reveal to explain the answer */
 function quiz(q, { reveal, onPick }) {
   const box = h('div', { class: 'gbp-quiz' });
   const list = h('ul', { class: 'gbp-options', role: 'list' });
-  // Shown in a random order, so the right answer's place in the data file never gives it away.
+  // shuffle the choices so the right one isn't always in the same spot
   const order = q.options.map((_, i) => i);
   for (let j = order.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [order[j], order[k]] = [order[k], order[j]]; }
   const buttons = q.options.map((text) => h('button', { class: 'gbp-option', type: 'button', 'aria-pressed': 'false' },
@@ -565,7 +559,7 @@ function quiz(q, { reveal, onPick }) {
     b.addEventListener('click', (e) => {
       buttons.forEach((x) => { x.disabled = true; });
       b.setAttribute('aria-pressed', 'true');
-      const press = e.detail ? { x: e.clientX, y: e.clientY } : {}; // keyboard presses gild from the middle
+      const press = e.detail ? { x: e.clientX, y: e.clientY } : {}; // no mouse position, so start in the middle
       if (!reveal) { sheen(b); play(b, [{ scale: 1 }, { scale: 0.97, offset: 0.3 }, { scale: 1 }], { duration: 380, easing: EASE.thud }); }
       if (reveal) {
         buttons[q.answer].dataset.result = 'right';
@@ -581,7 +575,7 @@ function quiz(q, { reveal, onPick }) {
   return box;
 }
 
-/** Try the education agent's generator; fall back to the room's own check. */
+/** try a new question first, then use the one saved with the room */
 async function pickQuestion(room) {
   let record = null;
   try {
@@ -605,7 +599,7 @@ async function mountWidget(el, widget, wingN, onDone) {
   const owner = current;
   try {
     const mod = await import(`./widgets/${widget.type}.js`);
-    if (!owner || owner !== current) return; // the panel closed (or moved on) while the widget loaded
+    if (!owner || owner !== current) return; // don't mount a widget in a room we already left
     const cleanup = mod.default(el, widget.config || {}, ctx);
     if (typeof cleanup === 'function') owner.cleanups.push(cleanup);
   } catch (err) {
@@ -622,7 +616,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
     h('div', { class: 'gbp-card__inner' },
       h('div', { class: 'gbp-card__face gbp-card__face--back', 'aria-hidden': 'true' }, h('span', {}, room.id)),
       h('div', { class: 'gbp-card__face gbp-card__face--front' },
-        h('div', { class: 'gbp-card__art', 'data-wing': wing.n, 'aria-hidden': 'true' }), // the wing's pattern (img/cards has no renders)
+        h('div', { class: 'gbp-card__art', 'data-wing': wing.n, 'aria-hidden': 'true' }), // borrow the wing pattern since there's no card image
         h('p', { class: 'gbp-card__id' }, room.id),
         h('p', { class: 'gbp-card__title' }, room.card?.title || room.title),
         h('p', { class: 'gbp-card__text' }, room.card?.back || ''))));
@@ -656,7 +650,7 @@ function rewardView(el, room, wing, next, { xp, head, sub }) {
     notebook());
   if (xp) countUp(xpNum, xp, { duration: 1100, format: (n) => `+${n}` });
   setTimeout(() => card.setAttribute('data-flipped', ''), isCalm() ? 0 : 500);
-  // Once it has turned over, a copy of the card flies into the passport in the header
+  // flip the card first, then send a copy to the passport
   if (!isCalm()) setTimeout(() => {
     if (!card.isConnected) return;
     const link = [...document.querySelectorAll('.gb-header a[href="passport.html"], .gb-header [aria-controls]')].find((a) => a.getBoundingClientRect().width);

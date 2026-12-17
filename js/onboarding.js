@@ -1,7 +1,4 @@
-// Onboarding: three taps on a first visit (what you use AI for, your goal, your time), saved in this browser.
-// The answers build "your path": a starting room picked by what you use AI for, then your goal's wing,
-// cut to fit your time. The passport's next-exhibit tile and focus area, and the lobby, follow it.
-// On a first visit a short welcome (museum.json "intro", as three cards) comes before the questions.
+// use three quick choices to plan the first visit
 import { h, getJSON } from './shell.js';
 import { turnPage } from './motion.js';
 import * as P from './progress.js';
@@ -21,10 +18,10 @@ const value = (qid, answer) => QUESTIONS.find((q) => q.id === qid).options.find(
 export function profile() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } }
 function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} window.dispatchEvent(new CustomEvent('glassbox:profile', { detail: p })); }
 
-/** The visitor's goal wing (1-3), or null before onboarding. */
+/** look up the chosen wing or return null before setup */
 export const focusWing = () => value('goal', profile()?.goal) ?? null;
 
-/** Room ids in path order, or [] before onboarding. */
+/** list the rooms in the order we'll visit them */
 export function path(museum) {
   const p = profile();
   if (!p) return [];
@@ -34,16 +31,16 @@ export function path(museum) {
   return [...new Set(ids)].slice(0, value('time', p.time) || 3);
 }
 
-/** The first room on the path not finished yet, or null. */
+/** find the next unfinished room or return null if we're done */
 export const nextOnPath = (museum) => path(museum).find((id) => !P.isDone(id)) || null;
 
-/** The welcome as three cards: what Glassbox is, the three wings, then the Lab and how to get about. */
+/** introduce Glassbox and its wings in three cards */
 function welcomeCards(intro = []) {
   const wings = intro.filter((c) => c.wing >= 1 && c.wing <= 3);
   return [intro.slice(0, 1), wings, intro.slice(1).filter((c) => !wings.includes(c))].filter((g) => g.length);
 }
 
-/** Open the three questions. `onDone(path)` runs after the last tap (not after Skip). `welcome`: the welcome cards first. */
+/** ask the three questions then pass the path to onDone */
 export function ask(museum, { onDone, welcome = false } = {}) {
   const answers = {};
   const cards = welcome ? welcomeCards(museum.intro) : [];
@@ -57,7 +54,7 @@ export function ask(museum, { onDone, welcome = false } = {}) {
   dlg.addEventListener('close', () => dlg.remove());
   document.body.append(dlg);
   dlg.showModal();
-  // Each step turns in like a page (js/motion.js); taps during the turn are ignored
+  // ignore extra taps while the card turns
   let turning = false;
   if (cards.length) card(0); else step(0);
 
@@ -95,7 +92,7 @@ export function ask(museum, { onDone, welcome = false } = {}) {
   }
 }
 
-/** First visit on the museum or the classic lobby: ask once, unless the visitor arrived on a deep link or a judge tour. */
+/** ask once on the first visit to either lobby */
 export async function maybeAsk({ onDone } = {}) {
   if (profile()) return;
   if (/[?&](judge|view|open|glide|autostart)=?/.test(location.search)) return;

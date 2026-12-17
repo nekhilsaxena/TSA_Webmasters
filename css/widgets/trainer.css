@@ -1,4 +1,4 @@
-/* Trainer (Lab L.1, L.2): a lab bench. The viewer is a gilt-framed specimen window; classes are trays of thumbnails. */
+/* set up the image training bench */
 .trainer { display: grid; gap: var(--s-5); }
 .trainer [hidden] { display: none !important; }
 .trainer-task {
@@ -33,7 +33,7 @@
 .trainer-note, .trainer-step-text { font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft); margin: 0; }
 .trainer-step-text { font-family: var(--font-wall); font-size: var(--t-base); color: var(--ink); max-width: 46ch; }
 
-/* The bench: viewer on the left, class trays on the right */
+/* keep the preview left of the example trays */
 .trainer-bench { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: var(--s-5); align-items: start; }
 .trainer-eye { display: grid; gap: var(--s-3); }
 .trainer-eye > .btn { justify-self: start; }
@@ -83,7 +83,7 @@
 
 .trainer-trainrow { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: center; }
 
-/* Live confidence bars */
+/* update the bars as the guesses change */
 .trainer-test, .trainer-explain, .trainer-stress {
   display: grid;
   gap: var(--s-3);
@@ -102,11 +102,11 @@
 .trainer-bar[data-win] .trainer-bar__name { font-weight: 700; }
 .trainer-bar[data-win] .trainer-bar__fill { background: var(--gold); }
 
-/* What just happened */
+/* break down the last guess */
 .trainer-steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s-3); font-family: var(--font-wall); line-height: var(--leading-wall); max-width: 60ch; }
 .trainer-print { display: block; width: 100%; max-width: 32rem; height: 3rem; margin-top: var(--s-2); background: var(--walnut-deep); border: 1px solid var(--gold-line); }
 
-/* Bias mode */
+/* show how the paper color affects the guess */
 .trainer-pick { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .trainer-pick__opt {
   font-family: var(--font-sign);
@@ -146,7 +146,7 @@
 }
 .trainer-case__kind { display: block; color: var(--ink-faint); }
 
-/* ---------- Phones: the drawing pad and camera fill the width; drawing never scrolls the sheet ---------- */
+/* give the sketch pad and camera the phone width */
 .trainer-video--back { transform: none; }
 @media (max-width: 640px) {
   .trainer-eye { max-width: none; }

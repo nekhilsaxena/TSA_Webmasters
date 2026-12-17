@@ -1,16 +1,14 @@
-// The only file that talks to the backend. Used by field trip pages only.
-// If Supabase can't be reached, callers get an Error with .offline = true and show a notice;
-// the rest of the museum never depends on this file.
+// keep field trip calls here so connection problems stay out of solo visits
 import * as P from './progress.js';
 
 const SUPABASE_URL = 'https://yjojqvlwtckqntidtwni.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_jjtBp4634Uf46M2ZWCcCpg_zzYaLQOT'; // publishable key: safe in the browser, access is limited by row-level security
+const SUPABASE_KEY = 'sb_publishable_jjtBp4634Uf46M2ZWCcCpg_zzYaLQOT'; // this key is public, the database rules decide who sees what
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
 const TRIP_KEY = 'glassbox.trip';
 
-// Ten seconds: enough for a school network, short enough to show a notice.
+// give school Wi-Fi ten seconds
 const TIMEOUT_MS = 10000;
-/** Reject if the backend doesn't answer in time, so pages show a notice instead of hanging. */
+/** show a heads-up if the server takes too long */
 function withTimeout(promise) {
   let timer;
   const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS); });
@@ -25,7 +23,7 @@ export function client() {
   return clientPromise;
 }
 
-// One error shape for a backend that cannot be reached, marked with .offline.
+// give connection errors the same offline flag
 function offline(err) {
   const e = new Error("The field trip service can't be reached right now. The museum still works; try the trip again in a minute.");
   e.offline = true;
@@ -33,7 +31,7 @@ function offline(err) {
   return e;
 }
 
-/** Run a Supabase call and turn its { data, error } into a value or a readable Error. */
+/** unwrap the reply or explain what went wrong */
 async function run(fn) {
   const sb = await client();
   let res;
@@ -46,9 +44,9 @@ async function run(fn) {
   return res?.data;
 }
 
-/* ---------- Students ---------- */
+/* joining as a student */
 
-// The trip this browser joined, kept in local storage.
+// which trip did we join on this browser?
 export function currentTrip() {
   try { return JSON.parse(localStorage.getItem(TRIP_KEY) || 'null'); } catch { return null; }
 }
@@ -69,12 +67,12 @@ export async function joinTrip(code, nickname) {
   return trip;
 }
 
-// Forget the trip but keep the visitor's progress.
+// leave the trip and keep the passport
 export function leaveTrip() {
   localStorage.removeItem(TRIP_KEY);
 }
 
-/** Push this browser's progress to the student's own row. Quiet on failure; it retries next save. */
+/** send your own progress and retry on the next save if it fails */
 export async function syncProgress() {
   const trip = currentTrip();
   if (!trip) return;
@@ -87,20 +85,20 @@ export async function syncProgress() {
   }
 }
 
-// A room counts as "stuck" when the visitor got its check question wrong.
+// a missed check flags the room for help
 function stuckRooms(s) {
   return Object.entries(s.rooms).filter(([, r]) => r.done && r.check === false).map(([id]) => id);
 }
 
-/** Called by shell.js on pages where a trip is active: keep the teacher's grid up to date. */
+/** keep the teacher's view caught up with students */
 export function startAutoSync() {
   let timer;
   P.onChange(() => { clearTimeout(timer); timer = setTimeout(syncProgress, 800); });
 }
 
-/* ---------- Teachers ---------- */
+/* running a trip as a teacher */
 
-// A teacher's sign-in, or null for a student or anonymous session.
+// only teachers get a session back here
 export async function teacherSession() {
   const sb = await client();
   const { data: { session } } = await sb.auth.getSession();
@@ -126,18 +124,18 @@ export const deleteTrip = (id) => run((c) => c.from('trips').delete().eq('id', i
 export const roster = (tripId) => run((c) => c.from('visitors').select('id, nickname, progress, updated_at').eq('trip_id', tripId).order('nickname'));
 export const removeVisitor = (id) => run((c) => c.from('visitors').delete().eq('id', id));
 
-/* ---------- Class leaderboard and class goal ---------- */
-/** Nicknames, XP and rooms for one trip, highest first. Students on the trip, its teacher, or anyone for the demo. */
+/* compare scores and work toward a shared goal */
+/** show the trip's top scores first, with a public demo for visitors */
 export const board = (tripId) => run((c) => c.rpc('trip_board', { p_trip: tripId }));
-/** { total, goal, visitors }: rooms finished by the whole class, against the trip's target. */
+/** add up everyone's finished rooms and compare with the goal */
 export async function classGoal(tripId) {
   const rows = await run((c) => c.rpc('trip_goal', { p_trip: tripId }));
   return rows?.[0] || { total: 0, goal: 50, visitors: 0 };
 }
-/** A student can hide their own row from the class board. */
+/** let students hide their own scores */
 export const setShowOnBoard = (visitorId, show) => run((c) => c.from('visitors').update({ show_on_board: !!show }).eq('id', visitorId));
 export const exhibits = (tripId) => run((c) => c.from('exhibits').select('id, title, data, approved, created_at, visitors(nickname)').eq('trip_id', tripId).order('created_at', { ascending: false }));
-/** A student's own exhibit for their trip; the teacher approves it before classmates see it. */
+/** the teacher checks a student's exhibit before the class sees it */
 export function createExhibit(title, data) {
   const trip = currentTrip();
   if (!trip) throw new Error('Join a trip first.');
@@ -145,7 +143,7 @@ export function createExhibit(title, data) {
 }
 export const reviewExhibit = (id, approved) => run((c) => c.from('exhibits').update({ approved }).eq('id', id));
 
-/** Live roster updates: calls onChange whenever a student's row changes. Returns an unsubscribe function. */
+/** listen for roster changes and return a way to stop listening */
 export async function watchRoster(tripId, onChange) {
   const sb = await client();
   const ch = sb.channel(`trip-${tripId}`)
@@ -154,7 +152,7 @@ export async function watchRoster(tripId, onChange) {
   return () => sb.removeChannel(ch);
 }
 
-/* ---------- Uploads: <trip id>/<file name>, 5 MB max ---------- */
+/* keep uploads under the trip ID with a 5 MB limit */
 
 export async function upload(tripId, file) {
   if (file.size > 5 * 1024 * 1024) throw new Error('Files can be up to 5 MB.');

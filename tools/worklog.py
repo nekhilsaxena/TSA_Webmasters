@@ -1,6 +1,4 @@
-"""Rebuild data/worklog.json from git history: one entry per day with the work done.
-Run from the repo root before submitting:  python tools/worklog.py
-"""
+"""run python tools/worklog.py from the project folder before submitting to group the git history by day in data/worklog.json"""
 import json, subprocess, collections
 
 out = subprocess.run(['git', 'log', '--no-merges', '--date=short', '--format=%ad\t%s'],

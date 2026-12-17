@@ -1,9 +1,4 @@
-// Achievements: engraved plaques with four tiers, secret badges, and the unlock moment.
-// Loaded on every page by shell.js. Storage key glassbox.achievements. No DOM until the body exists.
-//   import * as A from './achievements.js';
-//   A.list()  A.status(id)  A.name() / A.setName(text)  A.fit(id, tier)  A.onChange(fn)
-// Events in: P.onChange, glassbox:open, glassbox:answer, glassbox:secret, glassbox:train,
-//   glassbox:widget, glassbox:settings, glassbox:menagerie, museumNav.onArrive. Event out: glassbox:achievement { id, tier }.
+// track the four levels of each award and the hidden ones
 import * as P from './progress.js';
 import * as S from './settings.js';
 import * as M from './learn/mastery.js';
@@ -14,7 +9,7 @@ const TIER_XP = [0, 15, 20, 30, 50];
 const SECRET_XP = 40;
 const RANK_AT = Object.fromEntries(P.RANK_LIST.map((r, i) => [r.name, i]));
 
-/* ---------- Icons: one stroked path each, 24x24 (also drawn on the 3D plaque via Path2D) ---------- */
+/* draw each icon with one path so it works in 3D too */
 export const ICONS = {
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   door: 'M6 21V4h12v17M3 21h18M14 12h1',
@@ -52,10 +47,7 @@ export const ICONS = {
   square: 'M4 3v17h17M4 8h3M4 12h2M4 16h3M8 20v-3M12 20v-2M16 20v-3M8 7l9 9',
 };
 
-/* ---------- Definitions ----------
-   need: four steps, bronze to marble. A number is a count of `metric`; 'rank:Name' means reach that rank;
-   { text, ok(c, value), have(c), of, unit } is any other test. Bronze takes real effort; silver, gold and
-   marble are roughly 3x, 6x and 10x bronze, capped by what the museum holds, or gated by the top ranks. */
+/* list what it takes to go from bronze to marble */
 const R = (n) => `rank:${n}`;
 const wingsWhere = (fn) => [1, 2, 3].filter(fn).length;
 const roomsDone = (c) => P.ALL_ROOMS.filter((id) => c.s.rooms[id]?.done).length;
@@ -65,11 +57,11 @@ const longestRun = (dates) => {
   days.forEach((d, i) => { run = i && d === days[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
   return best;
 };
-// The marble tier of one-off plaques: the top rank with the whole museum behind you.
+// let one-time awards go straight to marble
 const MASTER = { text: 'Reach Director with all 18 rooms and 3 latches done', ok: (c) => c.rank >= 4 && roomsDone(c) === 18 && c.s.latches.length === 3 };
 const TOP = [R('Curator'), R('Director'), MASTER];
 
-// The Menagerie keeps its own save (js/menagerie/store.js); read it plainly so this file needs no game code.
+// check the Menagerie's own save for these
 const menagerie = () => { try { return JSON.parse(localStorage.getItem('glassbox.menagerie')) || {}; } catch { return {}; } };
 
 export const DEFS = [
@@ -99,7 +91,7 @@ export const DEFS = [
   { id: 'small-and-good', title: 'Small and good', icon: 'target', what: 'Earn gold seals: a job done at or under par on neurons and energy.', unit: 'gold seals', need: [1, 3, 8, 15], metric: () => (menagerie().cases || []).filter((c) => c.seal).length },
   { id: 'tool-tester', title: 'Tool tester', icon: 'wrench', what: 'Finish the Tool Gallery in Wing II.', unit: '', need: [1, ...TOP], metric: (c) => (c.s.rooms['II.T']?.done ? 1 : 0) },
   { id: 'rising', title: 'Rising rank', icon: 'crown', what: 'Climb the museum ranks with XP.', unit: '', need: [R('Docent'), ...TOP], metric: () => 0 },
-  // Secret plaques: hidden as ??? until found, each behind a deliberate action. Bronze on discovery, then the top ranks.
+  // keep the surprise hidden behind ???
   { id: 'oculus', secret: true, title: 'Light reader', icon: 'beam', hint: 'Look up where the light comes in.', what: 'Clicked the beam of light under the rotunda oculus.' },
   { id: 'hidden-duck', secret: true, title: 'Rubber duck debugger', icon: 'duck', hint: 'Someone left a friend among the books.', what: 'Found the rubber duck hiding in the Reading Room.' },
   { id: 'big-gear', secret: true, title: 'Gear turner', icon: 'gear', hint: 'Some machines need three tries.', what: 'Turned the great gear in the Hall of Machines three times.' },
@@ -114,11 +106,11 @@ export const DEFS = [
   { id: 'reading-font', secret: true, title: 'Accessibility explorer', icon: 'letter', hint: 'Settings hold more than one way to read.', what: 'Switched to a different reading font in Settings.' },
 ];
 for (const d of DEFS) if (d.secret) { d.need = [1, ...TOP]; d.unit = ''; d.metric = (c) => (c.a.n.secrets.includes(d.id) ? 1 : 0); }
-// Look up by id, built once from DEFS.
+// index the awards once by id
 const byId = new Map(DEFS.map((d) => [d.id, d]));
 
-/* ---------- Storage ---------- */
-/** The counters the plaques measure, kept beside the tiers already earned. */
+/* save what you've earned */
+/** keep the counts with the award levels */
 const emptyN = () => ({ right: 0, comebacks: 0, trains: 0, cleanCases: 0, stations: [], visited: [], secrets: [], missed: {} });
 const empty = () => ({ got: {}, name: '', n: emptyN() });
 let memory = null;
@@ -137,17 +129,17 @@ function save(s) {
 }
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
-/** ?unlock=all (or the Curator Key) previews every plaque at full tier without saving anything. */
+/** preview the whole set with ?unlock=all or the Curator Key */
 export function preview() {
   try { return new URLSearchParams(location.search).get('unlock') === 'all' || P.isCurator(); } catch { return false; }
 }
 
-/* ---------- Tiers ---------- */
-/** One read of progress, plaque state, daily mastery and rank, shared by every test below. */
+/* figure out which metal you earned */
+/** grab all the progress we need in one go */
 function context() { return { s: P.state(), a: load(), daily: (() => { try { return JSON.parse(localStorage.getItem('glassbox.mastery') || '{}').daily || {}; } catch { return {}; } })(), rank: RANK_AT[P.rank().name] ?? 0 }; }
-/** A need is met when a number is reached, a rank is climbed, or a custom test says yes. */
+/** see if you've hit the target */
 const met = (step, value, c) => (typeof step === 'string' ? c.rank >= (RANK_AT[step.slice(5)] ?? 99) : typeof step === 'object' ? step.ok(c, value) : value >= step);
-/** Walk up the four tiers while each need is met, and report the value behind them. */
+/** keep moving up while you qualify */
 function reached(def, c) {
   const value = def.metric(c);
   let tier = 0;
@@ -155,7 +147,7 @@ function reached(def, c) {
   return { tier, value };
 }
 
-/** Everything a page needs to draw one plaque. */
+/** put the details for one plaque together */
 export function status(id, c = context()) {
   const def = byId.get(id);
   const pv = preview();
@@ -170,7 +162,7 @@ export function status(id, c = context()) {
     next: tier < 4 ? { name: TIERS[tier + 1], text: needText(def, def.need[tier]), progress: progressText(def, def.need[tier], value, c) } : null,
   };
 }
-/** True progress toward one step, such as "2 of 5 right predictions", or null for one-off steps. */
+/** show exactly how far along you are */
 function progressText(def, step, value, c) {
   if (typeof step === 'object' && step.have) return `${Math.min(step.have(c), step.of)} of ${step.of} ${step.unit}`;
   if (typeof step === 'string') return `${P.rank().name} now`;
@@ -190,7 +182,7 @@ export function counts() {
   return { earned: all.filter((x) => x.earned).length, total: all.length, secrets: all.filter((x) => x.def.secret && x.earned).length, secretTotal: all.filter((x) => x.def.secret).length };
 }
 
-/* ---------- Visitor name, engraved on every plaque ---------- */
+/* engrave your name on the awards */
 export const name = () => (preview() && !load().name ? 'Visitor' : load().name);
 export function setName(text) {
   const s = load();
@@ -198,7 +190,7 @@ export function setName(text) {
   save(s);
 }
 
-/** Fit an earned upgrade (or show an earlier tier). Returns the tier now shown. */
+/** fit the engraving to the tier you're viewing */
 export function fit(id, tier) {
   const s = load();
   const st = status(id);
@@ -209,14 +201,14 @@ export function fit(id, tier) {
   return t;
 }
 
-/* ---------- Evaluate and unlock ---------- */
+/* check for new awards */
 let busy = false;
 const queue = [];
 function evaluate() {
   if (busy || preview()) return;
   busy = true;
   try {
-    for (let pass = 0; pass < 4; pass++) { // XP from one plaque can lift the rank and upgrade another
+    for (let pass = 0; pass < 4; pass++) { // check again because one award's XP can unlock another
       const c = context();
       const s = c.a;
       let xp = 0;
@@ -254,7 +246,7 @@ function visit(id) {
   bump((n) => n.visited.push(id));
 }
 
-/* ---------- The unlock moment ---------- */
+/* celebrate the unlock */
 export function ensureCss() {
   if (document.getElementById('gb-ach-css')) return;
   const link = document.createElement('link');
@@ -264,7 +256,7 @@ export function ensureCss() {
 }
 const calm = () => document.documentElement.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A small CSS plaque with the icon: used in toasts, the passport and the museum HUD. */
+/** reuse the little plaque wherever we show awards */
 export function miniPlaque(st, { size = 'sm' } = {}) {
   const el = document.createElement('span');
   el.className = `ach-mini ach-mini--${size}`;
@@ -321,8 +313,8 @@ function chime(secret) {
   } catch {}
 }
 
-/* ---------- Listeners ---------- */
-// Night owl: a room finished between 10 pm and 5 am (the finished-room count goes up at night).
+/* listen for things that count */
+// finish a room between 10 pm and 5 am
 const doneCount = (st) => Object.values(st?.rooms || {}).filter((r) => r.done).length;
 let doneBefore = doneCount(P.state());
 P.onChange((st) => {
@@ -341,8 +333,8 @@ window.addEventListener('glassbox:answer', (e) => {
   });
 });
 window.addEventListener('glassbox:secret', (e) => trigger(e.detail?.id));
-window.addEventListener('glassbox:menagerie', () => evaluate()); // a creature handed over
-// A station can fire many train events while a student tweaks it; count at most one per station every 20 seconds.
+window.addEventListener('glassbox:menagerie', () => evaluate()); // count a creature you delivered
+// avoid counting every little training tweak
 const lastTrain = new Map();
 window.addEventListener('glassbox:train', (e) => {
   const st = e.detail?.station || 'lab';
@@ -356,11 +348,11 @@ window.addEventListener('glassbox:widget', (e) => {
   if (d.type === 'casefile' && d.total && d.score === d.total) bump((n) => { n.cleanCases += 1; });
 });
 window.addEventListener('glassbox:settings', (e) => {
-  if (e.detail?.key === 'font' && e.detail.value !== 'default') trigger('reading-font'); // only a deliberate change
+  if (e.detail?.key === 'font' && e.detail.value !== 'default') trigger('reading-font'); // only count a change you made yourself
 });
 window.addEventListener('storage', (e) => { if (e.key === KEY) { memory = null; listeners.forEach((fn) => { try { fn(); } catch {} }); } });
 
-// Konami code on any page
+// listen for the Konami code anywhere
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 let k = 0;
 window.addEventListener('keydown', (e) => {
@@ -369,7 +361,7 @@ window.addEventListener('keydown', (e) => {
   if (k === KONAMI.length) { k = 0; trigger('konami'); }
 });
 
-// The 3D museum's nav arrives a moment after boot; watch for it for a while.
+// wait for the 3D controls to show up
 let navTries = 0;
 const navTimer = setInterval(() => {
   const nav = window.museumNav;

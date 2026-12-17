@@ -1,12 +1,11 @@
-// Shared parts for the exhibit models: materials, rounded shapes, tubes and text textures.
-// Every model is built in meters, sitting on y = 0 (the plinth top), front facing +z.
+// share shapes and finishes across exhibits
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { C, mat, canvasTexture, FONT } from '../scene.js';
 
 export { THREE, C, FONT };
-/** Wing colors, with The Lab (4, amethyst) added until scene.js defines it. */
+/** include the Lab's purple with the wing colors */
 export const WING = { 4: '#5B2E86', ...C.wing };
 export const PI = Math.PI;
 export const G = () => new THREE.Group();
@@ -14,7 +13,7 @@ export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export function at(o, x, y, z) { o.position.set(x, y, z); return o; }
 export function rot(o, x, y, z) { o.rotation.set(x, y, z); return o; }
 
-/* ---------- Materials (cached, so every exhibit shares them) ---------- */
+/* reuse the same materials across displays */
 export const MX = {
   brass: () => mat('x-brass', { color: '#C9A23A', metalness: 0.9, roughness: 0.3 }),
   darkBrass: () => mat('x-dbrass', { color: '#8E6B24', metalness: 0.9, roughness: 0.4 }),
@@ -31,7 +30,7 @@ export const MX = {
   matte: (hex, r = 0.7) => mat('x-m' + hex + r, { color: hex, roughness: r }),
   glass: () => mat('x-glass', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.16, envMapIntensity: 2.6, depthWrite: false, side: THREE.DoubleSide }),
   glassFront: () => mat('x-glassF', { color: '#DDEFF3', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.2, envMapIntensity: 2.6, depthWrite: false }),
-  // A tall pane in front of a dark coloured panel: a slate tint (a pale one, spotlit, veils the colour grey) and a clear reflection
+  // put glass in front of a dark backing
   glassCase: () => mat('x-glassC', { color: '#3A4652', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.1, envMapIntensity: 2, depthWrite: false }),
   glassDrop: () => mat('x-drop', { color: '#4E9BE6', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.5, envMapIntensity: 2.6, depthWrite: false }),
   halo: (hex) => mat('x-halo' + hex, { color: hex, emissive: hex, emissiveIntensity: 1, transparent: true, opacity: 0.3, depthWrite: false }),
@@ -43,10 +42,10 @@ export const MX = {
   felt: (n) => mat('x-felt' + n, { color: WING[n], roughness: 0.95 }),
 };
 
-/** A solid part: one a Blender model can stand in for (kit or palace material; not glass, glow, halo or lamp, not a drawn texture). */
+/** mark the solid pieces Blender can replace */
 export const isSolid = (m) => /^[xp]-/.test(m?.name || '') && !/^(x-(glass|drop|halo|glow|sglow|lamp)|p-amglass)/.test(m.name);
 
-/** The solid meshes anywhere under root, leaving out the subtree `skip` (a part that moves). */
+/** find the solid bits inside this group */
 export function solidParts(root, skip) {
   const out = [];
   root.traverse((o) => {
@@ -74,7 +73,7 @@ function woodTex() {
   return woodCache;
 }
 
-/* ---------- Geometry helpers ---------- */
+/* make the shapes we use a lot */
 const geoCache = new Map();
 function cached(key, make) { if (!geoCache.has(key)) geoCache.set(key, make()); return geoCache.get(key); }
 
@@ -86,14 +85,14 @@ export function box(w, h, d, m) { return new THREE.Mesh(cached(`b${w}|${h}|${d}`
 export function cyl(rt, rb, h, m, seg = 20) { return new THREE.Mesh(cached(`c${rt}|${rb}|${h}|${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg)), m); }
 export function sph(r, m, ws = 20, hs = 14) { return new THREE.Mesh(cached(`s${r}|${ws}|${hs}`, () => new THREE.SphereGeometry(r, ws, hs)), m); }
 export function torus(r, t, m, rs = 10, ts = 32, arc = PI * 2) { return new THREE.Mesh(cached(`t${r}|${t}|${rs}|${ts}|${arc}`, () => new THREE.TorusGeometry(r, t, rs, ts, arc)), m); }
-/** Lathe from [[r, y], ...] points. */
+/** spin a radius and height outline */
 export function lathe(pts, m, seg = 28) { return new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), m); }
-/** A tube through points (smooth). */
+/** bend a smooth tube through the points */
 export function tube(points, r, m, seg = 24, radial = 8) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => (p.isVector3 ? p : V(...p))));
   return new THREE.Mesh(new THREE.TubeGeometry(curve, seg, r, radial, false), m);
 }
-/** A straight rod between two points. */
+/** join the ends with a straight rod */
 export function rod(a, b, r, m, seg = 10) {
   const A = a.isVector3 ? a : V(...a), B = b.isVector3 ? b : V(...b);
   const d = new THREE.Vector3().subVectors(B, A);
@@ -102,13 +101,13 @@ export function rod(a, b, r, m, seg = 10) {
   o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
   return o;
 }
-/** Extrude a THREE.Shape with a soft bevel. */
+/** give the flat shape depth and soften the edges */
 export function extrude(shape, depth, m, bevel = 0.006, curveSeg = 16) {
   const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: curveSeg });
   geo.translate(0, 0, -depth / 2);
   return new THREE.Mesh(geo, m);
 }
-/** Rectangle outline shape (picture frame) with the opening as a hole. */
+/** leave the middle of the frame open */
 export function frameShape(w, h, b) {
   const s = new THREE.Shape();
   s.moveTo(-w / 2 - b, -h / 2 - b); s.lineTo(w / 2 + b, -h / 2 - b); s.lineTo(w / 2 + b, h / 2 + b); s.lineTo(-w / 2 - b, h / 2 + b); s.lineTo(-w / 2 - b, -h / 2 - b);
@@ -117,7 +116,7 @@ export function frameShape(w, h, b) {
   s.holes.push(hole);
   return s;
 }
-/** A beveled picture frame with an optional picture plane. */
+/** add a picture if we have one */
 export function picFrame(w, h, b, frameM, tex, depth = 0.03) {
   const g = G();
   g.add(extrude(frameShape(w, h, b), depth, frameM, 0.006));
@@ -127,7 +126,7 @@ export function picFrame(w, h, b, frameM, tex, depth = 0.03) {
 export function plane(w, h, m) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); }
 export function picMat(tex, rough = 0.85) { return new THREE.MeshStandardMaterial({ map: tex, roughness: rough }); }
 
-/* ---------- Text textures that redraw once Libre Franklin is ready ---------- */
+/* redraw the text when Libre Franklin loads */
 const fontJobs = [];
 let fontsReady = false;
 if (document.fonts?.load) {
@@ -161,7 +160,7 @@ export function roundRect(g, x, y, w, h, r) {
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 
-/* ---------- Merge static parts by material so each exhibit costs a few draw calls ---------- */
+/* combine fixed pieces with the same material to save draw calls */
 const KEEP_ATTRS = ['position', 'normal', 'uv'];
 export function mergeStatic(group) {
   group.updateMatrixWorld(true);

@@ -1,5 +1,4 @@
-// Teacher page: email-link sign-in, trips, live roster grid, Lost & Found, house rules, uploads, exhibit review.
-// ?demo=1 opens the seeded demo trip with no login, for judges.
+// let teachers sign in and follow a class trip live
 import { h, getJSON, toast, exhibits } from '../shell.js';
 import * as S from '../supabase.js';
 import { exhibitCard } from './trip-student.js';
@@ -12,7 +11,7 @@ let stopWatch;
 
 start();
 
-// Demo first, then the teacher's session, then the sign-in form.
+// try the demo first then check if the teacher's signed in
 async function start() {
   main.replaceChildren(h('section', { class: 'wrap section' }, h('p', { class: 'small' }, 'Opening the teacher desk…')));
   try {
@@ -28,10 +27,10 @@ async function start() {
   }
 }
 
-// A room's title and wing from the museum index, with the id as a fallback.
+// use the room id if its name hasn't loaded
 const roomInfo = (id) => exhibits(museum).find((r) => r.id === id) || { id, title: id, wing: 1 };
 
-// A sign-in link by email: no password to make up or forget.
+// email a sign-in link so there's no password to remember
 function signIn() {
   const email = h('input', { type: 'email', required: true, autocomplete: 'email', placeholder: 'you@school.org' });
   const msg = h('p', { class: 'trip-msg', role: 'status' });
@@ -50,7 +49,7 @@ function signIn() {
     h('p', { class: 'small' }, h('a', { href: 'trip.html?demo=1' }, 'See a demo trip with sample students')))));
 }
 
-// The teacher's trips, and the form that makes the next one.
+// show existing trips and let the teacher make another
 async function trips(session) {
   const list = await S.myTrips();
   const all = exhibits(museum);
@@ -85,7 +84,7 @@ async function trips(session) {
     h('h2', { class: 'subhead', style: { marginTop: '3rem' } }, 'New trip'), f));
 }
 
-// One trip: the live roster, Lost and Found, house rules and exhibit review.
+// put the roster, rules and exhibits together for this trip
 async function dashboard(trip, { demo = false } = {}) {
   if (!trip) throw new Error('The demo trip isn\'t set up yet.');
   stopWatch?.();
@@ -103,7 +102,7 @@ async function dashboard(trip, { demo = false } = {}) {
     refreshBoard();
   }
 
-  // The teacher sets how many rooms the whole class should finish together.
+  // set one room target for the whole class
   const goalForm = demo ? null : (() => {
     const input = h('input', { type: 'number', min: 1, max: 10000, value: trip.class_goal ?? 50, class: 'input cb-goal-input', 'aria-label': 'Class goal in rooms' });
     const save = h('button', { class: 'btn btn--small', type: 'button' }, 'Set class goal');
@@ -125,7 +124,7 @@ async function dashboard(trip, { demo = false } = {}) {
     h('h2', { class: 'subhead trip-h2' }, 'Class progress'),
     h('p', { class: 'small' }, 'Filled: finished. Ringed: missed the last question.'),
     grid,
-    // Two balanced columns: the class board on the left, where students are stuck and the rules on the right.
+    // keep the class board beside the student controls
     h('div', { class: 'trip-cols' },
       h('div', { class: 'trip-col' }, boardBox, goalForm,
         h('section', { class: 'trip-rules-box' }, h('h2', { class: 'subhead trip-h2' }, 'House rules'),
@@ -207,8 +206,8 @@ async function loadExhibits(trip, box) {
   } catch (err) { box.replaceChildren(h('p', { class: 'small' }, err.message)); }
 }
 
-/* ---------- Printable class report ---------- */
-// One page a teacher can print or save: each student's rooms, XP and where they got stuck.
+/* prepare the report for printing */
+// fit each student's rooms and XP into a report you can save
 function printReport(trip, people) {
   document.querySelector('.trip-report')?.remove();
   const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });

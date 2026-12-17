@@ -1,5 +1,4 @@
-// The "Inspect" dialog of the Hall of Honors: orbit one plaque in 3D, engrave a name, see the upgrade path, fit upgrades.
-// openInspect(id, { from, onClose })  refreshName()
+// rotate one award for a closer look
 import { h, isCalm, toast } from '../shell.js';
 import * as A from '../achievements.js';
 import { drawFace } from '../plaque-face.js';
@@ -19,12 +18,12 @@ let viewTier = 1;
 let opener = null;
 let closed = null;
 
-// The turning plaque needs WebGL. Without it, the drawn plaque is used.
+// use the drawing if the browser can't turn the 3D plaque
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
 }
 
-// Build one viewer for the dialog, and do not retry after a failure.
+// reuse one viewer and remember if it failed
 async function ensureViewer() {
   if (viewer || viewerFailed) return viewer;
   if (!hasWebGL()) { viewerFailed = true; return null; }
@@ -38,14 +37,14 @@ async function ensureViewer() {
   return viewer;
 }
 
-// The plaque as a flat drawing, for browsers without WebGL.
+// draw the award without WebGL
 function drawFlat(st) {
   const c = flat.querySelector('canvas') || flat.appendChild(h('canvas', { role: 'img' }));
   drawFace(c, st, A.name(), viewTier, 'color');
   c.setAttribute('aria-label', `${st.def.title} plaque, ${A.TIERS[viewTier]}`);
 }
 
-// Show one tier, with a preview ribbon when it is above what has been earned.
+// mark levels you haven't earned as previews
 function showTier(t, { ceremony = false } = {}) {
   const st = A.status(openId);
   viewTier = t;
@@ -57,7 +56,7 @@ function showTier(t, { ceremony = false } = {}) {
   $('ph-path').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.tier) === t)));
 }
 
-// The text panel: title, name field, upgrade path, and the step after this one.
+// show the name and what it takes to upgrade
 function fillSide(st) {
   $('ph-d-title').textContent = st.def.title;
   $('ph-d-what').textContent = st.def.what;
@@ -81,7 +80,7 @@ function refreshFit() {
   if (st.upgradeReady) fitBtn.textContent = `Fit the ${A.TIERS[st.tier].toLowerCase()} upgrade`;
 }
 
-/** Only earned plaques can be inspected; undiscovered ones show their description card instead. */
+/** let visitors inspect the awards they've earned */
 export async function openInspect(id, { from = null, onClose = null } = {}) {
   const st = A.status(id);
   if (!st.earned) return false;

@@ -1,4 +1,4 @@
-// Lobby without 3D: the rotunda hero and plan (rotunda.js), the Black Box, a band for every area, audio guide.
+// put the classic lobby together without 3D
 import { h, getJSON, observeReveals, speak, toast } from '../shell.js';
 import * as P from '../progress.js';
 import { mountRank, mountHero, mountStage, mountPlan } from './rotunda.js';
@@ -15,7 +15,7 @@ init().catch((err) => {
       h('a', { href: 'wing.html?w=1' }, 'Wing I'), '.')));
 });
 
-// Load the museum index, then draw the parts of the lobby page.
+// load the index before drawing the lobby
 async function init() {
   const museum = await getJSON('data/museum.json');
   mountRank();
@@ -32,11 +32,11 @@ async function init() {
   observeReveals();
 }
 
-/* ---------- Wing bands ---------- */
+/* show a preview for each wing */
 
 function renderWings(museum) {
   const holder = main.querySelector('[data-wings]');
-  // In floor order, like the plan: the ground floor, then upstairs, then below
+  // follow the floors in map order
   holder.replaceChildren(
     floorSign('Ground floor', 'The rotunda, three wings and the glasshouse'),
     ...museum.wings.map((w) => wingBand(w, museum)),
@@ -87,10 +87,10 @@ function wingBand(w, museum) {
             h('small', {}, latch ? 'Solved' : P.escapeOpen(w.n) ? w.escape.hook : `Opens after ${P.ESCAPE_NEEDS} rooms`)))))));
 }
 
-// A carved floor marker between groups of bands, like the directory in the rotunda.
+// mark the change between floors
 const floorSign = (name, where) => h('p', { class: 'lobby-floor' }, h('span', { class: 'lobby-floor__name' }, name), h('span', {}, where));
 
-// An area that opens its own page rather than rooms: the Menagerie and the Auditorium.
+// link straight to areas that have their own pages
 function featureBand({ id, n, numeral, name, intro, href, cta, extra = null }) {
   return h('section', { class: `band lobby-wing lobby-wing--${id}`, 'data-wing': n || false, id, 'aria-labelledby': `${id}-title` },
     h('div', { class: 'wrap' }, h('div', { class: 'lobby-wing__head reveal' },
@@ -100,8 +100,7 @@ function featureBand({ id, n, numeral, name, intro, href, cta, extra = null }) {
       h('p', { class: 'btn-row' }, h('a', { class: 'btn lobby-wing__walk', href }, cta))), extra));
 }
 
-// Upstairs: the Lab, five stations where the visitor trains real models in the browser, and the Workshop beside it.
-// The way into an upstairs or downstairs hall that has a page of its own
+// show the five hands-on Lab stations upstairs
 const ENTER = { lab: 'Climb to the Lab', workshop: 'Step into the Workshop', undercroft: 'Go down to the Undercroft' };
 
 function upperBand(lab, id, noun) {
@@ -122,7 +121,7 @@ function upperBand(lab, id, noun) {
         }))));
 }
 
-/* ---------- Hall of Failures: object labels on a wall, grouped by year ---------- */
+/* group the failure stories by year */
 
 async function renderFailures() {
   const wall = main.querySelector('[data-failures]');
@@ -152,7 +151,7 @@ function failureLabel(f) {
       [s.publisher, s.year].filter(Boolean).map((x) => `, ${x}`).join('')) : null);
 }
 
-/* ---------- Audio guide ---------- */
+/* offer a spoken tour */
 
 function mountGuide(museum) {
   const btn = main.querySelector('[data-guide]');

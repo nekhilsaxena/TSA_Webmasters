@@ -1,5 +1,4 @@
-/* The Menagerie: the hall of glass cases (.mg-gallery) and one case inspected (.mg-case).
-   Each case is a museum vitrine: a gilt cornice, a glass box over a live habitat, a walnut base with a brass label. */
+/* switch between the gallery and one creature */
 
 .mg-gallery__head { display: grid; gap: var(--s-2); margin-bottom: var(--s-5); }
 
@@ -8,7 +7,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
 }
 
-/* ---------- One vitrine ---------- */
+/* build one display case */
 .mg-gallery__case {
   display: grid; width: 100%; padding: 0; margin: 0; border: 0; background: none; color: inherit;
   font: inherit; text-align: center; cursor: pointer;
@@ -20,7 +19,7 @@
 .mg-gallery__case:hover .mg-gallery__glass::after,
 .mg-gallery__case:focus-visible .mg-gallery__glass::after { transform: translateX(calc(140% * var(--motion))); }
 
-/* The gilt cornice that crowns the glass */
+/* cap the glass with gold */
 .mg-gallery__cornice {
   display: block; height: 0.7rem; margin-inline: -0.35rem;
   background: var(--gilt);
@@ -35,10 +34,10 @@
 }
 .mg-gallery__vitrine { aspect-ratio: 3 / 2; border-inline: 3px solid var(--gilt-lo); }
 .mg-gallery__habitat, .mg-gallery__brain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* The brain is drawn faintly on the glass, in front of the creature, like a reflection of what it is thinking */
+/* ghost the brain onto the glass */
 .mg-gallery__brain { inset: 8% 6%; width: 88%; height: 84%; opacity: 0.32; mix-blend-mode: screen; pointer-events: none; }
 
-/* The glass: a cool tint, a bright top edge, a diagonal reflection and a soft vignette at the corners */
+/* tint the glass and catch the light up top */
 .mg-gallery__glass {
   position: absolute; inset: 0; pointer-events: none; overflow: hidden;
   background:
@@ -54,7 +53,7 @@
   transition: transform calc(900ms * var(--motion)) var(--ease-glide);
 }
 
-/* The walnut base with its brass label */
+/* label the base in brass */
 .mg-gallery__base {
   display: block; padding: var(--s-3) var(--s-3) var(--s-4);
   background: var(--grain);
@@ -77,14 +76,14 @@
 .mg-gallery__served, .mg-gallery__scores { font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--gold-ink); }
 .mg-gallery__served { color: var(--ink); }
 
-/* The gold seal: a small embossed medallion */
+/* press a seal into the gold */
 .mg-gallery__seal {
   display: inline-block; flex: none; width: 1.05em; height: 1.05em; border-radius: 50%;
   background: var(--leaf);
   box-shadow: inset 0 0 0 1px var(--gilt-dark), inset 0 0 0 3px var(--gold-bright), inset 0 0 0 4px var(--gilt-lo), 0 1px 2px color-mix(in srgb, var(--walnut-deep) 70%, transparent);
 }
 
-/* ---------- One case inspected ---------- */
+/* look at one creature up close */
 .mg-case__head { display: grid; gap: var(--s-1); }
 .mg-case__kicker { margin: 0; font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--ink-soft); }
 .mg-case__name {
@@ -141,7 +140,7 @@
   .mg-case__release { margin-left: 0; }
 }
 
-/* ---------- The hall in 3D: name tags over the cases, and one case inspected ---------- */
+/* keep the names over their cases */
 .mg-hall-tag { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--gold-bright); border: 1px solid var(--gold-line); will-change: transform; }
 .mg-hall-tag[hidden] { display: none; }
 .mg-hall-plaque { width: 21rem; }
@@ -159,5 +158,5 @@
   .mg-hall-brain { max-width: 18rem; }
 }
 
-/* Without WebGL the hall and the case are flat pages (see .mg-play--flat) */
+/* lay it out flat if WebGL is missing */
 .mg-play--flat .mg-view--hall, .mg-play--flat .mg-view--case { align-content: start; gap: var(--s-6); color: var(--ink); }

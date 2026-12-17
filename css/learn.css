@@ -1,10 +1,8 @@
-/* Learn step: Read, Watch and Comic tabs over one ivory marble reading leaf.
-   Injected once by js/learn/lesson.js. Lives inside the walnut panel (42% wide, or a phone bottom sheet),
-   so sizes follow the container, not the viewport. */
+/* pick how you want to learn this part */
 
 .lx { container: lx / inline-size; margin-top: var(--s-4); }
 
-/* ---------- Tabs: brass-edged labels that join the marble leaf when selected ---------- */
+/* make the active tab blend into the page */
 .lx-tabs { display: flex; gap: var(--s-1); padding-inline: var(--s-2); position: relative; z-index: 1; }
 .lx-tab {
   flex: 1 1 0;
@@ -39,12 +37,12 @@
 .lx-tab__icon svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 .lx-tab__icon .lx-fill { fill: currentColor; stroke: none; }
 .lx-tab__meta { font-weight: 400; font-size: var(--t-xs); opacity: 0.8; white-space: nowrap; }
-@container lx (max-width: 34rem) { /* the tabs stack before "6 panels" gets clipped */
+@container lx (max-width: 34rem) { /* stack the tabs before the count gets squished */
   .lx-tab { flex-direction: column; gap: 0; padding-inline: var(--s-1); }
   .lx-tab__icon { display: none; }
 }
 
-/* ---------- The leaf: marble with walnut ink, so reading is dark-on-light ---------- */
+/* use dark text on light marble for reading */
 .lx-leaf {
   --ink: var(--marble-ink);
   --ink-soft: var(--marble-ink-soft);
@@ -66,7 +64,7 @@
 .lx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lx-empty { font-style: italic; color: var(--ink-soft); }
 
-/* Quiet text buttons used by Watch and Comic */
+/* keep the extra controls low key */
 .lx-link {
   padding: var(--s-2) 0;
   border: 0;
@@ -82,7 +80,7 @@
 }
 .lx-link:hover { color: var(--marble-ink); }
 
-/* ---------- Read: the article ---------- */
+/* lay out the article */
 .lx-art { max-width: 62ch; }
 .lx-art__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-3); border-bottom: 3px double var(--gold); }
 .lx-art__title { font-family: var(--font-carve); font-size: clamp(1.3rem, 1rem + 2.4cqi, 1.75rem); font-weight: 600; letter-spacing: 0.03em; line-height: 1.15; text-wrap: balance; }
@@ -114,7 +112,7 @@
 .lx-sec p { text-wrap: pretty; }
 .lx-art em { font-style: italic; }
 
-/* Key terms and their definitions */
+/* explain the terms as they come up */
 .lx-term-wrap { position: relative; display: inline; white-space: nowrap; }
 .lx-term {
   display: inline;
@@ -149,7 +147,7 @@
 }
 .lx-pop__term { display: block; font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; color: var(--gold-bright); }
 
-/* Figures */
+/* fit pictures into the lesson */
 .lx-fig { margin: var(--s-5) 0 var(--s-2); }
 .lx-fig__cap { font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); margin-bottom: var(--s-3); }
 
@@ -235,13 +233,13 @@
 .lx-chat__dot { fill: var(--wing); }
 .lx-chat__note { font-family: var(--font-wall); font-style: italic; font-size: var(--t-sm); color: var(--ink-soft); padding-left: var(--s-3); border-left: 2px solid var(--gold); line-height: 1.55; }
 
-/* Code: a few real lines on walnut, like an engraved plate (the Undercroft's lessons) */
+/* show the actual code on dark wood */
 .lx-code { display: grid; gap: var(--s-3); }
 .lx-code .lx-fig__cap { margin: 0; }
 .lx-code__src { margin: 0; padding: var(--s-4); overflow-x: auto; max-width: 100%; font: var(--t-sm)/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--walnut-ink); background: var(--walnut); border: 1px solid var(--gold-line); border-left: 3px solid var(--wing-text, var(--gold)); border-radius: 2px; white-space: pre; tab-size: 2; }
 .lx-code__src:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
 
-/* Go deeper */
+/* extra stuff if you're curious */
 .lx-deeper { margin-top: var(--s-6); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
 .lx-deeper summary {
   display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap;
@@ -257,7 +255,7 @@
 .lx-deeper__body { padding-bottom: var(--s-4); font-family: var(--font-wall); line-height: 1.7; }
 .lx-deeper__body .lx-sec:first-child { margin-top: var(--s-2); }
 
-/* Key terms: a small glossary at the end of the article */
+/* recap the terms at the end */
 .lx-gloss { margin-top: var(--s-6); padding: var(--s-3) var(--s-4); background: rgba(255, 255, 255, 0.35); border: 1px solid var(--gold); border-radius: 2px; box-shadow: inset 0 0 0 3px var(--marble), inset 0 0 0 4px rgba(110, 80, 22, 0.25); }
 .lx-gloss__head { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.04em; margin-bottom: var(--s-1); }
 .lx-gloss__list { margin: 0; }
@@ -267,12 +265,12 @@
 .lx-gloss dd { margin: 0; font-family: var(--font-wall); font-size: var(--t-sm); line-height: 1.5; color: var(--ink-soft); }
 @container lx (max-width: 25rem) { .lx-gloss__item { grid-template-columns: 1fr; } }
 
-/* ---------- Watch ---------- */
+/* set up the video */
 .lx-vid { display: grid; gap: var(--s-4); }
 @container lx (min-width: 40rem) { .lx-vid:has(.lx-vid__watch) { grid-template-columns: minmax(0, 1fr) 14rem; align-items: start; } }
 .lx-vid__frame { position: relative; aspect-ratio: 16 / 9; background: var(--walnut-deep); border: 1px solid var(--gold); border-radius: 2px; box-shadow: inset 0 0 0 3px var(--walnut-deep), 0 14px 24px -16px rgba(0, 0, 0, 0.8); overflow: hidden; }
 .lx-vid__facade { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: var(--walnut-deep); cursor: pointer; color: var(--walnut-ink); text-align: left; }
-/* A drawn poster, not YouTube's thumbnail: wing-colored light, an engraved ring, a gilt inner frame */
+/* draw our own video cover */
 .lx-vid__poster {
   position: absolute;
   inset: 0;
@@ -289,7 +287,7 @@
 .lx-vid__facade:hover .lx-vid__play circle { fill: var(--wing); }
 .lx-vid__facade:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: -5px; }
 .lx-vid__info { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 0.1rem; padding: var(--s-3) var(--s-4); }
-/* At most two lines of title, so it never runs into the play button; the full title is in the credit below */
+/* cap the title at two lines */
 .lx-vid__title { font-family: var(--font-wall); font-size: clamp(1rem, 0.85rem + 1.2cqi, 1.3rem); line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .lx-vid__by { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 600; color: var(--gold-bright); }
 @container lx (max-width: 26rem) {
@@ -311,12 +309,12 @@
 .lx-vid__watch ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-2); font-size: var(--t-sm); line-height: 1.5; }
 .lx-vid__watch li::marker { color: var(--wing); }
 
-/* ---------- Comic: one 3D panel at a time (js/learn/comic.js, comic-stage.js, dig/) ---------- */
+/* show one comic panel at a time */
 .lx-comic__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-3); }
 .lx-comic__title { font-family: var(--font-carve); font-size: clamp(1.2rem, 1rem + 2cqi, 1.6rem); font-weight: 600; letter-spacing: 0.03em; line-height: 1.15; }
 .cx-body { display: grid; gap: var(--s-3); }
 .cx-body[hidden] { display: none; }
-/* The stage: a dark walnut mat the panel sits on, like a print in a frame */
+/* frame the scene in dark wood */
 .cx-stage {
   padding: clamp(0.4rem, 1.6cqi, 1rem); border-radius: 6px; touch-action: pan-y;
   background: radial-gradient(ellipse at 50% 30%, var(--walnut-lift), var(--cm-stage) 75%);
@@ -329,8 +327,8 @@
   background: var(--cm-paper); border: 3px solid var(--cm-ink); border-radius: 3px;
   box-shadow: 0 10px 28px color-mix(in srgb, var(--cm-stage) 70%, transparent);
 }
-body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); } /* room for the panel chrome and the controls under the stage */
-/* The 3D picture (js/learn/dig/stage.js draws its canvas in here). Until the first frame: a glass case on a plinth */
+body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); } /* save space for the controls */
+/* where stage.js draws the scene */
 .cx-view {
   grid-area: 1 / 1; align-self: start; aspect-ratio: 16 / 10; min-width: 0; overflow: hidden;
   background:
@@ -340,10 +338,10 @@ body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); 
     radial-gradient(ellipse at 50% 40%, var(--walnut), var(--cm-stage) 75%);
 }
 .cx-page { grid-area: 1 / 1; position: relative; min-width: 0; }
-.cx-art-wrap { aspect-ratio: 16 / 10; } /* holds the picture's place, so words set below it start under it */
+.cx-art-wrap { aspect-ratio: 16 / 10; } /* hold the space while the art loads */
 .cx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Words over the art: real text, placed by layoutWords() */
+/* put real text over the picture */
 .cx-words { position: absolute; inset: 0; pointer-events: none; }
 .cx-tails { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; }
 .cx-tails--seam { z-index: 2; }
@@ -359,7 +357,7 @@ body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); 
 }
 .cx-bubble--thought { border-radius: 999px; padding-inline: 1.3em; font-style: italic; }
 .cx-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* The narrator's caption: a gilt card in the corner */
+/* give the narrator a gold caption */
 .cx-cap {
   padding: 0.45em 0.85em; text-wrap: balance;
   font-family: var(--font-wall); font-style: italic; font-size: clamp(15px, 2cqi, 21px); line-height: 1.35; color: var(--cm-ink);
@@ -368,7 +366,7 @@ body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); 
   box-shadow: inset 0 0 0 2px var(--cm-caption), inset 0 0 0 3px var(--cm-gilt-deep), 2px 3px 0 color-mix(in srgb, var(--cm-ink) 20%, transparent);
 }
 
-/* Too many words to share the art (or a narrow screen): they sit under it instead */
+/* move the words below if they won't fit */
 .cx-page--below .cx-words {
   position: static; display: flex; flex-direction: column; gap: 0.85rem; padding: 0.8rem 0.75rem 0.9rem;
   background: var(--cm-paper); border-top: 3px solid var(--cm-ink); pointer-events: auto;
@@ -384,7 +382,7 @@ body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); 
 .cx-page--below .cx-bubble[data-side="right"]::before { left: auto; right: 1.4rem; }
 .cx-page--below .cx-who { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; display: block; font-size: 0.8em; font-weight: 700; color: var(--marble-ink-faint); }
 
-/* Prev, the count, Next, auto-play */
+/* flip through the panels or let them play */
 .cx-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2) var(--s-3); }
 .cx-count { margin: 0; min-width: 7.5em; text-align: center; font-family: var(--font-sign); font-weight: 600; font-size: 1rem; color: var(--marble-ink); }
 .cx-btn {
@@ -404,7 +402,7 @@ body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); 
 .cx-btn--auto .cx-pause, .cx-btn--auto[aria-pressed="true"] .cx-play { display: none; }
 .cx-btn--auto[aria-pressed="true"] .cx-pause { display: inline; }
 
-/* The filmstrip: every panel small; the one on stage is lifted and gilt */
+/* show where you are in the strip */
 .cx-strip { display: flex; gap: 0.5rem; margin: 0; padding: 0.35rem 0.25rem 0.5rem; list-style: none; overflow-x: auto; scrollbar-width: thin; justify-content: safe center; }
 .cx-strip li { flex: none; }
 .cx-thumb {
@@ -416,11 +414,11 @@ body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); 
 .cx-thumb:hover { opacity: 1; }
 .cx-thumb[aria-current] { opacity: 1; transform: translateY(-3px); box-shadow: 0 0 0 2px var(--cm-paper), 0 0 0 4px var(--cm-gilt); }
 
-/* The note above the text version when the 3D can't be drawn */
+/* explain why we're showing the transcript */
 .lx-comic__note { margin-bottom: var(--s-3); font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--marble-ink-soft); }
 .lx-comic__note[hidden] { display: none; }
 
-/* Text version */
+/* let people read the comic as text */
 .lx-comic__text { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
 .lx-comic__text li { padding-left: var(--s-4); border-left: 3px solid var(--wing); }
 .lx-comic__scene { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--ink-faint); }
@@ -428,10 +426,10 @@ body[data-expanded] .cx-frame { width: min(100%, calc((100dvh - 22rem) * 1.6)); 
 .lx-comic__line { margin-top: var(--s-1); line-height: 1.55; }
 .lx-comic__line strong { font-family: var(--font-sign); font-weight: 700; }
 
-/* ---------- The Learn step's own intro inside the panel ---------- */
+/* introduce the lesson inside the panel */
 .gbp-learn .gbp-prompt { margin-top: var(--s-2); }
 
-/* ---------- Ask: the docent, a scripted Socratic tutor (js/learn/docent.js) ---------- */
+/* let the guide walk you through questions */
 .lx-dc { display: grid; gap: var(--s-4); }
 .lx-dc__note { font-size: var(--t-sm); font-style: italic; color: var(--ink-soft); padding-left: var(--s-3); border-left: 2px solid var(--gold); }
 .lx-dc__log { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; max-height: 24rem; overflow-y: auto; }

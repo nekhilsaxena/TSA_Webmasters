@@ -1,4 +1,4 @@
-// Checks the dig comics' rules. Run: node tools/comic-check.mjs [--self | room ids...]
+// check the comic rules with node tools/comic-check.mjs [--self or room ids]
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
