@@ -1,6 +1,6 @@
 # The Menagerie, made clear: you teach it by choosing
 
-Status: waiting for approval. Builds on `2026-12-16-menagerie-design.md`, and replaces its raising and proving screens.
+Status: approved by the owner on 2026-12-16. Builds on `2026-12-16-menagerie-design.md`, and replaces its raising and proving screens.
 
 ## Why
 
@@ -47,8 +47,8 @@ Points replace percentages everywhere on the raising and proving screens:
 | Job | Points | Needs |
 | --- | --- | --- |
 | Forager | +1 asked-for food, -2 food the letter forbids, -1 any other food | A whole number, 3 on the first job |
-| Courier | +1 for each flag in order | For example 2 of 4 flags |
-| Surveyor | Share of the floor covered | For example 35% of the floor |
+| Courier | +1 for each flag in order | For example 2 points, from 4 flags |
+| Surveyor | +1 for every 5% of the floor covered | For example 7 points |
 | Messenger | +1 right door, -1 wrong door | For example 1 point, in a room long enough for at least two doors |
 | Every job | -1 for each thorn prick, in rooms with thorns | |
 
