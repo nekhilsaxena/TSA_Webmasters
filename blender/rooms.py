@@ -1,4 +1,4 @@
-"""Room backgrounds: one gallery setup per wing, only the object on the plinth changes."""
+"""set the backdrop for each wing"""
 import math
 from mathutils import Vector
 import gallery as G
@@ -6,7 +6,7 @@ from gallery import M, box, cyl, cone, sphere, torus, rod, group, text, plane
 import hero
 
 PI = math.pi
-PX, PY = 0.78, 0.0          # plinth position: center right
+PX, PY = 0.78, 0.0          # put the stand right of center
 PLINTH_H = 1.0
 ORDER = ['I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'I.6', 'I.E',
          'II.1', 'II.2', 'II.3', 'II.4', 'II.5', 'II.6', 'II.E',
@@ -18,7 +18,7 @@ def wall_hex(wing):
 
 
 def gallery(wing, plinth=True):
-    """The shared room: tinted wall, baseboard, floor, plinth, track light, key and fill."""
+    """reuse the same wall and floor setup"""
     wall = G.mat('wall%d' % wing, wall_hex(wing), rough=0.95)
     floor = G.mat('floor%d' % wing, G.mix_hex(G.PAPER_DEEP, G.WING[wing], 0.08), rough=0.8)
     plane((14, 8), (0, 1.5, 4), wall, rot=(PI / 2, 0, 0), name='wall')
@@ -38,11 +38,10 @@ def room_camera(name='cam'):
     return G.camera((0.3, -2.3, 1.5), (0.5, 0, 0.95), lens=50, name=name)
 
 
-# ---------------------------------------------------------------- props, each built on the plinth top at (x, y, z)
+# build each prop right on the stand
 
 def dome(x, y, z, r=0.1, h=0.24):
-    """A glass bell jar on an ink base; returns the z of the base top.
-    Thin glass (IOR near 1, clear coat for reflections) so the object inside reads clearly."""
+    """cover the dark base with a glass dome"""
     cyl(r + 0.012, 0.018, (x, y, z + 0.009), M('ink'), bevel=0.004)
     zc = z + 0.018 + h - r
     cone(r, r, h - r, (x, y, z + 0.018 + (h - r) / 2), M('glass_thin'), verts=64)
@@ -54,15 +53,15 @@ def dome(x, y, z, r=0.1, h=0.24):
 def p_I1(x, y, z):
     xs = (-0.235, 0.0, 0.235)
     b = dome(x + xs[0], y, z)
-    box((0.06, 0.012, 0.12), (x + xs[0], y, b + 0.06), M('ink'), bevel=0.008)       # phone
+    box((0.06, 0.012, 0.12), (x + xs[0], y, b + 0.06), M('ink'), bevel=0.008)       # make the phone
     box((0.05, 0.002, 0.1), (x + xs[0], y - 0.0065, b + 0.062), M('glow_soft'), bevel=0.001)
     b = dome(x + xs[1], y, z, r=0.105, h=0.25)
-    box((0.13, 0.08, 0.09), (x + xs[1], y, b + 0.045), M('w1'), bevel=0.02)        # toaster
+    box((0.13, 0.08, 0.09), (x + xs[1], y, b + 0.045), M('w1'), bevel=0.02)        # build the toaster
     for dx in (-0.025, 0.025):
         box((0.012, 0.045, 0.004), (x + xs[1] + dx, y, b + 0.0905), M('ink'), bevel=0.001)
     box((0.01, 0.006, 0.02), (x + xs[1] + 0.066, y, b + 0.05), M('ink'), bevel=0.002)
     b = dome(x + xs[2], y, z)
-    cyl(0.045, 0.02, (x + xs[2], y, b + 0.055), M('paper_lift'), rot=(PI / 2, 0, 0), bevel=0.006)  # thermostat
+    cyl(0.045, 0.02, (x + xs[2], y, b + 0.055), M('paper_lift'), rot=(PI / 2, 0, 0), bevel=0.006)  # add the temperature controls
     torus(0.034, 0.004, (x + xs[2], y - 0.011, b + 0.055), M('lamp'), rot=(PI / 2, 0, 0))
     box((0.025, 0.02, 0.035), (x + xs[2], y + 0.01, b + 0.0175), M('ink'), bevel=0.004)
 
@@ -73,7 +72,7 @@ def p_I2(x, y, z):
     for i in range(4):
         for j in range(4):
             box((0.095, 0.095, 0.014), (x - 0.165 + i * 0.11, y - 0.165 + j * 0.11, z + 0.019), M(cols[i * 4 + j]), bevel=0.004)
-    # magnifying glass hovering over the grid on a brass stand
+    # hold the lens over the grid
     lx, ly, lz = x + 0.03, y - 0.04, z + 0.2
     lens = cyl(0.1, 0.012, (lx, ly, lz), M('glass'), bevel=0.005)
     lens.rotation_euler = (math.radians(-30), 0, 0)
@@ -116,7 +115,7 @@ def p_I4(x, y, z):
 
 
 def p_I5(x, y, z):
-    # painting on an easel-style stand with its lower right corner torn away
+    # prop the painting up on an easel
     W, H = 0.46, 0.36
     cx, cz = x, z + 0.06 + H / 2 + 0.03
     tilt = math.radians(-8)
@@ -125,7 +124,7 @@ def p_I5(x, y, z):
     parts.append(box((0.025, 0.03, H + 0.05), (cx - W / 2 - 0.012, y, cz), M('brass'), bevel=0.006))
     parts.append(box((W + 0.05, 0.03, 0.025), (cx, y, cz - H / 2 - 0.012), M('brass'), bevel=0.006))
     parts.append(box((0.025, 0.03, H + 0.05), (cx + W / 2 + 0.012, y, cz), M('brass'), bevel=0.006))
-    # canvas made of bands (sky, hills, field) minus a corner
+    # layer the sky, hills and field
     bands = [('paper_lift', 0.4), ('w2', 0.12), ('w1', 0.22), ('lamp', 0.08), ('w1', 0.18)]
     zc = cz + H / 2
     for mname, frac in bands:
@@ -134,7 +133,7 @@ def p_I5(x, y, z):
         zc -= hh
     sun = sphere(0.035, (cx - 0.1, y - 0.003, cz + 0.1), M('lamp'), scale=(1, 0.2, 1))
     parts.append(sun)
-    # torn corner: a paper-colored ragged patch in front (the gap) with a loose scrap below
+    # cover the corner with a jagged patch
     hole = box((0.15, 0.012, 0.13), (cx + W / 2 - 0.075, y - 0.004, cz - H / 2 + 0.065), M('paper_deep'), bevel=0)
     hole.rotation_euler = (0, math.radians(0), 0)
     parts.append(hole)
@@ -153,7 +152,7 @@ def p_I6(x, y, z):
     cyl(0.1, 0.04, (x, y, z + 0.07), M('ink'), bevel=0.008)
     box((0.12, 0.004, 0.025), (x, y - 0.1, z + 0.025), M('brass'), bevel=0.001)
     cyl(0.03, 0.12, (x, y, z + 0.15), M('brass'), bevel=0.004)
-    # gramophone horn: a flared cone tipped forward
+    # flare the horn out and tip it forward
     horn = cone(0.2, 0.02, 0.34, (0, 0, 0), M('brass'), fill='NOTHING')
     horn.modifiers.new('solid', 'SOLIDIFY').thickness = 0.004
     for p in horn.data.polygons:
@@ -163,7 +162,7 @@ def p_I6(x, y, z):
 
 
 def p_IE(x, y, z):
-    """Three server racks against the wall, right of center, small status lights."""
+    """line three racks up against the wall"""
     for i, rx in enumerate((-0.12, 0.38, 0.88)):
         cx = x + rx
         box((0.46, 0.5, 1.45), (cx, 1.18, 0.725), M('ink'), bevel=0.01)
@@ -200,7 +199,7 @@ def p_II2(x, y, z):
     marks = [box((0.18 - k * 0.04, 0.034, 0.006), (-0.04 + k * 0.01, -0.001, 0.07 - k * 0.04), M('chalk'), bevel=0) for k in range(3)]
     group([sl, face] + marks, rot=(math.radians(-14), 0, 0), loc=(x - 0.04, y + 0.06, z + 0.14))
     box((0.1, 0.06, 0.015), (x - 0.04, y + 0.11, z + 0.0075), M('wood_dark'), bevel=0.003)
-    # brass key lying in front
+    # leave the brass key out front
     k = []
     k.append(torus(0.03, 0.008, (0, 0, 0), M('brass')))
     k.append(cyl(0.007, 0.14, (0.1, 0, 0), M('brass'), rot=(0, PI / 2, 0), bevel=0.001))
@@ -218,7 +217,7 @@ def p_II3(x, y, z):
         b.rotation_euler = (0, 0, math.radians((k * 23 % 13) - 6))
         box((0.29 - k * 0.012, 0.204 - k * 0.006, h - 0.01), (x + (k % 3 - 1) * 0.012 + 0.006, y, zz + h / 2), M('card'), bevel=0.002).rotation_euler = b.rotation_euler
         zz += h
-    # the glowing one on top, slightly open
+    # crack the glowing one open
     gb = box((0.24, 0.17, 0.045), (x, y - 0.01, zz + 0.0225), M('glass_frost'), bevel=0.006)
     gb.rotation_euler = (0, 0, math.radians(8))
     sphere(0.035, (x, y - 0.01, zz + 0.0225), M('glow'), scale=(2.4, 1.6, 0.4))
@@ -260,7 +259,7 @@ def p_II6(x, y, z):
     rod((x - 0.12, y, z + H + 0.02), (x + 0.12, y, z + H + 0.02), 0.008, M('brass'))
     for dx in (-0.12, 0.12):
         rod((x + dx, y, z + H - 0.01), (x + dx, y, z + H + 0.02), 0.006, M('brass'))
-    # tools poking out
+    # let the tools stick out
     rod((x - 0.15, y + 0.03, z + 0.05), (x - 0.05, y - 0.02, z + 0.26), 0.01, M('wood'))
     box((0.1, 0.03, 0.03), (x - 0.05, y - 0.02, z + 0.27), M('steel'), bevel=0.005)
     rod((x + 0.05, y + 0.05, z + 0.04), (x + 0.15, y + 0.02, z + 0.24), 0.009, M('lamp'))
@@ -270,7 +269,7 @@ def p_II6(x, y, z):
 
 
 def p_IIE(x, y, z):
-    """Library shelves with a rolling ladder, kept right of center."""
+    """fit the ladder and shelves on the right"""
     for i, sx in enumerate((-0.05, 0.62)):
         cx = x + sx
         box((0.64, 0.36, 1.7), (cx, 1.3, 0.85), M('wood_dark'), bevel=0.01)
@@ -315,7 +314,7 @@ def p_III1(x, y, z):
 
 
 def p_III2(x, y, z):
-    # small frames drift in from the left and funnel down into a glass box
+    # bring the frames in from the left
     bx, by, bz = x + 0.12, y, z
     box((0.2, 0.2, 0.2), (bx, by, bz + 0.1), M('glass'), bevel=0.006)
     sphere(0.03, (bx, by, bz + 0.06), M('glow_soft'))
@@ -331,12 +330,12 @@ def p_III2(x, y, z):
 
 
 def p_III3(x, y, z):
-    # a simple figure; the spot behind casts its shadow as a field of dots on the plinth top
+    # backlight the figure to cast a shadow
     fx, fy = x - 0.06, y + 0.08
     cyl(0.05, 0.012, (fx, fy, z + 0.006), M('ink'))
     cyl(0.032, 0.17, (fx, fy, z + 0.1), M('ink_soft'), bevel=0.01)
     sphere(0.032, (fx, fy, z + 0.215), M('ink_soft'))
-    # the dotted shadow, stretching toward the viewer and right
+    # stretch the dots toward the viewer
     for i in range(11):
         for j in range(4):
             t = i / 10
@@ -363,7 +362,7 @@ def p_III4(x, y, z):
 
 
 def p_III5(x, y, z):
-    # a water drop and a lightbulb, side by side
+    # pair the bulb with a drop of water
     dx = x - 0.12
     sphere(0.075, (dx, y, z + 0.075), M('water'))
     cone(0.0735, 0.0, 0.13, (dx, y, z + 0.075 + 0.065 + 0.02), M('water'), verts=48)
@@ -389,7 +388,7 @@ def p_III6(x, y, z):
 
 
 def p_IIIE(x, y, z):
-    """A judge's bench with a gavel, right of center."""
+    """set the gavel on the judge's bench"""
     bx = x + 0.3
     box((1.3, 0.6, 1.1), (bx, 1.05, 0.55), M('wood_dark'), bevel=0.015)
     box((1.38, 0.7, 0.05), (bx, 1.02, 1.125), M('wood'), bevel=0.01)

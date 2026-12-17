@@ -1,18 +1,17 @@
-// The Menagerie's look in 3D: materials, the Blender props (models/menagerie-*.glb) with a code stand-in for each
-// while they load or if they can't, foods, and floors painted on canvases (no image files).
+// share the 3D look across the Menagerie
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { FOODS } from '../jobs.js';
 
 const DRACO = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/';
-const V = '20261216b'; // cache key: bump when the models change
+const V = '20261216b'; // bump this after changing a model
 const FILE = { desk: 'desk', letter: 'desk', seal: 'desk', lamp: 'desk', inkwell: 'desk', quill: 'desk',
   workbench: 'bench', turntable: 'bench', tray: 'bench', plinth: 'bench', magnifier: 'bench', tweezers: 'bench',
   vitrine: 'hall', vitrine_glass: 'hall', door: 'hall', lamppost: 'hall', palm: 'hall', mound: 'hall', bush: 'hall', wallunit: 'hall', hedge: 'hall',
   berry: 'foods', seed: 'foods', spike: 'foods', cap: 'foods', thistle: 'foods' };
 
-/* ---------- Materials (shared: never disposed) ---------- */
+/* keep shared materials around for the next screen */
 const shared = (m) => { m.userData.shared = true; return m; };
 export const MAT = {
   walnut: shared(new THREE.MeshStandardMaterial({ color: '#5E3A22', roughness: 0.42 })),
@@ -23,19 +22,19 @@ export const MAT = {
   dark: shared(new THREE.MeshStandardMaterial({ color: '#2A241C', roughness: 0.35 })),
   moss: shared(new THREE.MeshStandardMaterial({ color: '#5E7F2E', roughness: 0.9 })),
   paper: shared(new THREE.MeshStandardMaterial({ color: '#F4ECD8', roughness: 0.85 })),
-  // Case glass is plain see-through, not transmissive: a glass creature behind transmissive glass would vanish
+  // plain clear glass keeps the cases cheap to draw
   glass: shared(new THREE.MeshPhysicalMaterial({ color: '#F2F6F0', roughness: 0.04, transparent: true, opacity: 0.14, clearcoat: 1, depthWrite: false })),
 };
-/** A creature's glass skin in a tint; ghosts are faint and flat (24 of them must stay cheap). */
+/** tint the skin and fade the ghosts */
 export function skin(tint, ghost = false) {
   if (ghost) return new THREE.MeshStandardMaterial({ color: tint, transparent: true, opacity: 0.16, roughness: 0.5, depthWrite: false });
   return new THREE.MeshPhysicalMaterial({ color: tint, roughness: 0.12, transmission: 0.9, thickness: 0.6, ior: 1.33,
     clearcoat: 0.6, clearcoatRoughness: 0.05, attenuationColor: new THREE.Color(tint).multiplyScalar(0.6), attenuationDistance: 1.2 });
 }
-/** A self-lit material (brain beads, eye rays, the lamp). */
+/** let these bits glow on their own */
 export const glow = (color, intensity = 1) => new THREE.MeshStandardMaterial({ color: '#000', emissive: color, emissiveIntensity: intensity, roughness: 0.4 });
 
-/* ---------- Blender props ---------- */
+/* load the detailed props */
 let loader = null;
 const files = new Map();
 function load(file) {
@@ -48,13 +47,10 @@ function load(file) {
   }
   return files.get(file);
 }
-/** Start loading every prop file now (the page calls this at boot). */
+/** start fetching the props as soon as the page opens */
 export const preload = () => Promise.all(['desk', 'bench', 'hall', 'foods'].map(load));
 
-/**
- * A prop by node name, as a group: the code stand-in at once, swapped for the Blender node when its file arrives.
- * opts.tint: { materialName: color } recolours a named material on this copy only. Resolves `ready` when dressed.
- */
+/** show a simple version until the named part loads */
 export function prop(name, { tint = null, shadows = true } = {}) {
   const g = new THREE.Group();
   g.name = name;
@@ -80,7 +76,7 @@ export function prop(name, { tint = null, shadows = true } = {}) {
   return g;
 }
 
-// Plain shapes in the same size and place as each Blender node
+// match each temporary shape to the final size and position
 function standIn(name) {
   const box = (w, h, d, m, y = h / 2) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.y = y; return o; };
   const cyl = (r, h, m, y = h / 2) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 32), m); o.position.y = y; return o; };
@@ -100,10 +96,10 @@ function standIn(name) {
   return g;
 }
 
-/* ---------- Foods ---------- */
+/* make the food pieces */
 const SHAPE = { redberry: 'berry', blueberry: 'berry', greenberry: 'berry', goldseed: 'seed', redspike: 'spike', bluecap: 'cap', thistle: 'thistle' };
 const hex = (rgb) => new THREE.Color(...rgb).getStyle();
-/** One food of a kind at radius r (world units), sitting on the floor. */
+/** size one piece of food to radius r */
 export function food(kind, r) {
   const f = FOODS[kind], shape = SHAPE[kind] || 'berry';
   const g = prop(shape, { tint: shape === 'berry' ? { berry_skin: hex(f.color) } : null });
@@ -111,9 +107,9 @@ export function food(kind, r) {
   return g;
 }
 
-/* ---------- Floors, painted once per kind ---------- */
+/* paint each kind of floor once */
 const floors = new Map();
-/** A repeating floor texture: tile, marble, gravel, stone, grass or parquet. */
+/** tile the pattern across the floor */
 export function floorTexture(kind) {
   if (floors.has(kind)) return floors.get(kind);
   const c = document.createElement('canvas'), S = 512;

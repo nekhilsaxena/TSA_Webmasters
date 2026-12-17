@@ -1,14 +1,13 @@
-// The rotunda without 3D: the rank strip, the domed hero with the Black Box under the oculus beam,
-// the welcome captions (museum.json intro), and a three-floor plan of every area in the 3D museum.
+// draw the dome and progress bar for the classic lobby
 import { h } from '../shell.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
 import { play, turnPage, settleIn, countUp, dust, sheen, EASE } from '../motion.js';
 
-const XP_KEY = 'glassbox.classicXp'; // the XP this page showed last, so the rank bar climbs from there
+const XP_KEY = 'glassbox.classicXp'; // remember where the XP bar left off
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch {} return null; };
 
-/* ---------- Rank strip: the 3D museum's level bar, plaques and doors, as a walnut bar ---------- */
+/* bring the level bar and awards to the flat view */
 
 export function mountRank() {
   const el = document.querySelector('[data-rank]');
@@ -27,7 +26,7 @@ export function mountRank() {
         h('a', { href: 'plaques.html' }, `Plaques ${c.earned} of ${c.total}`),
         h('a', { href: 'auditorium.html' }, 'Auditorium'),
         h('a', { class: 'ro-rank__walk', href: 'index.html' }, 'Walk the 3D museum'))));
-    // The bar fills and the number climbs from what this page last showed
+    // start counting up from the last value we showed
     countUp(num, r.xp, { from, format: (n) => `${n} XP` });
     play(fill, [{ transform: 'scaleX(0)' }, { transform: `scaleX(${r.progress})` }], { duration: 1200, easing: EASE.settle });
     sheen(bar, 900);
@@ -37,10 +36,10 @@ export function mountRank() {
   P.onChange(draw);
 }
 
-/* ---------- Hero: welcome captions over the rotunda ---------- */
+/* lay the welcome text over the dome */
 
 export function mountHero(museum) {
-  // shortcut: the last intro caption is written for walking in 3D; this page gets its own words for it
+  // adjust the last caption for people using the flat view
   const caps = (museum.intro || []).map((c) => c.title === 'Find your way'
     ? { ...c, text: 'Pick a floor on the plan below, then an area. Every room in the 3D museum is here too.' } : c);
   const card = document.querySelector('[data-caption]');
@@ -54,7 +53,7 @@ export function mountHero(museum) {
     card.replaceChildren(h('h2', { class: 'ro-caption__title' }, c.title), h('p', { class: 'ro-caption__text' }, c.text));
     dots.forEach((d, k) => d.setAttribute('aria-pressed', String(k === i)));
   };
-  // The card slides away like a placard swapped on its stand, and the next one settles in with a sheen
+  // slide one caption away to make room for the next
   async function go(n) {
     const next = (n + caps.length) % caps.length;
     if (next === i) return;
@@ -71,16 +70,16 @@ export function mountHero(museum) {
   fill();
 }
 
-/* ---------- The rotunda stage: dome, colonnade, banners, rosette, and the beam on the Black Box ---------- */
+/* build the round lobby around the box */
 
 export function mountStage() {
   const stage = document.querySelector('[data-stage]');
   const draw = () => {
     const open = P.latches();
-    stage.style.setProperty('--beam', String(0.4 + open.length * 0.2)); // each open latch adds light, as in 3D
+    stage.style.setProperty('--beam', String(0.4 + open.length * 0.2)); // brighten the box with each unlock
     stage.toggleAttribute('data-open', open.length === 3);
     const beam = h('button', { class: 'ro-beam', type: 'button', 'aria-label': 'The light from the oculus', onclick: (e) => {
-      // The oculus secret, as in the 3D rotunda: click the beam of light
+      // let the light beam reveal the same secret as in 3D
       window.dispatchEvent(new CustomEvent('glassbox:secret', { detail: { id: 'oculus' } }));
       const r = beam.getBoundingClientRect();
       dust(stage, e.detail ? e.clientX : r.x + r.width / 2, e.detail ? e.clientY : r.y + r.height / 3, { count: 24, spread: 110 });
@@ -104,7 +103,7 @@ export function mountStage() {
   P.onChange(draw);
 }
 
-/* ---------- The plan: three floors, every area a link to its band below ---------- */
+/* link each spot on the three floors to its preview */
 
 function areas(m) {
   const done = (list) => list.filter((r) => P.isDone(r.id)).length;
@@ -123,7 +122,7 @@ function areas(m) {
 
 const FLOORS = [['all', 'All floors', 'Every area'], ['up', 'Upstairs', 'Upstairs'], ['ground', 'Ground', 'Ground floor'], ['below', 'Below', 'Below the rotunda']];
 
-// One area on the plan: a diamond in its wing color with its numeral, linking to its band.
+// color and number each map marker
 const cell = (href, n, label, cx, cy, w, hgt, num, size = 14) => `<a class="ro-area" href="#${href}"${n ? ` data-wing="${n}"` : ''} aria-label="${label}">
   <polygon points="${cx},${cy - hgt / 2} ${cx + w / 2},${cy} ${cx},${cy + hgt / 2} ${cx - w / 2},${cy}"/><text x="${cx}" y="${cy + size / 3}" text-anchor="middle" font-size="${size}">${num}</text></a>`;
 const plate = (y) => `<polygon class="ro-plate__floor" points="280,${y} 500,${y + 70} 280,${y + 140} 60,${y + 70}"/>`;
@@ -171,7 +170,7 @@ export function mountPlan(museum) {
     floor = k;
     map.dataset.floor = k;
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(order[i] === k)));
-    // The guidebook page turns to the chosen floor while the plan dims the others
+    // turn to the floor you picked in the guide
     const old = list, fresh = legend();
     list = fresh;
     turnPage(old, fresh, dir, () => old.replaceWith(fresh));

@@ -1,5 +1,4 @@
-// Sorter: drag cards into bins (or tap a card, then tap a bin), then check the sort.
-// Keyboard: focus a card, Enter to pick it up, arrow keys between bins, Enter to drop, Escape to put it back.
+// drag a card or pick it up and choose where it goes, then check your work
 import { h } from '../shell.js';
 
 export default function mount(el, config, ctx) {
@@ -57,7 +56,7 @@ export default function mount(el, config, ctx) {
     if (e.key === 'Escape' && held) { e.preventDefault(); const c = held; drop(); c.el.focus(); }
   }));
 
-  // Pick a card up. The live region says which card is held.
+  // say which card you've picked up for anyone using a screen reader
   function pick(c) {
     held = c;
     cards.forEach((x) => x.el.setAttribute('aria-pressed', String(x === c)));
@@ -69,7 +68,7 @@ export default function mount(el, config, ctx) {
     cards.forEach((x) => x.el.setAttribute('aria-pressed', 'false'));
     delete root.dataset.holding;
   }
-  // Put the held card in a bin, or back in the pile when binId is null.
+  // no binId means put it back in the pile
   function placeHeld(binId) {
     if (!held || checked) return;
     const c = held;
@@ -78,7 +77,7 @@ export default function mount(el, config, ctx) {
     drop();
     if (viaKeys) (cards.find((x) => x.at === null)?.el || checkBtn).focus();
   }
-  // Move one card, and let it land with a short animation.
+  // animate the card settling into place
   function move(c, binId) {
     c.at = binId;
     const z = zones.find((x) => x.id === binId);
@@ -87,7 +86,7 @@ export default function mount(el, config, ctx) {
     say.textContent = z ? `"${c.text}" is in ${z.label}.` : `"${c.text}" is back in the pile.`;
     refresh();
   }
-  // Counts, labels and the Check button all follow where the cards are.
+  // refresh the counts and see if you're ready to check
   function refresh() {
     const n = cards.filter((c) => c.at === null).length;
     zones.forEach((z) => {
@@ -100,8 +99,8 @@ export default function mount(el, config, ctx) {
     left.textContent = checked ? '' : n ? `${n} ${n === 1 ? 'card' : 'cards'} left to sort.` : 'All cards placed.';
   }
 
-  /* Pointer drag: the card follows the finger; drop it on any bin. */
-  // Which zone sits under a point: a bin, or the pile.
+  /* follow your finger until you drop the card */
+  // find the pile or bin under your finger
   function zoneAt(x, y) {
     return [...zones.map((z) => ({ id: z.id, el: z.zone })), { id: null, el: pileZone }]
       .find((z) => { const r = z.el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });

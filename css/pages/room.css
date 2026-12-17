@@ -1,5 +1,4 @@
-/* Room page: the glass panel (css/panel.css) centered over the room's render.
-   Falls back to the wing color when a room has no render. */
+/* reuse the glass panel on the room page */
 body[data-page="room"] {
   background: var(--wing) var(--room-render, none) center / cover no-repeat fixed;
 }

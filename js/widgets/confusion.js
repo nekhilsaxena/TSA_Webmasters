@@ -1,9 +1,4 @@
-// Confusion: move a threshold over scored test examples and watch the confusion matrix,
-// accuracy, precision and recall change. The visitor finds a threshold that meets every goal.
-// config: { task, knobLabel?, positive, negative, above, below, threshold: { value, min, max, step },
-//           examples: [{ text, score 0..1, actual: true|false }],
-//           goals: [{ metric: "tp|fp|fn|tn|accuracy|precision|recall", min?, max?, text }], goalText? }
-// An example is flagged (sent "above") when its score is at or over the threshold.
+// move the cutoff and see which guesses the model gets wrong
 import { h } from '../shell.js';
 import { flip, rectOf, play } from '../motion.js';
 
@@ -12,10 +7,10 @@ const MARK_NOT = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy
 
 const places = (step) => (String(step ?? 1).split('.')[1] || '').length;
 const pct = (x) => (Number.isFinite(x) ? `${Math.round(x * 100)}%` : 'none yet');
-// Tiny float slack so a score of 0.65 counts as "at" a threshold of 0.65.
+// allow a tiny rounding error so 0.65 still counts at 0.65
 const EPS = 1e-9;
 
-/** Count the four outcomes and the three rates for one threshold. */
+/** tally the four outcomes and use them to get the three rates */
 export function score(examples, t) {
   const c = { tp: 0, fp: 0, fn: 0, tn: 0 };
   examples.forEach((x) => {
@@ -50,7 +45,7 @@ export default function mount(el, config, ctx) {
   let moved = false;
   let done = false;
 
-  // The threshold knob
+  // where you set the cutoff
   const id = `confusion-knob-${++uid}`;
   const out = h('output', { class: 'confusion-knob__value', for: id });
   const range = h('input', { class: 'confusion-knob__range', type: 'range', id, min: th.min, max: th.max, step: th.step, value: t });
@@ -60,7 +55,7 @@ export default function mount(el, config, ctx) {
     h('div', { class: 'confusion-knob__ends', 'aria-hidden': 'true' },
       h('span', {}, `More ${below.toLowerCase()}`), h('span', {}, `More ${above.toLowerCase()}`)));
 
-  // The test set, highest score first, with the threshold drawn as a line between rows
+  // sort high to low so we can draw one line across the list
   const line = h('li', { class: 'confusion-line', 'aria-hidden': 'true' },
     h('span', { class: 'confusion-line__up' }, `Above: ${above}`),
     h('span', { class: 'confusion-line__down' }, `Below: ${below}`));
@@ -75,7 +70,7 @@ export default function mount(el, config, ctx) {
   });
   const list = h('ol', { class: 'confusion-list', 'aria-label': `Test examples, highest ${config.scoreLabel || 'score'} first` }, rows);
 
-  // The confusion matrix: what really was, against where the model put it
+  // compare the guesses to the real answers
   const cell = (k) => h('td', { class: `confusion-cell confusion-cell--${k}` }, h('span', { class: 'confusion-cell__num' }), h('span', { class: 'confusion-cell__name' }));
   const cells = { tp: cell('tp'), fn: cell('fn'), fp: cell('fp'), tn: cell('tn') };
   const names = { tp: 'Caught', fn: 'Missed', fp: 'False alarm', tn: 'Correctly passed' };
@@ -86,7 +81,7 @@ export default function mount(el, config, ctx) {
       h('tr', {}, h('th', { scope: 'row' }, `Really ${pos.toLowerCase()}`), cells.tp, cells.fn),
       h('tr', {}, h('th', { scope: 'row' }, `Really ${neg.toLowerCase()}`), cells.fp, cells.tn)));
 
-  // Three rates, each a bar with its plain meaning
+  // show what each bar actually means
   const RATES = [
     { id: 'accuracy', label: 'Accuracy', means: 'of all examples, how many it got right' },
     { id: 'precision', label: 'Precision', means: `of the ones it flagged, how many were really ${pos.toLowerCase()}` },
@@ -128,7 +123,7 @@ export default function mount(el, config, ctx) {
     range.setAttribute('aria-valuetext', `${out.textContent}: ${m.tp + m.fp} ${above.toLowerCase()}, ${m.fn + m.tn} ${below.toLowerCase()}`);
     range.style.setProperty('--fill', `${((t - th.min) / (th.max - th.min)) * 100}%`);
 
-    // Move the line to sit under the last flagged row; slide it from where it was
+    // slide the cutoff just below the last flagged example
     const from = animate ? rectOf(line) : null;
     const split = examples.findIndex((x) => x.score < t - EPS);
     list.insertBefore(line, split < 0 ? null : examples[split].el);
@@ -158,7 +153,7 @@ export default function mount(el, config, ctx) {
       g.mark.innerHTML = ok ? MARK_MET : MARK_NOT;
     });
 
-    // Tell a screen reader the totals once the visitor stops moving the knob
+    // wait till you stop dragging before reading the totals out loud
     clearTimeout(sayTimer);
     if (animate) sayTimer = setTimeout(() => {
       say.textContent = `${names.tp} ${m.tp}, ${names.fp.toLowerCase()} ${m.fp}, ${names.fn.toLowerCase()} ${m.fn}. Precision ${pct(m.precision)}, recall ${pct(m.recall)}.`;

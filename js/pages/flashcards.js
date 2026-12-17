@@ -1,5 +1,4 @@
-// Flashcards: study the cards you've earned. Front is the card's title, back is its `back` text.
-// "Not yet" puts a card at the end of the pile; "I knew it" takes it out. No new data, no motion.
+// turn the cards you earned into study questions
 import { h } from '../shell.js';
 import * as P from '../progress.js';
 

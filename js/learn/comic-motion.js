@@ -1,9 +1,8 @@
-// Motion for the comic's words, on js/motion.js (play and EASE); the camera's motion is in dig/shots.js.
-// arrive: once the camera settles, the caption unrolls and the bubbles pop in reading order. Skipped in Calm Mode.
+// animate the words with motion.js
 import { play, EASE } from '../motion.js';
 import { isCalm } from '../shell.js';
 
-/** The panel's words come in: the caption unrolls, then each bubble in reading order. */
+/** let the caption open before the dialogue */
 export function arrive(page, delay0 = 0) {
   if (isCalm()) return;
   let t = delay0;

@@ -1,30 +1,28 @@
-// Behind the stage: a torch-lit avenue to the great doors, and the sanctum beyond them, a round stone
-// chamber with an oculus beam on an altar. Owns the stone tablet carved with the visitor's question
-// and the token tiles it shatters into. Sanctum centre: (0, 1.2, -50).
+// build the torchlit path behind the stage
 import * as THREE from 'three';
 import { canvasTex, hex, glow, flame, ease, settle, wrap, rate } from './kit.js';
 import { wingKit, addWings, flyTile, updateWings } from './wings.js';
 
 export const SANCTUM = new THREE.Vector3(0, 1.2, -50);
 const Y = 1.2;
-const EYE_TILES = new THREE.Vector3(0, 3.0, -41.6); // where the camera watches the tiles hover after the shattering
+const EYE_TILES = new THREE.Vector3(0, 3.0, -41.6); // where to watch the broken pieces float
 
 export function buildTemple(S) {
   const { scene, C, M, tw, calm, emit, camera, question } = S;
   const g = new THREE.Group(); g.name = 'temple'; scene.add(g);
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
 
-  /* ---------- The avenue: paving, pillars with fire bowls, the wall and its doors ---------- */
+  /* pave the path and line it with fire bowls */
   add(new THREE.PlaneGeometry(60, 30).rotateX(-Math.PI / 2), M.stone, 0, Y - 0.005, -23.5);
   const torches = [], pickables = [];
   for (let k = 0; k < 5; k++) for (const s of [-1, 1]) {
-    const z = -12 - k * 5, tg = new THREE.Group(); g.add(tg); // one pickable: pillar, bowl and fire
+    const z = -12 - k * 5, tg = new THREE.Group(); g.add(tg); // treat the whole torch as one target
     tg.add(add(new THREE.CylinderGeometry(0.42, 0.5, 6.2, 16), M.stone, s * 5, Y + 3.1, z), add(new THREE.CylinderGeometry(0.75, 0.35, 0.5, 16), M.gold, s * 5, Y + 6.45, z));
     const f = flame(C.lamp, 0.001), core = flame(C.giltHi, 0.001);
     f.position.set(s * 5, Y + 7.0, z); core.position.copy(f.position); tg.add(f, core);
     const tr = { f, core, p: f.position, on: 0, flare: 0, seed: Math.random() * 9, order: k * 2 + (s > 0) };
     torches.push(tr);
-    // a touch lights a cold torch, or stokes a lit one into a roar of sparks
+    // tap once to light it and again to flare up
     pickables.push({ obj: tg, get name() { return tr.on > 0.9 ? 'Stoke the fire' : 'Light the torch'; },
       poke() { tr.on = 1; tr.flare = 1.4; emit('sparks', tr.p, 40, 0.6); emit('embers', tr.p, 20, 0.4); S.score.cue('flare'); } });
   }
@@ -45,16 +43,16 @@ export function buildTemple(S) {
     return hinge;
   });
 
-  /* ---------- The sanctum: a ring of stone under a dome with an oculus, the altar ---------- */
+  /* build the round room under the open dome */
   const R = 11;
   const wallMat = new THREE.MeshStandardMaterial({ map: M.stone.map, roughness: 0.9, side: THREE.BackSide });
   add(new THREE.CylinderGeometry(R, R, 12, 48, 1, true, 0.16 * Math.PI, 1.68 * Math.PI), wallMat, SANCTUM.x, Y + 6, SANCTUM.z);
   const floor = add(new THREE.RingGeometry(2.6, R, 48).rotateX(-Math.PI / 2), M.stone, SANCTUM.x, Y, SANCTUM.z);
   floor.material = new THREE.MeshStandardMaterial({ map: M.stone.map, roughness: 0.7 });
-  add(new THREE.BoxGeometry(5, 0.1, 4.2), M.stone, 0, Y - 0.04, -38.6); // the threshold between the doors and the ring
+  add(new THREE.BoxGeometry(5, 0.1, 4.2), M.stone, 0, Y - 0.04, -38.6); // join the doors to the ring
   const domeMat = new THREE.MeshStandardMaterial({ map: M.stone.map, roughness: 0.9, side: THREE.BackSide, transparent: true });
   const dome = add(new THREE.SphereGeometry(R, 48, 16, 0, Math.PI * 2, 0.1 * Math.PI, 0.4 * Math.PI), domeMat, SANCTUM.x, Y + 12, SANCTUM.z);
-  // the platform the altar stands on: the lift of the descent (depths.js moves it)
+  // let the altar platform double as a lift
   const lift = new THREE.Group(); lift.position.copy(SANCTUM); g.add(lift);
   const liftDisc = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.3, 40), M.marble); liftDisc.position.y = -0.15; lift.add(liftDisc);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.56, 0.06, 8, 64).rotateX(Math.PI / 2), M.gilt); lift.add(ring);
@@ -63,9 +61,9 @@ export function buildTemple(S) {
   beam.visible = false;
   const sanctumLight = new THREE.PointLight(C.giltHi, 0, 24, 1.2); sanctumLight.position.set(0, Y + 5, SANCTUM.z); g.add(sanctumLight);
 
-  /* ---------- The tablet ---------- */
+  /* make the stone tablet */
   const tc = canvasTex(1024, 640, () => {});
-  const face = new THREE.MeshBasicMaterial({ map: tc, toneMapped: false, color: new THREE.Color(0.78, 0.78, 0.78) }); // under the bloom threshold, so the words stay sharp
+  const face = new THREE.MeshBasicMaterial({ map: tc, toneMapped: false, color: new THREE.Color(0.78, 0.78, 0.78) }); // keep the words below the glow cutoff
   const side = new THREE.MeshStandardMaterial({ color: C.deep, roughness: 0.8 });
   const tablet = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.62, 0.08), [side, side, side, side, face, side]);
   tablet.visible = false; scene.add(tablet);
@@ -91,7 +89,7 @@ export function buildTemple(S) {
   draw();
   const fwd = new THREE.Vector3(), up = new THREE.Vector3(), right = new THREE.Vector3(), want = new THREE.Vector3(), q = new THREE.Quaternion(), m4 = new THREE.Matrix4();
 
-  /* ---------- Token tiles ---------- */
+  /* split the text into tiles */
   const tileGeo = new THREE.BoxGeometry(0.6, 0.38, 0.06);
   const edge = new THREE.MeshStandardMaterial({ color: C.deep, roughness: 0.8 });
   const tiles = [], kit = wingKit(C);
@@ -99,7 +97,7 @@ export function buildTemple(S) {
     tiles.forEach((t) => scene.remove(t.m)); tiles.length = 0;
     S.tokens().forEach((tk, i) => {
       const tex = canvasTex(256, 160, () => {});
-      const f = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: new THREE.Color(1, 1, 1), emissiveMap: tex, emissiveIntensity: 0.15 }); // self-lit, so it reads in the dark
+      const f = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: new THREE.Color(1, 1, 1), emissiveMap: tex, emissiveIntensity: 0.15 }); // light the lettering from inside
       const m = new THREE.Mesh(tileGeo, [edge, edge, edge, edge, f, edge]); m.visible = false; scene.add(m);
       const t = { ...tk, i, m, tex, face: f, stamped: false }; drawTile(t); addWings(t, kit); tiles.push(t);
     });
@@ -138,7 +136,7 @@ export function buildTemple(S) {
       });
     },
     doors(c, instant) {
-      // heavy: they barely move at first, then swing wide, hit their stops and rock back
+      // start the heavy doors slowly then swing wide
       tw.add(instant ? 0 : 5, (p) => doors.forEach((d, i) => { d.rotation.y = (i ? 1 : -1) * 1.75 * settle(Math.pow(p, 1.8), 8); }));
       if (!instant) for (let k = 0; k < 4; k++) emit('dust', new THREE.Vector3(0, Y + 9 - k, -37), 60, 6);
     },
@@ -153,8 +151,7 @@ export function buildTemple(S) {
         t.m.visible = true;
         t.m.position.copy(tablet.localToWorld(new THREE.Vector3(-0.42 + (0.84 * (i + 0.5)) / n, 0, 0.06))); t.m.scale.setScalar(0.5);
         t.m.quaternion.copy(tablet.quaternion);
-        // blown out of the stone, they catch the air, wheel once over the altar and come to hover in
-        // rows in front of you, wings beating, every word turned your way (narrow screens: fewer per row, further off)
+        // let the pieces spin as they fly out
         const narrow = camera.aspect < 1, cols = narrow ? 3 : 6, r = narrow ? 4.8 : 4.0, step = narrow ? 0.19 : 0.19;
         const rows = Math.ceil(n / cols), row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
         const ang = (col - (inRow - 1) / 2) * step, rr = r + (col % 2) * 0.3;
@@ -171,7 +168,7 @@ export function buildTemple(S) {
     domeOpen(c, instant) { tw.add(instant ? 0 : 6, (p) => { domeMat.opacity = 1 - ease(p); beam.material.opacity = 0.06 * (1 - p); sanctumLight.intensity = 14 * (1 - 0.5 * p); dome.position.y = Y + 12 + 6 * ease(p); dome.visible = p < 1; }); if (!instant) for (let k = 0; k < 6; k++) emit('grit', new THREE.Vector3((Math.random() - 0.5) * 12, Y + 13, SANCTUM.z + (Math.random() - 0.5) * 12), 50, 3); },
     gather(c, instant) {
       if (c.place) at.set(...c.place);
-      // they spiral up around the altar and dive back into the stone
+      // spiral up and dive back into place
       tiles.forEach((t, i) => {
         const a = (i / tiles.length) * Math.PI * 2;
         const via = [0, 1].map((k) => at.clone().add(new THREE.Vector3(Math.cos(a + k * 2) * (2.4 - k), 1.2 + k * 0.9, Math.sin(a + k * 2) * (2.4 - k))));
@@ -186,16 +183,16 @@ export function buildTemple(S) {
     run, tiles, tablet, lift, beam, altar, group: g, pickables,
     drawTile,
     update(dt, t) {
-      const rdt = Math.min(0.1, Math.max(0, t - (lastT ?? t))); lastT = t; // real time, so a touched torch answers while paused
+      const rdt = Math.min(0.1, Math.max(0, t - (lastT ?? t))); lastT = t; // keep the torches tappable on pause
       for (const tr of torches) {
-        tr.flare *= Math.exp(-rdt * 3.5); // the whoosh when it catches
+        tr.flare *= Math.exp(-rdt * 3.5); // play the sound of it catching
         const fl = calm() ? 1 : (0.8 + 0.2 * Math.sin(t * 13 + tr.seed) * Math.sin(t * 7.1 + tr.seed * 2)) * (1 + 1.6 * tr.flare);
         tr.f.scale.setScalar(0.001 + 3 * tr.on * fl); tr.core.scale.setScalar(0.001 + 0.9 * tr.on * fl);
         if (tr.on > 0.9 && Math.random() < dt * 7) emit('embers', tr.p, 1);
       }
       const lit = torches.filter((x) => x.on > 0.9).length / torches.length;
       torchLights.forEach((l, i) => { l.intensity = 16 * lit * (calm() ? 1 : 0.85 + 0.15 * Math.sin(t * 9 + i)); });
-      // gold motes hang in the torchlight down the avenue, and in the sanctum's light
+      // float gold specks in the torchlight
       if (lit > 0.2) for (let k = rate(16 * lit, dt); k > 0; k--) emit('motes', new THREE.Vector3((Math.random() - 0.5) * 10, Y + 1 + Math.random() * 6, -10 - Math.random() * 27), 1, 0);
       if (sanctumLight.intensity > 1) for (let k = rate(12, dt); k > 0; k--) { const a = Math.random() * 6.3, r = Math.random() * 7; emit('motes', new THREE.Vector3(Math.cos(a) * r, Y + 0.5 + Math.random() * 6, SANCTUM.z + Math.sin(a) * r), 1, 0); }
       if (beam.visible && !calm() && Math.random() < dt * 8) emit('dust', new THREE.Vector3((Math.random() - 0.5) * 1.6, Y + 2 + Math.random() * 8, SANCTUM.z + (Math.random() - 0.5) * 1.6), 1, 0.2);
@@ -203,17 +200,17 @@ export function buildTemple(S) {
       if (!tablet.visible) return;
       if (mode === 'carry') {
         camera.getWorldDirection(fwd); up.set(0, 1, 0).applyQuaternion(camera.quaternion); right.set(1, 0, 0).applyQuaternion(camera.quaternion);
-        const fit = Math.min(1, camera.aspect / 1.6); // narrow screens: hold it nearer the middle
+        const fit = Math.min(1, camera.aspect / 1.6); // bring it closer to center on phones
         want.copy(camera.position).addScaledVector(fwd, 1.4).addScaledVector(right, 0.08 + 0.32 * fit).addScaledVector(up, -0.3 + (calm() ? 0 : 0.012 * Math.sin(clock * 1.9)));
         q.copy(camera.quaternion);
       } else {
         want.copy(at);
-        m4.lookAt(atFace, at, new THREE.Vector3(0, 1, 0)); q.setFromRotationMatrix(m4); // +z, the carved face, toward the viewer
+        m4.lookAt(atFace, at, new THREE.Vector3(0, 1, 0)); q.setFromRotationMatrix(m4); // face the carving toward us
       }
       const s = mode === 'carry' ? 0.55 * (0.6 + 0.4 * Math.min(1, camera.aspect / 1.6)) : 1;
       tablet.scale.setScalar(tablet.scale.x + (s - tablet.scale.x) * Math.min(1, dt * 4));
       if (blend < 1 && tablet.userData.from) { tablet.position.lerpVectors(tablet.userData.from, want, blend); tablet.quaternion.slerpQuaternions(tablet.userData.fromQ, q, blend); }
-      else if (mode === 'carry' && !calm()) { const k = 1 - Math.exp(-dt * 9); tablet.position.lerp(want, k); tablet.quaternion.slerp(q, k * 0.8); } // held in a hand: it lags the camera a little
+      else if (mode === 'carry' && !calm()) { const k = 1 - Math.exp(-dt * 9); tablet.position.lerp(want, k); tablet.quaternion.slerp(q, k * 0.8); } // let it trail the camera like it's handheld
       else { tablet.position.copy(want); tablet.quaternion.copy(q); }
     },
   };

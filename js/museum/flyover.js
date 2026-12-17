@@ -1,21 +1,16 @@
-// The cinematic first landing: a drone flight that loops through the museum behind the title card
-// (down from the oculus, along each wing, up the Lab stair, through the Workshop and back, out over the rotunda), and the captions from
-// museum.json "intro" that tell a first-time visitor what Glassbox is, one per leg of the flight.
-// Calm mode, reduced motion and low performance mode get no flight: the still image stays and the
-// same captions step through on their own. main.js calls update() from its render loop instead of
-// nav.update while the drone flies, and end() when the visitor goes in.
+// fly through the museum when you first arrive
 import * as THREE from 'three';
 import { hallToWorld as H } from './layout.js';
 import { h, isCalm } from '../shell.js';
 import { play, settleIn } from '../motion.js';
 
-const V_MAX = 3.4, V_MIN = 1.7;    // metres a second: a slow, steady drone that eases off on turns
-const STILL_STEP = 7;               // seconds per caption without the flight
+const V_MAX = 3.4, V_MIN = 1.7;    // set the cruising speed in meters per second
+const STILL_STEP = 7;               // how long to show each caption without flying
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
-/** A point on a circle round the rotunda's centre: 0 degrees toward Wing II, 90 toward Wing III. */
+/** find a spot around the lobby center */
 const R = (deg, r, y) => { const a = (deg * Math.PI) / 180; return v3(r * Math.sin(a), y, -r * Math.cos(a)); };
 
-/** A hall flown in along one side, round a wide turn at the far end, and back out along the other. */
+/** go down one side and loop back on the other */
 function hallLoop(n, { far, y = 3.6, w = 2 }) {
   return [
     [H(n, 0, 3.2, 3.5), H(n, 0, 3, -10)],
@@ -29,7 +24,7 @@ function hallLoop(n, { far, y = 3.6, w = 2 }) {
     [H(n, 0, 3.2, 1.5), null],
   ];
 }
-/** The reading room: in through the door, once round the central desk, and out. */
+/** circle the reading room from the door */
 function roundLoop(c = -15.5, r = 3.3, y = 4.2) {
   const at = (deg, rad, yy) => { const a = (deg * Math.PI) / 180; return H(2, Math.sin(a) * rad, yy, c + Math.cos(a) * rad); };
   return [
@@ -40,7 +35,7 @@ function roundLoop(c = -15.5, r = 3.3, y = 4.2) {
     [H(2, 0, 3.3, 2.5), null],
   ];
 }
-/** The flight, one leg per caption. Each point is [position, look-at]; a null look-at faces the next point's. */
+/** pair each stretch of flight with its caption */
 function legs() {
   return [
     [[R(100, 1, 14.5), R(280, 4, 1)], [R(170, 3, 11.5), R(350, 3, 1.5)], [R(220, 5, 7.5), v3(0, 1.2, 0)], [R(262, 5.2, 4.2), H(1, 0, 3, -8)]],
@@ -52,7 +47,7 @@ function legs() {
       [H(4, 0, 7.8, -13), H(4, 0, 8, -24)], [H(4, 0, 8.0, -18), H(4, 0, 7.4, -30)], [H(4, -2.4, 8.1, -23), H(4, 0, 7.2, -33)],
       [H(4, 0, 8.3, -28.5), H(4, 8, 7.4, -24.75)], [H(4, 3.4, 8.0, -24.75), H(4, 8, 7.4, -24.75)],
     ],
-    // The Workshop: through the arch in the Lab's side wall (+z here is back toward the Lab), round the end bench, out and down the stair
+    // swing through the side of the Lab
     [
       [H(5, 0, 7.7, 1.2), H(5, 0, 7.4, -10)], [H(5, 0, 8.4, -6), H(5, 0, 7, -20)], [H(5, -2.2, 8.8, -14), H(5, 3, 7, -17)],
       [H(5, 0, 9.0, -17), H(5, 4, 7.2, -8)], [H(5, 2.2, 8.8, -12), H(5, 0, 7.6, 0)], [H(5, 0, 7.7, -1.5), H(5, 0, 7.6, 6)],
@@ -63,7 +58,7 @@ function legs() {
   ];
 }
 
-/** The camera flight. update(dt) moves the camera; chapter tells which leg it is on. */
+/** move the camera a little each frame */
 export function createFlyover(camera) {
   const L = legs(), P = [], T = [], first = [];
   for (const leg of L) { first.push(P.length); for (const [p, t] of leg) { P.push(p); T.push(t); } }
@@ -79,21 +74,21 @@ export function createFlyover(camera) {
 
   function update(dt) {
     const u = s / len, t = path.getUtoTmapping(u);
-    // Slow on the turns: how far the heading swings over the next 3 m
+    // slow down for sharper turns
     path.getTangentAt(u, ta); path.getTangentAt(((s + 3) % len) / len, tb);
     const turn = Math.acos(THREE.MathUtils.clamp(ta.dot(tb), -1, 1));
     const want = V_MAX - (V_MAX - V_MIN) * Math.min(1, turn / 1.1);
     v += (want - v) * (1 - Math.exp(-dt * 1.2));
     s = (s + v * dt) % len;
     path.getPoint(t, p); look.getPoint(t, q);
-    // A hovering drone: a slow bob and a little sway
+    // let the camera drift while hovering
     clock += dt;
     p.y += 0.05 * Math.sin(clock * 1.3) + 0.025 * Math.sin(clock * 0.47 + 1);
     p.x += 0.03 * Math.sin(clock * 0.71); p.z += 0.03 * Math.cos(clock * 0.53);
     camera.position.copy(p);
     camera.up.set(0, 1, 0);
     camera.lookAt(q);
-    // Bank into the turn: roll with the rate the heading changes
+    // lean into each turn
     const yaw = Math.atan2(-(q.x - p.x), -(q.z - p.z));
     if (prevYaw != null && dt > 0) yawRate += (wrap(yaw - prevYaw) / dt - yawRate) * (1 - Math.exp(-dt * 2));
     prevYaw = yaw;
@@ -107,11 +102,7 @@ export function createFlyover(camera) {
 }
 
 
-/**
- * Turn the title card into the cinematic intro. captions: museum.json "intro". perf: low performance mode.
- * start: the chapter to begin at (?intro=3 replays from the third). onEnter: go in (main.js begin). Returns { update(dt), end() }: update returns true while the drone has
- * the camera; end() stops everything and returns the drone's last pose ({ pos, target }) or null.
- */
+/** turn the welcome card into the opening tour */
 export function startIntro({ card, camera, canvas, captions, perf, start = 0, onEnter }) {
   const fly = createFlyover(camera);
   const cap = card.querySelector('[data-hud="caption"]');
@@ -139,9 +130,9 @@ export function startIntro({ card, camera, canvas, captions, perf, start = 0, on
       d.classList.toggle('is-past', k < i);
       d.style.setProperty('--p', k < i ? 1 : 0);
     });
-    settleIn([capTitle, capText]); // the new chapter's words are set down as the drone arrives
+    settleIn([capTitle, capText]); // swap the caption as we reach the next part
   }
-  /** Jump to a chapter: the flight cuts there behind a quick dip to dark. */
+  /** hide the jump to a chapter behind a fade */
   function go(i) {
     stillAt = performance.now();
     if (flying) { fly.seek(i); play(canvas, [{ opacity: 0 }, { opacity: 1 }], { duration: 450 }); }
@@ -157,7 +148,7 @@ export function startIntro({ card, camera, canvas, captions, perf, start = 0, on
   }
   const calmWatch = new MutationObserver(setMode);
   calmWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-calm'] });
-  // Any key goes in (Tab and modifiers move focus; Enter and Space on a control press it)
+  // let a key start the visit and keep normal keyboard navigation
   const onKey = (e) => {
     if (['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('button, a, input, select, textarea, summary')) return;
@@ -178,7 +169,7 @@ export function startIntro({ card, camera, canvas, captions, perf, start = 0, on
       dots[c].style.setProperty('--p', Math.min(1, fly.fraction(c)).toFixed(3));
       return true;
     }
-    // The still steps on the wall clock, so a slow device keeps the same pace
+    // time stills by seconds so slow screens stay on pace
     if (performance.now() - stillAt >= STILL_STEP * 1000) { stillAt = performance.now(); show((idx + 1) % n); }
     return false;
   }

@@ -1,4 +1,4 @@
-// Freeplay: an arcade hall of generated questions. Five games and the Menagerie, a mastery board, local XP.
+// put the five games and the Menagerie together with your scores
 import { h, getJSON, isCalm, exhibits } from '../shell.js';
 import { generate, rng } from '../learn/generators.js';
 import * as M from '../learn/mastery.js';
@@ -8,7 +8,7 @@ import { gild, crack } from '../motion.js';
 import { run as arcade, record as arcadeRecord } from './arcade.js';
 
 const main = document.getElementById('main');
-// The Boss round timer, unless Calm mode or the visitor's setting turns it off.
+// check the timer preference and calm mode for the Boss round
 const BOSS_SECONDS = 20;
 const MODES = {
   endless: { name: 'Endless', line: 'Questions until you miss.', tone: 'green' },
@@ -20,13 +20,13 @@ const MODES = {
 };
 
 let museum, bank = [];
-let game = null;   // { mode, room?, total?, i, score, streak, results: [], timer }
-let stopArcade = null; // set while Relic rush runs (js/pages/arcade.js)
+let game = null;   // remember the score, streak and answers for this run
+let stopArcade = null; // track when Relic Rush is running
 let noTimer = isCalm() || !setting('bossTimer');
 
-// Today as YYYY-MM-DD, the key the daily challenge is saved under.
+// save the daily challenge under today's date
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-// Any exhibit by id (wing rooms, the Tool Gallery, Lab stations, Workshop rooms), with its wing number, from museum.json.
+// find a room or activity from its id
 let rooms = [];
 const roomOf = (id) => rooms.find((r) => r.id === id && r.kind !== 'escape');
 const pctText = (x) => `${Math.round(x * 100)}%`;
@@ -38,22 +38,22 @@ init().catch((err) => {
     h('p', { class: 'lede' }, 'Refresh the page to try again.')));
 });
 
-// Load the index and the question bank, drop any question with a broken shape, then honour a deep link.
+// load the rooms and leave out broken questions
 async function init() {
   museum = await getJSON('data/museum.json');
   rooms = exhibits(museum);
   const raw = await getJSON('data/questions.json').catch(() => []);
   bank = (Array.isArray(raw) ? raw : []).filter((q) => q && q.q && Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.answer) && roomOf(q.room));
   document.addEventListener('keydown', onKey);
-  // Deep links: freeplay.html?mode=daily, or ?room=I.4 to drill one room
+  // use ?mode=daily for today's game or ?room=I.4 to practice a room
   const params = new URLSearchParams(location.search);
   if (roomOf(params.get('room'))) start('endless', params.get('room'));
   else if (MODES[params.get('mode')]) start(params.get('mode'));
   else hall();
 }
 
-/* ---------- The hall: pick a game, see your mastery ---------- */
-// The hall: four cabinets, the timer switch and the mastery board.
+/* pick a game and check your progress */
+// set up the games, timer switch and mastery board
 function hall() {
   stopTimer();
   stopArcade?.();
@@ -113,7 +113,7 @@ function wingPanel(w) {
         meter(M.mastery(r.id), r.id))))));
 }
 
-/* ---------- Games ---------- */
+/* start the chosen game */
 function start(mode, room = null) {
   if (mode === 'menagerie') { location.href = 'menagerie.html'; return; }
   if (mode === 'relic') {
@@ -129,7 +129,7 @@ function start(mode, room = null) {
     game.plan = [0, 1, 2, 0, 1].map((k, i) => ({ room: pick(wings[(k + Math.floor(r() * 3)) % 3].rooms).id, seed: `daily-${today()}-${i}` }));
   }
   if (mode === 'review') {
-    // The daily review: up to five rooms that are due today. With none due, practice the weakest rooms.
+    // review up to five rooms that are due today
     const due = M.dueRooms(P.finishedAt()).slice(0, 5);
     if (due.length) { game.plan = due.map((id) => ({ room: id })); game.total = due.length; }
   }
@@ -148,8 +148,7 @@ function nextQuestion() {
   return questionFor(M.ROOMS[Math.floor(Math.random() * M.ROOMS.length)]);
 }
 
-// A question for one room: sometimes from the written bank, otherwise generated.
-// Rooms with no generator (the Tool Gallery, the Lab) always use the bank. A seed keeps the daily set the same for everyone.
+// mix written questions with fresh ones for the room
 function questionFor(room, seed) {
   const r = seed ? rng(`${seed}-bank`) : Math.random;
   const pool = bank.filter((b) => b.room === room);
@@ -207,7 +206,7 @@ function answer(i) {
   if (i >= 0) game.buttons[i].setAttribute('aria-pressed', 'true');
   game.buttons[q.answer].dataset.result = 'right';
   if (!right && i >= 0) game.buttons[i].dataset.result = 'wrong';
-  gild(game.buttons[q.answer]); // gold leaf on the right answer, a crack through a wrong one
+  gild(game.buttons[q.answer]); // gild the right answer and crack the wrong one
   if (!right && i >= 0) crack(game.buttons[i]);
 
   M.record(q.room, right);
@@ -268,7 +267,7 @@ function finish() {
   again.focus({ preventScroll: true });
 }
 
-/* ---------- Boss timer ---------- */
+/* count down the Boss round */
 function startTimer() {
   const end = Date.now() + BOSS_SECONDS * 1000;
   const fill = game.clock.querySelector('.fp-clock__fill');
@@ -281,7 +280,7 @@ function startTimer() {
 }
 function stopTimer() { if (game?.timer) { clearInterval(game.timer); game.timer = null; } }
 
-/* ---------- Keyboard: 1-4 or A-D answers, Enter goes on ---------- */
+/* answer with 1 to 4 or A to D and press Enter to continue */
 function onKey(e) {
   if (!game || e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();

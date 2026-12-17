@@ -1,11 +1,10 @@
-// The Hall of Failures inside the 3D museum: a framed board on the left aisle wall of the Hall of Justice.
-// Clicking it opens a reading panel with every case from data/failures.json (the same list as the classic lobby).
+// hang the failure stories inside the 3D courtroom
 import * as THREE from 'three';
 import { h, getJSON } from '../shell.js';
 
-const W = 2.4, H = 1.6; // metres
+const W = 2.4, H = 1.6; // measure in meters
 
-/** The board, in Hall of Justice coordinates. `secret` from decor.js makes it clickable without counting as a secret. */
+/** position the board relative to the Hall of Justice */
 export function failuresBoard(secret) {
   const c = document.createElement('canvas');
   c.width = 1200; c.height = 800;
@@ -27,11 +26,11 @@ export function failuresBoard(secret) {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   const board = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map, roughness: 0.6 }));
-  board.position.set(-6.97, 2.6, -15); // left aisle wall, in the open bay above the pews, seen from the nave
+  board.position.set(-6.97, 2.6, -15); // use the space above the pews on the left
   board.rotation.y = Math.PI / 2;
   secret(board, null, () => { openFailures(); return false; });
   board.userData.action.tip = { chip: '!', cls: 'w3', title: 'Hall of Failures', note: 'Real AI mistakes' };
-  document.fonts?.ready.then(() => { draw(); map.needsUpdate = true; }); // the fonts may land after the first paint
+  document.fonts?.ready.then(() => { draw(); map.needsUpdate = true; }); // redraw if the fonts arrive late
   return board;
 }
 

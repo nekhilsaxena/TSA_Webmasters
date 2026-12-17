@@ -1,6 +1,4 @@
-// The Expedition's score in the Auditorium: a small WebAudio synth, no audio files. A low drone under everything,
-// drum hits, filtered-noise rumble, stone grinding, a rolling stone and a rising chase.
-// The context starts on the visitor's first click or key (browsers block sound before that).
+// make the soundtrack in the browser
 export function createScore({ muted = false, volume = 0.8 } = {}) {
   let ac = null, master = null, noiseBuf = null, drone = null, muffler = null;
   let on = !muted, vol = volume;
@@ -15,9 +13,9 @@ export function createScore({ muted = false, volume = 0.8 } = {}) {
     master = ac.createGain();
     master.gain.value = level();
     const comp = ac.createDynamicsCompressor();
-    // muffler: a low-pass the slow-motion beat closes, as if heard under water
+    // muffle the high notes in slow motion
     muffler = ac.createBiquadFilter(); muffler.type = 'lowpass'; muffler.frequency.value = 20000;
-    // a short stone-hall echo under everything
+    // give it a short hall echo
     const delay = ac.createDelay(1); delay.delayTime.value = 0.23;
     const fb = ac.createGain(); fb.gain.value = 0.32;
     const wet = ac.createGain(); wet.gain.value = 0.35;
@@ -75,7 +73,7 @@ export function createScore({ muted = false, volume = 0.8 } = {}) {
     crack() { noise(0.35, 'highpass', 1600, 0.7, 0.8, 0.002); tone(140, 0.25, { type: 'square', peak: 0.2, to: 60 }); },
     flare() { noise(1.2, 'bandpass', 700, 0.6, 0.25, 0.08); },
     knock() { tone(150 + Math.random() * 60, 0.14, { peak: 0.3, to: 80 }); noise(0.05, 'bandpass', 900, 2, 0.25, 0.002); },
-    piano() { // a rolled chord from one of four, as if someone tried the keys
+    piano() { // play the notes of a chord one after another
       const chords = [[261.6, 329.6, 392, 523.3], [220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2], [196, 246.9, 293.7, 392]];
       chords[(Math.random() * 4) | 0].forEach((f, i) => setTimeout(() => { tone(f, 2.2, { type: 'triangle', peak: 0.16 }); tone(f * 2, 0.8, { peak: 0.04 }); }, i * 70));
     },
@@ -90,7 +88,7 @@ export function createScore({ muted = false, volume = 0.8 } = {}) {
     roll({ len = 6 } = {}) { const n = noise(len, 'lowpass', 90, 1.5, 0.8, 1.5); n.f.frequency.linearRampToValueAtTime(200, n.t0 + len); },
     rise({ len = 4 } = {}) { tone(110, len, { type: 'sawtooth', peak: 0.08, a: len * 0.8, to: 220 }); },
     chase({ len = 12 } = {}) {
-      // a pulse that quickens as the stone closes in
+      // speed up the pulse as the stone gets closer
       let t = 0, gap = 0.5;
       const beat = () => { if (t > len) return; tone(65, 0.18, { peak: 0.6, to: 45 }); t += gap; gap = Math.max(0.2, gap * 0.95); setTimeout(beat, gap * 1000); };
       beat();
@@ -101,7 +99,7 @@ export function createScore({ muted = false, volume = 0.8 } = {}) {
   function cue(name, opts = {}) {
     if (!ac) { if (queue.length < 4 && name === 'drone') queue.push([name, opts]); return; }
     if (ac.state === 'suspended') ac.resume?.();
-    try { CUES[name]?.(opts); } catch { /* a missed sound is not worth an error */ }
+    try { CUES[name]?.(opts); } catch { /* let the show go on if a sound fails */ }
   }
 
   return {

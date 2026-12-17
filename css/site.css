@@ -1,6 +1,6 @@
-/* Glassbox shared styles: base, shell, layout, signs, wall text, plinth, quiz, ticket, card, motion */
+/* styles the whole museum shares */
 
-/* ---------- Base ---------- */
+/* start with the page defaults */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -51,7 +51,7 @@ a:hover { text-decoration-thickness: 2px; }
 .skip-link {
   position: absolute;
   left: var(--s-4); top: 0;
-  translate: 0 -110%; /* hidden by its own height, so it stays hidden when large text wraps it */
+  translate: 0 -110%; /* tuck it away by its full height */
   z-index: 100;
   display: inline-flex; align-items: center; min-height: 2.75rem;
   padding: var(--s-2) var(--s-4);
@@ -60,7 +60,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .skip-link:focus { top: var(--s-4); translate: none; }
 
-/* ---------- Layout ---------- */
+/* space things around the page */
 .wrap {
   width: 100%;
   max-width: var(--page-max);
@@ -71,9 +71,9 @@ a:hover { text-decoration-thickness: 2px; }
 .section { padding-block: var(--s-8); }
 .section + .section { padding-top: 0; }
 
-/* ---------- Type ---------- */
-/* Signage type: heavy and tight. Reading type: regular and open. */
-/* Inscriptions: Cinzel capitals, tracked open and lightly cut into the stone */
+/* set up the fonts */
+/* keep signs bold and give paragraphs room */
+/* space out the Cinzel capitals */
 .display {
   font-family: var(--font-carve);
   font-size: var(--t-3xl);
@@ -98,7 +98,7 @@ a:hover { text-decoration-thickness: 2px; }
   letter-spacing: 0.04em;
   text-shadow: 0 1px 0 rgba(255, 250, 240, 0.6);
 }
-/* A gilt rule under an inscription: two hairlines */
+/* underline the title in gold */
 .display::after, .headline::after {
   content: "";
   display: block;
@@ -125,7 +125,7 @@ a:hover { text-decoration-thickness: 2px; }
   color: var(--ink-soft);
 }
 
-/* Wall text: museum vinyl. Left aligned, ragged right, generous leading. */
+/* align the exhibit text to the left */
 .walltext {
   font-family: var(--font-wall);
   font-size: 1.1875rem;
@@ -136,13 +136,13 @@ a:hover { text-decoration-thickness: 2px; }
 .walltext em { font-style: italic; }
 .walltext strong { font-weight: 700; }
 
-/* ---------- Shell: header ---------- */
-/* A walnut cornice: grained wood, an engraved wordmark, a gold rule with a dark reveal under it */
+/* put the site navigation up top */
+/* give the bar a wood grain finish */
 .gb-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  padding-top: env(safe-area-inset-top); /* notched phones: the bar starts below the status bar */
+  padding-top: env(safe-area-inset-top); /* keep it below the phone notch */
   background: var(--grain);
   color: var(--wing-ink);
   border-bottom: 2px solid var(--gold);
@@ -196,7 +196,7 @@ a:hover { text-decoration-thickness: 2px; }
   box-shadow: inset 0 -4px 0 var(--gold), inset 0 -5px 0 var(--gilt-pale);
   background: linear-gradient(0deg, rgba(195, 160, 80, 0.14), transparent 70%);
 }
-/* Freeplay's due-for-review count (js/shell.js) */
+/* show how many reviews are waiting */
 .gb-due > span[aria-hidden] {
   display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; margin-left: var(--s-1); padding: 0 0.3rem;
   font-size: var(--t-xs); font-weight: 700; line-height: 1; color: var(--marble-ink); background: var(--gold-bright); border-radius: 999px;
@@ -228,10 +228,7 @@ a:hover { text-decoration-thickness: 2px; }
 .gb-menu { display: none; }
 .gb-header :focus-visible, .gb-footer :focus-visible { outline-color: var(--gold-bright); }
 
-/* The header steps down only when its contents don't fit. js/shell.js measures the bar and sets these
-   attributes, so the layout follows the visitor's text size, reading font and spacing as well as the screen.
-   [data-icons] tool names hidden (kept for screen readers), [data-menu] the nav drops down behind Menu,
-   [data-tight] Menu goes icon-only too, [data-markonly] the wordmark keeps its icon and hides its name. */
+/* wrap the header when it gets crowded */
 .gb-header[data-icons] .gb-header__bar { gap: var(--s-5); }
 .gb-header[data-icons] .gb-tool__text,
 .gb-header[data-tight] .gb-menu__text,
@@ -263,8 +260,8 @@ a:hover { text-decoration-thickness: 2px; }
 .gb-header[data-tight] .gb-header__bar { gap: var(--s-1); }
 .gb-header[data-tight] .gb-mark { letter-spacing: 0.04em; }
 
-/* ---------- Shell: footer ---------- */
-/* Three jewel-toned wing panels framed in gold, then the walnut base */
+/* finish the page with the footer */
+/* frame the three wing colors */
 .gb-footer {
   margin-top: var(--s-9);
   background: var(--stone-veins), var(--grain);
@@ -343,8 +340,8 @@ a:hover { text-decoration-thickness: 2px; }
   .gb-footer__grid { grid-template-columns: 1fr; gap: var(--s-5); }
 }
 
-/* ---------- Buttons ---------- */
-/* Walnut plaques with a brass edge; the wing button is a jewel set in gold */
+/* make the controls feel pressable */
+/* edge the dark buttons in brass */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -371,13 +368,13 @@ a:hover { text-decoration-thickness: 2px; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; }
 .btn--wing { background: linear-gradient(180deg, color-mix(in srgb, var(--wing) 72%, white), var(--wing) 48%, color-mix(in srgb, var(--wing) 82%, black)); border-color: var(--gold); color: var(--wing-ink); text-shadow: var(--engrave-dark); box-shadow: var(--bevel-dark), inset 0 0 0 2px color-mix(in srgb, var(--wing) 70%, black), inset 0 0 0 3px var(--gold-line), 0 2px 0 color-mix(in srgb, var(--wing) 50%, black), var(--shadow-1); }
 .btn--wing:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--wing) 62%, white), var(--wing) 52%, color-mix(in srgb, var(--wing) 86%, black)); color: var(--wing-ink); border-color: var(--gold-bright); box-shadow: var(--bevel-dark), inset 0 0 0 2px color-mix(in srgb, var(--wing) 70%, black), inset 0 0 0 3px var(--gold), 0 3px 0 color-mix(in srgb, var(--wing) 50%, black), var(--shadow-2); }
-/* Ghost: an ivory marble plaque with a gilt edge, so it reads as a button and not an outline */
+/* use light marble for the quieter option */
 .btn--ghost { background: var(--light-top), var(--veins), var(--paper-lift); color: var(--ink); text-shadow: none; border-color: var(--gold-ink); box-shadow: var(--bevel), inset 0 0 0 2px var(--paper-lift), inset 0 0 0 3px rgba(110, 80, 22, 0.35), 0 2px 0 var(--paper-deep), var(--shadow-1); }
 .btn--ghost:hover { background: var(--grain); border-color: var(--gold); color: var(--gold-bright); text-shadow: var(--engrave-dark); }
 .btn--small { min-height: 2.5rem; padding: var(--s-1) var(--s-4); font-size: var(--t-sm); }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
 
-/* ---------- Wayfinding sign: a bronze room plaque ---------- */
+/* point the way with a bronze sign */
 .sign {
   display: inline-grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -412,17 +409,17 @@ a:hover { text-decoration-thickness: 2px; }
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: var(--leading-sign);
-  overflow-wrap: break-word; /* a long word at a large text size wraps instead of leaving the sign */
+  overflow-wrap: break-word; /* let long words wrap before they spill */
 }
 .sign__text small { font-family: var(--font-wall); font-style: italic; font-weight: 400; letter-spacing: 0; color: color-mix(in srgb, var(--wing-ink) 78%, transparent); font-size: var(--t-sm); }
 
-/* A wing band: full-width jewel field */
+/* carry the wing color across the page */
 .band {
   background: var(--stone-veins), var(--wing);
   color: var(--wing-ink);
 }
 
-/* ---------- Plinth: a marble plinth with a gilt frame ---------- */
+/* frame the marble stand in gold */
 .plinth {
   position: relative;
   background: var(--light-top), var(--veins), var(--paper-lift);
@@ -431,7 +428,7 @@ a:hover { text-decoration-thickness: 2px; }
   padding: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
 }
 .plinth::after {
-  /* the plinth's front edge: darker stone with a walnut base line */
+  /* shade the front of the stand */
   content: "";
   position: absolute;
   left: 0; right: 0; bottom: -12px;
@@ -449,7 +446,7 @@ a:hover { text-decoration-thickness: 2px; }
   border-bottom: 3px double var(--gold-line);
 }
 
-/* ---------- Quiz: Predict and "before you leave" ---------- */
+/* style the opening and closing questions */
 .quiz { max-width: 46rem; }
 .quiz__q {
   font-family: var(--font-wall);
@@ -512,13 +509,13 @@ a:hover { text-decoration-thickness: 2px; }
   max-width: var(--measure);
 }
 
-/* ---------- Admission ticket: engraved, with a perforated stub ---------- */
+/* give the ticket a tear line */
 .ticket {
   --notch: 12px;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  overflow-wrap: anywhere; /* large text sizes wrap inside the ticket instead of widening it */
+  overflow-wrap: anywhere; /* keep big text inside the ticket */
   background:
     repeating-linear-gradient(135deg, transparent 0 5px, rgba(110, 80, 22, 0.035) 5px 6px),
     var(--veins), radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--paper-lift) 60%, white), var(--paper-lift) 70%);
@@ -562,7 +559,7 @@ a:hover { text-decoration-thickness: 2px; }
   100% { transform: scale(1); }
 }
 
-/* ---------- Collectible plate with flip: gilt edges ---------- */
+/* flip the gold edged card over */
 .gcard {
   perspective: 900px;
   width: 100%;
@@ -610,13 +607,13 @@ a:hover { text-decoration-thickness: 2px; }
   min-height: 0;
   overflow: hidden;
 }
-/* Each wing gets its own pattern: a node grid (how it works), notebook ruling (learning), hatching (living with it) */
+/* give every wing its own texture */
 .gcard__art[data-wing="1"] { background-image: radial-gradient(circle, rgba(221, 191, 116, 0.42) 1.5px, transparent 2px); background-size: 13px 13px; }
 .gcard__art[data-wing="2"] { background-image: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(221, 191, 116, 0.32) 12px 13px); }
 .gcard__art[data-wing="3"] { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(221, 191, 116, 0.28) 8px 9px); }
 .gcard__art[data-wing="4"] { background-image: linear-gradient(rgba(221, 191, 116, 0.26) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 191, 116, 0.26) 1px, transparent 1px); background-size: 12px 12px; }
-.gcard__art[data-wing="5"] { background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold-bright) 24%, transparent) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold-bright) 12%, transparent) 0 1px, transparent 1px 18px); } /* the Workshop: drafting hatch */
-.gcard__art[data-wing="6"] { background-image: repeating-linear-gradient(180deg, transparent 0 9px, rgba(221, 191, 116, 0.3) 9px 10px, transparent 10px 15px, rgba(221, 191, 116, 0.16) 15px 17px); } /* the Undercroft: strata */
+.gcard__art[data-wing="5"] { background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold-bright) 24%, transparent) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold-bright) 12%, transparent) 0 1px, transparent 1px 18px); } /* draw the Workshop hatch marks */
+.gcard__art[data-wing="6"] { background-image: repeating-linear-gradient(180deg, transparent 0 9px, rgba(221, 191, 116, 0.3) 9px 10px, transparent 10px 15px, rgba(221, 191, 116, 0.16) 15px 17px); } /* stack the underground layers */
 .gcard__glyph {
   font-family: var(--font-carve);
   font-weight: 700;
@@ -628,7 +625,7 @@ a:hover { text-decoration-thickness: 2px; }
 .gcard__text { font-size: var(--t-sm); color: var(--ink-soft); line-height: 1.45; }
 .gcard__id { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--gold-ink); }
 
-/* ---------- Notices, forms, toasts ---------- */
+/* style messages and form fields */
 .notice {
   padding: var(--s-4) var(--s-5);
   border: 0;
@@ -672,22 +669,20 @@ a:hover { text-decoration-thickness: 2px; }
 }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
 
-/* ---------- Touch: thumb-sized targets, no iOS zoom on focus ---------- */
+/* make touch targets easy to hit */
 @media (max-width: 720px), (pointer: coarse) {
   .btn--small { min-height: 2.75rem; }
   summary { min-height: 2.75rem; padding-block: var(--s-2); }
-  /* iOS zooms into any field under 16px. Fields inherit the 17px body size; the few that set a smaller
-     size (.input, save codes, builder and textgen fields) are raised to 16px in their own sheets. */
+  /* keep inputs at least 16px so iOS won't zoom in */
   .input, .field :is(input, select, textarea) { font-size: max(1rem, 16px); }
-  /* Native range inputs get a tall hit area */
+  /* make the slider easier to grab */
   input[type="range"] { min-height: 2.75rem; }
   html { -webkit-tap-highlight-color: rgba(195, 160, 80, 0.25); }
 }
 
-/* ---------- Motion: the museum comes alive (js/motion.js drives the moving parts) ----------
-   Every amount is multiplied by --motion, which Calm Mode and reduced motion set to 0. */
+/* bring the museum to life with motion.js */
 
-/* Sections rise from behind a plinth edge: the bottom edge stays put while the piece lifts into view */
+/* let sections rise into view */
 .reveal { opacity: 1; transform: none; }
 html.js .reveal:not([data-shown]) {
   opacity: calc(1 - var(--motion));
@@ -705,7 +700,7 @@ html.js .reveal {
       animation-timeline: view();
       animation-range: entry 0% entry 80%;
     }
-    /* The marble veins drift a little slower than the page, so the stone has depth */
+    /* drift the marble pattern more slowly */
     body::before {
       content: "";
       position: fixed;
@@ -724,7 +719,7 @@ html.js .reveal {
 }
 @keyframes vein-drift { to { transform: translateY(calc(-14vh * var(--motion))); } }
 
-/* Buttons catch the light: a band of sheen crosses them on hover, they press in on click */
+/* sweep a little shine over the buttons */
 .btn, .gbp-btn { position: relative; overflow: hidden; isolation: isolate; }
 .btn::after, .gbp-btn::after {
   content: "";
@@ -740,7 +735,7 @@ html.js .reveal {
 }
 .btn:active:not([disabled]), .gbp-btn:active:not([disabled]) { transform: translateY(calc(2px * var(--motion))) scale(calc(1 - 0.015 * var(--motion))); }
 
-/* Cards that follow the hand (js/motion.js sets the angles and the glint) */
+/* tilt the cards with your hand */
 [data-tilt] {
   --tilt-x: 0deg; --tilt-y: 0deg; --glint-x: 50%; --glint-y: 0%;
   transform: perspective(900px) rotateX(calc(var(--tilt-x) * var(--motion))) rotateY(calc(var(--tilt-y) * var(--motion)));
@@ -759,7 +754,7 @@ html.js .reveal {
 }
 [data-tilt][data-tilting]::after { opacity: var(--motion); }
 
-/* Pieces js/motion.js adds for a moment */
+/* style the temporary bits motion.js adds */
 .mo-sheen {
   position: absolute; inset: -10% auto -10% 0;
   width: 45%;
@@ -791,7 +786,7 @@ html.js .reveal {
 .mo-crack { top: 0; bottom: 0; width: 1.6rem; height: 100%; stroke: var(--wrong); stroke-width: 1.4; vector-effect: non-scaling-stroke; opacity: 0.8; }
 .mo-crack path { vector-effect: non-scaling-stroke; }
 
-/* Moving between pages: the header stays, and the new gallery opens like a pair of doors */
+/* keep the header in place between pages */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
@@ -807,11 +802,11 @@ html.js .reveal {
 }
 html[data-calm]::view-transition-old(root), html[data-calm]::view-transition-new(root) { animation: none; }
 
-/* Map pins lift on hover */
+/* lift the pins when you point at them */
 .pin { transition: transform calc(180ms * var(--motion)) var(--ease-out); }
 .pin:hover, .pin:focus-visible { transform: translateY(calc(-4px * var(--motion))); }
 
-/* Room renders ease in */
+/* ease the room pictures into view */
 .render-in { animation: render-in calc(1800ms * var(--motion)) var(--ease-out) both; }
 @keyframes render-in {
   from { opacity: calc(1 - var(--motion)); transform: scale(calc(1 + 0.04 * var(--motion))); }
@@ -826,11 +821,11 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
   transition-duration: 1ms !important;
 }
 
-/* No italics anywhere: the team prefers upright type. Emphasis uses weight instead. */
+/* keep the lettering upright across the site */
 *, *::before, *::after { font-style: normal !important; }
 em, i, cite, dfn { font-weight: 700; }
 
-/* ---------- Judge tour (js/judge.js) ---------- */
+/* walk the judges through the site */
 .judge {
   position: fixed; left: var(--s-4); bottom: var(--s-4); z-index: 1000;
   width: min(24rem, calc(100vw - 2 * var(--s-4)));
@@ -856,12 +851,12 @@ em, i, cite, dfn { font-weight: 700; }
 .judge [hidden] { display: none; }
 @media (max-width: 640px) {
   .judge { right: var(--s-2); left: var(--s-2); bottom: var(--s-2); width: auto; }
-  body:has(.judge) { padding-bottom: 9rem; } /* phones scroll the page, so the folded card never hides the last button */
-  body:has(.judge) .gbp--page .gbp-foot { bottom: 8.5rem; } /* the room's sticky Continue bar sits above the card */
+  body:has(.judge) { padding-bottom: 9rem; } /* leave room to reach the last button on phones */
+  body:has(.judge) .gbp--page .gbp-foot { bottom: 8.5rem; } /* keep Continue clear of the tour */
 }
 @media print { .judge { display: none; } }
 
-/* ---------- Onboarding: three taps on a first visit (js/onboarding.js) ---------- */
+/* show first timers around in three taps */
 .ob {
   width: min(30rem, calc(100vw - 1.5rem)); padding: var(--s-5); border: 1px solid var(--gold); border-top: 4px solid var(--gold); border-radius: 3px;
   color: var(--marble-ink); background: var(--veins), linear-gradient(180deg, var(--marble), var(--marble-deep));
@@ -869,7 +864,7 @@ em, i, cite, dfn { font-weight: 700; }
 .ob::backdrop { background: rgba(20, 13, 8, 0.72); }
 .ob h2 { font-family: var(--font-carve); font-size: var(--t-xl); }
 .ob-kicker, .ob-step { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 600; color: var(--marble-ink-soft); }
-.ob-body { display: grid; gap: var(--s-3); margin-block: var(--s-4); overflow-x: clip; } /* the page turn between cards never shows a scrollbar */
+.ob-body { display: grid; gap: var(--s-3); margin-block: var(--s-4); overflow-x: clip; } /* hide the other card during a turn */
 .ob-q { margin: 0; padding: 0; border: 0; font-family: var(--font-wall); font-size: var(--t-md); font-weight: 700; }
 .ob-q legend { margin-bottom: var(--s-3); }
 .ob-options { display: grid; gap: var(--s-2); }
@@ -885,7 +880,7 @@ em, i, cite, dfn { font-weight: 700; }
 .ob-path { display: grid; gap: var(--s-2); margin: 0; padding-left: var(--s-5); font-family: var(--font-wall); }
 .ob-path__id { display: inline-block; min-width: 3rem; font-family: var(--font-sign); font-weight: 700; color: var(--marble-ink-soft); }
 .ob .btn--ghost { color: var(--marble-ink); border-color: var(--marble-ink-soft); }
-/* feat/cinematic-intro: each step is a page that turns in; the welcome cards come first */
+/* turn the intro steps like pages */
 .ob-page { display: grid; gap: var(--s-3); }
 .ob-page > .btn { justify-self: start; }
 .ob-card { padding: var(--s-2) 0 var(--s-2) var(--s-4); border-left: 4px solid var(--gold); }

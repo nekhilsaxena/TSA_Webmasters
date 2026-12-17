@@ -1,4 +1,4 @@
-/* Field trip pages: join (student pass) and trip (teacher desk) */
+/* lay out the student pass and teacher controls */
 .trip-wrap { display: grid; justify-items: center; }
 .trip-pass {
   position: relative;
@@ -25,7 +25,7 @@
 .trip-pass__kind { justify-self: start; padding: var(--s-1) var(--s-2); background: var(--lamp); color: var(--ink); font-weight: 800; font-size: var(--t-sm); }
 .trip-form { display: grid; gap: var(--s-4); }
 .trip-pass > .small { padding-top: var(--s-4); border-top: 1px solid var(--rule); }
-/* On a trip: a wider pass, route and rules beside the class board */
+/* make room for the trip route and rules */
 .trip-pass.trip-pass--on { max-width: 64rem; }
 .trip-pass--on > .headline { max-width: 24ch; }
 .trip-pass__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s-7); align-items: start; padding-top: var(--s-5); border-top: 3px double var(--gold-ink); }
@@ -86,7 +86,7 @@
 .trip-exhibits { display: grid; gap: var(--s-3); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
 .trip-exhibits li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 
-/* ---------- Palace finish ---------- */
+/* match the trip pages to the museum */
 .trip-pass { background: var(--veins), var(--paper-lift); border-top: 0; border-radius: var(--r-paper); box-shadow: inset 0 10px 0 var(--walnut), inset 0 11px 0 var(--gold), var(--frame-gilt), var(--shadow-lift); }
 .trip-pass::before { top: 22px; background: var(--paper-deep); }
 .trip-pass__kind { color: var(--walnut-deep); font-family: var(--font-sign); font-weight: 600; }
@@ -96,7 +96,7 @@
 .trip-list__code { background: var(--walnut); color: var(--gold-bright); font-family: var(--font-carve); }
 .trip-grid thead th { font-family: var(--font-carve); letter-spacing: 0.04em; color: var(--gold-ink); }
 
-/* ---------- Class goal and leaderboard (join.html + trip.html) ---------- */
+/* show the shared target and class scores */
 .cb { display: grid; gap: var(--s-3); margin-top: var(--s-6); }
 .cb-title { margin: 0; }
 .cb-goal { display: grid; gap: var(--s-2); }
@@ -117,7 +117,7 @@
 .cb-goal-input { max-width: 8rem; }
 @media (max-width: 480px) { .cb-row { grid-template-columns: 1.6rem 1fr auto; } .cb-row .cb-stat:not(.cb-xp) { display: none; } }
 
-/* ---------- Student side: readings, build an exhibit, class gallery (js/pages/trip-student.js) ---------- */
+/* let students read and build an exhibit */
 .ts { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
 .ts-form { display: grid; gap: var(--s-3); max-width: 40rem; }
 .ts-quiz { display: grid; gap: var(--s-3); margin: 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--gold-line); border-radius: 2px; }
@@ -129,7 +129,7 @@
 .ts-card__hook { font-style: italic; }
 .cb-mine { margin-block: var(--s-2); font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; }
 
-/* ---------- Printable class report (trip.js printReport) ---------- */
+/* fit the teacher's report on paper */
 .trip-report { display: none; }
 @media print {
   body:has(.trip-report) > :not(.trip-report) { display: none !important; }

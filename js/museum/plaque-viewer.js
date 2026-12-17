@@ -1,11 +1,10 @@
-// The Plaque Hall's 3D viewer: a beveled plaque you can orbit, pan and zoom, in a museum niche.
-// const v = createPlaqueViewer(canvas, { isCalm });  v.show(status, name, tier)  v.setTier(t)  v.setName(n)  v.stop()
+// let the visitor turn a plaque around for a closer look
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { drawFace, palette, veins, FACE_W, FACE_H } from '../plaque-face.js';
 
-const PW = 3, PH = 2; // plaque size in world units (matches the 1024 x 680 face)
+const PW = 3, PH = 2; // match the proportions of the 1024 by 680 face
 
 function roundedRect(w, h, r) {
   const s = new THREE.Shape();
@@ -26,14 +25,14 @@ function backdropTexture() {
   g.addColorStop(0, css('--paper-deep', '#C9BDA8')); g.addColorStop(1, css('--paper', '#DCD3C4'));
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 768);
   veins(ctx, 1024, 768, 3, 'rgba(110, 92, 70, 0.16)');
-  // A walnut niche with a gold arch, where the plaque hangs
+  // hang the plaque under a gold arch
   ctx.fillStyle = css('--walnut', '#2E2018');
   ctx.beginPath(); ctx.moveTo(262, 768); ctx.lineTo(262, 300); ctx.arc(512, 300, 250, Math.PI, 0); ctx.lineTo(762, 768); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = css('--gold', '#C3A050'); ctx.lineWidth = 8;
   ctx.beginPath(); ctx.moveTo(250, 768); ctx.lineTo(250, 300); ctx.arc(512, 300, 262, Math.PI, 0); ctx.lineTo(774, 768); ctx.stroke();
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(236, 768); ctx.lineTo(236, 300); ctx.arc(512, 300, 276, Math.PI, 0); ctx.lineTo(788, 768); ctx.stroke();
-  // Pilasters
+  // frame it with columns
   for (const x of [80, 944]) { ctx.fillStyle = 'rgba(255, 250, 240, 0.35)'; ctx.fillRect(x - 34, 0, 68, 768); ctx.fillStyle = 'rgba(60, 40, 22, 0.12)'; for (let i = -24; i <= 24; i += 12) ctx.fillRect(x + i - 2, 0, 4, 768); }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -65,7 +64,7 @@ export function createPlaqueViewer(canvas, { isCalm = () => false } = {}) {
   const HOME = new THREE.Vector3(0, 0.15, 5.4);
   camera.position.copy(HOME);
 
-  // Museum backdrop: stone wall with a walnut niche, and a plinth ledge below
+  // put stone and a wood niche behind the award
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ map: backdropTexture(), roughness: 0.85 }));
   wall.position.set(0, 0.6, -2.6);
   scene.add(wall);
@@ -73,7 +72,7 @@ export function createPlaqueViewer(canvas, { isCalm = () => false } = {}) {
   ledge.position.set(0, -1.55, -0.4);
   scene.add(ledge);
 
-  // Lights: a warm spotlight from above, a cool fill, a rim
+  // pair a warm spotlight with cool fill and an edge light
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2e2018, 0.55));
   const spot = new THREE.SpotLight(0xffe2a8, 60, 16, 0.55, 0.6, 1.6);
   spot.position.set(1.4, 4.2, 4.6);
@@ -81,7 +80,7 @@ export function createPlaqueViewer(canvas, { isCalm = () => false } = {}) {
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); fill.position.set(-4, 1, 3); scene.add(fill);
   const glow = new THREE.PointLight(0xffd27a, 0, 8); glow.position.set(0, 0.4, 2.2); scene.add(glow);
 
-  // The plaque
+  // build the award itself
   const group = new THREE.Group();
   scene.add(group);
   const shape = roundedRect(PW, PH, 0.14);
@@ -103,7 +102,7 @@ export function createPlaqueViewer(canvas, { isCalm = () => false } = {}) {
   face.position.z = 0.112;
   group.add(face);
 
-  // Gem accents on the marble tier: one per wing, set in the corners
+  // give the marble tier a gem for each wing
   const gemColors = ['--wing-1', '--wing-2', '--wing-3', '--wing-4'].map((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#5B2E86');
   const gems = gemColors.map((col, i) => {
     const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), new THREE.MeshStandardMaterial({ color: col, metalness: 0.3, roughness: 0.08, emissive: col, emissiveIntensity: 0.35 }));
@@ -113,7 +112,7 @@ export function createPlaqueViewer(canvas, { isCalm = () => false } = {}) {
     return m;
   });
 
-  // Controls: orbit, pan and zoom, clamped
+  // limit how far you can turn, pan and zoom
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -142,10 +141,10 @@ export function createPlaqueViewer(canvas, { isCalm = () => false } = {}) {
     bodyMat.color.set(tier === 4 ? p.hi : p.lo);
     bodyMat.metalness = b.metalness; bodyMat.roughness = b.roughness;
     faceMat.roughness = b.roughness + 0.06;
-    faceMat.metalness = tier === 0 ? 0 : 1; // the metal mask keeps marble stone and the inlay gold
+    faceMat.metalness = tier === 0 ? 0 : 1; // mark just the gold bits as metal
     faceMat.bumpScale = tier === 4 ? 2 : 3.2;
     gems.forEach((g) => { g.visible = tier === 4; });
-    if (tier === 4) { // a gold frame around the marble body
+    if (tier === 4) { // wrap the stone in gold
       bodyMat.color.set(p.hi);
     }
   }

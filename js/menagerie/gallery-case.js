@@ -1,5 +1,4 @@
-// One case inspected: the creature in a big habitat on its job site, its brain beside it lit by what it does,
-// and its story on a plaque. mountCase(el, ctx) with ctx.params.case = the creature's id.
+// show one creature in a bigger habitat
 import { h } from '../shell.js';
 import { unfold } from '../motion.js';
 import { JOBS } from './jobs.js';
@@ -9,13 +8,13 @@ import { mountCase3D } from './hall-case.js';
 import { room } from './hall-room.js';
 import { pointsText } from './points.js';
 
-/** Where the hall's case was clicked, so the inspected case unfolds out of it. Set by the hall, read once here. */
+/** remember which case the visitor clicked */
 export const opening = { origin: null };
 
 const lower = (s) => (s ? s[0].toLowerCase() + s.slice(1) : '');
 export const servedLine = (c) => `Served ${lower(c.request?.client?.name) || 'a visitor'}`;
 export const jobName = (c) => JOBS[c.request?.job]?.name || 'Creature';
-/** Its proving in the words the game uses: "5 points on average. The job needed 3." Older cases saved no points: null. */
+/** describe the test score in the game's own words */
 export const scoreLine = (c) => (Number.isFinite(c.pts) && Number.isFinite(c.need)
   ? `${pointsText(c.pts)} on average. The job needed ${Math.round(c.need * 10) / 10}.` : null);
 export const taughtLine = (c) => (Number.isFinite(c.picks) ? `${c.picks} ${c.picks === 1 ? 'pick' : 'picks'}` : null);
@@ -89,7 +88,7 @@ export function mountCase(el, ctx) {
       back, release),
     confirm);
 
-  // The case opens out of the vitrine that was clicked in the hall
+  // expand from the case you tapped
   const vit = stage.firstChild;
   if (opening.origin) { unfold(vit, opening.origin); opening.origin = null; }
 
@@ -103,7 +102,7 @@ export function mountCase(el, ctx) {
     paintBrain(hab, brainCv, { labels: brainCv.clientWidth >= 380, pad: 12 });
     if (hab.loop !== loop) { loop = hab.loop; day.textContent = `Day ${loop}`; }
   };
-  // The simulation is the exhibit, not decoration, so it keeps running in Calm mode (the spec's rule for the sim)
+  // keep the simulation visible since it's the exhibit
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
     if (now - last < 1000 / 30) return;

@@ -1,5 +1,4 @@
-// Netlab (U.1 Train a network): a real multilayer perceptron trains on 2D points in the browser.
-// The visitor picks the data, the learning rate, the layers, the neurons and the activation, and watches the field bend.
+// train a network in the browser and watch how it separates the dots
 import { h } from '../shell.js';
 import { createNet, forward, backward, step, epoch, lossOf, accuracyOf, dataset, split, rng } from './mlp.js';
 import { tabs, code, challenges, fireTrain, tok, n2 } from './undercroft-kit.js';
@@ -74,7 +73,7 @@ export default function mount(el, config, ctx) {
     ], [forward, backward, step]) }]),
     status, tries.el));
 
-  /* ---------- Model ---------- */
+  /* set up the network */
   function loadData() {
     stop();
     drawTools.hidden = s.set !== 'own';
@@ -135,7 +134,7 @@ export default function mount(el, config, ctx) {
     return t;
   }
 
-  /* ---------- Drawing ---------- */
+  /* paint the results */
   function draw() {
     const g = board.getContext('2d');
     const c1 = tok(el, '--wing', 'teal'); const c0 = tok(el, '--gold', 'goldenrod'); const ink = tok(el, '--ink', 'white');
@@ -187,7 +186,7 @@ export default function mount(el, config, ctx) {
       h('p', { class: 'netlab-eq' }, `p = ${f.p.toFixed(3)}, so the network says ${f.p > 0.5 ? 'topaz' : 'gold'}.`));
   }
 
-  /* ---------- Input ---------- */
+  /* handle your controls */
   const at = (e) => { const b = board.getBoundingClientRect(); return [fromPx(((e.clientX - b.left) / b.width) * W), -fromPx(((e.clientY - b.top) / b.height) * W)]; };
   function addPoint(x) {
     if (s.set !== 'own') return;

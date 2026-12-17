@@ -1,5 +1,4 @@
-// Self-check for the Undercroft's models: node tools/check-models.mjs
-// Trains each core the widgets use and asserts it learns (or, for XOR with no hidden layer, that it can't).
+// run node tools/check-models.mjs to train the downstairs models the way the labs do
 import assert from 'node:assert/strict';
 import * as M from '../js/widgets/mlp.js';
 import * as C from '../js/widgets/convnet-core.js';

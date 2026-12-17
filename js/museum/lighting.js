@@ -1,45 +1,37 @@
-// Light with intent: one warm key per area that comes down through its oculus or skylight and casts
-// real shadows (re-aimed and re-fitted when the visitor changes area), a cool sky fill, a few spotlights
-// on the exhibits nearest the camera, warm lamps, distance haze and dust drifting in the beams.
-// Quality tiers come from Settings (3D quality) or ?quality=low|auto|high for testing.
-//   low:  no shadows, no AO, no bloom, 1x pixels, two spotlights
-//   auto: 1024 shadows, bloom, AO only while the GPU holds 50fps+ (blur.js decides); phones drop to low
-//   high: 2048 shadows, bloom and AO
-//   [perf] low performance mode: the low tier and less: one hemisphere plus the key (no shadows), no fill,
-//   spots, lamps or other point lights, no haze, dust or light cones. Emissive and painted light stays.
+// give each area a warm main light
 import * as THREE from 'three';
 import { get as getSetting, weakDevice } from '../settings.js';
 import { ROT, HALL, VEST, DESK, FLOOR, hallToWorld } from './layout.js';
 import { onZone, onBuilt } from './decor.js';
 
-/* ---------- Quality ---------- */
+/* choose how much detail to draw */
 const PARAM = new URLSearchParams(location.search).get('quality');
 export { weakDevice };
-/** [perf] Low performance mode (Settings, the top-bar switch, or ?preview=performance:1 for testing). */
+/** check the shared performance switch */
 export const perfMode = () => getSetting('performance') === true;
-/** The tier in force: 'low' | 'auto' | 'high'. Low performance mode is always 'low'. */
+/** work out which graphics level we're actually using */
 export function tier() {
-  if (perfMode()) return 'low'; // [perf]
+  if (perfMode()) return 'low'; // lighter mode always picks low
   const q = ['low', 'auto', 'high'].includes(PARAM) ? PARAM : getSetting('quality');
   return q === 'auto' && weakDevice() ? 'low' : (q || 'auto');
 }
-/** Shared with blur.js (the post chain): what this frame should draw. */
+/** share the frame settings with blur.js */
 export const post = { tier: 'auto', bloom: true, ao: false, calm: false, perf: false };
 
-/* ---------- Areas: where each key comes from and the box its shadows must cover ---------- */
+/* set the light direction and shadow area for each room */
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const WARM = '#FFD9A6';
-// box: [x0, x1, y0, y1, z0, z1] in the wing's own frame (lobby: world); dir: toward the light, same frame
+// measure the x, y and z limits inside the wing
 const AREAS = {
-  lobby: { box: [-9.4, 9.4, 0, 8.8, -9.4, 9.4], dir: v3(0.3, 1, -0.42), key: 3.4, fog: [30, 120] },   // backlit from the far side, so shadows fall toward the visitor
+  lobby: { box: [-9.4, 9.4, 0, 8.8, -9.4, 9.4], dir: v3(0.3, 1, -0.42), key: 3.4, fog: [30, 120] },   // shine from behind to throw shadows forward
   1: { n: 1, box: [-6.9, 6.9, -3.2, 8.2, -44.4, 1.2], dir: v3(0.42, 1, -0.5), key: 3.6, fog: [16, 80] },
   2: { n: 2, box: [-11.3, 11.3, 0, 9.4, HALL[2].c - 11.4, 1.2], dir: v3(0.22, 1, -0.3), key: 3.0, fog: [18, 90] },
   3: { n: 3, box: [-7.4, 7.4, 0, 10.2, HALL[3].z1 - 4.4, 1.2], dir: v3(0.38, 1, -0.45), key: 3.4, fog: [16, 80] },
   4: { n: 4, box: [-8.4, 8.4, 0, FLOOR[4] + 7.3, HALL[4].lab.z1 - 0.5, 3.0], dir: v3(0.25, 1, -0.38), key: 3.2, fog: [18, 90] },
   5: { n: 5, box: [-6.9, 6.9, FLOOR[5], FLOOR[5] + 7.3, HALL[5].z1 - 0.5, 1.2], dir: v3(0.3, 1, -0.4), key: 3.2, fog: [18, 90] },
-  // Underground: the key is weak and the lanterns and spots do the work, so the dig stays dim and warm
+  // let the lanterns do more of the work downstairs
   6: { n: 6, box: [-5.9, 5.9, FLOOR[6], 3.4, HALL[6].z1 - 0.4, 1.0], dir: v3(0.2, 1, 0.6), key: 0.9, fog: [10, 50] },
-  // The Menagerie's glasshouse: daylight through the glazed roof, the pendants warm the cases
+  // let daylight into the greenhouse
   7: { n: 7, box: [-5.4, 5.4, 0, 5.8, HALL[7].z1 - 0.4, 1.0], dir: v3(0.25, 1, -0.4), key: 2.4, fog: [16, 80] },
 };
 function areaFrame(id) {
@@ -50,11 +42,11 @@ function areaFrame(id) {
   const center = toW((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   const origin = toW(0, 0, 0);
   const dir = toW(A.dir.x, A.dir.y, A.dir.z).sub(origin).normalize();
-  const up = toW(0, 0, -1).sub(origin).normalize();   // shadow camera's "up": along the hall
+  const up = toW(0, 0, -1).sub(origin).normalize();   // line up the shadow camera with the hall
   return { corners, center, dir, up, key: A.key, fog: A.fog };
 }
 
-/* ---------- Spotlight and lamp candidates per area ---------- */
+/* list which lamps each area can use */
 function spotFor(target, front, { up = 3.4, out = 1.3, lux = 5, angle = 0.42 } = {}) {
   const f = front.clone().setY(0).normalize();
   const pos = target.clone().addScaledVector(f, out).add(v3(0, up, 0));
@@ -62,7 +54,7 @@ function spotFor(target, front, { up = 3.4, out = 1.3, lux = 5, angle = 0.42 } =
 }
 function spotCandidates(exhibits) {
   const by = { lobby: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
-  // The oculus spot on the Black Box always comes first in the rotunda
+  // light the Black Box first
   by.lobby.push({ key: 'oculus', fixed: true, pos: v3(0.9, 17.4, 1.5), target: v3(0, 1.5, 0), power: 4.5 * 17 * 17, angle: 0.15, penumbra: 0.6 });
   const desk = v3(DESK.x, 1.05, DESK.z);
   by.lobby.push({ key: 'desk', ...spotFor(desk, desk.clone().negate(), { up: 3.6, out: 1.2, lux: 4 }) });
@@ -85,14 +77,14 @@ function lampCandidates() {
     1: [L(1, 0, 5.8, vz, '#FFC98A', 22), L(1, 0, -1.4, HALL[1].stair.z1 + 1.2, '#5BFFB0', 10)],
     2: [L(2, 0, 1.5, H2.c, '#FFCF7A', 9), ...[60, 120, -60, -120].map((d) => { const t = (d * Math.PI) / 180; return L(2, Math.sin(t) * 6.3, 1.25, H2.c + Math.cos(t) * 6.3, '#FFD58A', 5); })],
     3: [-10, -20, -30].map((z) => L(3, 0, 6.8, z, '#FFC58A', 40)),
-    4: [L(4, 0, 10.3, -7, '#FFC58A', 40), L(4, 0, F + 4.6, lz, '#FFD9A0', 18), L(4, 0, 1.9, H4.foot + 0.15, '#FFC98A', 6), L(4, -H4.lab.hw - 6, F + 4.6, H4.lab.door.z, '#FFC98A', 16)], // ... and the Auditorium
-    5: HALL[5].zs.map((z) => L(5, 0, FLOOR[5] + 4.5, z, '#FFC98A', 16)),   // the Workshop's copper pendants
-    6: [L(6, 0, FLOOR[6] + 3.4, -15.5, '#FFB870', 22), L(6, 0, FLOOR[6] + 3.4, -23.5, '#FFB870', 22), L(6, 0, -1.2, -5.5, '#FFB870', 8)], // the dig's lanterns
-    7: HALL[7].cases.map((z) => L(7, 0, 3.4, z, '#FFD49A', 14)),   // the Menagerie's brass pendants
+    4: [L(4, 0, 10.3, -7, '#FFC58A', 40), L(4, 0, F + 4.6, lz, '#FFD9A0', 18), L(4, 0, 1.9, H4.foot + 0.15, '#FFC98A', 6), L(4, -H4.lab.hw - 6, F + 4.6, H4.lab.door.z, '#FFC98A', 16)], // include the theater lights
+    5: HALL[5].zs.map((z) => L(5, 0, FLOOR[5] + 4.5, z, '#FFC98A', 16)),   // hang copper lamps in the Workshop
+    6: [L(6, 0, FLOOR[6] + 3.4, -15.5, '#FFB870', 22), L(6, 0, FLOOR[6] + 3.4, -23.5, '#FFB870', 22), L(6, 0, -1.2, -5.5, '#FFB870', 8)], // light the dig with lanterns
+    7: HALL[7].cases.map((z) => L(7, 0, 3.4, z, '#FFD49A', 14)),   // hang brass lamps in the greenhouse
   };
 }
 
-/* ---------- Dust motes: a small Points system per beam, drifting on the GPU ---------- */
+/* let a few specks drift through each beam */
 const DUST = {
   lobby: [{ c: v3(0.45, 0, 0.75), r: 1.6, y: [0.6, 14], n2: 420 }],
   1: [{ n: 1, box: [-3.6, 3.6, 0.6, 7.2, -35, -4], n2: 900 }],
@@ -100,7 +92,7 @@ const DUST = {
   3: [{ n: 3, box: [-3.4, 3.4, 0.6, 9.2, -33, -5], n2: 760 }],
   4: [{ n: 4, box: [-2.4, 2.4, FLOOR[4] + 0.8, FLOOR[4] + 6.8, -32, -20], n2: 420 }, { n: 4, box: [-3, 3, 1, 13, -14, -1], n2: 260 }],
   5: [{ n: 5, box: [-1.6, 1.6, FLOOR[5] + 0.8, FLOOR[5] + 6.8, -18, -2], n2: 380 }],
-  6: [{ n: 6, box: [-4.5, 4.5, FLOOR[6] + 0.3, FLOOR[6] + 4, -26, -12], n2: 520 }],   // stone dust in the lantern light
+  6: [{ n: 6, box: [-4.5, 4.5, FLOOR[6] + 0.3, FLOOR[6] + 4, -26, -12], n2: 520 }],   // float stone dust by the lanterns
 };
 const dustMat = () => new THREE.ShaderMaterial({
   uniforms: { uTime: { value: 0 }, uScale: { value: 500 }, uColor: { value: new THREE.Color('#FFE4B8') }, uOpacity: { value: 0.55 } },
@@ -158,7 +150,7 @@ function buildDust(scene, mat) {
   return out;
 }
 
-/* ---------- Faint light cones over the exhibits (fake volumetrics, one merged mesh per area) ---------- */
+/* fake a faint cone of light over each display */
 function buildCones(scene, exhibits) {
   const m = new THREE.ShaderMaterial({
     uniforms: { color: { value: new THREE.Color('#FFE0AE') }, strength: { value: 0.075 } },
@@ -184,7 +176,7 @@ function buildCones(scene, exhibits) {
   return out;
 }
 function mergeList(list) {
-  // Small local merge (positions, normals, uvs; all non-indexed after toNonIndexed)
+  // combine the little shapes before drawing
   const geos = list.map((g) => g.toNonIndexed());
   const total = geos.reduce((s, g) => s + g.attributes.position.count, 0);
   const out = new THREE.BufferGeometry();
@@ -197,12 +189,12 @@ function mergeList(list) {
   return out;
 }
 
-/* ---------- Shadow flags, set once by walking the finished scene ---------- */
+/* pick what casts shadows once the scene is ready */
 function isLit(m) { return m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial); }
 function flagShadows(root) {
   const box = new THREE.Box3();
   let top = root; while (top.parent) top = top.parent;
-  top.updateMatrixWorld(true);                                   // world boxes need world matrices
+  top.updateMatrixWorld(true);                                   // update positions before measuring the whole scene
   root.traverse((o) => {
     if (!o.isMesh) return;
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -210,19 +202,17 @@ function flagShadows(root) {
     const glassy = m.transparent && (m.opacity < 0.9 || m.depthWrite === false);
     if (glassy || m.blending === THREE.AdditiveBlending) return;
     o.receiveShadow = true;
-    if (m.side === THREE.BackSide) return;                        // domes, vaults, inside walls: light comes through
+    if (m.side === THREE.BackSide) return;                        // let light through the outer shell
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
     const flat = box.max.y - box.min.y < 0.06;
-    if (flat && box.min.y > 3.5) return;                          // coffered ceiling planes stay open to the sky
-    if (flat && box.max.y < 0.05) return;                         // floor inlays don't need to cast
+    if (flat && box.min.y > 3.5) return;                          // keep the ceiling panels from blocking the sky
+    if (flat && box.max.y < 0.05) return;                         // skip shadows for flat floor details
     o.castShadow = true;
   });
 }
 
-/** Per-material reflections: polished marble, lacquer and gilt keep strong reflections while matte stone
- *  and plaster take the low global fill. (scene.environmentIntensity overrides envMapIntensity unless a
- *  material has its own envMap, so those materials get one.) */
+/** adjust reflections to match each finish */
 function tuneReflections(root, env) {
   const seen = new Set();
   if (!env) return;
@@ -230,36 +220,36 @@ function tuneReflections(root, env) {
     for (const m of [].concat(o.material || [])) {
       if (seen.has(m) || !m.isMeshStandardMaterial || m.envMap) continue;
       seen.add(m);
-      if (m.envMapIntensity !== 1) m.envMap = env;                                   // set on purpose (floors, stone)
-      else if (m.metalness >= 0.5) { m.envMap = env; m.envMapIntensity = 0.9; }       // gilt, brass, iron
-      else if (m.roughness <= 0.25) { m.envMap = env; m.envMapIntensity = 0.55; }     // polished marble, lacquer
+      if (m.envMapIntensity !== 1) m.envMap = env;                                   // keep the floor and stone settings we chose
+      else if (m.metalness >= 0.5) { m.envMap = env; m.envMapIntensity = 0.9; }       // give the metals some shine
+      else if (m.roughness <= 0.25) { m.envMap = env; m.envMapIntensity = 0.55; }     // polish the marble and lacquer
       else continue;
       m.needsUpdate = true;
     }
   });
 }
 
-/* ---------- The rig ---------- */
+/* put the lights together */
 export function createLighting(renderer, scene, camera, { exhibits = [], isCalm = () => false } = {}) {
   const tierNow = () => tier();
   post.tier = tierNow();
-  // Depth precision: a 5 cm near plane left 3 mm floor inlays fighting the floor 30 m down a hall
+  // keep enough depth detail to separate the floor layers
   if (camera.near < 0.1) { camera.near = 0.1; camera.updateProjectionMatrix(); }
 
-  // Hemisphere and environment are fill only now: low, so the key and the lamps carry the scene
+  // use the sky and surroundings to soften shadows
   const hemi = scene.children.find((o) => o.isHemisphereLight);
   if (hemi) { hemi.color.set('#FFE7C7'); hemi.groundColor.set('#3B2C1E'); hemi.intensity = 0.28; }
   scene.environmentIntensity = 0.3;
 
-  // Warm key with shadows, re-aimed per area
+  // point the main light into the current room
   const key = new THREE.DirectionalLight(WARM, 2.6);
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.035; key.shadow.radius = 3;
   scene.add(key, key.target);
-  // Cool sky fill from the opposite side, no shadows
+  // fill the other side with cool light
   const fill = new THREE.DirectionalLight('#A9BEDD', 0.3);
   scene.add(fill, fill.target);
 
-  // Spotlights (a fixed pool, so shader programs never change) and two warm lamps
+  // reuse a fixed set of lights so the shaders stay ready
   const SPOTS = 4, LAMPS = 2;
   const spots = Array.from({ length: SPOTS }, () => {
     const l = new THREE.SpotLight('#FFE3B8', 0, 0, 0.42, 0.65, 2);
@@ -273,22 +263,22 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
   });
   const spotC = spotCandidates(exhibits), lampC = lampCandidates();
 
-  // Haze
+  // soften the distance
   const fogColor = new THREE.Color('#2E241B');
   const fog = new THREE.Fog(fogColor, 30, 120);
   scene.fog = fog;
   scene.background = fogColor.clone();
 
-  // Dust and cones
+  // add the beams and drifting dust
   const dm = dustMat();
   const dust = buildDust(scene, dm);
   const cones = buildCones(scene, exhibits);
 
   flagShadows(scene);
   tuneReflections(scene, scene.environment);
-  onBuilt((g) => { flagShadows(g); tuneReflections(g, scene.environment); });   // halls built after first paint
+  onBuilt((g) => { flagShadows(g); tuneReflections(g, scene.environment); });   // include rooms that load later
 
-  /* Area changes: blend the key's direction and the shadow box over half a second */
+  /* ease the light around as you change areas */
   const frames = Object.fromEntries(Object.keys(AREAS).map((k) => [k, areaFrame(k)]));
   let zone = 'lobby', from = null, to = frames.lobby, blend = 1, blendAt = 0, first = true;
   const cur = { center: to.center.clone(), dir: to.dir.clone(), up: to.up.clone(), key: to.key, fog: [...to.fog], corners: to.corners.map((c) => c.clone()) };
@@ -320,10 +310,10 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
     zone = id;
     from = { center: cur.center.clone(), dir: cur.dir.clone(), up: cur.up.clone(), key: cur.key, fog: [...cur.fog], corners: cur.corners.map((c) => c.clone()) };
     to = frames[id];
-    blend = isCalm() || first ? 1 : 0; blendAt = performance.now(); first = false;   // arriving by a jump: no blend
+    blend = isCalm() || first ? 1 : 0; blendAt = performance.now(); first = false;   // skip the fade if you jumped here
     if (blend === 1) applyBlend(1);
     for (const [k, p] of Object.entries(dust)) p.visible = k === id && post.tier !== 'low';
-    for (const [k, m] of Object.entries(cones)) m.visible = k === id && !post.perf; // [perf]
+    for (const [k, m] of Object.entries(cones)) m.visible = k === id && !post.perf; // only show this room's beams when effects are on
     pickTick = 0;
   }
   function applyBlend(k) {
@@ -340,7 +330,7 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
   }
   onZone(setZone);
 
-  /* Spots and lamps follow the camera within the area */
+  /* keep nearby lamps active as you move */
   let pickTick = 0;
   function assign(pool, wanted, place) {
     const keep = new Set(wanted.map((c) => c.key ?? c));
@@ -365,7 +355,7 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
     assign(lamps, lc, (l, c) => { l.position.copy(c.pos); l.color.set(c.color); });
   }
 
-  /* Quality */
+  /* adjust the lighting detail */
   function applyTier() {
     post.tier = tierNow();
     const shadows = post.tier !== 'low';
@@ -381,8 +371,7 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
     for (const [k, p] of Object.entries(dust)) p.visible = k === zone && post.tier !== 'low';
     applyPerf();
   }
-  // [perf] Low performance mode: one hemisphere plus the key, nothing else. Hiding a light (rather than
-  // dimming it to 0) takes it out of every shader, so this one switch recompiles the scene's programs once.
+  // simplify the lighting for slower devices
   const ours = new Set([key, fill, ...spots.map((s) => s.l), ...lamps.map((s) => s.l)]);
   let perfSet = null;
   function applyPerf() {
@@ -391,12 +380,12 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
     perfSet = post.perf = on;
     fill.visible = !on;
     for (const s of [...spots, ...lamps]) s.l.visible = !on;
-    scene.traverse((o) => { if ((o.isPointLight || o.isSpotLight || o.isRectAreaLight) && !ours.has(o)) o.visible = !on; }); // the Black Box lamp
-    scene.fog = on ? null : fog;                                                   // no haze
-    if (hemi) hemi.intensity = on ? 0.95 : 0.28;                                   // the hemisphere carries what the spots and lamps did
+    scene.traverse((o) => { if ((o.isPointLight || o.isSpotLight || o.isRectAreaLight) && !ours.has(o)) o.visible = !on; }); // keep a lamp on the box
+    scene.fog = on ? null : fog;                                                   // clear the haze
+    if (hemi) hemi.intensity = on ? 0.95 : 0.28;                                   // let the sky light make up for missing lamps
     scene.environmentIntensity = on ? 0.55 : 0.3;
-    for (const [k, m] of Object.entries(cones)) m.visible = k === zone && !on;      // no light cones
-    pickTick = 0;                                                                  // off again: place spots and lamps now
+    for (const [k, m] of Object.entries(cones)) m.visible = k === zone && !on;      // hide the beams
+    pickTick = 0;                                                                  // put the lights back as soon as we switch out
     fit();
   }
   applyTier();
@@ -404,16 +393,16 @@ export function createLighting(renderer, scene, camera, { exhibits = [], isCalm 
 
   let t = 0, last = performance.now();
   function update(frameDt, camPos) {
-    // Fades run on the wall clock, so a slow device still finishes them on time
+    // use real time so slow frames don't drag out fades
     const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now;
     post.calm = isCalm();
     if (blend < 1) { blend = Math.min(1, (now - blendAt) / 600); applyBlend(blend); }
-    if (camPos && !post.perf && --pickTick <= 0) { pickTick = 12; pick(camPos); }   // [perf] no spots or lamps to place
+    if (camPos && !post.perf && --pickTick <= 0) { pickTick = 12; pick(camPos); }   // skip looking for lamps we turned off
     const fade = post.calm ? 1 : Math.min(1, dt * 2.5);
     for (const s of spots) { s.k += ((s.c ? 1 : 0) - s.k) * fade; s.l.intensity = s.c ? s.c.power * s.k : 0; }
     for (const s of lamps) { s.k += ((s.c ? 1 : 0) - s.k) * fade; s.l.intensity = s.c ? s.c.power * s.k : 0; }
-    if (post.perf) return;                                        // [perf] no spots, lamps or dust to fade or drift
-    if (!post.calm) t += Math.min(frameDt, 0.1);                 // Calm mode: the dust holds still
+    if (post.perf) return;                                        // skip animating hidden lights and dust
+    if (!post.calm) t += Math.min(frameDt, 0.1);                 // hold the dust still in calm mode
     dm.uniforms.uTime.value = t;
     dm.uniforms.uScale.value = renderer.domElement.height * 0.9;
   }

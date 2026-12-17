@@ -1,4 +1,4 @@
-// Settings page: native controls bound to js/settings.js, plus save codes and data tools.
+// connect the form to your saved preferences
 import { h, speak, toast, getJSON } from '../shell.js';
 import * as S from '../settings.js';
 import * as P from '../progress.js';
@@ -18,7 +18,7 @@ const NAMES = {
   motionBlur: 'Motion blur in the museum', sound: 'Sound effects', no3d: 'Museum without 3D',
   bossTimer: 'Boss round timer', performance: 'Low performance mode',
 };
-const PERF_KEYS = Object.keys(S.PERF_FORCES); // [perf] quality, motionBlur, animations
+const PERF_KEYS = Object.keys(S.PERF_FORCES); // these three change with performance mode
 
 function announce(msg) {
   status.textContent = '';
@@ -37,7 +37,7 @@ function describe(key, v) {
   return 'Saved.';
 }
 
-/* ---------- Show the stored values ---------- */
+/* put the saved choices back on screen */
 function sync() {
   const s = S.all();
   for (const el of form.elements) {
@@ -48,7 +48,7 @@ function sync() {
     else if (el !== document.activeElement || el.type !== 'range') el.value = String(v);
   }
   rateOut.textContent = `${+Number(s.rate).toFixed(2)}×`;
-  // [perf] While low performance mode is on, the three settings it forces are shown greyed out
+  // lock the three controls while performance mode sets them
   for (const el of form.elements) if (PERF_KEYS.includes(el.name)) el.disabled = s.performance;
   document.querySelectorAll('[data-perf-note]').forEach((el) => { el.hidden = !s.performance; });
   const t = S.museumTier();
@@ -70,7 +70,7 @@ form.addEventListener('submit', (e) => e.preventDefault());
 window.addEventListener('glassbox:settings', sync);
 sync();
 
-/* ---------- Plaques: visitor name ---------- */
+/* choose the name to engrave */
 const visitorName = document.getElementById('set-visitor-name');
 if (visitorName) {
   visitorName.value = A.name();
@@ -80,7 +80,7 @@ if (visitorName) {
   document.getElementById('set-plaque-count').textContent = `${c.earned} of ${c.total} plaques earned`;
 }
 
-/* ---------- Voices ---------- */
+/* pick a reading voice */
 const hasSpeech = 'speechSynthesis' in window;
 document.querySelectorAll('[data-needs-speech]').forEach((el) => { el.hidden = !hasSpeech; });
 document.querySelectorAll('[data-no-speech]').forEach((el) => { el.hidden = hasSpeech; });
@@ -104,7 +104,7 @@ if (hasSpeech) {
   speechSynthesis.addEventListener?.('voiceschanged', fillVoices);
 }
 
-/* ---------- Buttons ---------- */
+/* connect the settings buttons */
 const code = document.getElementById('set-code');
 const leaveBtn = document.querySelector('[data-action="leave-trip"]');
 
@@ -164,14 +164,14 @@ const actions = {
   },
 };
 
-/* ---------- Showing a judge: open a latch the way its escape room does ---------- */
+/* let judges preview an escape unlock */
 const latchList = document.getElementById('set-latches');
 let wings = [];
 function paintLatches() {
   const open = P.latches();
   latchList.replaceChildren(...wings.map((w) => {
     const isOpen = open.includes(w.n);
-    // The museum opens the escape room already solved, over the rotunda; without 3D, its room page does
+    // show the solved room over the lobby
     const href = S.get('no3d') ? `room.html?id=${w.escape.id}&solved=1` : `index.html?latch=${w.n}`;
     return h('li', { class: 'set-latch', 'data-wing': w.n, 'data-open': isOpen ? '' : null },
       h('span', { class: 'set-latch__name' }, `Wing ${w.numeral} latch`),

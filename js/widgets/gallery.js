@@ -1,5 +1,4 @@
-// Tool gallery: real AI tools in display cases. Filter by school job, open a case to read its label,
-// then match five school jobs to the best-fit tool (or to no AI at all).
+// pick a school task and open a case to check out a tool
 import { h, getJSON } from '../shell.js';
 
 const CSS_HREF = new URL('../../css/widgets/gallery.css', import.meta.url).href;
@@ -7,7 +6,7 @@ const NONE = 'none';
 const NONE_LABEL = "Don't use AI for this";
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/* Plain line emblems by kind of tool. Never logos: every general chatbot shares the same speech bubble. */
+/* tools that do the same job share an icon */
 const EMBLEMS = {
   chat: ['M4 5h16v10H10l-5 4v-4H4z', 'M8 9h8', 'M8 12h5'],
   lens: ['M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12z', 'M15 15l5.5 5.5', 'M8 10.5h5'],
@@ -17,7 +16,7 @@ const EMBLEMS = {
   brackets: ['M8 6l-5 6l5 6', 'M16 6l5 6l-5 6', 'M14 4l-4 16'],
 };
 
-// One line emblem per kind of tool, drawn from paths. Never a logo.
+// draw the category icons ourselves
 function emblem(kind) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -31,19 +30,19 @@ function emblem(kind) {
   return svg;
 }
 
-// The gallery's stylesheet, added once.
+// one copy of the gallery styles is plenty
 function ensureStyles() {
   if (document.querySelector('link[data-widget-css="gallery"]')) return;
   document.head.append(h('link', { rel: 'stylesheet', href: CSS_HREF, 'data-widget-css': 'gallery' }));
 }
 
-// A date in words, from an ISO day such as 2026-11-30.
+// turn a date like 2026-11-30 into something you'd say out loud
 const longDate = (iso) => {
   const d = new Date(`${iso}T12:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 };
 
-// Load the tool list, then build. A failed load leaves a skip button, not a dead end.
+// let people skip ahead if the tool list won't load
 export default function mount(el, config, ctx) {
   ensureStyles();
   let alive = true;
@@ -60,7 +59,7 @@ export default function mount(el, config, ctx) {
   return () => { alive = false; teardown(); };
 }
 
-// The gallery itself: a filter row, the cases, and each case's label.
+// put the filters and display cases together
 function build(el, data, config, ctx) {
   const tools = data.tools || [];
   const byId = new Map(tools.map((t) => [t.id, t]));
@@ -70,7 +69,7 @@ function build(el, data, config, ctx) {
   let filter = 'all';
   let current = null;
 
-  /* ---------- Filter by job ---------- */
+  /* narrow it down by task */
   const status = h('p', { class: 'small gallery-status', role: 'status' });
   const chips = [{ id: 'all', label: 'Every job' }, ...jobs].map((j) => {
     const b = h('button', { class: 'gallery-chip', type: 'button', 'aria-pressed': String(j.id === filter) }, j.label);
@@ -79,7 +78,7 @@ function build(el, data, config, ctx) {
   });
   const filters = h('div', { class: 'gallery-filters', role: 'group', 'aria-label': 'Show tools for a school job' }, chips);
 
-  /* ---------- The hall of cases ---------- */
+  /* lay out the cases */
   const hall = h('ul', { class: 'gallery-hall' });
   tools.forEach((t) => {
     t.open = h('button', { class: 'gallery-case__open', type: 'button', 'aria-label': `Read the label: ${t.name}, ${t.kind}` },
@@ -103,7 +102,7 @@ function build(el, data, config, ctx) {
     status.textContent = filter === 'all' ? `${tools.length} tools` : `${shown} of ${tools.length} tools fit ${jobName(filter).toLowerCase()}`;
   }
 
-  /* ---------- The label (detail dialog) ---------- */
+  /* open a tool's info card */
   const dlgTitle = h('h3', { class: 'gallery-label__name', id: `gallery-dlg-${Math.random().toString(36).slice(2, 8)}` });
   const dlgBody = h('div', { class: 'gallery-label__body' });
   const dlgClose = h('button', { class: 'btn btn--ghost btn--small', type: 'button' }, 'Close');
@@ -121,7 +120,7 @@ function build(el, data, config, ctx) {
     current = t;
     dialog.querySelector('.gallery-vitrine--small').replaceChildren(emblem(t.emblem));
     dlgTitle.textContent = t.name;
-    // Up front: what it is, what it's good for, cost and age. Everything else waits behind one disclosure.
+    // show the basics like cost and age first and tuck the details away
     const more = h('details', { class: 'gallery-more' },
       h('summary', {}, 'Risks, privacy and sources'),
       h('dl', { class: 'gallery-facts' },
@@ -144,7 +143,7 @@ function build(el, data, config, ctx) {
     dlgClose.focus();
   }
 
-  /* ---------- Which tool for this job? ---------- */
+  /* help match a tool to the task */
   const scenarios = (config.challenge?.scenarios || []).filter((s) => Array.isArray(s.options) && s.options.includes(s.answer));
   const quizTitle = config.challenge?.title || 'Which tool for this job?';
   const quiz = h('section', { class: 'gallery-quiz', 'aria-label': quizTitle });

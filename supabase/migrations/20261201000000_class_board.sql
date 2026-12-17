@@ -1,6 +1,6 @@
--- Class leaderboard and class goal for field trips.
--- Students see nicknames, XP and rooms finished for their own trip only (opt-out per student).
--- The class goal is a shared target: rooms finished by everyone on the trip, added together.
+-- add a scoreboard and a goal the class works on together
+-- show nicknames, XP and rooms finished within the trip and let students opt out
+-- everyone's finished rooms count toward the same target
 
 alter table public.visitors add column if not exists show_on_board boolean not null default true;
 alter table public.trips add column if not exists class_goal int not null default 50 check (class_goal between 1 and 10000);
@@ -10,7 +10,7 @@ language sql immutable as $$
   select case when jsonb_typeof(j) = 'array' then jsonb_array_length(j) else 0 end
 $$;
 
--- Leaderboard: callable by members of the trip, its teacher, or anyone for the demo trip.
+-- only the class and teacher can check the scores unless it's the demo
 create or replace function public.trip_board(p_trip uuid)
 returns table (nickname text, xp int, rooms int, latches int, is_me boolean)
 language sql stable security definer set search_path = public as $$
@@ -27,7 +27,7 @@ language sql stable security definer set search_path = public as $$
   limit 50
 $$;
 
--- Class goal: everyone's finished rooms added up, against the trip's target.
+-- compare the class total to the trip goal
 create or replace function public.trip_goal(p_trip uuid)
 returns table (total int, goal int, visitors int)
 language sql stable security definer set search_path = public as $$
@@ -46,5 +46,5 @@ revoke all on function public.trip_goal(uuid) from public;
 grant execute on function public.trip_board(uuid) to anon, authenticated;
 grant execute on function public.trip_goal(uuid) to anon, authenticated;
 
--- Make the demo trip's goal reachable so judges see a nearly full bar.
+-- set the demo goal close enough that judges can see the bar almost full
 update public.trips set class_goal = 30 where is_demo;

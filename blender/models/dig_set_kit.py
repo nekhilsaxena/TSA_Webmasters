@@ -1,8 +1,4 @@
-"""Dig comics set kit: the parts the dig dioramas are built from (dig_sets.py), on top of dig_kit.py.
-
-A set is a diorama on a walnut plinth with a gilt rim, inside the gilt edges of a glass case. Its floor is
-three.js y = 0; the stage finds marks, cameras and lanterns by name. Everything takes three.js coordinates.
-"""
+"""pieces we use across the dig scenes"""
 import bpy
 import bmesh
 import math
@@ -12,7 +8,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import P, block, rod, lathe, join  # noqa: E402
-# Re-exported so set builders need only this module
+# make these available from one import
 from dig_kit import MATS, mat, empty, attach, shade_flat, ellipse, bar, crystal, jagged_rock, AMETHYST, AMETHYST_GLOW  # noqa: E402,F401
 
 OCHRE, SAND, UMBER, SLATE, PLUM = '#C68E3C', '#D9BF8E', '#6E4B30', '#6D6E72', '#5E3A50'
@@ -27,7 +23,7 @@ def gilt():
 
 
 def walnut():
-    """The plinth's walnut, its grain baked to a texture."""
+    """save the walnut pattern as a texture"""
     if 'walnut' not in MATS:
         from common import wood
         MATS['walnut'] = wood('walnut', base='#5A3824', dark='#2E1A0E', scale=4.0)
@@ -35,8 +31,7 @@ def walnut():
 
 
 def case(x0, x1, z0, z1, h):
-    """Returns (plinth, case) parts: the walnut plinth under the floor (y 0) with a gilt rim on its top edge,
-    and the case's gilt edges around it. Join them as nodes named 'plinth' and 'case' (the check reads both)."""
+    """build the stand and case separately"""
     w, d, cx, cz = x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2
     wal, g = walnut(), gilt()
     plinth = [block('plinth', (w, 0.5, d), (cx, -0.29, cz), wal, bevel=0.02),
@@ -46,7 +41,7 @@ def case(x0, x1, z0, z1, h):
            block('rim-b', (w + 0.1, 0.05, 0.05), (cx, 0.0, z0), g, bevel=0.01, segments=1),
            block('rim-l', (0.05, 0.05, d), (x0, 0.0, cz), g, bevel=0.01, segments=1),
            block('rim-r', (0.05, 0.05, d), (x1, 0.0, cz), g, bevel=0.01, segments=1)]
-    e, t = 0.1, 0.035  # the case's edges stand just outside the rim
+    e, t = 0.1, 0.035  # let the glass sit just outside the rim
     edges = [block(f'edge-{i}', (t, h, t), (x, h / 2, z), g, bevel=0.006, segments=1)
              for i, (x, z) in enumerate([(x0 - e, z0 - e), (x1 + e, z0 - e), (x0 - e, z1 + e), (x1 + e, z1 + e)])]
     edges += [block('edge-tf', (w + 2 * e, t, t), (cx, h, z1 + e), g, bevel=0.006, segments=1),
@@ -57,10 +52,10 @@ def case(x0, x1, z0, z1, h):
 
 
 def beam(name, a, b, w, d, m, bevel=0.012):
-    """A squared timber from three.js point a to b, w wide (across, level) and d deep."""
+    """run a square beam from a to b"""
     A, B = Vector(P(*a)), Vector(P(*b))
     o = block(name, (w, (B - A).length, d), (0, 0, 0), m, bevel=bevel, segments=1)
-    up = (B - A).normalized()  # the block's length runs along Blender Z (three.js y)
+    up = (B - A).normalized()  # stretch the beam along Blender Z
     side = up.cross(Vector((0, 0, 1)))
     side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0))
     o.rotation_mode = 'QUATERNION'
@@ -70,7 +65,7 @@ def beam(name, a, b, w, d, m, bevel=0.012):
 
 
 def slab(name, outline, to3, w0, w1, m, bevel=0.0):
-    """An outline [(u, y)] in a wall's plane, extruded from depth w0 to w1; to3(u, y, w) gives the three.js point."""
+    """give the outline on the wall some depth"""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     front = [bm.verts.new(P(*to3(u, y, w0))) for u, y in outline]
@@ -94,8 +89,7 @@ def slab(name, outline, to3, w0, w1, m, bevel=0.0):
 
 
 def strata(name, bands, u0, u1, to3, depth, seed, top=None, step=0.35):
-    """A cut wall of rock layers from u0 to u1: bands [(material, thickness)] from the floor up, wavy
-    boundaries, each band stepped a little in or out; `top(u)` cuts the wall's top (a sloped side)."""
+    """stack bands of rock across the cut"""
     import random
     rnd = random.Random(seed)
     us = [u0 + (u1 - u0) * i / round((u1 - u0) / step) for i in range(round((u1 - u0) / step) + 1)]
@@ -116,8 +110,8 @@ def strata(name, bands, u0, u1, to3, depth, seed, top=None, step=0.35):
 
 
 def spiral(name, r, to3, m, turns=2.6):
-    """An ammonite pressed into a wall: a flat coiled band on a disc, outline in the wall's plane."""
-    k = math.log(1 / 0.12) / (turns * 2 * math.pi)  # the coil shrinks to 12% at its centre
+    """curl a fossil into the rock"""
+    k = math.log(1 / 0.12) / (turns * 2 * math.pi)  # shrink the spiral to 12% in the middle
     n = int(turns * 28)
     pts = [(t, r * math.exp(-k * t)) for t in [turns * 2 * math.pi * i / n for i in range(n + 1)]]
     out = [(rr * math.cos(t), rr * math.sin(t)) for t, rr in pts]
@@ -128,8 +122,7 @@ def spiral(name, r, to3, m, turns=2.6):
 
 
 def lantern(name, at, hang=0.0):
-    """A field lantern: walnut cap and base, a glowing ochre glass (material 'lantern-glass', which code
-    may flicker), a rope up `hang` metres to its peg. Returns its parts; at is the flame's centre."""
+    """sandwich the glow between walnut ends"""
     x, y, z = at
     wood_, rope = mat('lantern-wood', TIMBER_DARK, 0.6), mat('rope', ROPE, 0.9)
     glass = mat('lantern-glass', LANTERN, rough=0.2, emit=LANTERN_GLOW, strength=4.0)
@@ -146,11 +139,10 @@ def lantern(name, at, hang=0.0):
 
 
 def camera(name, eye, target):
-    """An empty at three.js point eye whose three.js -z looks at target (y up), as the glTF exporter writes it:
-    it turns an empty's Blender frame L into C L C^T (C: Blender to three.js axes), so we set L = C^T R C."""
+    """point the camera marker down its local -z axis"""
     f = (Vector(target) - Vector(eye)).normalized()
     r = f.cross(Vector((0, 1, 0))).normalized()
-    R = Matrix((r, r.cross(f), -f)).transposed()  # columns: three.js camera x, y, z
+    R = Matrix((r, r.cross(f), -f)).transposed()  # use one column per camera axis
     C = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
     o = empty(name, eye)
     o.rotation_mode = 'QUATERNION'
@@ -159,14 +151,13 @@ def camera(name, eye, target):
 
 
 def mark(name, at, turn=0.0):
-    """Where a figure stands (its origin) and which way it faces: turned `turn` radians about y from +z."""
+    """mark where to stand and which way to face"""
     o = empty(name, at)
-    o.rotation_euler = (0, 0, turn)  # Blender Z is three.js y, same sense
+    o.rotation_euler = (0, 0, turn)  # turn around Z here to spin around Y on the site
     return o
 
 
-# The quarry every set stands in: a back wall with its face at z -1.8 and side walls at x -3.6 and 3.6.
-# Each maps (u along the wall, y up, w into the rock) to a three.js point.
+# start each set with the same quarry
 def back(u, y, w):
     return (u, y, -1.8 - w)
 
@@ -180,7 +171,7 @@ def right(u, y, w):
 
 
 def flat(cx, cz):
-    """An outline (u, v) on the floor around (cx, cz); w is height."""
+    """center the floor patch on cx and cz"""
     return lambda u, y, w: (cx + u, w, cz + y)
 
 
@@ -189,8 +180,7 @@ def matte(name, color, rough=0.88):
 
 
 def walls(bands, height, drop, seed, wave=(0.07, 1.3)):
-    """The quarry's three cut walls of `bands`: the back one `height` tall with a wavy top, the sides cut
-    away toward the front from `height` down by `drop`. Uses seeds seed, seed + 1 and seed + 2."""
+    """wrap the rock layers around three walls"""
     a, f = wave
     slope = lambda u: height if u < -1.8 else height - (u + 1.8) / 2.7 * drop  # noqa: E731
     return (strata('back', bands, -4.15, 4.15, back, 0.55, seed, top=lambda u: height + a * math.sin(u * f))
