@@ -71,6 +71,15 @@ ok(S.pointsText(1) === '1 point' && S.pointsText(-3) === '-3 points' && S.points
 ok(S.goalText(eat) === 'Eat green berries (+1). Never thistles (-2). Needs 3 points.', 'the goal in words');
 ok(JSON.stringify(S.gains(S.lines(eat, T({ eaten: { greenberry: 1 } })), S.lines(eat, T({ eaten: { greenberry: 1, thistle: 1 } })))) === '[{"id":"thistle","value":-2}]', 'gains');
 
+ok(S.report(eat, T({ eaten: { greenberry: 1 } })).startsWith('It ate 1 green berry.'), 'report with one good bite');
+ok(/1 thistle/.test(S.report(eat, T({ eaten: { greenberry: 3, thistle: 1 } }))), 'report with one bad bite');
+{ // a saved request with no good, bad, site or need must not crash
+  const old = { job: 'forage', target: 0.5 }, t = T({ eaten: { greenberry: 2, thistle: 1 } }), all = [S.report(old, t), S.goalText(old), String(S.points(old, t)), JSON.stringify(S.lines(old, t)), String(S.score(old, t))];
+  ok(!all.some((x) => /undefined|NaN/.test(x)), 'old forage request: nothing throws or prints undefined');
+  for (const job of ['courier', 'survey', 'messenger']) for (const tl of [T({ flags: 4, cells: 80, right: 3 }), T({ flags: 1, cells: 5, right: 1, wrong: 2, thorns: 3 }), T()])
+    ok(!/undefined|NaN/.test(S.report({ job, target: 0.5, flags: 4 }, tl)), `${job} report is clean`);
+}
+
 // 1. Learning: a forager raised on the orchard gets clearly better than generation 0.
 const tr = E.createTrainer({ body, request: req0, grounds: ['orchard'], seed: 11 });
 for (let g = 0; g < 30; g++) await tr.generation();

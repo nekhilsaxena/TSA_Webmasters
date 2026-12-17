@@ -82,6 +82,7 @@ export function goalText(request, kinds) {
   return `${g.rules.map((r) => `${r.text}.`).join(' ')} Needs ${pointsText(g.need)}.`;
 }
 
+const lower = (s) => s[0].toLowerCase() + s.slice(1);
 const many = (n, k) => `${n} ${n === 1 ? lower(FOODS[k].name) : FOODS[k].plural}`;
 
 export function report(request, t) {
@@ -108,15 +109,17 @@ export function report(request, t) {
     if (pass) return say(a, t.wrong ? 'It remembered the lamp most of the time.' : 'It remembered the lamp every time.');
     return say(a, t.wrong ? "It forgot the lamp's color halfway and guessed." : 'It was too slow to carry enough messages.');
   }
+  const goods = request.good || [];
   let good = 0, worst = null;
   for (const k in t.eaten) {
-    if (request.good.includes(k)) good += t.eaten[k];
+    if (goods.includes(k)) good += t.eaten[k];
     else if (t.eaten[k] && (!worst || t.eaten[k] > t.eaten[worst])) worst = k;
   }
-  const g0 = request.good[0];
-  const a = `It ate ${request.good.length === 1 ? many(good, g0) : `${good} good ${good === 1 ? 'bite' : 'bites'}`}${worst ? ` and ${many(t.eaten[worst], worst)}` : ''}.`;
+  const g0 = goods[0];
+  const a = `It ate ${goods.length === 1 ? many(good, g0) : `${good} good ${good === 1 ? 'bite' : 'bites'}`}${worst ? ` and ${many(t.eaten[worst], worst)}` : ''}.`;
   if (pass) return say(a, worst ? 'Close enough to do the job.' : 'It did exactly what was asked.');
   if (worst && t.eaten[worst] >= 2) {
+    if (!g0) return say(a, 'It ate what it should have left alone.');
     if (FOODS[worst].spiky && !FOODS[g0].spiky) return say(a, 'It never learned that spikes were bad.');
     if (site.light < 0.5) return say(a, 'In the dim light its eyes could not tell the food apart.');
     return say(a, `It never learned to tell ${FOODS[worst].plural} from ${FOODS[g0].plural}.`);
