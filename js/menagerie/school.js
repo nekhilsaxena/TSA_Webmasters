@@ -12,8 +12,8 @@ const taste = (lk, c) => Object.keys(c).reduce((s, id) => s + c[id] * (lk[id] ||
 const num = (x) => x && typeof x === 'object' && Object.values(x).every(Number.isFinite);
 const sound = (p) => p && Array.isArray(p.xs) && p.xs.length === 3 && p.xs.every(num) && [0, 1, 2].includes(p.c);
 
-export function createSchool({ body, request, grounds, saved = {}, run = { live, practise } }) {
-  const gs = grounds && grounds.length ? grounds : [request.site], R = rng(hashSeed(request.seed, 'school'));
+export function createSchool({ body, request, grounds, saved: kept, run = { live, practise } }) {
+  const saved = kept || {}, gs = grounds && grounds.length ? grounds : [request.site], R = rng(hashSeed(request.seed, 'school'));
   const ids = idsFor(request, gs), picks = (Array.isArray(saved.picks) ? saved.picks : []).filter(sound).map(({ xs, c }) => ({ xs, c }));
   const seed = (purpose, room = 0) => hashSeed(request.seed, purpose, picks.length, room);
   const load = (o) => {                                       // a saved brain, resized if the body changed; null if it is junk
@@ -22,7 +22,7 @@ export function createSchool({ body, request, grounds, saved = {}, run = { live,
       return b && (b.nIn === inputCount(body) && b.nMem === memoryCells(body) && b.nHid === body.neurons ? b : resize(b, body, R));
     } catch { return null; }
   };
-  let u = fit(picks, ids), lk = likesOf(u), gen = Number.isFinite(saved.gen) ? saved.gen : 0, busy = false, watching = null, shown = null, pool = [];
+  let u = fit(picks, ids), lk = likesOf(u), gen = Number.isFinite(saved.gen) ? saved.gen : 0, busy = false, watching = null, shown = null, pool = [], epoch = 0, running = null;  // epoch: raised by pick and practise, so an older watch knows it is stale
   let best = load(saved.brain);
   const elite = (Array.isArray(saved.elite) ? saved.elite : []).map(load).filter(Boolean).slice(0, KEEP), base = elite.length ? elite : best ? [best] : [];
   const size = picks.length ? SIZE : SIZE * POOL;
@@ -36,13 +36,19 @@ export function createSchool({ body, request, grounds, saved = {}, run = { live,
     return t / HOME;
   };
   const seen = () => {
-    if (!watching) watching = (async () => {
-      const s = seed('watch'), g = gs[0], [tl] = await run.live({ pop, body, request, grounds: gs, seeds: [s] });
-      const cs = tl.map((t) => counts(request, t)), three = trio(cs, cs.map((c) => taste(lk, c)));
-      pool = cs;
-      shown = { ground: typeof g === 'string' ? GROUNDS[g] : g, seed: s, brains: three.map((i) => pop[i]), tallies: three.map((i) => tl[i]), xs: three.map((i) => cs[i]) };
-      return shown;
-    })().catch((e) => { watching = null; throw e; });
+    if (busy) return running.then(seen, seen);                // wait for the practice, then show the new creatures
+    if (!watching) {
+      const e = epoch, g0 = gs[picks.length % gs.length], g = typeof g0 === 'string' ? GROUNDS[g0] : g0;
+      const me = (async () => {
+        const s = seed('watch'), [tl] = await run.live({ pop, body, request, grounds: [g], seeds: [s] });
+        if (e !== epoch) return seen();                       // a pick or a practice came first: these creatures are gone
+        const cs = tl.map((t) => counts(request, t)), three = trio(cs, cs.map((c) => taste(lk, c)));
+        pool = cs;
+        shown = { ground: g, seed: s, brains: three.map((i) => pop[i]), tallies: three.map((i) => tl[i]), xs: three.map((i) => cs[i]) };
+        return shown;
+      })().catch((err) => { if (watching === me) watching = null; throw err; });
+      watching = me;
+    }
     return watching;
   };
 
@@ -53,21 +59,24 @@ export function createSchool({ body, request, grounds, saved = {}, run = { live,
       picks.push({ xs: shown.xs.map((c) => Object.fromEntries(Object.entries(c).filter(([, v]) => v))), c: i });
       u = fit(picks, ids); lk = likesOf(u);
       if (pop.length > SIZE) pop = pool.map((c, k) => k).sort((a, b) => taste(lk, pool[b]) - taste(lk, pool[a]) || a - b).slice(0, SIZE).map((k) => pop[k]);
-      shown = watching = null;
+      shown = watching = null; epoch++;
       return true;
     },
     async practise(onRound) {
       if (busy) throw new Error('already practising');
-      busy = true;
-      try {
-        const was = best || pop[0], before = home(was);
-        const r = await run.practise({ pop, body, request, grounds: gs, likes: lk, seed: seed('gen'), gen, onRound });
-        const top = r.pop.slice(0, ELITE), rooms = await run.live({ pop: top, body, request, grounds: gs, seeds: Array.from({ length: CHECK }, (_, k) => seed('check', k)) });
-        const rank = top.map((_, i) => rooms.reduce((s, room) => s + taste(lk, counts(request, room[i])), 0)), w = rank.indexOf(Math.max(...rank));
-        const ready = await run.live({ pop: [top[w]], body, request, grounds: gs, seeds: Array.from({ length: HOME }, (_, k) => seed('ready', k)) });
-        pop = [top[w], ...r.pop.filter((b) => b !== top[w])]; gen = r.gen; best = pop[0]; shown = watching = null;
-        return { before, after: home(best), ready: isPass(request, ready.reduce((s, room) => s + points(request, room[0]), 0) / HOME) };
-      } finally { busy = false; }
+      if (!picks.length) throw new Error('Pick a creature before they practise');
+      busy = true; epoch++; shown = watching = null;
+      return (running = (async () => {
+        try {
+          const was = best || pop[0], before = home(was);
+          const r = await run.practise({ pop, body, request, grounds: gs, likes: lk, seed: seed('gen'), gen, onRound });
+          const top = r.pop.slice(0, ELITE), rooms = await run.live({ pop: top, body, request, grounds: gs, seeds: Array.from({ length: CHECK }, (_, k) => seed('check', k)) });
+          const rank = top.map((_, i) => rooms.reduce((s, room) => s + taste(lk, counts(request, room[i])), 0)), w = rank.indexOf(Math.max(...rank));
+          const ready = await run.live({ pop: [top[w]], body, request, grounds: gs, seeds: Array.from({ length: HOME }, (_, k) => seed('ready', k)) });
+          pop = [top[w], ...r.pop.filter((b) => b !== top[w])]; gen = r.gen; best = pop[0];
+          return { before, after: home(best), ready: isPass(request, ready.reduce((s, room) => s + points(request, room[0]), 0) / HOME) };
+        } finally { busy = false; epoch++; }
+      })());
     },
     says: () => saysOf(u),
     complaint: () => complain(request, saysOf(u)),

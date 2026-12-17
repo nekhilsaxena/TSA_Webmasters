@@ -139,7 +139,24 @@ const Sc = await load('school.js');
   const dead = Sc.createSchool({ body, request: job1, grounds: [tiny], run: { live: E.live, practise: () => Promise.reject(new Error('gone')) } });
   await dead.watch(); dead.pick(0);
   let failed = false; await dead.practise().catch(() => { failed = true; });
-  ok(failed && dead.picks === 1 && (await dead.practise().then(() => false, () => true)), 'a failed practice leaves the pick, and can be tried again');
+  const again = await dead.practise().then(() => null, (e) => e.message);
+  ok(failed && dead.picks === 1 && again === 'gone', 'a failed practice leaves the pick, and can be tried again (not stuck busy)');
+  const none = school();
+  ok(await none.practise().then(() => false, (e) => /pick/i.test(e.message)) && none.picks === 0 && (await none.watch()).brains.length === 3, 'practice before any pick is refused and changes nothing');
+  ok(Sc.createSchool({ body, request: job1, grounds: [tiny], saved: null }).picks === 0, 'a null save is no save');
+  { // a watch that was already running when a practice began must not bring the old creatures back
+    const a = school(); await a.watch(); a.pick(0);
+    const wa = a.watch(), pa = a.practise(), ra = await wa; await pa;
+    ok((await a.watch()) === ra && a.pick(0), 'a watch started before a practice shows the new creatures');
+    const b = school(); await b.watch(); b.pick(0);
+    const pb = b.practise(), wb = b.watch(); await pb; const rb = await wb;
+    ok((await b.watch()) === rb && b.pick(0), 'a watch asked during a practice waits for it');
+  }
+  { // two grounds, three picks: the room rotates, and watching again shows the same one
+    const g2 = { ...tiny, size: [14, 9] }, r = Sc.createSchool({ body, request: job1, grounds: [tiny, g2] }), sizes = [];
+    for (let i = 0; i < 3; i++) { const w = await r.watch(); ok((await r.watch()) === w, 'watch again is the same room'); sizes.push(w.ground.size[0]); r.pick(0); }
+    ok(sizes.join() === '16,14,16', 'the watched room rotates through the grounds');
+  }
 }
 
 // A forager practises a few rounds from the client's own taste; the champion by taste on 4 rooms, then its points on 6 other rooms.
@@ -182,7 +199,7 @@ for (const seed of [1, 2, 3]) for (const [key, senses] of [['with', ['eyes', 'me
   msg[key].push(p);
 }
 console.log(`messenger after 60 rounds, 3 seeds, points: with memory ${msg.with.map(fmt).join(', ')}; without ${msg.without.map(fmt).join(', ')}`);
-ok(avg(msg.with) > avg(msg.without), 'a messenger with memory earns more points than one without');
+ok(avg(msg.with) > avg(msg.without) && msg.with.every((v, i) => v > msg.without[i]), 'a messenger with memory earns more points than one without, on each seed');
 
 // Survey still runs (bouncing off walls covers a room; it does not need memory).
 const reqSurvey = { seed: 3, job: 'survey', good: [], bad: [], site: J.GROUNDS.hall, target: 0.55 };
