@@ -81,7 +81,8 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-1) var(--s-4); max-width: 100%; padding: var(--s-1) var(--s-4);
   background: var(--hud-bg); border: 1px solid var(--gold-line); border-radius: var(--r-paper); font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--walnut-ink);
 }
-.mg-raise-nudge[hidden], .mg-raise-nudge > [hidden] { display: none; }
+.mg-raise-nudge > [hidden] { display: none; }
+.mg-raise-nudge.is-off { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* empty: out of sight, still in the page for its live line */
 .mg-raise-learned { margin: 0; font-weight: 700; color: var(--gold-bright); }
 .mg-raise-learned.is-against { padding-left: var(--s-2); border-left: 3px solid var(--gold); }
 .mg-raise-wait { display: flex; align-items: center; gap: var(--s-2); }
@@ -96,6 +97,9 @@
 .mg-raise-ring[hidden] { display: none; }
 .mg-raise-ring.is-pulse, .mg-raise-wait.is-pulse { animation: mg-raise-pulse calc(360ms * var(--motion)) var(--ease-out); }
 @keyframes mg-raise-pulse { 50% { transform: scale(1.3); } }
+
+/* Field notes wait while the three run (never over a room); they come back when the run ends */
+body[data-mg-running] .mg-notes { display: none; }
 
 /* Why "Prove it" waits after a fail */
 .mg-raise-why { font: 500 var(--t-sm)/1.3 var(--font-sign); color: var(--walnut-ink); }
@@ -112,7 +116,7 @@
 /* Without WebGL: the three rooms as pictures */
 .mg-raise-flat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); padding: var(--s-3); }
 .mg-raise-flat__room { position: relative; margin: 0; }
-.mg-raise-flat__room canvas { display: block; width: 100%; aspect-ratio: 16 / 11; cursor: pointer; }
+.mg-raise-flat__room canvas { display: block; width: 100%; aspect-ratio: 16 / 11; }
 .mg-raise-flat__room figcaption { position: absolute; top: var(--s-2); left: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-sign); background: var(--hud-bg); font: 700 var(--t-md)/1.4 var(--font-carve); color: var(--gold-bright); }
 .mg-raise-flat.is-one { grid-template-columns: 1fr; }
 .mg-raise-flat.is-one .mg-raise-flat__room:not(.is-shown) { display: none; }
@@ -120,6 +124,11 @@
 .mg-play--flat .mg-raise-banner { justify-self: center; }
 
 @media (max-width: 47.99rem) {
+  /* A little less room, so the learned line and the wait bar right under it fit on the screen with it */
+  body[data-mg-screen="raise"] .mg-stage { height: clamp(15rem, calc(100svh - 29rem), 50svh); min-height: 0; }
+  .mg-raise-nudge { justify-self: stretch; display: grid; gap: 2px; padding: var(--s-1) var(--s-3); }
+  .mg-raise-wait { order: -1; justify-content: space-between; }   /* the wait first: it is what a nudge needs now */
+  .mg-raise-wait__bar { flex: 1; max-width: 12rem; }
   .mg-raise-deck { position: relative; inset: auto; }
   .mg-raise-banner { width: auto; }
   .mg-raise-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }

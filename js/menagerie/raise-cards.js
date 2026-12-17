@@ -53,6 +53,7 @@ export function cards() {
     api.tab = i;
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
     el.querySelectorAll('.mg-raise-card').forEach((c, k) => c.classList.toggle('is-tab', k === i));
+    if (el.querySelector('.is-chosen')) el.querySelectorAll('.mg-raise-card').forEach((c, k) => c.classList.toggle('is-chosen', k === i));   // the keyboard leads the open one
     api.onTab?.(i);
   }
   /** Card i: what its points came from ("+3 green berries", "-8 thistles") and its total. */

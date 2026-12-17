@@ -41,6 +41,7 @@ export function floater(THREE, label) {
       const at = new THREE.Vector3(x, 1.1, z);
       const tag = label.add(sign(value), at, { cls: `mg-raise-float ${value > 0 ? 'is-up' : 'is-down'}`, ay: '-100%' });
       tag.el.dataset.id = id;
+      tag.el.style.visibility = 'hidden';   // until the tags' next frame places it: never a moment at the canvas's top-left corner
       list.push({ tag, at, age: 0 });
     },
     tick(dt) {
