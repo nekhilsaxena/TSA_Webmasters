@@ -1,6 +1,6 @@
 # The Menagerie, made clear: you teach it by choosing
 
-Status: approved by the owner on 2026-12-16. Builds on `2026-12-16-menagerie-design.md`, and replaces its raising and proving screens.
+Status: built on feat/menagerie, 2026-12-17; approved by the owner on 2026-12-16. Random couriers still pass about two times in three. Builds on `2026-12-16-menagerie-design.md`, and replaces its raising and proving screens.
 
 ## Why
 

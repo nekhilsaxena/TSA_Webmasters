@@ -132,6 +132,15 @@ export function demoFirst() {
   return memory;
 }
 
+// Five picks on the demo's forage letter (red and green berries good, spikes and thistles bad), so the game's guess shows real yes and no
+const DEMO_PICKS = [
+  { xs: [{ redberry: 5, redspike: 4 }, { redberry: 5 }, { redberry: 4, thistle: 4 }], c: 1 },
+  { xs: [{ greenberry: 6, thistle: 5 }, { greenberry: 3, redspike: 6 }, { greenberry: 6 }], c: 2 },
+  { xs: [{ redberry: 3, redspike: 5 }, { greenberry: 4, thistle: 4 }, { redberry: 2, greenberry: 3 }], c: 2 },
+  { xs: [{ greenberry: 5 }, { redberry: 5, thistle: 5 }, { greenberry: 3, redspike: 5 }], c: 0 },
+  { xs: [{ redspike: 6 }, { thistle: 5, redberry: 1 }, { redberry: 4, greenberry: 2 }], c: 2 },
+];
+
 /** A sample menagerie for testing screens: reputation 7, two creatures in cases, one being raised. In memory only. */
 export function demo() {
   const s = fresh();
@@ -142,15 +151,15 @@ export function demo() {
     const brain = createBrain(inputCount(body), neurons, OUTPUTS.length, { memory: senses.includes('memory') ? 3 : 0, query: senses.includes('antennae'), seed: 100 + i });
     return { body, brain: toJSON(brain) };
   };
-  s.cases = [0, 1].map((i) => {
+  s.cases = [0, 1, 2].map((i) => {
     const { body, brain } = make(i, i ? ['nose', 'eyes', 'whiskers'] : ['nose', 'eyes'], 4 + i * 2);
-    const r = s.desk[i];
+    const r = generateRequest(hashSeed('demo-case', i), 3 + i * 2); // three different jobs, not copies of the letters on the desk
     return { id: `demo${i}`, name: nameCreature(77 + i), body, brain, request: r,
-      train: 0.82, test: 0.71, job: 0.7, energy: 2, seal: i === 0, gen: 30, returned: i, born: Date.now() - i * 864e5 };
+      train: 0.82, test: 0.71, job: 0.7, energy: 2, seal: i === 0, gen: 30, returned: i % 2, born: Date.now() - i * 864e5 };
   });
   const r = generateRequest(hashSeed('demo-active'), s.rep);
   const { body, brain } = make(3, ['nose', 'eyes', 'whiskers'], 6);
-  s.active = { request: r, body, grounds: ['orchard'], brain, elite: [], picks: [], gen: 0, history: [], train: 0, test: null, returned: 0, name: nameCreature(r.seed) };
+  s.active = { request: r, body, grounds: ['orchard'], brain, elite: [], picks: DEMO_PICKS, gen: 0, history: [], train: 0, test: null, returned: 0, name: nameCreature(r.seed) };
   memory = s;
   return s;
 }

@@ -1,6 +1,7 @@
 // The Menagerie page: routes between its screens and shows field notes. Each screen is a module in js/menagerie/
 // whose default export is mount(el, ctx) and returns a cleanup. The URL carries the screen (?screen=raise), so
-// Back works and each screen opens directly; ?demo=1 runs on a sample menagerie in memory.
+// Back works and each screen opens directly; ?demo=1 runs on a sample menagerie in memory, ?demo=first on an empty one
+// (a new player's start). Neither ever writes to the visitor's own save.
 // Contract: docs/superpowers/specs/2026-12-16-menagerie-design.md
 import { h, getJSON, isCalm } from '../shell.js';
 import { turnPage, countUp, sheen, play, EASE } from '../motion.js';
@@ -14,8 +15,8 @@ const SCREENS = ['hall', 'design', 'raise', 'prove', 'bench', 'case'];
 const host = document.querySelector('[data-screen]');
 const notesEl = document.querySelector('.mg-notes');
 const params = new URLSearchParams(location.search);
-const DEMO = params.get('demo') === '1';
-if (DEMO) store.demo();
+const DEMO = ['1', 'first'].includes(params.get('demo')) ? params.get('demo') : '';
+if (DEMO) DEMO === 'first' ? store.demoFirst() : store.demo();
 
 let cleanup = null, current = null, notes = [];
 // The 3D stage behind every screen; without WebGL (or in Low performance mode) it is null and screens show 2D instead
@@ -41,7 +42,7 @@ async function loader(screen) {
 }
 
 function urlFor(screen, p = {}) {
-  const q = new URLSearchParams({ ...(screen !== 'hall' ? { screen } : {}), ...p, ...(DEMO ? { demo: 1 } : {}) });
+  const q = new URLSearchParams({ ...(screen !== 'hall' ? { screen } : {}), ...p, ...(DEMO ? { demo: DEMO } : {}) });
   const s = q.toString();
   return `${location.pathname}${s ? `?${s}` : ''}`;
 }
@@ -65,7 +66,7 @@ async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
     current = screen;
     document.body.dataset.mgScreen = screen;
     showGoal(screen, p);
-    cleanup = mount(next, { store, go, params: p, note, calm: isCalm(), stage }) || null;
+    cleanup = mount(next, { store, go, params: p, note, calm: isCalm(), stage, demo: DEMO }) || null;
   });
 
 }

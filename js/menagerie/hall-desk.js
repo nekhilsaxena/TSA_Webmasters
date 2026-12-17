@@ -6,7 +6,7 @@ import { prop, glow } from './stage/look.js';
 import { dispose } from './stage/stage.js';
 import { JOBS } from './jobs.js';
 import { PARTS, unlocked } from './parts.js';
-import { needsOf, nextScreen, NEXT, goalOf, picksText, takeLetter } from './desk.js';
+import { needsOf, nextScreen, NEXT, goalOf, picksText, takeLetter, fullGame } from './desk.js';
 import { rowOf } from './store.js';
 import { makeLetter } from './hall-letter.js';
 import { room, walk, view, tell, TOP, DESK_Z } from './hall-room.js';
@@ -45,7 +45,7 @@ export function mountDesk3D(el, ctx) {
   const top = h('div');
   const panel = h('section', { class: 'mg-hud mg-hud--tl mg-hall-panel', 'aria-labelledby': 'mg-desk-h' }, top,
     h('p', { class: 'mg-hud__kicker' }, 'The request desk'),
-    h('h2', { class: 'mg-hud__title', id: 'mg-desk-h' }, 'Requests'), list);
+    h('h2', { class: 'mg-hud__title', id: 'mg-desk-h' }, 'Requests'), list, fullGame(ctx));
   const card = h('section', { class: 'mg-hud mg-hud--br mg-hall-card', 'aria-labelledby': 'mg-letter-h', hidden: true });
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   el.append(panel, card, h('p', { class: 'mg-hint' }, store.load().cases.length ? 'Click a letter to open it, or a case to visit its creature.' : 'Open the letter to start.'));

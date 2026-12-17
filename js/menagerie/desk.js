@@ -28,6 +28,9 @@ export function needsOf(r) {
   return [...new Set(out)];
 }
 
+/** In the first-letter demo only: a plain link to the sample menagerie, quieter than the letter. */
+export const fullGame = (ctx) => (ctx.demo === 'first' ? h('p', { class: 'mg-full' }, h('a', { href: 'menagerie.html?demo=1' }, 'See the full game')) : null);
+
 export { nextScreen };
 export const NEXT = { raise: 'teach it', prove: 'prove it' };
 
@@ -104,7 +107,7 @@ export default function mount(el, ctx) {
         h('p', { class: 'mg-lede' }, busy
           ? 'Finish or give up on the creature in progress before taking another request.'
           : 'Letters from around the museum. Pick one and design a creature for it.')),
-      list);
+      list, fullGame(ctx));
     if (first) {
       settleIn([...list.children], 120);
       if (busy) sheen(el.querySelector('.mg-desk-active'), 300);

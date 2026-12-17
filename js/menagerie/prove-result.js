@@ -21,7 +21,7 @@ export function arrived(rowNow, rowNext) {
  * o: { a, req, pass, avg, home, why, row, go, won: { creature, rep, gained, fresh, news, energy } }
  */
 export function resultParts(o) {
-  const { a, req, pass, avg, home, why, row, go, won } = o, client = req.client.name;
+  const { a, req, pass, avg, home, why, row, go, won, demo } = o, client = req.client.name;
   const head = h('h2', {}, pass ? `Passed. ${client} takes ${a.name}.` : `Not this time. ${client} sent ${a.name} back.`);
   const num = h('span', { class: 'mg-prove-plaque__num' }, pointsText(avg));
   const plaque = h('div', { class: `mg-prove-plaque ${pass ? 'is-pass' : 'is-fail'}` }, num,
@@ -37,7 +37,8 @@ export function resultParts(o) {
     if (fresh.length) parts.push(h('p', { class: 'mg-prove-unlock' }, `New part${fresh.length > 1 ? 's' : ''} for the next creature: ${fresh.map((id) => PARTS[id].name).join(', ')}.`));
     for (const t of news) parts.push(h('p', { class: 'mg-prove-unlock' }, t));
     parts.push(h('p', { class: 'mg-prove-case' }, `${a.name} goes into a glass case in the hall.`),
-      h('div', { class: 'btn-row' }, btn('Back to the hall', 'btn--wing btn--small', () => go('hall'))));
+      h('div', { class: 'btn-row' }, btn('Back to the hall', 'btn--wing btn--small', () => go('hall'))),
+      demo === 'first' ? h('p', { class: 'mg-full' }, h('a', { href: 'menagerie.html?demo=1' }, 'See the full game')) : null);
   } else {
     if (why) parts.push(h('p', { class: 'mg-raise-complaint' }, why));
     parts.push(h('div', { class: 'btn-row' }, btn('Teach it more', 'btn--wing btn--small', () => go('raise')),

@@ -164,7 +164,7 @@ export default function mount(el, ctx) {
       }
     } else store.update((st) => { if (ours(st)) { Object.assign(st.active, done); st.active.returned = (st.active.returned || 0) + 1; } });
     const blamed = pass ? null : blame(req, tallies, school.says()), why = pass ? null : blamed || `Room ${tallies.indexOf(worst(rooms)) + 1}: ${report(req, worst(rooms))}`;
-    const { parts, plaque, num } = resultParts({ a, req, pass: pass && !!won, avg, home, why, row, go, won });
+    const { parts, plaque, num } = resultParts({ a, req, pass: pass && !!won, avg, home, why, row, go, won, demo: ctx.demo });
     tools.hidden = sofar.hidden = true;
     say(parts);
     stage?.describe(pass ? `${a.name} passed.` : `${a.name} was sent back.`);
