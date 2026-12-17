@@ -104,6 +104,16 @@ export function completeEscape(wing) {
 
 export const latches = () => state().latches;
 
+/** Shut every latch again (Settings, for showing a judge): the escape XP comes back off, so reopening pays it once more,
+ *  and both Black Boxes forget the latches they showed, so their scenes play again. */
+export function shutLatches() {
+  const s = load();
+  for (const w of s.latches) { s.xp = Math.max(0, s.xp - XP.escape); delete s.rooms[ESCAPE_IDS[w]]; }
+  s.latches = [];
+  save(s);
+  try { localStorage.setItem('glassbox.latchSeen', '[]'); localStorage.setItem('glassbox.boxSeen', '0'); } catch {}
+}
+
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
 
 /** Practice XP already earned today, and how much is left before the daily cap. */

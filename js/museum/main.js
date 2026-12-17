@@ -80,6 +80,7 @@ async function boot() {
   let openId = null;
   let needFrame = true; // [perf] draw the next frame even if low performance mode would hold the view
   let selfDispatch = null;
+  let stay = null; // an escape room opened solved over the rotunda (Settings' latch buttons): the camera stays by the Black Box
   // Turn the camera to an exhibit, and hold still while its room panel is open.
   async function frameExhibit(id) {
     const ex = byId.get(id);
@@ -108,10 +109,12 @@ async function boot() {
   window.addEventListener('glassbox:open', (e) => {
     const id = e.detail?.id;
     if (!id || id === selfDispatch) return;
+    if (e.detail.solved) { stay = openId = id; document.body.dataset.open = id; nav.pause(true); return; }
     frameExhibit(id); // the panel's "Next exhibit" button
   });
   window.addEventListener('glassbox:close', (e) => {
-    const ex = byId.get(e.detail?.id || openId);
+    const ex = e.detail?.id === stay ? null : byId.get(e.detail?.id || openId); // closing a solved escape: the Black Box plays its latch here
+    stay = null;
     openId = null;
     delete document.body.dataset.open;
     nav.pause(false); // [walk]
@@ -398,12 +401,18 @@ async function boot() {
     const z = zoneOf(spot.pos);
     if (z) hud.setZone(z, { force: true });
     if (params.get('open')) { openExhibit(params.get('open')); return; }
+    const latch = P.ESCAPE_IDS[params.get('latch')];
+    if (latch) { // Settings' latch buttons: the escape room's ending plays here, then its latch on the Black Box
+      history.replaceState(null, '', location.pathname); // a reload doesn't replay it
+      window.dispatchEvent(new CustomEvent('glassbox:open', { detail: { id: latch, solved: true } }));
+      return;
+    }
     // [nav] debug: ?glide=<stop> starts a glide from ?view (or the entrance) and freezes it half way
     if (params.get('glide')) { if (!view) nav.jumpTo('entrance'); nav.freeze(Number(params.get('t')) || 0.5); nav.goTo(params.get('glide')); return; }
     nav.goTo(startId(), { duration: 2200 });
     import('../onboarding.js').then((o) => o.maybeAsk({ onDone: (ids) => activate(ids[0]) })).catch((err) => console.error(err));
   };
-  if (params.has('autostart') || params.has('view') || params.has('open')) {
+  if (params.has('autostart') || params.has('view') || params.has('open') || params.has('latch')) {
     nav.jumpTo(startId()); // [nav]
     begin();
   } else {
