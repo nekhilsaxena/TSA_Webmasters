@@ -162,6 +162,7 @@
   "js/pages/hall-lab.js",
   "js/pages/hall-machines.js",
   "js/pages/hall-reading.js",
+  "js/pages/hall-undercroft.js",
   "js/pages/hall-workshop.js",
   "js/pages/halls.js",
   "js/pages/join.js",

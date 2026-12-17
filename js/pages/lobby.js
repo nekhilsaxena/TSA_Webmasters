@@ -143,8 +143,8 @@ function featureBand({ id, n, numeral, name, intro, href, cta }) {
 }
 
 // Upstairs: the Lab, five stations where the visitor trains real models in the browser, and the Workshop beside it.
-// The way into an upstairs hall that has a page of its own
-const ENTER = { lab: 'Climb to the Lab', workshop: 'Step into the Workshop' };
+// The way into an upstairs or downstairs hall that has a page of its own
+const ENTER = { lab: 'Climb to the Lab', workshop: 'Step into the Workshop', undercroft: 'Go down to the Undercroft' };
 
 function upperBand(lab, id, noun) {
   if (!lab) return null;
