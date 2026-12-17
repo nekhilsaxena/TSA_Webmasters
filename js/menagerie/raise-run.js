@@ -100,6 +100,7 @@ export function mountRun(el, ctx) {
     live.replaceChildren(...parts);
     if (!calm) settleIn(parts.slice(1));
     if (move) head.focus({ preventScroll: true });
+    if (next === 'watching' && narrow.matches) scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });   // back up from the cards to the room
     cardbox.style.visibility = ['practising', 'stopped'].includes(next) ? 'hidden' : '';   // their cards belong to the three just watched
     deck.pickable(next === 'picking');
     again.hidden = next !== 'picking';

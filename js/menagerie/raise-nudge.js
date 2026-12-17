@@ -13,13 +13,13 @@ const HINT = {
 };
 
 export function mountNudge({ view, deck, now, can, agent, onStart, onMove, onEnd, calm = false }) {
-  let clock = createClock(), who = null, key = null, ptr = null, over = false, src = null, pid = null, chosen = null, input = 'mouse';
+  let clock = createClock(), who = null, key = null, ptr = null, over = false, src = null, pid = null, chosen = null, input = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
   const ring = h('div', { class: 'mg-raise-ring', 'aria-hidden': 'true', hidden: true });
   const text = h('p', { class: 'mg-raise-learned', 'aria-live': 'polite' });   // in the page from the start, so its first line is announced
   const word = h('span', { class: 'mg-raise-wait__word' }, 'Ready'), fill = h('span', { class: 'mg-raise-wait__fill' });
   const bar = h('div', { class: 'mg-raise-wait', hidden: true }, word, h('span', { class: 'mg-raise-wait__bar', 'aria-hidden': 'true' }, fill));
   const el = h('div', { class: 'mg-raise-nudge is-off' }, text, bar);
-  const hint = h('p', {}, HINT.mouse);
+  const hint = h('p', {}, HINT[input]);
   document.body.append(ring);
   const uses = (k) => { input = k; };   // the hint follows between runs, never in the middle of one
   const narrow = () => getComputedStyle(deck.tabs).display !== 'none';   // the tabs show: one room at a time
