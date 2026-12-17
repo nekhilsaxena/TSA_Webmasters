@@ -172,7 +172,7 @@ export function generateRequest(seed, rep = 0) {
       if (!k || base.foods[k]) k = Object.keys(FOODS).find((x) => !base.foods[x] && x !== good[0]); // check against the original ground too
       if (!k) continue;
       site.foods[k] = 4; bad.push(k);
-      hints.push(`The site also has ${FOODS[k].plural}, which ${lower(base.name)} never shows. ${where(k)}`.trim());
+      hints.push(`The site also has ${FOODS[k].plural}. ${where(k)}`.trim());
     } else if (id === 'lookalike') {
       site.foods = { redberry: 6, greenberry: 5, redspike: 5, thistle: 4 }; site.light = Math.min(site.light, 0.5);
       good = ['redberry', 'greenberry']; bad = ['redspike', 'thistle'];

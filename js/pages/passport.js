@@ -196,7 +196,6 @@ function desk() {
   resetBtn.addEventListener('click', () => {
     if (!confirm('Clear every punch, card, latch and note in this browser? This can’t be undone.')) return;
     P.reset();
-    toast('Passport cleared.');
   });
 
   return h('div', { class: 'pp-desk' },

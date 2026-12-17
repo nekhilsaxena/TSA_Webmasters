@@ -3,7 +3,6 @@ import { h, speak, toast, getJSON } from '../shell.js';
 import * as S from '../settings.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
-import { resetMastery } from '../learn/mastery.js';
 import { currentTrip, leaveTrip } from '../supabase.js';
 
 const form = document.getElementById('set-form');
@@ -147,9 +146,6 @@ const actions = {
   'clear-progress'() {
     if (!confirm('Clear your progress? Rooms, cards, latches, notes and Freeplay mastery in this browser will be erased. Make a save code first if you want to keep them.')) return;
     P.reset();
-    resetMastery();
-    announce('Your progress is cleared.');
-    toast('Progress cleared.');
   },
   'shut-latches'() {
     P.shutLatches();
@@ -177,8 +173,12 @@ function paintLatches() {
       h('span', { class: 'set-latch__name' }, `Wing ${w.numeral} latch`),
       h('span', { class: 'set-latch__room' }, w.escape.title),
       h('span', { class: 'set-latch__state' }, isOpen ? 'Open' : 'Shut'),
-      isOpen ? null : h('a', { class: 'btn btn--wing btn--small', href }, `Open latch ${w.numeral}`));
+      isOpen ? null : h('a', { class: 'btn btn--wing btn--small', href, onclick: () => finishWing(w.n) }, `Open latch ${w.numeral}`));
   }));
+}
+// Opening a latch finishes every room in its wing first (the Tool Gallery counts as Wing II's)
+function finishWing(n) {
+  for (const id of [...P.ROOM_IDS[n], ...(n === 2 ? ['II.T'] : [])]) if (!P.isDone(id)) P.completeRoom(id);
 }
 getJSON('data/museum.json').then((m) => { wings = m.wings; paintLatches(); }).catch((err) => console.error(err));
 P.onChange(paintLatches);

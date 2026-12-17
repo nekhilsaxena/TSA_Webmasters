@@ -4,7 +4,7 @@ import { getJSON, isCalm } from '../shell.js';
 import * as P from '../progress.js';
 import { createRenderer, createScene, buildBuilding, buildDesk, setPortalProgress, NUMERAL } from './scene.js';
 import { buildBlackBox } from './blackbox.js';
-import { buildExhibits, animateExhibits } from './exhibits.js';
+import { buildExhibits, animateExhibits, openEscape } from './exhibits.js';
 import { createNav, SPOTS, zoneOf } from './nav.js'; // bring in the tour stops
 import { zoneAt, groundY } from './walkmap.js'; // check where we're walking each frame
 const FLOOR_HIT = { type: 'floor' }; // mark a floor click as a place to walk
@@ -80,7 +80,6 @@ async function boot() {
   let openId = null;
   let needFrame = true; // make sure we draw the change even if we're saving frames
   let selfDispatch = null;
-  let stay = null; // handle previewing a solved escape from settings
   // face the exhibit and hold the camera there while you read
   async function frameExhibit(id) {
     const ex = byId.get(id);
@@ -109,18 +108,27 @@ async function boot() {
   window.addEventListener('glassbox:open', (e) => {
     const id = e.detail?.id;
     if (!id || id === selfDispatch) return;
-    if (e.detail.solved) { stay = openId = id; document.body.dataset.open = id; nav.pause(true); return; }
-    frameExhibit(id); // hook up Next exhibit
+    frameExhibit(id); // the panel's "Next exhibit" button
   });
   window.addEventListener('glassbox:close', (e) => {
-    const ex = e.detail?.id === stay ? null : byId.get(e.detail?.id || openId); // play the unlock after closing a solved escape
-    stay = null;
+    const ex = byId.get(e.detail?.id || openId);
     openId = null;
     delete document.body.dataset.open;
     nav.pause(false); // let the visitor walk again
     nav.setShift(false);
     if (ex) nav.glide(ex.back.pos, ex.back.target);
   });
+
+  // Walk to the escape piece, open it, open its latch, then walk back: the Black Box plays the latch on arrival
+  async function openVault(ex) {
+    hud.setZone(ex.wing, { force: true });
+    await nav.goTo(ex.id);
+    await openEscape(ex);
+    P.completeEscape(ex.wing);
+    P.earnCard(ex.id);
+    if (!isCalm()) await new Promise((r) => setTimeout(r, 900));
+    nav.goTo('rotunda');
+  }
 
   /* get from one exhibit to another */
   // use a tour stop for each destination
@@ -401,9 +409,9 @@ async function boot() {
     if (z) hud.setZone(z, { force: true });
     if (params.get('open')) { openExhibit(params.get('open')); return; }
     const latch = P.ESCAPE_IDS[params.get('latch')];
-    if (latch) { // let settings preview the end of an escape
-      history.replaceState(null, '', location.pathname); // clear the preview so a refresh won't replay it
-      window.dispatchEvent(new CustomEvent('glassbox:open', { detail: { id: latch, solved: true } }));
+    if (latch) { // Settings' latch buttons: the wing's vault opens, then its latch on the Black Box
+      history.replaceState(null, '', location.pathname); // a reload doesn't replay it
+      openVault(byId.get(latch)).catch((err) => console.error(err));
       return;
     }
     // test a route with ?view=start&glide=stop
