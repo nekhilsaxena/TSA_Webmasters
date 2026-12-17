@@ -1,9 +1,4 @@
-"""The cave set: models/dig-cave.glb (entry point: dig.py -- cave). Node contract in dig_sets.py, plus mark-pool.
-
-A crystal cave under a rock overhang: amethyst and gold clusters that glow (and light the rock through three
-point lights, glow-1..3, exported as glTF lights), a still pool at the right with mark-pool on its lip,
-mine props at the left and two lanterns. The floor in front of the marks stays open for the close cameras.
-"""
+"""build the crystal cave for dig-cave.glb"""
 import math
 import random
 import bpy
@@ -18,7 +13,7 @@ CAVE_DARK, CAVE_FLOOR = '#2E2430', '#5A4636'
 
 
 def cluster(rnd, name, at, out, n, size, m, parts):
-    """A crystal cluster growing from `at` along `out`: one tall crystal and n - 1 splayed around it."""
+    """grow the crystals outward from at"""
     o = Vector(out).normalized()
     a1 = o.cross(Vector((0, 0, 1)) if abs(o.z) < 0.9 else Vector((1, 0, 0))).normalized()
     a2 = o.cross(a1)
@@ -31,7 +26,7 @@ def cluster(rnd, name, at, out, n, size, m, parts):
 
 
 def glow_light(name, at, color, cd):
-    """A coloured point light at a crystal cluster; exported as a glTF light (RAW: energy is candela)."""
+    """let each cluster cast colored light"""
     L = bpy.data.lights.new(name, 'POINT')
     L.color, L.energy, L.shadow_soft_size = color, cd, 0.2
     o = bpy.data.objects.new(name, L)
@@ -42,7 +37,7 @@ def glow_light(name, at, color, cd):
 
 def cave():
     reset()
-    K.MATS.clear()  # reset() wiped bpy.data: cached materials from an earlier build are dead
+    K.MATS.clear()  # reload the materials reset() cleared
     world()
     rnd = random.Random(23)
     m = lambda n, c, r=0.88: K.mat(n, c, rough=r)  # noqa: E731
@@ -56,7 +51,7 @@ def cave():
     rock += K.strata('left', bands, -2.35, 0.9, left, 0.55, 6, top=slope)
     rock += K.strata('right', bands, -2.35, 0.9, right, 0.55, 7, top=slope)
 
-    # The overhang across the back, its stalactites, stalagmites and boulders along the walls
+    # hang stalactites from the ledge
     slate = bands[0][0]
     rock.append(K.jagged_rock('overhang', 1.0, (0, 3.6, -1.55), dark, seed=5, scale=(4.3, 0.5, 0.85)))
     for k in range(9):
@@ -71,7 +66,7 @@ def cave():
         rock.append(K.jagged_rock(f'boulder-{k}', rnd.uniform(0.14, 0.34), (x, 0.05, z), rnd.choice(bands[:4])[0],
                                   seed=40 + k, scale=(1.3, 0.7, 1.0), subdiv=1))
 
-    # The crystals: amethyst and gold clusters that light themselves
+    # let the gold and purple crystals light the cave
     ame = K.mat('amethyst', K.AMETHYST, rough=0.15, emit=K.AMETHYST_GLOW, strength=0.9)
     gold = K.mat('citrine', GOLD, rough=0.15, emit=GOLD_GLOW, strength=0.6)
     crystals = []
@@ -87,7 +82,7 @@ def cave():
              glow_light('glow-2', (3.0, 0.8, -1.0), (1.0, 0.7, 0.28), 6.0),
              glow_light('glow-3', (-0.5, 2.1, -1.3), (0.62, 0.42, 1.0), 3.0)]
 
-    # Ground: the cave floor, the still pool and its stone lip
+    # make a still pool in the cave floor
     floor = m('cave-floor', CAVE_FLOOR)
     ground = [block('floor', (8.36, 0.06, 8.16), (0, -0.03, 1.7), floor, bevel=0.01)]
     flat = lambda cx, cz: (lambda u, y, w: (cx + u, w, cz + y))  # noqa: E731  an outline on the floor
@@ -104,11 +99,11 @@ def cave():
     for k in range(13):
         a = 2 * math.pi * k / 13 + rnd.uniform(-0.1, 0.1)
         if 3.4 < a < 4.4:
-            continue  # the lip is open where mark-pool stands
+            continue  # leave a gap to stand by the pool
         at = (pool[0] + 1.1 * math.cos(a), 0.03, pool[1] - 0.7 * math.sin(a))
         ground.append(K.jagged_rock(f'lip-{k}', rnd.uniform(0.1, 0.17), at, rnd.choice(bands[:4])[0], seed=70 + k, scale=(1.3, 0.55, 1.0), subdiv=1))
 
-    # Mine props at the left: a timber set holding a lantern, crates, a rope and a bucket
+    # shore up the mine on the left
     tim, tdark, rope = K.mat('timber', K.TIMBER, 0.7), K.mat('timber-dark', K.TIMBER_DARK, 0.7), K.mat('rope', K.ROPE, 0.9)
     wood = [K.beam('post-1', (-3.4, 0, -0.9), (-3.4, 2.75, -0.9), 0.17, 0.15, tim),
             K.beam('post-2', (-1.35, 0, -0.9), (-1.35, 2.75, -0.9), 0.17, 0.15, tim),
@@ -126,7 +121,7 @@ def cave():
         wood.append(block(f'flag-{k}', (0.16, 0.1, 0.01), (x + 0.09, 0.48, z), K.mat('flag', K.OCHRE, 0.8)))
 
     lamps = []
-    for k, (at, hang) in enumerate((((-2.0, 2.3, -0.9), 0.36), ((-3.05, 0.73, 3.2), 0))):  # lantern-2 sits on crate-0 (top 0.6)
+    for k, (at, hang) in enumerate((((-2.0, 2.3, -0.9), 0.36), ((-3.05, 0.73, 3.2), 0))):  # set lantern-2 on crate-0 at 0.6
         lamps.append(node(f'lantern-{k + 1}', K.lantern(f'lantern-{k + 1}', at, hang)))
         lamps.append(K.empty(f'light-{k + 1}', at))
 

@@ -1,10 +1,10 @@
-/* The request desk: the creature in progress on a walnut card, and request letters pinned to the curator's desk. */
+/* put the current creature beside the requests */
 
 .mg-hall__desk > * + * { margin-top: var(--s-5); }
 .mg-desk-head { display: grid; gap: var(--s-2); }
 .mg-desk-head .mg-h2 { margin: 0; }
 
-/* ---------- In progress: a walnut tray with a gilt frame ---------- */
+/* keep unfinished work on a tray */
 .mg-desk-active {
   position: relative; overflow: hidden;
   padding: var(--s-5);
@@ -30,7 +30,7 @@
 .mg-desk-active :focus-visible { outline-color: var(--gold-bright); }
 .mg-desk-confirm p { margin: 0 0 var(--s-3); font: 400 var(--t-base)/1.45 var(--font-wall); }
 
-/* ---------- The desk: a walnut top the letters are pinned to ---------- */
+/* spread the letters over the desk */
 .mg-desk-letters {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s-5);
   margin: 0; padding: var(--s-5);
@@ -53,7 +53,7 @@
   border-radius: 2px;
   box-shadow: var(--bevel), var(--shadow-3);
 }
-/* A gilt pin holding the letter to the desk */
+/* pin the letter down */
 .mg-desk-letter__paper::before {
   content: ''; position: absolute; top: var(--s-2); left: 50%; width: 0.9rem; height: 0.9rem; margin-left: -0.45rem;
   border-radius: 50%; background: var(--leaf); box-shadow: var(--shadow-1);
@@ -65,7 +65,7 @@
 .mg-desk-letter__job { margin: 0; font: 400 var(--t-sm)/1.4 var(--font-sign); color: var(--ink-soft); }
 .mg-desk-letter__job strong { color: var(--ink); }
 
-/* Hints: small notes tucked under the letter */
+/* slip the hints under the letter */
 .mg-desk-letter__hints { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .mg-desk-letter__hints li {
   padding: var(--s-2) var(--s-3);
@@ -89,7 +89,7 @@
   .mg-desk-letter__paper { padding: var(--s-5) var(--s-4) var(--s-4); }
 }
 
-/* ---------- The hall in 3D: HUD panels over the desk and the cases ---------- */
+/* layer the controls over the desk */
 .mg-hall-panel { width: 19rem; }
 .mg-hall-list { display: grid; gap: var(--s-1); margin: 0 0 var(--s-3); padding: 0; list-style: none; }
 .mg-hall-item {
@@ -106,7 +106,7 @@
 .mg-hall-active { margin-bottom: var(--s-4); padding-bottom: var(--s-3); border-bottom: 1px solid var(--gold-line); }
 .mg-hall-active__name { margin: 0 0 var(--s-1); font: 700 var(--t-lg)/1.15 var(--font-carve); color: var(--walnut-ink); }
 
-/* An open letter's card */
+/* read one request up close */
 .mg-hall-card { width: 23rem; }
 .mg-hall-card:focus-visible { outline: 3px solid var(--focus); }
 .mg-hall-card__text { font-style: italic; }
@@ -121,7 +121,7 @@
 .mg-view--hall .mg-hud .btn-row, .mg-view--case .mg-hud .btn-row { margin-top: var(--s-2); }
 .mg-view--hall .mg-hud :focus-visible, .mg-view--case .mg-hud :focus-visible { outline-color: var(--gold-bright); }
 
-/* While a letter is read, the lists step aside on wide screens so the letter and its card have the room */
+/* move the lists aside while you're reading */
 @media (min-width: 48rem) {
   .mg-hall--reading .mg-hall-panel { visibility: hidden; }
 }

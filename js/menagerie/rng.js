@@ -1,6 +1,6 @@
-// Seeded random numbers for the Menagerie: the same seed always gives the same creature, arena and request.
+// reuse the same seed to replay a run
 
-export function rng(seed) { // mulberry32
+export function rng(seed) { // generate the next number with mulberry32
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6D2B79F5) >>> 0;
@@ -11,7 +11,7 @@ export function rng(seed) { // mulberry32
   };
 }
 
-export function hashSeed(...parts) { // FNV-1a over the parts' text, then a final mix
+export function hashSeed(...parts) { // mix the text into one seed with FNV-1a
   let h = 2166136261;
   for (const p of parts) {
     const s = String(p) + '|';
@@ -21,7 +21,7 @@ export function hashSeed(...parts) { // FNV-1a over the parts' text, then a fina
   return h >>> 0;
 }
 
-export function gauss(rand) { // a normal sample from two uniforms (Box-Muller)
+export function gauss(rand) { // turn two rolls into a bell curve with Box-Muller
   return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(6.283185307 * rand());
 }
 

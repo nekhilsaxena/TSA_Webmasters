@@ -1,6 +1,4 @@
-// Trainer: teach a real image classifier in the browser (Lab L.1 and L.2).
-// Camera or drawing pad -> MobileNet turns each picture into 256 numbers -> k-nearest neighbors votes.
-// config: { station, task, classes: [{ name }], maxClasses, minExamples, testTarget, mode: "bias", scenario }
+// teach the browser to sort your sketches or camera shots using examples you give it
 import { h } from '../shell.js';
 import * as L from './trainer-lab.js';
 import mountBias from './trainer-bias.js';
@@ -12,7 +10,7 @@ export function ensureCss() {
   document.head.append(h('link', { rel: 'stylesheet', href: new URL('../../css/widgets/trainer.css', import.meta.url).href, 'data-trainer-css': '' }));
 }
 
-/** Shared load bar. Resolves to the ML kit, or keeps offering "Try again". */
+/** keep the retry button around until the model loads */
 export function loader(onReady) {
   const bar = h('progress', { class: 'trainer-load__bar', max: 100, value: 0, 'aria-label': 'Loading the model' });
   const text = h('p', { class: 'trainer-load__text', role: 'status' }, 'Getting the model ready');
@@ -41,7 +39,7 @@ export default function mount(el, config, ctx) {
   const minEx = config.minExamples || 5;
   const testTarget = config.testTarget || 5;
   const maxClasses = Math.min(3, config.maxClasses || 3);
-  // Default names fit the input: hand signs for the camera, simple shapes for the drawing pad
+  // suggest hand signs for the camera and shapes for the pad
   const camNames = (config.classes?.length ? config.classes : [{ name: 'Thumbs up' }, { name: 'Thumbs down' }]).map((c) => c.name);
   const drawNames = (config.drawClasses?.length ? config.drawClasses : [{ name: 'Circle' }, { name: 'Triangle' }, { name: 'Square' }]).map((c) => c.name);
   const defaultName = (i, mode) => (mode === 'draw' ? drawNames : camNames)[i] || `Class ${i + 1}`;
@@ -91,9 +89,9 @@ export default function mount(el, config, ctx) {
   el.replaceChildren(root);
 
   async function useCamera(facing) {
-    facing = typeof facing === 'string' ? facing : 'user'; // the selfie camera first; Flip swaps to the back one
+    facing = typeof facing === 'string' ? facing : 'user'; // start facing you and let Flip switch sides
     camNote.textContent = 'Asking for the camera…';
-    if (cam && cam.facing !== facing) { cam.stop(); cam = null; } // phones can't open both cameras at once
+    if (cam && cam.facing !== facing) { cam.stop(); cam = null; } // let go of the first camera so the phone can open the other one
     try {
       const c = await L.startCamera(facing);
       if (!alive) { c.stop(); return; }
@@ -118,7 +116,7 @@ export default function mount(el, config, ctx) {
     if (note) say(note);
   }
 
-  /** Swap untouched, empty classes to names that suit the input, then redraw the rows and bars */
+  /** rename only empty groups you haven't edited when you switch inputs */
   function relabel() {
     classes.forEach((c, i) => { if (!c.renamed && !c.ex.length) c.name = defaultName(i, source); });
     classes.forEach(renderClass);
@@ -277,7 +275,7 @@ export default function mount(el, config, ctx) {
   };
 }
 
-/** "What just happened", in three steps, with the real numbers from the last example */
+/** walk through the last guess using the numbers we actually got */
 export function explainer(n, classes, k) {
   const last = classes.flatMap((c) => c.ex).at(-1);
   const values = last ? Array.from(last.emb.dataSync()).slice(0, 128) : [];

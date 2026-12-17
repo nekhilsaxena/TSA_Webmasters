@@ -1,4 +1,4 @@
-// Dig comic rules: the vocabulary and the checker. Pure, no DOM or three.js, so node can test it.
+// check the story against the moves and words we allow
 export const CREW = { pip: 'Pip', mica: 'Mica', flint: 'Professor Flint', geode: 'Geode' };
 export const SETS = { trench: 'The trench', cave: 'The crystal cave', fossils: 'The fossil gallery', camp: 'The survey camp', drill: 'The core drill', assay: 'The assay bench' };
 export const NAMED_MARKS = { trench: ['ladder'], cave: ['pool'], fossils: ['case'], camp: ['desk'], drill: ['rig'], assay: ['bench'] };

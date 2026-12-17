@@ -1,6 +1,4 @@
-// The proving room without WebGL: the arena from above on a canvas, a faint gold line where the creature has
-// been, and the points it earns rising from where it stands. Same shape as proveScene in prove-stage.js:
-// { start(world, agent), mark(x, y), float(id, value), draw(live), tick(dt) }.
+// show the test from above without 3D
 import { drawWorld, drawCreature, fit, palette } from './draw.js';
 import { paintFloats } from './raise-flat.js';
 import { sign } from './raise-stage.js';

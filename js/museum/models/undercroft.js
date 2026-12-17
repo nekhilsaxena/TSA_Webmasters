@@ -1,11 +1,11 @@
-// The Undercroft (wing 6): survey instruments for taking models apart, in iron, brass and glowing turquoise.
+// build the instruments for the dig labs
 import { G, V, at, rot, MX, box, cyl, sph, torus, rod } from './kit.js';
 import { PM } from './pedestal.js';
 
 const base = (g, w = 0.62, d = 0.42) => g.add(at(box(w, 0.05, d, PM.walnutDark()), 0, 0.025, 0), at(box(w - 0.06, 0.012, d - 0.06, MX.brass()), 0, 0.056, 0));
 
 export const UNDER = {
-  /* Train a network: a brass lattice of nodes, 2 inputs, two hidden layers, one output, the wires glowing turquoise. */
+  /* connect the brass nodes into a network */
   'U.1'(n) {
     const g = G(); base(g);
     const layers = [2, 4, 4, 1], xs = [-0.24, -0.08, 0.08, 0.24];
@@ -16,7 +16,7 @@ export const UNDER = {
     g.userData.motion = 'sway';
     return g;
   },
-  /* Inside a CNN: a drawn shape on a slate, then three glass plates of shrinking feature maps. */
+  /* pass the drawing through three filter layers */
   'U.2'(n) {
     const g = G(); base(g, 0.7);
     g.add(at(box(0.2, 0.2, 0.012, MX.matte('#2B2A28', 0.9)), -0.24, 0.3, 0));
@@ -32,7 +32,7 @@ export const UNDER = {
     g.userData.motion = 'sway';
     return g;
   },
-  /* Attention, by hand: six small mirrors on posts, one beam splitting between them by weight. */
+  /* put six little mirrors on posts */
   'U.3'(n) {
     const g = G(); base(g, 0.7, 0.46);
     const w = [0.08, 0.5, 0.05, 0.12, 0.2, 0.05];
@@ -43,14 +43,14 @@ export const UNDER = {
       mirror.add(at(rot(torus(0.036, 0.004, MX.brass(), 6, 24), 0, 0, 0), 0, 0.27, 0));
       mirror.rotation.y = 0.5 - i * 0.18; mirror.position.set(x, 0, -0.08);
       g.add(mirror);
-      g.add(rod(V(0, 0.42, 0.16), V(x, 0.27, -0.08), 0.0015 + k * 0.009, MX.glow(n), 6)); // thicker beam, more weight
+      g.add(rod(V(0, 0.42, 0.16), V(x, 0.27, -0.08), 0.0015 + k * 0.009, MX.glow(n), 6)); // make stronger connections thicker
     });
     g.add(at(sph(0.028, MX.lamp(), 14, 10), 0, 0.42, 0.16));
     g.add(rod(V(0, 0.06, 0.16), V(0, 0.4, 0.16), 0.007, MX.darkBrass(), 8));
     g.userData.motion = 'sway';
     return g;
   },
-  /* The agent loop: a brass belt round four stations (plan, tools, write, check); the checker glows. */
+  /* loop a belt around all four agent steps */
   'U.4'(n) {
     const g = G(); base(g, 0.66, 0.66);
     g.add(at(rot(torus(0.22, 0.016, PM.iron(), 8, 48), Math.PI / 2, 0, 0), 0, 0.12, 0));
@@ -68,4 +68,4 @@ export const UNDER = {
     return g;
   },
 };
-// shortcut: code models only; add rooms-6.glb (blender/models/rooms.py) for a Blender remaster later.
+// use the code models until we add rooms-6.glb

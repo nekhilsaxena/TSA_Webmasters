@@ -1,15 +1,5 @@
-"""Shared kit for the web models (models/<name>.glb): parts, materials, baking and export.
-
-Coordinates: Blender is Z-up and the glTF exporter turns it Y-up, so a three.js point (x, y, z)
-is Blender (x, -z, y). The front of every model (three.js +z) faces Blender -Y.
-
-Every node is built with its origin where its slot's origin is in the code model
-(js/museum/models/glb.js), so it drops in at its own transform.
-
-Textures are baked with Cycles to 1K images and exported as WebP:
-  - marble: the procedural veins baked to a base color texture
-  - every node: ambient occlusion baked to the glTF occlusion map (contact shadows in the crevices)
-"""
+"""share the model tools here. a Three.js point (x, y, z) becomes (x, -z, y) in Blender
+line the origins up with glb.js so the pieces fit when they load. bake the marble and contact shadows into WebP textures"""
 import bpy
 import bmesh
 import math
@@ -20,7 +10,7 @@ OUT = os.path.join(ROOT, 'models')
 BAKE = 1024
 
 
-# ---------------------------------------------------------------- scene
+# start with a clean scene
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -39,11 +29,11 @@ def lin(h):
 
 
 def P(x, y, z):
-    """three.js position to Blender."""
+    """turn Three.js coordinates into Blender ones"""
     return (x, -z, y)
 
 
-# ---------------------------------------------------------------- parts
+# pieces we reuse
 
 def _obj(name, mesh):
     o = bpy.data.objects.new(name, mesh)
@@ -52,7 +42,7 @@ def _obj(name, mesh):
 
 
 def block(name, size, at, mat, bevel=0.0, segments=3, profile=0.5):
-    """A box of three.js size (w, h, d) centred at three.js point `at`, edges bevelled."""
+    """measure the box in Three.js coordinates"""
     w, h, d = size
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
@@ -74,12 +64,12 @@ def block(name, size, at, mat, bevel=0.0, segments=3, profile=0.5):
 
 
 def cylinder(name, r, length, at, axis, mat, verts=32, bevel=0.0, r2=None):
-    """A cylinder of three.js length along axis 'x', 'y' or 'z', centred at three.js point `at`."""
+    """run the cylinder along the chosen axis"""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r, radius2=r if r2 is None else r2, depth=length)
     rot = {'x': ((0, 1, 0), math.pi / 2), 'y': ((1, 0, 0), 0.0), 'z': ((1, 0, 0), math.pi / 2)}[axis]
-    # Blender cones stand on Blender Z (three.js y). Turn them onto the asked axis.
+    # Blender's upright cone points up Y in Three.js
     if axis != 'y':
         from mathutils import Matrix
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(rot[1], 3, rot[0]))
@@ -100,7 +90,7 @@ def cylinder(name, r, length, at, axis, mat, verts=32, bevel=0.0, r2=None):
 
 
 def frame(name, w, h, bar, depth, at, mat, face='front', bevel=0.004):
-    """A moulded picture frame of four bevelled bars around a w x h opening, on one face (three.js units)."""
+    """join four rounded strips into a frame"""
     x, y, z = at
     parts = []
     if face == 'front' or face == 'back':
@@ -108,7 +98,7 @@ def frame(name, w, h, bar, depth, at, mat, face='front', bevel=0.004):
                   block(name + '_b', (w + bar, bar, depth), (x, y - h / 2, z), mat, bevel),
                   block(name + '_l', (bar, h - bar, depth), (x - w / 2, y, z), mat, bevel),
                   block(name + '_r', (bar, h - bar, depth), (x + w / 2, y, z), mat, bevel)]
-    else:  # left / right: the frame lies in the three.js y-z plane
+    else:  # turn the side frames onto the yz plane
         parts += [block(name + '_t', (depth, bar, w + bar), (x, y + h / 2, z), mat, bevel),
                   block(name + '_b', (depth, bar, w + bar), (x, y - h / 2, z), mat, bevel),
                   block(name + '_l', (depth, h - bar, bar), (x, y, z - w / 2), mat, bevel),
@@ -130,7 +120,7 @@ def _smooth(o, mat, bevel=0.0):
 
 
 def lathe(name, profile, at, mat, segs=48):
-    """A turned part: profile [(radius, height)] from bottom to top, spun about the three.js y axis at `at`."""
+    """spin this outline around to make the piece"""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     vs = [bm.verts.new((r, 0, y)) for r, y in profile]
@@ -146,7 +136,7 @@ def lathe(name, profile, at, mat, segs=48):
 
 
 def sphere(name, r, at, mat, scale=(1, 1, 1), segs=32):
-    """A sphere of radius r at three.js `at`, stretched by three.js scale (sx, sy, sz)."""
+    """stretch the ball to fit"""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=segs // 2, radius=r)
@@ -159,8 +149,7 @@ def sphere(name, r, at, mat, scale=(1, 1, 1), segs=32):
 
 
 def torus(name, R, r, at, mat, tilt=(0.0, 0.0, 0.0), segs=96):
-    """A ring of radius R and tube radius r, lying flat (horizontal) at three.js `at`, then turned by
-    tilt = Blender (x, y, z) Euler radians about its own centre (x pi/2 stands it up facing the front)."""
+    """lay the ring flat"""
     from mathutils import Euler
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
@@ -187,7 +176,7 @@ def torus(name, R, r, at, mat, tilt=(0.0, 0.0, 0.0), segs=96):
 
 
 def rod(name, a, b, r, mat, verts=12):
-    """A thin cylinder from three.js point a to b (chains, axles, struts)."""
+    """join the two points with a thin rod"""
     from mathutils import Vector
     A, B = Vector(P(*a)), Vector(P(*b))
     d = B - A
@@ -203,7 +192,7 @@ def rod(name, a, b, r, mat, verts=12):
 
 
 def prism(name, outline, depth, mat, bevel=0.0):
-    """An outline [(x, y)] in the three.js front plane, extruded `depth` along three.js z about z = 0."""
+    """give the front outline some depth"""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     front = [bm.verts.new(P(x, y, depth / 2)) for x, y in outline]
@@ -228,7 +217,7 @@ def prism(name, outline, depth, mat, bevel=0.0):
 
 
 def place(objs, at=(0, 0, 0), tilt=(0.0, 0.0, 0.0)):
-    """Turn parts built about the origin by Blender Euler `tilt`, then move them to three.js `at`."""
+    """rotate the pieces around their starting point"""
     for o in objs:
         o.rotation_euler = tilt
         o.location = P(*at)
@@ -236,18 +225,18 @@ def place(objs, at=(0, 0, 0), tilt=(0.0, 0.0, 0.0)):
 
 
 def on_four_sides(fn):
-    """Call fn(side) for each side; fn builds in 'front' coordinates and gets the side's turn in radians."""
+    """build the front once for each side and turn it into place"""
     out = []
     for k in range(4):
         objs = fn(k)
         for o in objs:
-            o.rotation_euler[2] = k * math.pi / 2  # Blender Z turns about three.js y
+            o.rotation_euler[2] = k * math.pi / 2  # spinning around Z here means Y on the site
         out += objs
     return out
 
 
 def join(name, objs):
-    """Apply every modifier and turn, join into one node with its origin at the world origin."""
+    """apply the changes before joining everything together"""
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
@@ -265,7 +254,7 @@ def join(name, objs):
     return o
 
 
-# ---------------------------------------------------------------- materials
+# what each piece is made of
 
 def principled(name, color, metal=0.0, rough=0.5, coat=0.0, coat_rough=0.05, sheen=0.0):
     m = bpy.data.materials.new(name)
@@ -283,12 +272,12 @@ def principled(name, color, metal=0.0, rough=0.5, coat=0.0, coat_rough=0.05, she
 
 
 def gold(name='gold', color='#D2AE4E', rough=0.24):
-    """Gilt brass, with a faint hammered roughness so highlights break up."""
+    """rough up the brass so it catches light unevenly"""
     return principled(name, color, metal=1.0, rough=rough)
 
 
 def marble(name, base='#F3EEE4', vein='#B2A999', scale=2.6, rough=0.2):
-    """Statuary marble: soft clouding and thin dark veins, in object space so it runs across seams."""
+    """add cloudy patches and veins to the marble"""
     m = principled(name, base, rough=rough)
     nt = m.node_tree
     n = nt.nodes
@@ -329,13 +318,13 @@ def marble(name, base='#F3EEE4', vein='#B2A999', scale=2.6, rough=0.2):
 
 
 def wood(name, base='#5A3824', dark='#2E1A0E', scale=5.0, rough=0.42):
-    """Walnut: long grain lines warped by noise, in object space."""
+    """bend the grain a bit so the wood looks natural"""
     m = principled(name, base, rough=rough)
     nt = m.node_tree
     n = nt.nodes
     coord = n.new('ShaderNodeTexCoord')
     stretch = n.new('ShaderNodeMapping')
-    stretch.inputs['Scale'].default_value = (1.0, 1.0, 0.12)  # grain runs up the piece
+    stretch.inputs['Scale'].default_value = (1.0, 1.0, 0.12)  # run the grain up the wood
     nt.links.new(coord.outputs['Object'], stretch.inputs['Vector'])
     wave = n.new('ShaderNodeTexWave')
     wave.wave_type = 'RINGS'
@@ -354,7 +343,7 @@ def wood(name, base='#5A3824', dark='#2E1A0E', scale=5.0, rough=0.42):
 
 
 def glow(name, color, emit, strength=1.0, rough=0.06, alpha=1.0):
-    """Glass that lights itself (the Lab's amethyst)."""
+    """give the purple glass its own glow"""
     m = principled(name, color, rough=rough)
     b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Emission Color'].default_value = lin(emit)
@@ -363,7 +352,7 @@ def glow(name, color, emit, strength=1.0, rough=0.06, alpha=1.0):
 
 
 def ground():
-    """A floor under the model while baking, so its foot gets contact shade. Not exported."""
+    """put a temporary floor under it to catch contact shadows"""
     me = bpy.data.meshes.new('ground')
     bm = bmesh.new()
     bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=4)
@@ -374,7 +363,7 @@ def ground():
     return o
 
 
-# ---------------------------------------------------------------- baking
+# save the surface details into textures
 
 def _image(name, size=BAKE, alpha=False):
     img = bpy.data.images.new(name, size, size, alpha=alpha)
@@ -383,7 +372,7 @@ def _image(name, size=BAKE, alpha=False):
 
 
 def _target(mat, img):
-    """Make img the active (unlinked) image node of mat: the bake writes into it."""
+    """tell Blender which image to bake into"""
     n = mat.node_tree.nodes
     node = n.new('ShaderNodeTexImage')
     node.image = img
@@ -396,7 +385,7 @@ def _target(mat, img):
 
 
 def _gltf_output(mat):
-    """The exporter reads glTF-only inputs (Occlusion) from a node group named 'glTF Material Output'."""
+    """pass the shadow map to the glTF exporter"""
     g = bpy.data.node_groups.get('glTF Material Output')
     if g is None:
         g = bpy.data.node_groups.new('glTF Material Output', 'ShaderNodeTree')
@@ -417,8 +406,8 @@ def unwrap(o):
 
 
 def bake(o, ao=True, size=BAKE):
-    """Bake marble colour (materials marked bake_color) and ambient occlusion for one node."""
-    # A material shared with another node would carry only the last node's bake: give this node its own copy
+    """bake the marble where bake_color is set"""
+    # give each part its own material before baking
     for i, m in enumerate(o.data.materials):
         if m and m.users > 1:
             c = m.copy()
@@ -430,19 +419,19 @@ def bake(o, ao=True, size=BAKE):
     o.select_set(True)
     bpy.context.view_layer.objects.active = o
     mats = [m for m in o.data.materials if m]
-    # Marble: bake its procedural colour into a texture, then use the texture
+    # save the marble pattern as an image
     for m in mats:
         if not m.get('bake_color'):
             continue
         img = _image(f'{o.name}_{m.name}_color', size)
         others = [x for x in mats if x is not m]
-        for x in others:  # every material needs a target; the bake writes the active one per face
+        for x in others:  # give every material somewhere to write
             _target(x, img)
         node = _target(m, img)
         s.render.bake.use_pass_direct = False
         s.render.bake.use_pass_indirect = False
         s.render.bake.use_pass_color = True
-        s.cycles.samples = 4  # flat colour, no lighting: a few samples only smooth the veins' edges
+        s.cycles.samples = 4  # we only need a few samples for flat color
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'})
         for x in others:
             x.node_tree.nodes.remove(x.node_tree.nodes['bake_target'])
@@ -468,7 +457,7 @@ def bake(o, ao=True, size=BAKE):
         m.node_tree.links.new(sep.outputs['Red'], out.inputs['Occlusion'])
 
 
-# ---------------------------------------------------------------- export
+# send it to the site
 
 def export(name, objs, lights=False):
     os.makedirs(OUT, exist_ok=True)
@@ -481,6 +470,6 @@ def export(name, objs, lights=False):
         export_image_format='WEBP', export_image_quality=82, export_texcoords=True, export_normals=True,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
         export_draco_position_quantization=14, export_draco_normal_quantization=10, export_draco_texcoord_quantization=12,
-        export_lights=lights, export_import_convert_lighting_mode='RAW',  # RAW: a light's energy is its candela
+        export_lights=lights, export_import_convert_lighting_mode='RAW',  # RAW keeps the brightness in candelas
     )
     print(f'{name}.glb: {os.path.getsize(path) / 1024:.0f} KB')

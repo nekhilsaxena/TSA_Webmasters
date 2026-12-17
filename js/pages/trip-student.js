@@ -1,6 +1,4 @@
-// The student side of a field trip, under the trip pass on join.html:
-// readings the teacher uploaded, "build your own exhibit", and the class gallery,
-// which opens when the class reaches its goal together (the team quest).
+// give students their activities below the trip pass
 import { h, toast } from '../shell.js';
 import * as S from '../supabase.js';
 
@@ -23,7 +21,7 @@ export function studentExtras(trip) {
       : [h('li', { class: 'small' }, 'Nothing here yet.')]));
   }).catch((err) => readings.replaceChildren(h('li', { class: 'small' }, err.message)));
 
-  // shortcut: the gallery is locked in the page only; approved exhibits are readable by trip members either way.
+  // the page hides the gallery but approved exhibits are still readable
   Promise.all([S.classGoal(trip.id), S.exhibits(trip.id)]).then(([goal, items]) => {
     const open = goal && goal.total >= goal.goal;
     const shown = (items || []).filter((x) => x.approved);
@@ -66,7 +64,7 @@ function buildForm() {
   return form;
 }
 
-/** One approved exhibit, with its quiz in a shuffled order. */
+/** shuffle the answer choices on each approved exhibit */
 export function exhibitCard(x) {
   const d = x.data || {};
   const c = d.check;

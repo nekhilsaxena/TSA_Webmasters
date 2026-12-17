@@ -1,29 +1,25 @@
-// The night over the temple: a starfield, a faint nebula, and the map of meaning high over the sanctum
-// (a hand-placed sketch, and it says so): every word on it is a floating candle that drifts on the air,
-// in a sea of unlabelled candles four times as wide, tall and deep. The camera flies up into it, the
-// tiles fly up over their candles and draw constellations to their neighbours; then they swoop down
-// to become a gallery of mirrors for attention.
+// fill the sky above the temple
 import * as THREE from 'three';
 import { canvasTex, hex, glow, flame, ease, settle, ramp, glowTex } from './kit.js';
 import { SANCTUM } from './temple.js';
 import { flyTile } from './wings.js';
 import { buildMirrorHall } from './mirrors.js';
 
-/** Where the camera hovers among the candles, and the middle of the word map in front of it. */
+/** where we stop among the candles */
 export const HOVER = new THREE.Vector3(0, 34, -44);
-const MID = new THREE.Vector3(0, 36, -72), SPAN = new THREE.Vector3(62, 30, 20); // the word map: 62 wide, 30 tall, 20 deep
-/** A chart point (u 0..100 across, v 0..50 down) in the sky, d -0.5..0.5 front to back. */
+const MID = new THREE.Vector3(0, 36, -72), SPAN = new THREE.Vector3(62, 30, 20); // give the words a 62 by 30 by 20 space
+/** map a chart position into the sky */
 const inSky = (u, v, d = 0) => new THREE.Vector3((u / 100 - 0.5) * SPAN.x, (0.5 - v / 50) * SPAN.y, d * SPAN.z).add(MID);
 const hash = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 const EYE_MIRRORS = new THREE.Vector3(0, 3.0, -42.5);
-const NF = 3000; // the sea of candles around the map: four times its width, height and depth
+const NF = 3000; // stretch the candle field well beyond the map
 
 export function buildSky(S) {
   const { scene, C, tw, calm, emit, map } = S;
   const g = new THREE.Group(); g.name = 'sky'; scene.add(g);
-  const dome = new THREE.Group(); g.add(dome); // the map, its candles and lines: hidden while the camera is back in the theatre
+  const dome = new THREE.Group(); g.add(dome); // hide the chart until we reach it
 
-  /* ---------- Starfield and nebula ---------- */
+  /* layer stars over a faint cloud */
   const N = 3500, p = new Float32Array(N * 3), col = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 150, s = Math.sqrt(1 - u * u);
@@ -38,7 +34,7 @@ export function buildSky(S) {
     const n = flame(c, s); n.material.opacity = 0.22; n.position.set(x, y, z); g.add(n);
   }
 
-  // shooting stars: a bright head and a fading tail, now and then while the map is up
+  // give each shooting star a fading tail
   const meteors = [0, 1].map(() => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
@@ -49,7 +45,7 @@ export function buildSky(S) {
   });
   let nextMeteor = 2;
 
-  /* ---------- The chart's cluster names and its disclaimer, hung in the air ---------- */
+  /* hang the names and disclaimer in the sky */
   const sign = (text, font, color, w, at) => {
     const tex = canvasTex(1024, 128, (c) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font; c.fillStyle = hex(color); c.fillText(text, 512, 64); });
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
@@ -61,12 +57,12 @@ export function buildSky(S) {
   signs.forEach((s) => { dome.remove(s); chart.add(s); });
   const chartOpacity = (o) => signs.forEach((s) => { s.material.opacity = o; });
   const mark = flame(C.giltHi, 2.2); mark.visible = false; g.add(mark);
-  const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.giltHi.clone().multiplyScalar(4), transparent: true, opacity: 1, // overbright: WebGL lines are 1px, so the bloom gives them their glow
+  const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.giltHi.clone().multiplyScalar(4), transparent: true, opacity: 1, // brighten the thin lines so the glow makes them visible
      blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false }));
   lines.visible = false; lines.frustumCulled = false; dome.add(lines);
   let pairs = [], reveal = 0;
 
-  /* ---------- Floating candles: one for every word on the map, then the sea of them around it ---------- */
+  /* start with one candle for each word */
   const NW = map.words.length, NC = NW + NF, COLS = 8, ROWS = Math.ceil(NW / COLS), CW = 256, CH = 48;
   const bodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.19, 1.2, 8).translate(0, -0.72, 0),
     new THREE.MeshStandardMaterial({ color: C.marble, roughness: 0.5, emissive: C.lamp, emissiveIntensity: 0.3 }), NC);
@@ -85,9 +81,9 @@ export function buildSky(S) {
     label.scale.set(5.3, 1, 1); label.visible = false; dome.add(label);
     return { home: inSky(w.x, w.y, hash(i) - 0.5), at: new THREE.Vector3(), o: new THREE.Vector3(), v: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.4 + (w.x / 100) * 3 + Math.random() * 0.5, lit: 0, flare: 0, word: false, label, b: 1 };
   });
-  for (let i = 0; candles.length < NC; i++) { // 4x the map in every direction, clear of the camera's climb and the temple below
+  for (let i = 0; candles.length < NC; i++) { // keep the bigger field inside the camera range
     const p = new THREE.Vector3((hash(i * 3 + 1) - 0.5) * 4 * SPAN.x, (hash(i * 3 + 2) - 0.5) * 4 * SPAN.y, (hash(i * 3 + 3) - 0.5) * 4 * SPAN.z).add(MID);
-    p.z += SPAN.z * 1.2; // the sea reaches forward round the camera, not only behind the map
+    p.z += SPAN.z * 1.2; // surround the camera with candles too
     if (p.y < 16 || Math.hypot(p.x - HOVER.x, p.z - HOVER.z) < 5) continue;
     candles.push({ home: p, at: new THREE.Vector3(), o: new THREE.Vector3(), v: new THREE.Vector3(), seed: Math.random() * 60, wake: 0.6 + (p.x / (4 * SPAN.x) + 0.5) * 3.4 + Math.random() * 0.8, lit: 0, flare: 0, word: false, label: null, b: 0.45 + 0.55 * hash(i + 999) });
   }
@@ -108,11 +104,11 @@ export function buildSky(S) {
   const near = (t, k = 4) => map.words.map((w) => ({ w, d: Math.hypot(w.x - star(t).u, w.y - star(t).v) })).filter((x) => x.w.w !== t.text).sort((a, b) => a.d - b.d).slice(0, k).map((x) => x.w);
   const face = (from, to) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(to, from, new THREE.Vector3(0, 1, 0)));
 
-  /* ---------- Mirrors and beams ---------- */
+  /* bounce light around the room */
   const mirror = new THREE.MeshStandardMaterial({ color: C.giltHi, metalness: 1, roughness: 0.08 });
   const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
   const hall = buildMirrorHall(S, g, SANCTUM);
-  mirror.envMap = hall.env; mirror.envMapIntensity = 1.4; mirror.roughness = 0.04; // the tiles turned to mirrors reflect the hall too
+  mirror.envMap = hall.env; mirror.envMapIntensity = 1.4; mirror.roughness = 0.04; // let mirrored tiles reflect the hall
   const beams = Array.from({ length: 1 }, () => { const b = new THREE.Mesh(beamGeo, glow(C.giltHi, 0)); b.visible = false; g.add(b); return b; });
   const glints = Array.from({ length: 15 }, () => { const s = flame(C.giltHi, 0.001); g.add(s); return s; });
   const upV = new THREE.Vector3(0, 1, 0);
@@ -134,7 +130,7 @@ export function buildSky(S) {
     beams.forEach((b) => { b.visible = false; }); glints.forEach((s) => s.scale.setScalar(0.001));
     const pa = tiles[a].m.position;
     lay(beams[0], new THREE.Vector3(0, SANCTUM.y + 24, SANCTUM.z), pa, 1);
-    // the asker's light ricochets round the hall's mirrors; each word lights only when its beam arrives
+    // follow the question's light from mirror to mirror
     const routes = [];
     tiles.forEach((t, j) => {
       if (j === a) { t.face.emissiveIntensity = 0.55; return; }
@@ -148,18 +144,18 @@ export function buildSky(S) {
   }
 
   const run = {
-    /** The candles light in a wave across the sky, each one bobbing as it catches. */
+    /** light the candles in a wave */
     stars(c, instant) {
       chart.visible = true; candlesOn = true; candles.forEach((k) => { if (k.label) k.label.visible = true; });
       tw.add(instant ? 0 : 4, (q) => chartOpacity(0.95 * ease(q)));
-      sky = instant ? 99 : 0; // update() counts it up
+      sky = instant ? 99 : 0; // let update() keep count
     },
     fly(c, instant) {
       const tiles = S.temple.tiles; pairs = [];
       tiles.forEach((t, i) => {
-        const k = candleOf.get(t.text), to = (k != null ? candles[k].home.clone() : inSky(star(t).u, star(t).v)).add(new THREE.Vector3(0, 2.4, 0)); // hovering just over its candle
+        const k = candleOf.get(t.text), to = (k != null ? candles[k].home.clone() : inSky(star(t).u, star(t).v)).add(new THREE.Vector3(0, 2.4, 0)); // float just above the candle
         if (k != null) candles[k].word = true;
-        // up off the floor, once round the sanctum on a rising spiral, then the long climb to its word
+        // spiral up around the temple once
         const a = (i / tiles.length) * Math.PI * 2 + 0.6, r = 5 + (i % 3);
         const via = [t.m.position.clone().add(new THREE.Vector3(0, 1.6, 0.6)),
           new THREE.Vector3(Math.cos(a) * r, SANCTUM.y + 4 + i * 0.3, SANCTUM.z + Math.sin(a) * r),
@@ -178,7 +174,7 @@ export function buildSky(S) {
       hall.drop(instant);
       tiles.forEach((t, i) => {
         t.m.material = [mirror, mirror, mirror, mirror, t.face, mirror]; t.face.emissiveIntensity = 0.15;
-        // a dive from the sky that pulls out level at the camera, then a turn into its place on the arc
+        // level out by the camera before joining the arc
         const to = arcPos(i, tiles.length), side = to.x >= 0 ? 1 : -1;
         const via = [t.m.position.clone().add(new THREE.Vector3(side * 3, -8, 4)), new THREE.Vector3(side * 5.5, 4.2 + (i % 3) * 0.6, EYE_MIRRORS.z - 1.5)];
         flyTile(S, t, to, instant ? 0 : 3.4 + i * 0.14, { via, quat: face(to, EYE_MIRRORS), scale: 1.8 });
@@ -216,15 +212,15 @@ export function buildSky(S) {
         m.tail.material.opacity = fade; m.head.position.copy(m.at); m.head.material.opacity = fade;
       }
       if (candlesOn) sky += dt;
-      if (candlesOn && !S.seeking()) { // a seek only needs the clock; the next frame places the candles
+      if (candlesOn && !S.seeking()) { // jump the clock and let the next frame catch up
         const still = calm(), rdt = Math.min(0.05, Math.max(0, t - (lastT ?? t))), P = S.pointer;
-        // the pointer warps the air: candles within a cone round it are pushed out to its edge, and spring back when it moves on
+        // push candles near where you point
         const warp = P?.on && !still && dome.visible;
         if (warp) { rayO.copy(S.camera.position); rayD.set(P.x, P.y, 0.5).unproject(S.camera).sub(rayO).normalize(); }
         candles.forEach((k, i) => {
           k.lit = still || sky >= 99 ? 1 : ramp(sky, k.wake, k.wake + 0.7); k.flare *= Math.exp(-dt * 2);
           const s = k.lit > 0 ? (still ? 1 : settle(k.lit, 11)) : 0, ts = sky + k.seed;
-          // drifting on the warm air: slow wander, a little sway
+          // give each one a slow warm drift
           k.at.copy(k.home);
           if (!still) { k.at.x += Math.sin(ts * 0.31) * 0.7; k.at.y += Math.sin(ts * 0.47 + 1) * 0.5; k.at.z += Math.cos(ts * 0.27) * 0.7; }
           push.set(0, 0, 0);
@@ -232,10 +228,10 @@ export function buildSky(S) {
             wv.subVectors(k.at, rayO); const along = wv.dot(rayD);
             if (along > 0) { wv.addScaledVector(rayD, -along); const d = wv.length(), R = 0.14 * along; if (d < R) push.copy(wv).multiplyScalar(((R - d) * 0.95) / Math.max(d, 0.05)); }
           }
-          if (push.lengthSq() || k.o.lengthSq() > 1e-6 || k.v.lengthSq() > 1e-6) { // a stiff, slightly bouncy spring toward the pushed place (or home)
+          if (push.lengthSq() || k.o.lengthSq() > 1e-6 || k.v.lengthSq() > 1e-6) { // spring toward the new spot
             k.v.addScaledVector(push.sub(k.o), 70 * rdt).multiplyScalar(Math.exp(-9 * rdt)); k.o.addScaledVector(k.v, rdt); k.at.add(k.o);
           }
-          ce.set(still ? 0 : Math.sin(ts * 0.6) * 0.09 + k.v.z * 0.03, 0, still ? 0 : Math.cos(ts * 0.53) * 0.09 - k.v.x * 0.03); // and leans away as it is shoved
+          ce.set(still ? 0 : Math.sin(ts * 0.6) * 0.09 + k.v.z * 0.03, 0, still ? 0 : Math.cos(ts * 0.53) * 0.09 - k.v.x * 0.03); // lean away from the push
           bodies.setMatrixAt(i, cm.compose(k.at, cq.setFromEuler(ce), cs.setScalar(Math.max(1e-3, s))));
           const fl = (still ? 1 : 0.8 + 0.2 * Math.sin(ts * 11) * Math.sin(ts * 6.3)) * k.lit * dim * k.b * (1 + 1.5 * k.flare);
           fp.set([k.at.x, k.at.y + 0.08, k.at.z], i * 3); fc.set([fl * 1.3, fl * 1.05, fl * 0.6], i * 3);

@@ -1,5 +1,4 @@
-// Live habitats for the glass cases: one creature running its own brain in a small world built from its job site.
-// Shared by the hall (many small cases, see theatre()) and one case inspected (gallery-case.js).
+// run each creature inside its own case
 import { createWorld, createAgent, step, STEPS, DT } from './world.js';
 import { GROUNDS } from './jobs.js';
 import { fromJSON } from './brain.js';
@@ -10,24 +9,23 @@ import { drawWorld, drawCreature, drawBrain, fit, palette } from './draw.js';
 const STOCK = { forage: 'orchard', courier: 'hall', survey: 'hall' };
 const END = STEPS * DT - 1e-6;
 
-// shortcut: store.retire() keeps only { id, client, job, text } of the request, so without a saved site
-// the case falls back to a stock ground for its job; keep request.site (and good, bad, flags) in retire() to upgrade.
+// handle the smaller save left by store.retire()
 export function requestOf(c) {
   const r = c.request || {};
   const site = r.site || GROUNDS[STOCK[r.job]] || GROUNDS.orchard;
   return { good: [], bad: [], flags: 3, ...r, job: r.job || 'forage', site };
 }
 
-/** One creature in its habitat. Each loop is a fresh seed of the site, so it lives a new day every time. */
+/** change the seed each time the habitat loops */
 export function habitat(c) {
   const hab = { c, req: requestOf(c), brain: fromJSON(c.brain), loop: 0, world: null, agent: null, path: [], view: null, size: '' };
-  // brains saved before senses were recorded still get labels on the brain drawing
+  // fill in labels for older saves without senses
   if (!hab.brain.senses) hab.brain.senses = SENSE_ORDER.filter((id) => id !== 'memory' && c.body.senses.includes(id));
   hab.reset = () => {
     const seed = hashSeed(c.id, 'case', hab.loop++);
     hab.world = createWorld(hab.req.site, hab.req, seed);
     hab.agent = createAgent(c.body, hab.brain, hab.world, rng(seed));
-    hab.brain = hab.agent.brain; // createAgent may have fitted an old brain to the body
+    hab.brain = hab.agent.brain; // use the brain that fits the body now
     hab.path = [[hab.agent.x, hab.agent.y]];
     hab.view = null;
   };
@@ -38,13 +36,13 @@ export function habitat(c) {
       if (Math.round(hab.world.t / DT) % 4 === 0) hab.path.push([hab.agent.x, hab.agent.y]);
     }
   };
-  // A whole day at once, for still frames: the creature where it ended up and the path it took.
+  // play a day all at once for a still picture
   hab.day = () => { hab.reset(); hab.advance(STEPS - 1); };
   hab.reset();
   return hab;
 }
 
-/** Size a canvas's pixels to its box at the screen's pixel ratio (as draw.fit does). Returns true when they changed. */
+/** match the canvas to the screen's pixel density */
 export function sizeCanvas(canvas) {
   const dpr = devicePixelRatio || 1, w = Math.round(canvas.clientWidth * dpr), hgt = Math.round(canvas.clientHeight * dpr);
   if (!w || !hgt || (canvas.width === w && canvas.height === hgt)) return false;
@@ -52,7 +50,7 @@ export function sizeCanvas(canvas) {
   return true;
 }
 
-/** Draw the habitat: the site, the path it walked (faint gilt), then the creature. */
+/** draw the room and a faint trail of where it went */
 export function paint(hab, canvas, opt = {}) {
   const size = `${canvas.clientWidth}x${canvas.clientHeight}`;
   if (!hab.view || hab.size !== size) { hab.view = fit(canvas, hab.world); hab.size = size; }
@@ -77,7 +75,7 @@ export function paint(hab, canvas, opt = {}) {
   drawCreature(ctx, hab.agent, v, { rays: !!opt.rays, attention: !!opt.attention, glow: opt.glow || 0 });
 }
 
-/** Draw the brain, lit by the creature's live activations. pad is in CSS pixels. */
+/** light up the brain as the creature moves */
 export function paintBrain(hab, canvas, { labels = false, pad = 8 } = {}) {
   sizeCanvas(canvas);
   const ctx = canvas.getContext('2d'), dpr = canvas.width / (canvas.clientWidth || 1), p = pad * dpr;
@@ -86,11 +84,7 @@ export function paintBrain(hab, canvas, { labels = false, pad = 8 } = {}) {
   drawBrain(ctx, hab.agent.brain, hab.agent.state, { x: p, y: p, w: canvas.width - 2 * p, h: canvas.height - 2 * p }, { labels });
 }
 
-/**
- * Run many small cases: only those on screen, at most `max` at once, at a gentle frame rate, paused while the tab
- * is hidden. Calm mode paints each case once as a still: the creature after a whole day, with the path it took.
- * items: [{ hab, canvas, brain, el }]. Returns a stop function.
- */
+/** limit how many visible cases run at once */
 export function theatre(items, { calm = false, fps = 15, max = 6 } = {}) {
   const shown = new Set();
   let raf = 0, last = 0;

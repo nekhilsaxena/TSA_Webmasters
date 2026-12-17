@@ -1,6 +1,4 @@
-// Check the dig comic models: node tools/dig-models-check.mjs [crew trench cave ...]
-// Each models/dig-<name>.glb must exist, weigh at most 400 KB and carry every node name the stage looks up;
-// the crew's heads, arms, faces and tools must also sit where pose code expects them.
+// run node tools/dig-models-check.mjs with optional set names to check the 3D comics
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { CREW, MOODS, SETS, NAMED_MARKS } from '../js/learn/dig/rules.js';
 import { TOOLS } from '../js/learn/dig/pose.js';
@@ -17,8 +15,7 @@ function crewNodes() {
   return names;
 }
 
-// Pose code turns heads at the neck and arms at the shoulders and shows faces and tools by name,
-// so origins and parents are part of the contract too. Returns a list of problems.
+// make sure the joints, faces and props have the names the poses look for
 function crewShape(json) {
   const errs = [];
   const nodes = json.nodes || [];
@@ -26,7 +23,7 @@ function crewShape(json) {
   const near = (a, b, tol = 0.03) => Math.abs(a - b) <= tol;
   const t = (n) => n?.translation || [0, 0, 0];
   const kids = (n) => new Set((n?.children || []).map((i) => nodes[i].name));
-  const bounds = (n) => { // POSITION min/max of every primitive of the node's mesh
+  const bounds = (n) => { // grab the smallest and biggest positions in each mesh part
     const ps = n?.mesh === undefined ? [] : json.meshes[n.mesh].primitives.map((p) => json.accessors[p.attributes.POSITION]);
     return { min: Math.min(...ps.map((a) => a.min[1])), max: Math.max(...ps.map((a) => a.max[1])) };
   };
@@ -59,16 +56,13 @@ function crewShape(json) {
 
 const setNodes = (set) => [`set-${set}`, 'mark-left', 'mark-center', 'mark-right', ...NAMED_MARKS[set].map((m) => `mark-${m}`), 'cam-wide', 'cam-low', 'cam-top', 'light-1', 'light-2', 'plinth', 'case'];
 
-// A quaternion [x, y, z, w] turning vector v.
+// rotate v using the four numbers in the quaternion
 function turn([x, y, z, w], [vx, vy, vz]) {
   const tx = 2 * (y * vz - z * vy), ty = 2 * (z * vx - x * vz), tz = 2 * (x * vy - y * vx);
   return [vx + w * tx + y * tz - z * ty, vy + w * ty + z * tx - x * tz, vz + w * tz + x * ty - y * tx];
 }
 
-// The plinth's top is the floor: marks stand on it (a named mark may stand on a step), facing the front.
-// Lanterns (light-1..n, n >= 2, glass material 'lantern-glass'), marks and cameras sit inside the case's
-// edges; cameras look down their -z at mark-center. Sets are built unturned (only cameras and marks turn),
-// so world positions are the sum of translations.
+// treat the top of the stand as ground level and allow for steps
 function setShape(set, json) {
   const errs = [];
   const nodes = json.nodes || [];
@@ -76,7 +70,7 @@ function setShape(set, json) {
   nodes.forEach((n, i) => (n.children || []).forEach((c) => parent.set(c, i)));
   const at = (i) => { const p = [0, 0, 0]; for (let k = i; k !== undefined; k = parent.get(k)) (nodes[k].translation || [0, 0, 0]).forEach((v, j) => { p[j] += v; }); return p; };
   const idx = (name) => nodes.findIndex((n) => n.name === name);
-  const box = (name) => { // world bounds of a named mesh node
+  const box = (name) => { // how much space this mesh takes up in the scene
     const i = idx(name), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
     if (i < 0 || nodes[i].mesh === undefined) return null;
     const p = at(i);
@@ -112,7 +106,7 @@ function setShape(set, json) {
   return errs;
 }
 
-// The GLB's JSON chunk: 12-byte header, then chunk length (uint32) and type 'JSON'.
+// skip the 12-byte header and read the size and type before the JSON
 function gltfJSON(buf) {
   if (buf.toString('latin1', 0, 4) !== 'glTF') throw new Error('not a GLB');
   const len = buf.readUInt32LE(12);

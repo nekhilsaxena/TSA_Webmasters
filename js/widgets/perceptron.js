@@ -1,12 +1,11 @@
-// Perceptron (L.4 One neuron, learning): one logistic neuron trained with gradient descent on points the visitor places.
-// The neuron says "purple" when w1·x + w2·y + b > 0. Each step nudges w1, w2 and b downhill on the loss.
+// teach one neuron where to draw the line between two colors
 import { h } from '../shell.js';
 
-/* ---------- The math ---------- */
+/* how we score a guess */
 export const sigmoid = (z) => 1 / (1 + Math.exp(-z));
 export const predict = (m, p) => sigmoid(m.w1 * p.x + m.w2 * p.y + m.b);
 
-/** Average log loss: how surprised the neuron is by the true colors. 0 is perfect. */
+/** a confident wrong guess hurts more here. zero is perfect */
 export function loss(m, pts) {
   if (!pts.length) return 0;
   return pts.reduce((L, p) => {
@@ -15,14 +14,14 @@ export function loss(m, pts) {
   }, 0) / pts.length;
 }
 
-// The share of points that land on the right side of the line.
+// how many dots did the line get right?
 export const accuracy = (m, pts) => (pts.length ? pts.filter((p) => (predict(m, p) > 0.5 ? 1 : 0) === p.c).length / pts.length : 0);
 
-/** One step of gradient descent over every point. Returns the gradient it used. */
+/** look at all the dots before moving the line once */
 export function step(m, pts, rate) {
   let g1 = 0; let g2 = 0; let gb = 0;
   for (const p of pts) {
-    const err = predict(m, p) - p.c; // how wrong, and in which direction
+    const err = predict(m, p) - p.c; // keep the sign so we know which way to move
     g1 += err * p.x; g2 += err * p.y; gb += err;
   }
   const n = pts.length || 1;
@@ -35,20 +34,20 @@ export const PRESETS = {
   messy: [[-1.8, 1.5, 0], [-1.2, 2.1, 0], [-2.1, 0.6, 0], [-0.9, 1.05, 0], [-1.65, -0.3, 0], [0.45, -0.15, 0], [-0.3, 1.8, 0], [1.5, -1.2, 1], [0.9, -1.8, 1], [2.1, -0.6, 1], [-0.6, 0.3, 1], [1.8, 0.45, 1], [0.15, -2.1, 1]],
   xor: [[-1.8, 1.8, 1], [-1.2, 1.2, 1], [-2.1, 1.2, 1], [1.8, -1.8, 1], [1.2, -1.2, 1], [2.1, -1.2, 1], [1.8, 1.8, 0], [1.2, 1.2, 0], [1.2, 2.1, 0], [-1.8, -1.8, 0], [-1.2, -1.2, 0], [-2.1, -1.2, 0]],
 };
-// The learning rates on the slider, from tiny steps to very large ones.
+// how big a step to take at each slider setting
 const RATES = [0.03, 0.1, 0.3, 1, 3, 10, 30, 100];
-const SPAN = 3; // the board runs from -3 to 3 on both axes
-// Where the weights begin: a line already tilted, so training has something to move.
+const SPAN = 3; // both axes go from -3 to 3
+// tilt the starting line so you can see it move
 const START = { w1: 0.2, w2: 0.6, b: -0.3 };
 
-/* ---------- The widget ---------- */
+/* wire up the board and its controls */
 function loadCss(name) {
   if (document.querySelector(`link[data-widget-css="${name}"]`)) return;
   document.head.append(h('link', { rel: 'stylesheet', href: new URL(`../../css/widgets/${name}.css`, import.meta.url).href, 'data-widget-css': name }));
 }
-// Two decimals, except for large numbers, where those decimals are noise.
+// drop the extra decimals when the number gets big
 const f2 = (n) => (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(2));
-// One id per mounted widget, so its labels and inputs stay unique on the page.
+// give each copy its own labels so the inputs don't get mixed up
 let uid = 0;
 
 export default function mount(el, config, ctx) {
@@ -62,7 +61,7 @@ export default function mount(el, config, ctx) {
   let preset = config.preset || 'easy';
   let timer = null;
   let finished = false;
-  let announced = -1; // glassbox:train fires once per new set of points, not on every step
+  let announced = -1; // fire glassbox:train once for each fresh set of dots
   let cursor = { x: 0, y: 0, on: false };
   let rateIdx = Math.max(0, RATES.indexOf(config.rate ?? 1));
 
@@ -131,13 +130,13 @@ export default function mount(el, config, ctx) {
     draw(); paintNumbers();
     return true;
   }
-  const RUN = 60; // one press of Train runs at most this many steps (about 4 seconds)
+  const RUN = 60; // cap each run at about four seconds
   function play() {
-    if (ctx.calm) { if (train(RUN)) report(); return; } // calm mode: jump ahead, no animation
+    if (ctx.calm) { if (train(RUN)) report(); return; } // skip straight to the result in calm mode
     const from = epochs;
     if (!train(1)) return;
     playBtn.textContent = 'Pause';
-    // The room completes the moment every point lands on the right side; the run keeps going to 60 steps
+    // give credit as soon as the line gets every dot right, even mid-run
     const tick = () => {
       if (epochs - from >= RUN) { stop(); report(); }
       else if (!finished && accuracy(m, pts) === 1) report();
@@ -159,7 +158,7 @@ export default function mount(el, config, ctx) {
     if (stuck) msg += ' It is stuck. No single straight line can split these colors.';
     say(msg);
     layers.hidden = !stuck;
-    // Done at 100%, after 60 steps, or when the student pauses a run
+    // stop at a perfect score, 60 steps or a pause
     if (!finished && (acc === 1 || epochs >= RUN || paused)) { finished = true; ctx.complete({ success: true }); }
   }
 
@@ -172,8 +171,8 @@ export default function mount(el, config, ctx) {
     drawChart();
   }
 
-  /* ---------- Drawing ---------- */
-  // colors come from tokens.css; the board reads the page-level (marble) tokens, not the walnut panel's
+  /* draw the dots and the line */
+  // use the marble colors from tokens.css even inside the dark panel
   const css = (name, fb) => getComputedStyle(el).getPropertyValue(name).trim() || fb;
   const tok = (name, fb) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
   const toPx = (v) => ((v + SPAN) / (2 * SPAN)) * 480;
@@ -191,7 +190,7 @@ export default function mount(el, config, ctx) {
     g.globalAlpha = 1;
     g.strokeStyle = tok('--rule', 'gray'); g.lineWidth = 1;
     g.beginPath(); g.moveTo(240, 0); g.lineTo(240, 480); g.moveTo(0, 240); g.lineTo(480, 240); g.stroke();
-    // the decision line: w1·x + w2·y + b = 0
+    // points on this line satisfy w1·x + w2·y + b = 0
     const { w1, w2, b } = m;
     if (Math.abs(w1) + Math.abs(w2) > 1e-6) {
       let a; let c;

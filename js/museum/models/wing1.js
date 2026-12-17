@@ -1,10 +1,10 @@
-// Wing I objects: How It Works.
+// show how AI works in wing I
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   THREE, C, WING, FONT, PI, G, V, at, rot, MX, rbox, box, cyl, sph, torus, lathe, tube, rod, extrude, picFrame, plane, picMat, textTexture, roundRect,
 } from './kit.js';
 
-/* A bell jar on a wooden base. */
+/* cover the wood base with glass */
 function bellJar(r, h) {
   const g = G();
   g.add(at(cyl(r + 0.02, r + 0.03, 0.045, MX.darkWood(), 28), 0, 0.0225, 0));
@@ -36,13 +36,13 @@ export const W1 = {
     xs.forEach((x, i) => {
       const jar = bellJar(0.13, 0.32); jar.position.set(x, 0, i === 1 ? -0.06 : 0.04); g.add(jar);
       const inside = G(); inside.position.set(x, 0.045, jar.position.z); g.add(inside);
-      if (i === 0) { // phone on a little stand, screen lit: uses AI
+      if (i === 0) { // light up the phone that uses AI
         inside.add(at(rbox(0.07, 0.02, 0.06, 0.006, MX.ink()), 0, 0.01, 0));
         const p = G(); p.position.set(0, 0.11, 0); p.rotation.x = -0.18;
         p.add(rbox(0.085, 0.17, 0.014, 0.012, MX.inkGloss()));
         p.add(at(plane(0.074, 0.152, new THREE.MeshBasicMaterial({ map: screenTex(n), toneMapped: false })), 0, 0, 0.0075));
         inside.add(p);
-      } else if (i === 1) { // toaster: no AI, plain chrome
+      } else if (i === 1) { // leave the regular toaster plain
         inside.add(at(rbox(0.17, 0.12, 0.1, 0.03, MX.chrome()), 0, 0.065, 0));
         for (const z of [-0.022, 0.022]) {
           inside.add(at(box(0.12, 0.004, 0.018, MX.ink()), 0, 0.126, z));
@@ -50,7 +50,7 @@ export const W1 = {
         }
         inside.add(at(rbox(0.012, 0.02, 0.03, 0.005, MX.ink()), 0.091, 0.08, 0));
         inside.add(at(cyl(0.008, 0.008, 0.01, MX.ink(), 10), -0.04, 0.03, 0.052)).children.at(-1).rotation.x = PI / 2;
-      } else { // thermostat, glowing ring: uses AI
+      } else { // light the ring on the smart thermostat
         const t = G(); t.position.set(0, 0.13, 0); t.rotation.x = -0.25;
         t.add(rot(cyl(0.075, 0.075, 0.03, MX.white(), 32), PI / 2, 0, 0));
         t.add(at(torus(0.062, 0.007, MX.glow(n), 8, 36), 0, 0, 0.016));
@@ -72,7 +72,7 @@ export const W1 = {
     const pal = [WING[1], WING[2], WING[3], C.lamp];
     const tileGeo = new RoundedBoxProxy(0.085, 0.03, 0.085);
     for (let i = 0; i < 7; i++) for (let j = 0; j < 5; j++) {
-      const k = (i + j) % 4 === 0 ? 0 : (i * 3 + j) % 2 ? 1 : 3; // a repeating pattern to find
+      const k = (i + j) % 4 === 0 ? 0 : (i * 3 + j) % 2 ? 1 : 3; // hide a repeating pattern to spot
       const odd = i === 4 && j === 2;
       const m = odd ? MX.glow(n) : MX.plastic(pal[k]);
       g.add(at(tileGeo.make(m), -0.285 + i * 0.095, 0.065, -0.19 + j * 0.095));
@@ -112,7 +112,7 @@ export const W1 = {
 
   'I.4'(n) {
     const g = G();
-    // Rack: an extruded wedge profile, like a letter-tile rack
+    // shape the rack to hold letter tiles
     const s = new THREE.Shape(); s.moveTo(-0.07, 0); s.lineTo(0.07, 0); s.lineTo(0.07, 0.03); s.lineTo(-0.02, 0.09); s.lineTo(-0.07, 0.09); s.lineTo(-0.07, 0);
     const rack = extrude(s, 0.8, MX.wood(), 0.006); rack.rotation.y = PI / 2; rack.position.set(0, 0.006, 0.02); g.add(rack);
     const letters = ['N', 'E', 'X', 'T', '?'];
@@ -133,7 +133,7 @@ export const W1 = {
       if (last) { tile.position.y += 0.03; tile.rotation.z = 0.12; }
       g.add(tile);
     });
-    // Dice
+    // roll out the dice
     const faces = [1, 6, 2, 5, 3, 4].map((v) => {
       const tex = textTexture(128, 128, (c, w) => {
         c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, w); c.fillStyle = v === 1 ? WING[3] : C.ink;
@@ -153,13 +153,13 @@ export const W1 = {
 
   'I.5'(n) {
     const g = G();
-    // Easel
+    // stand up the easel
     const legM = MX.wood();
     g.add(rot(at(rbox(0.035, 0.86, 0.03, 0.008, legM), -0.24, 0.42, 0.02), -0.12, 0, -0.08));
     g.add(rot(at(rbox(0.035, 0.86, 0.03, 0.008, legM), 0.24, 0.42, 0.02), -0.12, 0, 0.08));
     g.add(rot(at(rbox(0.035, 0.8, 0.03, 0.008, legM), 0, 0.39, -0.16), 0.3, 0, 0));
     g.add(at(rbox(0.62, 0.035, 0.07, 0.008, legM), 0, 0.2, 0.05));
-    // Painting with a torn top-right corner
+    // tear the painting's top right corner
     const w = 0.56, h = 0.42;
     const tex = textTexture(512, 384, (c, cw, ch) => {
       const sky = c.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, '#9CC3E4'); sky.addColorStop(1, '#E8EEF0');
@@ -177,7 +177,7 @@ export const W1 = {
     art.position.set(-w / 2, -h / 2, 0.004);
     const frame = picFrame(w, h, 0.05, MX.brass(), null, 0.04);
     frame.add(at(plane(w, h, MX.matte('#2B2B2B', 0.9)), 0, 0, -0.008), art);
-    // The missing corner being filled in: a glowing grid in the wing color
+    // show the model filling the gap with a glowing grid
     const fill = new THREE.Mesh(new THREE.ShapeGeometry((() => {
       const f = new THREE.Shape(); f.moveTo(w, h * 0.46);
       [[0.93, 0.52], [0.95, 0.6], [0.86, 0.66], [0.89, 0.74], [0.78, 0.8], [0.8, 0.9], [0.68, 0.94], [0.62, 1]].forEach(([x, y]) => f.lineTo(w * x, h * y));
@@ -188,7 +188,7 @@ export const W1 = {
     wire.position.copy(fill.position); wire.position.z += 0.001; frame.add(wire);
     const holder = G(); holder.add(frame); holder.position.set(0, 0.45, 0.07); holder.rotation.x = -0.12;
     g.add(holder);
-    // The torn-off scrap lying at the foot of the easel
+    // leave the missing scrap below
     const scrap = new THREE.Mesh(new THREE.ShapeGeometry((() => {
       const f = new THREE.Shape(); f.moveTo(0, 0); f.lineTo(0.1, -0.02); f.lineTo(0.12, 0.06); f.lineTo(0.03, 0.09); f.lineTo(0, 0); return f;
     })()), new THREE.MeshStandardMaterial({ color: '#AFC9DE', roughness: 0.9, side: THREE.DoubleSide }));
@@ -199,7 +199,7 @@ export const W1 = {
 
   'I.6'(n) {
     const g = G();
-    // Trophy: stepped base, cup, handles
+    // build the cup up from the base
     g.add(at(rbox(0.36, 0.08, 0.3, 0.015, MX.ink()), 0, 0.04, 0), at(rbox(0.28, 0.06, 0.22, 0.012, MX.ink()), 0, 0.11, 0));
     const plaque = textTexture(256, 64, (c, w, h) => {
       c.fillStyle = '#D9B54A'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8E6B24'; c.lineWidth = 4; c.strokeRect(4, 4, w - 8, h - 8);
@@ -209,7 +209,7 @@ export const W1 = {
     const cup = lathe([[0, 0], [0.07, 0], [0.07, 0.015], [0.025, 0.04], [0.02, 0.12], [0.04, 0.14], [0.1, 0.2], [0.13, 0.3], [0.125, 0.31], [0, 0.31]], MX.brass(), 32);
     cup.position.y = 0.14; g.add(cup);
     for (const s of [-1, 1]) { const hnd = torus(0.055, 0.011, MX.brass(), 8, 20, PI); hnd.position.set(s * 0.13, 0.38, 0); hnd.rotation.z = s > 0 ? -PI / 2 : PI / 2; g.add(hnd); }
-    // Gramophone horn rising out of the cup, mouth to the front
+    // flare a gramophone horn out of the cup
     const hornPts = [];
     for (let i = 0; i <= 16; i++) { const t = i / 16; hornPts.push([0.02 + Math.pow(t, 3.2) * 0.22, t * 0.42]); }
     const hornOut = lathe(hornPts, MX.brass(), 32);
@@ -223,7 +223,7 @@ export const W1 = {
   },
 };
 
-/* Tiny helper so tiles and dice reuse one rounded geometry. */
+/* reuse the rounded shape for tiles and dice */
 function RoundedBoxProxy(w, h, d) {
   let geo = null;
   return {

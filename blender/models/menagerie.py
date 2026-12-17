@@ -1,12 +1,5 @@
-"""The Menagerie's 3D props: models/menagerie-desk.glb, -bench.glb, -hall.glb and -foods.glb.
-
-The creatures are built in code (js/menagerie/stage/creature.js) so their brains can light up live; these are
-the furniture around them. Each node's origin is at the middle of its base, front toward three.js +z, sized
-in metres (one world unit of the game is one metre). Code tints a few materials by name:
-  'seal_wax' (a letter's seal), 'door_paint', 'lamp_globe', 'berry_skin'.
-
-Run: blender -b --python blender/models/menagerie.py            (or -- desk|bench|hall|foods)
-"""
+"""build the props with blender -b --python blender/models/menagerie.py
+leave the creatures to creature.js so we can light up their brains as they go. keep seal_wax, door_paint, lamp_globe and berry_skin named so the game can recolor them"""
 import os
 import sys
 import math
@@ -31,14 +24,14 @@ def reset():
 
 
 def named(key, fn):
-    """A material whose name code looks for."""
+    """keep this name so the site can find it"""
     m = K.mat(key, fn)
     m.name = key
     return m
 
 
 def node(name, objs, ao=True):
-    """Curves to meshes, every modifier applied, one joined node; bake its wood and marble colour and its shade."""
+    """turn the curves into meshes before joining them"""
     for o in objs:
         if o.type == 'CURVE':
             bpy.ops.object.select_all(action='DESELECT')
@@ -63,7 +56,7 @@ def moss():
     return m
 
 
-# ---------------------------------------------------------------- the request desk
+# where requests come in
 
 def desk():
     out = []
@@ -92,7 +85,7 @@ def desk():
     export('menagerie-desk', out)
 
 
-# ---------------------------------------------------------------- the workbench and the brain bench
+# build both work areas
 
 def bench():
     out = []
@@ -131,7 +124,7 @@ def _glass(name, color, ior):
     return m
 
 
-# ---------------------------------------------------------------- the arenas and the gallery
+# set up the practice spaces and gallery
 
 def hall():
     out = []
@@ -155,7 +148,7 @@ def hall():
         a = k / 7 * K.TAU
         parts.append(K.ball('leaf', 0.6, (math.cos(a) * 0.55, math.sin(a) * 0.55, 1.75 + 0.25 * math.sin(k * 2.1)), leaf, scale=(1, 0.22, 0.05), rot=(0, 0.5, a)))
     out.append(node('palm', parts))
-    moss()  # the bed's material, marked for baking so its colour exports
+    moss()  # bake the bed's color into its texture
     out.append(node('mound', K.moss_bed((0, 0, 0), 1.0, seedv=3)))
     bramble = K.mat('bramble', lambda: K.principled('bramble', '#3E3A22', rough=0.7))
     parts = [K.subsurf(K.ball('bush', 1.0, (0, 0, 0.35), bramble, scale=(1, 1, 0.55), ico=True), 1)]
@@ -180,7 +173,7 @@ def _hedge():
     return m
 
 
-# ---------------------------------------------------------------- foods (radius 1; code scales them)
+# start at radius 1 and let the site resize the food
 
 def foods():
     out = []

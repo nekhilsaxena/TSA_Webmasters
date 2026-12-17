@@ -1,8 +1,7 @@
-/* Freeplay: an arcade hall. Four game cabinets as wing-color blocks, a mastery board,
-   and a play screen where the room number is the big sign beside each question. */
+/* lay out the six cabinets and the board that tracks how you did */
 .fp { padding-block: var(--s-7) var(--s-8); }
 
-/* Hall header */
+/* introduce the arcade */
 .fp-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-5); margin-bottom: var(--s-6); }
 .fp-title { font-family: var(--font-sign); font-weight: 900; font-size: var(--t-3xl); line-height: 0.95; letter-spacing: -0.03em; }
 .fp-sub { margin-top: var(--s-2); color: var(--ink-soft); font-size: var(--t-md); max-width: 40ch; }
@@ -11,7 +10,7 @@
 .fp-stat dt { font-size: var(--t-xs); font-weight: 600; color: var(--ink-faint); }
 .fp-stat dd { margin: 0; font-weight: 800; font-size: var(--t-lg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Cabinets */
+/* give each game a cabinet */
 .fp-cabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
 .fp-cab {
   display: grid; grid-template-rows: auto 1fr auto; align-content: stretch; gap: var(--s-3);
@@ -37,7 +36,7 @@
 .fp-calm { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-5); font-size: var(--t-sm); font-weight: 600; cursor: pointer; }
 .fp-calm input { width: 1.1rem; height: 1.1rem; accent-color: var(--ink); }
 
-/* Mastery board */
+/* show what you've mastered */
 .fp-h2 { margin-top: var(--s-8); margin-bottom: var(--s-4); font-weight: 900; font-size: var(--t-xl); letter-spacing: -0.02em; }
 .fp-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
 .fp-wing { background: var(--paper-lift); border-radius: var(--r-paper); padding: var(--s-4); border-top: 8px solid var(--wing); }
@@ -61,7 +60,7 @@
 .fp-room__title { overflow-wrap: anywhere; line-height: 1.25; }
 .fp-room .fp-meter { height: 6px; }
 
-/* Play screen */
+/* lay out a round */
 .fp--play { padding-top: var(--s-5); }
 .fp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-4); font-weight: 700; }
 .fp-bar__mode { font-weight: 900; font-size: var(--t-md); }
@@ -96,8 +95,8 @@
 .fp-verdict span { font-size: var(--t-base); font-weight: 800; color: var(--ink); background: var(--lamp-soft); padding: 0 var(--s-2); border-radius: var(--r-sign); margin-left: var(--s-2); }
 .fp-why { max-width: var(--measure); line-height: var(--leading-wall); color: var(--ink-soft); }
 
-/* End screen */
-/* The score sits centered on its own, like a result card on a plinth */
+/* wrap up the game */
+/* give the score the spotlight */
 .fp--end { display: grid; justify-items: center; gap: var(--s-4); text-align: center; padding-block: var(--s-8); }
 .fp--end .fp-dots { justify-content: center; }
 .fp--end .btn-row { justify-content: center; }
@@ -124,11 +123,11 @@
   .fp-cabs { grid-template-columns: 1fr; }
   .fp-cab { min-height: 0; }
   .fp-stats { flex-wrap: wrap; }
-  .fp-stat { min-width: max-content; flex: 1; } /* never narrower than "0 of 100" */
+  .fp-stat { min-width: max-content; flex: 1; } /* leave room for 0 of 100 */
 }
 
-/* ---------- Palace finish ---------- */
-/* The hall title is carved; the four modes are jewel-toned marble panels in gilt frames */
+/* match the arcade to the museum */
+/* carve the title above the games */
 .fp-title { font-family: var(--font-carve); font-weight: 600; letter-spacing: 0.03em; line-height: 1.05; text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7); }
 .fp-sub { font-style: italic; }
 .fp-stat { border: 1px solid var(--gold-ink); background: var(--light-top), var(--paper-lift); box-shadow: inset 0 0 0 3px var(--paper-lift), inset 0 0 0 4px var(--gold-line), var(--bevel), var(--shadow-1); }
@@ -147,7 +146,7 @@
   color: var(--wing-ink);
 }
 .fp-cab > * { position: relative; }
-/* A lamp hangs over each cabinet: a warm pool of light at the top edge */
+/* hang a warm light over each one */
 .fp-cab::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: radial-gradient(ellipse 70% 45% at 50% -8%, rgba(255, 230, 170, 0.35), transparent 70%), var(--light-top-dark);
@@ -182,14 +181,14 @@
 .fp-card { background: var(--light-top), var(--veins), var(--paper-lift); box-shadow: var(--frame-gilt), var(--bevel), var(--shadow-plinth); }
 .fp-verdict, .fp-score { font-family: var(--font-carve); font-weight: 700; letter-spacing: 0.03em; }
 
-/* ---------- Phones: thumb-sized rows ---------- */
+/* make each row easy to tap */
 @media (max-width: 720px), (pointer: coarse) {
   .fp-room { min-height: 2.75rem; }
   .fp-calm { min-height: 2.75rem; }
   .fp-calm input { width: 1.375rem; height: 1.375rem; }
 }
 
-/* ---------- Relic rush (js/pages/arcade.js): relics on plinths in a lit gallery ---------- */
+/* set the stage for Relic Rush */
 .fp-cab--gilt { --cab: var(--gold-ink); }
 .fp-cab--peridot { --cab: var(--wing-7); }
 .fp-cab--gilt .fp-cab__meta { color: var(--wing-ink); }
@@ -208,7 +207,7 @@
 
 .rr-hall { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 9rem; gap: var(--s-4); align-items: stretch; margin-top: var(--s-4); }
 
-/* The gold column: a glass tube that fills as the chain grows */
+/* fill the glass tube as you go */
 .rr-column {
   --fill: 0;
   position: relative; display: grid; align-items: end; justify-items: center; overflow: hidden;
@@ -224,7 +223,7 @@
 }
 .rr-column__n { position: relative; margin-bottom: var(--s-3); font-family: var(--font-carve); font-weight: 700; color: var(--wing-ink); text-shadow: var(--engrave-dark); }
 
-/* The stage: a dark gallery wall, one spotlight per relic */
+/* light one spot on the dark wall */
 .rr-stage {
   position: relative; display: grid; gap: var(--s-3); align-content: start;
   padding: clamp(1rem, 0.6rem + 1.6vw, 2rem);
@@ -277,13 +276,13 @@
 .rr-relic:disabled:not([data-result]) { opacity: 0.55; }
 .rr-relic .rr-relic__text { position: relative; overflow: hidden; isolation: isolate; }
 
-/* Relics float over their plinths (never in Calm mode or with reduced motion) */
+/* keep the relics floating above their stands */
 @keyframes rr-bob { 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-calm]) .rr-relic:not(:disabled) .rr-relic__gem { animation: rr-bob 2.6s var(--ease-glide) infinite; animation-delay: calc(var(--i) * -0.7s); }
 }
 
-/* The museum clock: the hand sweeps, the elapsed part of the dial darkens */
+/* sweep the hand around the clock */
 .rr-side { display: grid; gap: var(--s-4); align-content: start; justify-items: center; }
 .rr-clock {
   --turn: 0turn;

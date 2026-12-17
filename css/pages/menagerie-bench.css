@@ -1,5 +1,4 @@
-/* The Menagerie: the brain bench (js/menagerie/bench.js). The brain sits in a walnut-and-glass case, wired in
-   gilt (pushes up) and silver (holds back); beads glow with what each part computes as the creature works. */
+/* set up the brain editing bench */
 
 .mg-bench { display: grid; gap: var(--s-5); --mg-bench-pos: var(--gold-bright); --mg-bench-neg: var(--tier-silver-lift); }
 .mg-bench-head { display: grid; gap: var(--s-2); }
@@ -14,7 +13,7 @@
 }
 .mg-bench-side { display: grid; gap: var(--s-4); min-width: 0; }
 
-/* ---------- The case: walnut, lit glass, a gilt frame ---------- */
+/* light up the case behind the gold frame */
 .mg-bench-case {
   min-width: 0; padding: var(--s-4) var(--s-4) var(--s-3);
   background: var(--light-top-dark), var(--stone-veins), var(--grain);
@@ -38,7 +37,7 @@
   .mg-bench-slide { display: block; }
 }
 
-/* ---------- The network (SVG) ---------- */
+/* draw the brain connections in SVG */
 .mg-bench-svg { display: block; width: 100%; min-width: 600px; height: auto; user-select: none; -webkit-user-select: none; }
 .mg-bench-bed { fill: transparent; }
 .mg-bench-colhead { font: 600 14px var(--font-sign); fill: var(--case-ink-faint); }
@@ -73,7 +72,7 @@
 .mg-bench-node.is-off .mg-bench-ring { stroke: var(--case-ink-faint); stroke-dasharray: 3 3; }
 .is-focus .mg-bench-node:not(.is-hot):not(.is-picked) { opacity: 0.45; }
 
-/* ---------- Beside the case: arena, inspector, quick test ---------- */
+/* fit the arena and tools beside the case */
 .mg-bench-fig { margin: 0; display: grid; gap: var(--s-3); }
 .mg-bench-fig .btn { justify-self: start; }
 .mg-bench-bar-meter { position: relative; }
@@ -120,7 +119,7 @@
 .mg-bench-leave { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
 .mg-bench-leave p { margin: 0; }
 
-/* ---------- On the 3D stage (js/menagerie/bench-3d.js): small walnut HUD panels around the glass case ---------- */
+/* layer the bench tools over the 3D scene */
 .mg-bench-hud { --mg-bench-pos: var(--gold-bright); --mg-bench-neg: var(--tier-silver-lift); display: grid; gap: var(--s-3); }
 .mg-bench-hud > * { margin: 0; }
 .mg-bench-hud .mg-hud__title { font-size: var(--t-lg); margin: 0; }

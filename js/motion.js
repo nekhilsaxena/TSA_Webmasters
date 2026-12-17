@@ -1,27 +1,25 @@
-// Motion: the museum comes alive. Things unfold from their exhibit, are carved, gilded and lit.
-// One small engine on the Web Animations API, no library. Every duration is scaled by --motion
-// (0 in Calm Mode or with reduced motion), and isCalm() skips the animation entirely.
+// reuse these movements around the museum
 import { isCalm } from './shell.js';
 
 export const EASE = {
-  glide: 'cubic-bezier(0.22, 0.8, 0.24, 1)',    // camera-like travel
-  settle: 'cubic-bezier(0.16, 1, 0.3, 1)',      // long soft landing
-  unfold: 'cubic-bezier(0.65, 0, 0.18, 1.12)',  // a hinge opening, a touch past and back
+  glide: 'cubic-bezier(0.22, 0.8, 0.24, 1)',    // glide like a camera
+  settle: 'cubic-bezier(0.16, 1, 0.3, 1)',      // ease gently to a stop
+  unfold: 'cubic-bezier(0.65, 0, 0.18, 1.12)',  // swing past the end and back a bit
   thud: 'cubic-bezier(0.3, 1.6, 0.5, 1)',
   in: 'cubic-bezier(0.55, 0, 0.75, 0.2)',
 };
 
-/** Run keyframes on an element; resolves when done. Calm: nothing moves, resolves at once. */
+/** play the animation and wait for it to finish */
 export function play(el, frames, opts = {}) {
   if (!el?.animate || isCalm()) return Promise.resolve();
   const a = el.animate(frames, { duration: 400, easing: EASE.settle, fill: 'none', ...opts });
   return a.finished.then(() => a, () => a);
 }
 
-/** The rectangle an element would move from: { x, y, width, height } in viewport pixels. */
+/** grab the starting box before anything moves */
 export const rectOf = (el) => el.getBoundingClientRect();
 
-/** FLIP: the element is already in its final place; animate it there from `from` (a rect or a point). */
+/** draw it in the old spot then ease into its new layout */
 export function flip(el, from, opts = {}) {
   const to = rectOf(el);
   const fw = from.width || 1, fh = from.height || 1;
@@ -34,7 +32,7 @@ export function flip(el, from, opts = {}) {
   ], { duration: 620, easing: EASE.glide, ...opts });
 }
 
-/** A glass vitrine opening out of a point on screen (where the exhibit stands), then a sheen crossing it. */
+/** open the display from the spot you picked */
 export async function unfold(el, origin) {
   if (isCalm()) return;
   const r = rectOf(el);
@@ -51,7 +49,7 @@ export async function unfold(el, origin) {
   el.style.transformOrigin = '';
 }
 
-/** The same path run backwards: the vitrine folds back into its exhibit. */
+/** fold the display back into that spot */
 export async function fold(el, origin) {
   if (isCalm()) return;
   const r = rectOf(el);
@@ -65,7 +63,7 @@ export async function fold(el, origin) {
   el.style.transformOrigin = '';
 }
 
-/** A band of light sweeps across a surface once, like a lamp catching glass. */
+/** sweep a glint across it once */
 export function sheen(el, delay = 0) {
   if (isCalm() || !el) return;
   const s = document.createElement('span');
@@ -76,10 +74,7 @@ export function sheen(el, delay = 0) {
     { duration: 1100, delay, easing: EASE.glide }).then(() => s.remove());
 }
 
-/**
- * A page of the vitrine turns: the old step leaves like a vellum leaf, the new one lands and its
- * pieces settle in one after another. dir: 1 forward, -1 back.
- */
+/** turn the old step away and bring the next one in */
 export async function turnPage(oldEl, newEl, dir = 1, swap) {
   if (isCalm() || !oldEl || oldEl === newEl) { swap(); return; }
   await play(oldEl, [
@@ -95,7 +90,7 @@ export async function turnPage(oldEl, newEl, dir = 1, swap) {
   settleIn([...newEl.children], 90);
 }
 
-/** Children rise into place one after another, as if set down on a shelf. */
+/** lift the pieces into place one by one */
 export function settleIn(els, delay0 = 0) {
   els.slice(0, 10).forEach((el, i) => play(el, [
     { transform: 'translateY(14px)', opacity: 0 },
@@ -103,7 +98,7 @@ export function settleIn(els, delay0 = 0) {
   ], { duration: 460, delay: delay0 + i * 55, easing: EASE.settle, fill: 'backwards' }));
 }
 
-/** Numbers climb to their value, like the dial of a counter. */
+/** count up to the final number */
 export function countUp(el, to, { from = 0, duration = 900, format = (n) => String(n) } = {}) {
   if (isCalm() || to === from) { el.textContent = format(to); return Promise.resolve(); }
   el.textContent = format(from);
@@ -119,7 +114,7 @@ export function countUp(el, to, { from = 0, duration = 900, format = (n) => Stri
   });
 }
 
-/** Gold dust blooms from a point: right answers, burst relics. */
+/** puff out gold dust where you earned it */
 export function dust(host, x, y, { count = 18, spread = 90 } = {}) {
   if (isCalm() || !host) return;
   const box = rectOf(host);
@@ -140,7 +135,7 @@ export function dust(host, x, y, { count = 18, spread = 90 } = {}) {
   }
 }
 
-/** A copy of `el` flies into `target` (the passport in the header), and the target answers with a glow. */
+/** fly a copy over to the passport */
 export async function flyTo(el, target) {
   if (isCalm() || !el || !target) return;
   const from = rectOf(el), to = rectOf(target);
@@ -167,7 +162,7 @@ export async function flyTo(el, target) {
   ], { duration: 650, easing: EASE.thud });
 }
 
-/** A hairline crack runs through the stone, and the stone shudders once. */
+/** crack the stone before it gives way */
 export function crack(el) {
   if (!el) return;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -177,7 +172,7 @@ export function crack(el) {
   svg.setAttribute('aria-hidden', 'true');
   svg.style.left = `${55 + Math.random() * 25}%`;
   const j = () => (Math.random() * 6 - 3).toFixed(1);
-  // a fracture from the top edge to the bottom, with one short branch
+  // trace a jagged line from top to bottom
   svg.innerHTML = `<path pathLength="1" d="M14 0 L${17 + +j()} 12 L${10 + +j()} 22 L${18 + +j()} 33 L${12 + +j()} 46 L15 60"/>`
     + `<path pathLength="1" d="M${18 + +j()} 33 L26 38 L29 47"/>`;
   el.append(svg);
@@ -189,7 +184,7 @@ export function crack(el) {
   ], { duration: 420, easing: 'ease-out' });
 }
 
-/** Gold leaf spreads from where the visitor pressed, then a check mark is engraved in. */
+/** start the gold effect where you pressed */
 export function gild(el, x, y) {
   if (!el) return;
   const r = rectOf(el);
@@ -201,7 +196,7 @@ export function gild(el, x, y) {
   mark.innerHTML = '<path pathLength="1" d="M4 12.5l5 5L20 6.5"/>';
   el.append(mark);
   if (isCalm()) return;
-  // The leaf floods out from the press, then settles into the stone's own color underneath
+  // spread the gold out and let it settle
   const leaf = document.createElement('span');
   leaf.className = 'mo-leaf';
   leaf.setAttribute('aria-hidden', 'true');
@@ -216,7 +211,7 @@ export function gild(el, x, y) {
   dust(el.closest('.gbp, main, body') || document.body, r.x + px, r.y + py, { count: 14, spread: 70 });
 }
 
-/* ---------- Light that follows the hand: cards tilt toward the pointer, their highlight with them ---------- */
+/* tilt the cards toward your hand */
 const TILT = '[data-tilt]';
 let tiltEl = null, raf = 0, last = null;
 function paintTilt() {

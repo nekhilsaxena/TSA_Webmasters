@@ -1,15 +1,15 @@
-// Points: whole-number scoring for every job, what a job needs, and the goal in words.
+// score every job in whole points
 import { FOODS } from './jobs.js';
 
 const FULL = { forage: () => 6, survey: () => 14, courier: (t) => t.total, messenger: (t) => t.rounds };
-// Gallery percentage: points over a full mark, clamped.
+// compare the score to full marks for the gallery
 export function score(request, t) {
   const full = Math.max(1, (FULL[request.job] || FULL.forage)(t) || 1);
   return Math.max(0, Math.min(1, points(request, t) / full));
 }
 
 const worth = (request, k) => ((request.good || []).includes(k) ? 1 : (request.bad || []).includes(k) ? -2 : -1);
-// What the points came from, one line per cause; only causes that happened.
+// show where each chunk of points came from
 export function lines(request, t) {
   const out = [], add = (id, label, n, value) => { if (n > 0) out.push({ id, label, n, value }); };
   if (request.job === 'courier') add('flags', 'Flags reached', t.flags, t.flags);
@@ -21,7 +21,7 @@ export function lines(request, t) {
 }
 export const points = (request, t) => lines(request, t).reduce((s, l) => s + l.value, 0);
 
-// Saved requests may only have a target; turn it into points.
+// handle old requests that only saved a target
 export function needOf(request) {
   if (typeof request.need === 'number') return request.need;
   const x = request.target || 0;
@@ -46,7 +46,7 @@ export function pointsText(v) {
 
 const sign = (v) => (v > 0 ? `+${v}` : `${v}`);
 const join = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]);
-// kinds: the foods at home, so a food that is neither good nor bad gets its own rule.
+// check the foods on its home ground
 export function goal(request, kinds = []) {
   const rules = [], rule = (id, text, value, note) => rules.push({ id, text: `${text} (${note || sign(value)})`, value });
   const good = request.good || [], bad = request.bad || [];
@@ -81,7 +81,7 @@ export function report(request, t) {
     return say(a, t.flags === 0 ? 'It never found its way to the first flag.' : tail || 'It ran out of time between flags.');
   }
   if (request.job === 'survey') {
-    const n = Math.floor((20 * t.cells) / Math.max(1, t.open));   // in twentieths, as the cards and the goal count it
+    const n = Math.floor((20 * t.cells) / Math.max(1, t.open));   // count in twentieths like the goal and cards do
     const a = `It looked over ${n} ${n === 1 ? 'twentieth' : 'twentieths'} of the room.`;
     if (pass) return say(a, 'Hardly a corner missed.');
     return say(a, t.bumps >= 8 ? 'It spent much of its time pressed against walls.' : 'It kept going over the same ground.');

@@ -1,4 +1,4 @@
-// Ornate bank vault door for each wing's escape room: polished steel, brass, and the wing's jewel color.
+// build a vault door for each escape
 import { THREE, FONT, PI, G, at, rot, MX, rbox, box, cyl, sph, torus, textTexture, mergeStatic } from './kit.js';
 import { PM, JEWEL } from './pedestal.js';
 import { NUMERAL } from '../scene.js';
@@ -32,20 +32,20 @@ export function vaultDoor(n) {
   const g = G();
   const steel = MX.chrome(), dark = MX.steel(), brass = PM.gold(), jewel = PM.jewel(n);
   const disc = (r, d, m, z, seg = 56) => at(rot(cyl(r, r, d, m, seg), PI / 2, 0, 0), 0, 0, z);
-  // Square steel surround with brass corner rosettes
+  // decorate the steel corners with brass
   g.add(at(rbox(3.0, 3.0, 0.16, 0.04, dark), 0, 0, -0.06));
   for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     g.add(at(rot(cyl(0.1, 0.1, 0.04, brass, 24), PI / 2, 0, 0), x * 1.32, y * 1.32, 0.04));
     g.add(at(sph(0.05, brass, 14, 10), x * 1.32, y * 1.32, 0.07));
   }
-  // Frame rings
+  // ring the frame
   g.add(at(torus(1.34, 0.1, steel, 14, 64), 0, 0, 0.04));
   g.add(at(torus(1.22, 0.035, brass, 8, 64), 0, 0, 0.1));
-  // Door slab
+  // fill in the door
   g.add(disc(1.18, 0.3, dark, 0.08));
   g.add(disc(1.1, 0.04, steel, 0.25));
   g.add(at(torus(1.02, 0.022, brass, 8, 64), 0, 0, 0.27));
-  // Jewel-colored inset with rays
+  // fan rays across the colored center
   g.add(disc(0.9, 0.04, jewel, 0.27));
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * PI * 2;
@@ -53,7 +53,7 @@ export function vaultDoor(n) {
     g.add(ray);
   }
   g.add(at(torus(0.5, 0.018, brass, 8, 48), 0, 0, 0.3), at(torus(0.86, 0.014, brass, 8, 64), 0, 0, 0.3));
-  // Rivets and locking bolts around the rim
+  // bolt down the rim
   for (let i = 0; i < 32; i++) {
     const a = (i / 32) * PI * 2;
     g.add(at(sph(0.022, brass, 10, 6), Math.cos(a) * 1.06, Math.sin(a) * 1.06, 0.27));
@@ -64,13 +64,13 @@ export function vaultDoor(n) {
     bolt.position.set(Math.cos(a) * 1.2, Math.sin(a) * 1.2, 0.17); g.add(bolt);
     g.add(at(rot(cyl(0.07, 0.07, 0.02, brass, 18), 0, 0, a - PI / 2), Math.cos(a) * 1.37, Math.sin(a) * 1.37, 0.17));
   }
-  // Hinge barrels on the right
+  // hinge it on the right
   for (const y of [-0.62, 0.62]) {
     g.add(at(cyl(0.11, 0.11, 0.46, steel, 24), 1.48, y, 0.12));
     g.add(at(cyl(0.12, 0.12, 0.04, brass, 24), 1.48, y + 0.25, 0.12), at(cyl(0.12, 0.12, 0.04, brass, 24), 1.48, y - 0.25, 0.12));
     g.add(at(rbox(0.36, 0.22, 0.08, 0.02, dark), 1.3, y, 0.2));
   }
-  // Combination dial above the wheel, nameplate below
+  // put the dial above and label below
   const dial = G(); dial.position.set(0, 0.62, 0.32);
   dial.add(rot(cyl(0.17, 0.19, 0.06, brass, 40), PI / 2, 0, 0));
   dial.add(at(new THREE.Mesh(new THREE.CircleGeometry(0.15, 40), new THREE.MeshStandardMaterial({ map: dialTexture(), metalness: 0.6, roughness: 0.3 })), 0, 0, 0.031));
@@ -78,7 +78,7 @@ export function vaultDoor(n) {
   g.add(dial);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.155), new THREE.MeshStandardMaterial({ map: nameTexture(n), metalness: 0.7, roughness: 0.32 }));
   plate.position.set(0, -0.64, 0.302); g.add(plate);
-  // Spoked wheel with knobbed handles
+  // give each spoke a handle
   const wheel = G(); wheel.position.z = 0.42;
   wheel.add(torus(0.36, 0.03, brass, 12, 48));
   for (let i = 0; i < 3; i++) { const s = cyl(0.018, 0.018, 0.72, brass, 10); s.rotation.z = (i / 3) * PI; wheel.add(s); }

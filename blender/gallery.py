@@ -1,9 +1,4 @@
-"""Glassbox shared gallery set: materials, primitives, lights, cameras, render output.
-
-Every render goes through this module so the whole museum shares one look:
-matte paper walls and plinths, ink, wing colors, brass, glass, a warm key light
-from the upper left, a soft fill and real contact shadows.
-"""
+"""stuff we reuse to build the galleries"""
 import bpy
 import math
 import os
@@ -19,7 +14,7 @@ WING = {1: '#4E6B54', 2: '#4A5272', 3: '#7E3A2E'}
 LAMP = '#C56A24'
 
 
-# ---------------------------------------------------------------- color
+# mix the colors
 
 def hex_rgb(h):
     h = h.lstrip('#')
@@ -39,7 +34,7 @@ def mix_hex(a, b, t):
     return '#' + ''.join('%02X' % round(255 * (x * (1 - t) + y * t)) for x, y in zip(ra, rb))
 
 
-# ---------------------------------------------------------------- scene
+# set up the scene
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -56,7 +51,7 @@ def use_cycles(samples=64, res=(1000, 1000), transparent=True):
         for d in prefs.devices:
             d.use = d.type != 'CPU'
         s.cycles.device = 'GPU'
-    except Exception as e:  # CPU fallback keeps scripts portable
+    except Exception as e:  # fall back to the CPU if there's no GPU
         print('GPU unavailable:', e)
     s.cycles.samples = samples
     s.cycles.use_adaptive_sampling = True
@@ -80,8 +75,7 @@ def use_cycles(samples=64, res=(1000, 1000), transparent=True):
 
 
 def world(color='#B9B4AA', strength=0.35, diffuse=True):
-    """diffuse=False keeps the world in reflections and glass but stops it lighting
-    (and so shadowing) diffuse surfaces: the shadow catcher then only shows lamp shadows."""
+    """keep the world visible in reflections without lighting the whole scene"""
     w = bpy.data.worlds.new('World')
     bpy.context.scene.world = w
     if not diffuse:
@@ -97,7 +91,7 @@ def world(color='#B9B4AA', strength=0.35, diffuse=True):
 
 
 def clean_alpha(full, quality, floor=0.02):
-    """Zero out near-transparent pixels (denoiser haze) so only the object and its shadow remain."""
+    """clear the haze left by the denoiser"""
     import numpy as np
     img = bpy.data.images.load(full, check_existing=False)
     w, h = img.size
@@ -107,10 +101,10 @@ def clean_alpha(full, quality, floor=0.02):
     al = a[:, 3]
     cut = al < floor
     a[cut] = 0.0
-    # ease the remaining faint shadow back in so there is no hard edge at the cut
+    # ease the shadow back in to avoid a hard edge
     soft = (~cut) & (al < floor * 3)
     a[soft, 3] = (al[soft] - floor) * 1.5
-    # fade shadow-only pixels (not the object) to zero over the outer 6% so nothing is cut at the frame
+    # fade just the shadow near the edges
     yy, xx = np.mgrid[0:h, 0:w]
     d = np.minimum(np.minimum(xx, w - 1 - xx) / w, np.minimum(yy, h - 1 - yy) / h).ravel()
     fade = np.clip(d / 0.06, 0, 1)
@@ -147,19 +141,19 @@ def save(path, quality=80, alpha=True):
 
 
 def sample_hex(path, x0=0.0, x1=0.4, rows=24):
-    """Average color of the bottom rows (left part) of a saved image, as hex."""
+    """sample the bottom left for the background color"""
     import numpy as np
     img = bpy.data.images.load(path, check_existing=False)
     w, h = img.size
     a = np.empty(w * h * 4, dtype=np.float32)
     img.pixels.foreach_get(a)
-    a = a.reshape(h, w, 4)[:rows, int(w * x0):int(w * x1), :3]  # row 0 is the bottom
+    a = a.reshape(h, w, 4)[:rows, int(w * x0):int(w * x1), :3]  # Blender starts counting from the bottom
     m = a.reshape(-1, 3).mean(axis=0)
     bpy.data.images.remove(img)
     return '#' + ''.join('%02X' % max(0, min(255, round(v * 255))) for v in m)
 
 
-# ---------------------------------------------------------------- materials
+# what the surfaces look like
 
 MATS = {}
 
@@ -190,7 +184,7 @@ def mat(name, color=PAPER, rough=0.85, metal=0.0, glass=0.0, emit=None, estr=0.0
 
 
 def M(key):
-    """The museum's shared material library."""
+    """grab the materials the rooms share"""
     lib = {
         'paper': dict(color=PAPER, rough=0.9),
         'paper_deep': dict(color=PAPER_DEEP, rough=0.9),
@@ -226,7 +220,7 @@ def M(key):
     return mat(key, **lib[key])
 
 
-# ---------------------------------------------------------------- primitives
+# basic shapes we build with
 
 def _finish(o, m, bevel, segs=3, smooth=False):
     if m is not None:
@@ -259,7 +253,7 @@ def box(size, loc, m, bevel=0.006, rot=(0, 0, 0), name='box'):
 
 
 def open_box(size, loc, m, t=0.024, bevel=0.008, name='openbox'):
-    """A box with no top, walls t thick: clean corners, hollow inside."""
+    """leave the top open and make the walls t thick"""
     import bmesh
     o = box(size, loc, None, bevel=0, name=name)
     bm = bmesh.new()
@@ -347,7 +341,7 @@ def plane(size, loc, m, rot=(0, 0, 0), name='plane'):
 
 
 def group(objs, pivot=(0, 0, 0), rot=(0, 0, 0), loc=None):
-    """Parent objects to an empty so a prop can be moved and rotated as one."""
+    """group the pieces so we can move the whole prop together"""
     e = bpy.data.objects.new('group', None)
     bpy.context.scene.collection.objects.link(e)
     e.location = pivot
@@ -361,7 +355,7 @@ def group(objs, pivot=(0, 0, 0), rot=(0, 0, 0), loc=None):
     return e
 
 
-# ---------------------------------------------------------------- lights and camera
+# set up the shot
 
 def area(name, loc, target, energy, size, color='#FFFFFF', shape='DISK'):
     d = bpy.data.lights.new(name, 'AREA')
@@ -396,12 +390,12 @@ def aim(o, target):
 
 
 def studio_lights(target=(0, 0, 0.4), scale=1.0):
-    """Warm key from upper left, soft cool fill from right, rim from behind."""
+    """warm light up left and a cooler one on the right"""
     t = Vector(target)
     area('key', t + Vector((-1.5, -1.3, 3.3)) * scale, t, 210 * scale ** 2, 1.6 * scale, '#FFEEDC')
     fill = area('fill', t + Vector((2.6, -2.2, 0.9)) * scale, t, 50 * scale ** 2, 3.0 * scale, '#E4E8F0')
     rim = area('rim', t + Vector((0.8, 2.6, 2.4)) * scale, t, 90 * scale ** 2, 1.6 * scale, '#FFF4E6')
-    # only the key casts a shadow, so the catcher holds one soft contact shadow and nothing at the frame edges
+    # one shadow is plenty here
     for o in (fill, rim):
         o.data.use_shadow = False
 
@@ -436,7 +430,7 @@ def bounds(objs=None):
 
 
 def fit_camera(az=22, el=18, lens=60, margin=1.12, lo=None, hi=None, name='cam'):
-    """Camera on a fixed bearing that frames the given bounds (or the whole scene)."""
+    """fit everything in without changing the angle"""
     if lo is None:
         bpy.context.view_layer.update()
         lo, hi = bounds()
@@ -457,7 +451,7 @@ def shadow_catcher(size=80, z=0.0):
 
 
 def plinth(loc=(0, 0, 0), w=0.7, d=0.7, h=1.0, m='paper', top='paper_lift'):
-    """Gallery plinth standing on loc; returns the z of its top."""
+    """build the stand and tell us where the top is"""
     x, y, z = loc
     box((w, d, h - 0.012), (x, y, z + (h - 0.012) / 2), M(m), bevel=0.004, name='plinth')
     box((w + 0.006, d + 0.006, 0.012), (x, y, z + h - 0.006), M(top), bevel=0.003, name='plinth_top')

@@ -1,12 +1,10 @@
-// One comic panel's words over the 3D stage: buildPage(panel, i, n, uid, desc, heads) returns the page;
-// layoutWords(page, width) places the caption and bubbles over the picture with tails pointing at each
-// speaker's head (projected from 3D by js/learn/dig/stage.js), or under the picture when they don't fit.
+// lay the dialogue over the scene
 import { h } from '../shell.js';
-import { CREW, castOf } from './dig/rules.js?v=20261217-3'; // ?v= matches LEARN_V in panel.js
+import { CREW, castOf } from './dig/rules.js?v=20261217-3'; // match LEARN_V in panel.js so both update together
 
-const W = 800, H = 500; // stage units: the 16:10 picture (dig/stage.js heads())
+const W = 800, H = 500; // measure against the same 16 by 10 picture
 
-/** Each cast member with its head-top on the picture: { m, side, sx, top }. heads come from stage.heads(), in cast order. */
+/** find the top of each speaker's head */
 function placeCast(p, heads) {
   return castOf(p).map((m, k) => {
     const hd = heads[k] || { sx: W / 2, top: H / 2 };
@@ -15,7 +13,7 @@ function placeCast(p, heads) {
   });
 }
 
-/** A full page: a spacer the size of the picture, the words, and a text description for screen readers. */
+/** save space for the picture before adding words */
 export function buildPage(p, i, n, uid, desc, heads = []) {
   const cast = placeCast(p, heads);
   const words = h('div', { class: 'cx-words' },
@@ -33,7 +31,7 @@ export function buildPage(p, i, n, uid, desc, heads = []) {
   return page;
 }
 
-/** Place the words over the art; if anything would cover a face, set them under the art instead. */
+/** move the text below if it would cover the art */
 export function layoutWords(page, width) {
   const words = page.querySelector('.cx-words');
   page.querySelectorAll('.cx-tails').forEach((t) => t.remove());
@@ -55,7 +53,7 @@ export function layoutWords(page, width) {
   }
   const tails = [];
   const bubbles = [...words.querySelectorAll('.cx-bubble')];
-  // Lowest free y for a box at x: slide it under anything it would overlap.
+  // slide the box down till it fits
   const drop = (x, y, bw, bh) => {
     for (let moved = true; moved;) {
       moved = false;
@@ -74,12 +72,12 @@ export function layoutWords(page, width) {
     const lean = a?.side === 'left' ? 0.08 : a?.side === 'right' ? -0.08 : 0;
     const clampX = (x) => Math.max(pad, Math.min(w - pad - bw, x));
     const want = clampX(ax + lean * w - bw / 2);
-    // Try the natural spot, then spots beside whatever is in the way, as long as the tail still reaches.
+    // try nearby spots if the first one is taken
     const xs = [want, ...boxes.flatMap((o) => [o.x + o.w + gap, o.x - gap - bw])].map(clampX)
       .filter((x) => Math.abs(x + bw / 2 - ax) <= w * 0.3 || x === want);
     let best = null;
     for (const x of xs) {
-      // Reading order: a bubble left of the last one must sit clearly lower than it.
+      // keep bubbles in the order you'd read them
       const floorY = !prev ? pad : (x + bw / 2 < prev.x + prev.w / 2 ? prev.y + prev.h * 0.7 : prev.y + 6);
       const y = drop(x, Math.max(pad, floorY), bw, bh);
       if (!best || y < best.y - 2 || (Math.abs(y - best.y) <= 2 && Math.abs(x - want) < Math.abs(best.x - want))) best = { x, y };
@@ -92,7 +90,7 @@ export function layoutWords(page, width) {
     boxes.push(prev);
     placed.push(prev);
   }
-  // Tails: to the speaker's head, or, when the same speaker talks again just below, a short link to that bubble.
+  // point to the speaker or their previous bubble
   for (const [q, p] of placed.entries()) {
     if (!p.a) continue;
     const next = placed.slice(q + 1).find((o) => o.a === p.a && o.x < p.x + p.w && p.x < o.x + o.w);
@@ -103,9 +101,7 @@ export function layoutWords(page, width) {
   words.insertAdjacentHTML('afterbegin', svg('cx-tails', 0) + svg('cx-tails cx-tails--seam', 1));
 }
 
-// A speech tail is a wedge from the bubble's bottom edge toward the speaker's head. It is drawn under the
-// bubbles; a small seam patch over them hides the bubble border where the two meet, so they read as one shape.
-// Returns [tail, seam].
+// draw a wedge from the bottom of the bubble
 function tail(p, tx, ty, link = false) {
   const bottom = p.y + p.h - 1.5;
   const bx = link ? tx : Math.max(p.x + 26, Math.min(p.x + p.w - 26, p.x + p.w / 2 + (tx - (p.x + p.w / 2)) * 0.5));

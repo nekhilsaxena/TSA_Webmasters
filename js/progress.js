@@ -1,4 +1,4 @@
-// All saved progress lives here, in one localStorage key. Works with no backend.
+// save the whole visit in this browser so solo visits work offline
 const KEY = 'glassbox.v1';
 const CURATOR_KEY = 'glassbox.curator';
 
@@ -6,8 +6,8 @@ export const ROOM_IDS = {
   1: ['I.1', 'I.2', 'I.3', 'I.4', 'I.5', 'I.6'],
   2: ['II.1', 'II.2', 'II.3', 'II.4', 'II.5', 'II.6'],
   3: ['III.1', 'III.2', 'III.3', 'III.4', 'III.5', 'III.6'],
-  4: ['L.1', 'L.2', 'L.3', 'L.4', 'L.5'], // The Lab (bonus floor; not needed for the certificate)
-  5: ['W.1', 'W.2', 'W.3', 'W.4', 'W.5', 'W.6'], // The Workshop, beside the Lab (bonus too)
+  4: ['L.1', 'L.2', 'L.3', 'L.4', 'L.5'], // the Lab is extra credit
+  5: ['W.1', 'W.2', 'W.3', 'W.4', 'W.5', 'W.6'], // the Workshop is optional too
 };
 export const ESCAPE_IDS = { 1: 'I.E', 2: 'II.E', 3: 'III.E' };
 export const ALL_ROOMS = [...ROOM_IDS[1], ...ROOM_IDS[2], ...ROOM_IDS[3]];
@@ -21,17 +21,17 @@ const RANKS = [
 ];
 
 const XP = { room: 50, predict: 10, check: 20, escape: 100 };
-// Practice XP per day: Freeplay keeps teaching after this, but rank comes from learning new rooms.
+// cap practice XP so new rooms still matter
 export const PRACTICE_CAP = 100;
-// The Menagerie's own daily cap: it never ends, so it can't carry a visitor's rank on its own.
+// give the Menagerie a separate limit since you can keep playing forever
 export const MENAGERIE_CAP = 100;
 const CAPS = { practice: PRACTICE_CAP, menagerie: MENAGERIE_CAP };
-// Rooms finished in a wing before its escape room opens.
+// how many rooms unlock the escape
 export const ESCAPE_NEEDS = 4;
 
 const empty = () => ({ rooms: {}, cards: [], xp: 0, notes: [], latches: [], practice: { day: '', xp: 0 }, created: Date.now() });
 const listeners = new Set();
-let memory = null; // used when localStorage is blocked
+let memory = null; // keep a copy in memory if saving is blocked
 
 function load() {
   try {
@@ -47,7 +47,7 @@ function save(s) {
   listeners.forEach((fn) => { try { fn(s); } catch {} });
 }
 
-// Curator Key: ?key=curator anywhere turns on the judges' view; ?key=off turns it off.
+// ?key=curator starts the judges' view and ?key=off ends it
 try {
   const k = new URLSearchParams(location.search).get('key');
   if (k === 'curator') localStorage.setItem(CURATOR_KEY, '1');
@@ -61,7 +61,7 @@ export function isCurator() {
 export function state() {
   const s = load();
   if (!isCurator()) return s;
-  // Curator view: everything finished, every card, all latches, without touching real progress
+  // show a full passport without overwriting any real work
   const rooms = { ...s.rooms };
   for (const id of [...ALL_ROOMS, ...Object.values(ESCAPE_IDS)]) rooms[id] ??= { done: true, predict: true, check: true, at: Date.now() };
   return {
@@ -75,7 +75,7 @@ export function state() {
 
 export const isDone = (id) => !!state().rooms[id]?.done;
 
-/** Finish a room once. XP is paid only the first time; a later visit keeps the earlier marks. */
+/** pay once and keep the first attempt on replays */
 export function completeRoom(id, { predictCorrect = false, checkCorrect = false } = {}) {
   const s = load();
   const prev = s.rooms[id];
@@ -90,7 +90,7 @@ export function completeRoom(id, { predictCorrect = false, checkCorrect = false 
   return { xp, total: s.xp, firstTime };
 }
 
-/** Finish an escape room: open that wing's latch and pay escape XP once. */
+/** one latch and one XP payout per escape */
 export function completeEscape(wing) {
   const s = load();
   const id = ESCAPE_IDS[wing];
@@ -107,8 +107,7 @@ export function completeEscape(wing) {
 
 export const latches = () => state().latches;
 
-/** Shut every latch again (Settings, for showing a judge): the escape XP comes back off, so reopening pays it once more,
- *  and both Black Boxes forget the latches they showed, so their scenes play again. */
+/** take back the escape XP too so a demo can't pay twice */
 export function shutLatches() {
   const s = load();
   for (const w of s.latches) { s.xp = Math.max(0, s.xp - XP.escape); delete s.rooms[ESCAPE_IDS[w]]; }
@@ -117,16 +116,16 @@ export function shutLatches() {
   try { localStorage.setItem('glassbox.latchSeen', '[]'); localStorage.setItem('glassbox.boxSeen', '0'); } catch {}
 }
 
-const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
+const today = () => new Date().toLocaleDateString('en-CA'); // use today's local date as YYYY-MM-DD
 
-/** Capped XP already earned today, and how much is left. kind: 'practice' (Freeplay) or 'menagerie'. */
+/** check today's XP and how much you can still earn in Freeplay or the Menagerie */
 export function practiceToday(kind = 'practice') {
   const p = load()[kind];
   const used = p?.day === today() ? p.xp : 0;
   return { used, left: Math.max(0, CAPS[kind] - used), cap: CAPS[kind] };
 }
 
-/** XP from Freeplay (or the Menagerie, with kind), capped per day. Returns the XP actually added. */
+/** only add what still fits under this game's daily limit and return the actual gain */
 export function addPracticeXp(n, kind = 'practice') {
   const want = Math.max(0, Math.round(Number(n) || 0));
   const gained = Math.min(want, practiceToday(kind).left);
@@ -139,12 +138,12 @@ export function addPracticeXp(n, kind = 'practice') {
   return gained;
 }
 
-/** Rooms finished in a wing, and whether its escape room is open yet. */
+/** how close is this wing to opening its escape? */
 export function escapeOpen(wing) {
   return isCurator() || punches(wing).length >= ESCAPE_NEEDS;
 }
 
-/** XP from plaques (fixed, earned once each). */
+/** each plaque pays out once */
 export function addXp(n) {
   const amount = Math.max(0, Math.round(Number(n) || 0));
   if (!amount) return state().xp;
@@ -154,7 +153,7 @@ export function addXp(n) {
   return s.xp;
 }
 
-/** Add a card once. Returns true when the card is new. */
+/** true means we just added a new card */
 export function earnCard(roomId) {
   const s = load();
   if (!s.cards.includes(roomId)) { s.cards.push(roomId); save(s); return true; }
@@ -162,7 +161,7 @@ export function earnCard(roomId) {
 }
 export const cards = () => state().cards;
 
-/** Save a notebook line, trimmed and cut to 400 characters. */
+/** trim the note and keep the first 400 characters */
 export function addNote(text) {
   const t = String(text || '').trim();
   if (!t) return;
@@ -171,10 +170,10 @@ export function addNote(text) {
   save(s);
 }
 export const notes = () => state().notes;
-/** { roomId: finishedAt } for every finished room, for the daily review schedule. */
+/** use each room's finish time to plan reviews */
 export const finishedAt = () => Object.fromEntries(Object.entries(state().rooms).filter(([, r]) => r.done).map(([id, r]) => [id, r.at || 0]));
 
-/** The rank in force, with progress toward the next one from 0 to 1. */
+/** where you are between this rank and the next */
 export function rank() {
   const xp = state().xp;
   let i = 0;
@@ -188,16 +187,16 @@ export const RANK_LIST = RANKS;
 
 export const punches = (wing) => ROOM_IDS[wing].filter((id) => isDone(id));
 
-/** Clear everything this browser has saved: progress, Freeplay mastery and plaques. */
+/** wipe progress, mastery and plaques together */
 export function reset() {
-  // The Curator Key fills in every room, and a judge tour's backup would bring old progress back when the tour ends.
+  // clear demo state too or it can put the old progress back
   try { ['glassbox.mastery', 'glassbox.achievements', 'glassbox.judge.backup', CURATOR_KEY].forEach((k) => localStorage.removeItem(k)); } catch {}
   save(empty());
 }
 
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
-/* ---------- Save codes: progress squeezed into short text ---------- */
+/* pack a visit into a short save code */
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = (str) => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
@@ -207,11 +206,11 @@ async function pipe(bytes, stream) {
 }
 
 const KNOWN = new Set([...ALL_ROOMS, ...ROOM_IDS[4], ...ROOM_IDS[5], ...Object.values(ESCAPE_IDS), 'II.T']);
-// FNV-1a over the code's body. Not a lock, but a typo or a hand-edited XP number no longer loads.
+// FNV-1a catches typos here, it can't prove who made a save
 const fnv = (str) => { let x = 0x811c9dc5; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 0x01000193) >>> 0; return x.toString(36); };
 const payload = (d) => JSON.stringify([d.r, d.c, d.x, d.l, d.n]);
 
-/** The most XP a save could hold from rooms alone, plus plaques and a year of daily practice. */
+/** allow for all rooms, plaques and a year's worth of practice */
 function maxXp(d) {
   const rooms = d.r.filter((id) => !/\.E$/.test(id)).length * (XP.room + XP.predict + XP.check);
   return rooms + d.l.length * XP.escape + 29 * 4 * 50 + 365 * (PRACTICE_CAP + MENAGERIE_CAP);

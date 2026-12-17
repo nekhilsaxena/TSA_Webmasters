@@ -1,7 +1,6 @@
-// Scenario pools for the question generators. Short, accurate, school-relevant.
-// Facts follow each room's sources in data/rooms/. Made-up items are labeled as made up.
+// give the question makers situations to choose from
 
-/* I.1 Is it AI? Did it learn from examples, or follow fixed rules? */
+/* did it learn or just follow instructions? */
 export const everyday = [
   { t: 'The spam filter in your school email', ai: true, why: 'It learned what junk looks like from millions of emails people marked as spam.' },
   { t: 'The "up next" video your app picks', ai: true, why: 'It learned from what millions of people watched and guesses what you will click.' },
@@ -29,7 +28,7 @@ export const everyday = [
   { t: 'An alarm clock', ai: false, why: 'It rings at the time you set. It learns nothing about you.' },
 ];
 
-/* I.2 Shortcut learning: the model takes whatever pattern splits its examples. */
+/* see which shortcut the model picked up */
 export const shortcuts = [
   { train: 'every wolf photo had snow behind it and every husky photo had grass', test: 'a husky sitting in deep snow', say: 'Wolf', other: 'Husky', cue: 'snow means wolf', real: "what a wolf's face and body look like", fix: 'Add wolves on grass and huskies in snow to the training photos' },
   { train: 'every cow photo was on green grass and every camel photo was in desert sand', test: 'a cow standing on a sandy beach', say: 'Camel', other: 'Cow', cue: 'sand means camel', real: 'the shape of a cow', fix: 'Add cows on sand and camels on grass to the training photos' },
@@ -42,7 +41,7 @@ export const shortcuts = [
   { train: 'every photo of a messy room was taken at night and every tidy room in daylight', test: 'a spotless room photographed at night', say: 'Messy', other: 'Tidy', cue: 'dark means messy', real: 'what is on the floor and the desk', fix: 'Add tidy rooms at night and messy rooms in daylight' },
 ];
 
-/* I.3 Neuron themes: three yes/no inputs and two labels */
+/* give one neuron three yes or no clues */
 export const neurons = [
   { ask: 'Is it a cat?', on: 'Cat', off: 'Not a cat', inputs: ['It has fur', 'It has whiskers', 'It barks'] },
   { ask: 'Snow day?', on: 'Snow day', off: 'School as usual', inputs: ['More than 8 inches of snow', 'The roads are icy', 'The buses have snow tires'] },
@@ -52,7 +51,7 @@ export const neurons = [
   { ask: 'Is this a ripe apple?', on: 'Ripe', off: 'Not ripe', inputs: ['It is red', 'It is rock hard', 'It smells sweet'] },
 ];
 
-/* I.4 Next-word contexts: likely words in order, then one silly word */
+/* list likely next words first */
 export const contexts = [
   { ctx: 'The museum was quiet until the', words: ['alarm', 'doors', 'lights', 'guard'], silly: ['dinosaur', 'pancake'] },
   { ctx: 'For breakfast, I usually eat', words: ['cereal', 'eggs', 'toast', 'oatmeal'], silly: ['gravel', 'socks'] },
@@ -65,7 +64,7 @@ export const contexts = [
   { ctx: 'The capital of France is', words: ['Paris', 'a', 'located', 'famous'], silly: ['spaghetti', 'purple'] },
 ];
 
-/* I.5 Inpainting: small gaps are repaired, big gaps are invented */
+/* compare filling a tiny gap with guessing a big missing piece */
 export const repairs = [
   { t: 'A thin scratch across a clear blue sky', safe: true },
   { t: 'A dust spot on a plain white wall', safe: true },
@@ -84,7 +83,7 @@ export const repairs = [
   { t: 'A whole person torn out of a group photo', safe: false, what: 'a person' },
 ];
 
-/* I.6 and II.3 Citations. Real ones are checked; fake ones are invented for this quiz. */
+/* mix checked sources with made-up ones */
 export const realBooks = [
   'Andrew Chaikin. A Man on the Moon: The Voyages of the Apollo Astronauts. Viking, 1994.',
   'Rebecca Skloot. The Immortal Life of Henrietta Lacks. Crown, 2010.',
@@ -113,7 +112,7 @@ export const fakeTopics = ['the Titanic', 'the Moon landing', 'the Great Wall of
 export const fakeFields = ['Lunar Studies', 'Historical Discoveries', 'Advanced Learning Science', 'Ocean Mysteries', 'Classroom Memory'];
 export const publishers = ['Harvard University Press', 'Oxford University Press', 'Penguin', 'Scholastic', 'MIT Press'];
 
-/* I.6 Things a chatbot might hand you that need checking */
+/* what might you need to double check? */
 export const claims = [
   'an exact quote from a famous person',
   'a statistic with a precise percentage',
@@ -125,7 +124,7 @@ export const claims = [
   'a list of books by an author',
 ];
 
-/* II.1 Prompt parts: who, what, details, shape */
+/* break a prompt into role, task, details and format */
 export const promptTasks = [
   { who: "I'm in 10th grade chemistry.", what: 'I need help balancing chemical equations.', details: 'My test is Friday and coefficients confuse me.', shape: 'Give me 5 practice problems, easiest first, answers at the end.' },
   { who: "I'm a 9th grader in biology.", what: 'Explain how mitosis works.', details: 'I keep mixing up metaphase and anaphase.', shape: 'Use a short numbered list, under 120 words.' },
@@ -140,7 +139,7 @@ export const promptTasks = [
 ];
 export const privateBits = ['My full name is Jordan Alvarez', 'I live at 214 Maple Street', 'My school password is tiger2024', 'My phone number is 555-0142'];
 
-/* II.2 Requests that keep the learning yours vs. hand it away */
+/* check who's actually doing the learning */
 export const stuck = [
   { subj: 'algebra', task: 'solving 3x + 7 = 22' },
   { subj: 'chemistry', task: 'balancing H2 + O2 → H2O' },
@@ -152,7 +151,7 @@ export const stuck = [
   { subj: 'Spanish', task: 'translating a paragraph about your weekend' },
 ];
 
-/* II.5 Error messages and what they usually mean */
+/* translate error messages into plain language */
 export const errors = [
   { err: 'ZeroDivisionError: division by zero', lang: 'Python', mean: 'The code divided by a number that was 0, like averaging an empty list' },
   { err: 'IndexError: list index out of range', lang: 'Python', mean: 'The code asked for a list position that does not exist' },
@@ -165,7 +164,7 @@ export const errors = [
   { err: "Uncaught SyntaxError: Unexpected token '}'", lang: 'JavaScript', mean: 'There is an extra or missing bracket somewhere above' },
 ];
 
-/* II.6 Good jobs for a chatbot vs. jobs for something else */
+/* pick the right tool for the job */
 export const tasks = [
   { t: 'Brainstorm 20 names for your robotics team', good: true, why: 'Lots of ideas fast, and there is no wrong answer.' },
   { t: 'Explain photosynthesis another way after the textbook confused you', good: true, why: 'Rewording is a strength, and you can check it against the textbook.' },
@@ -186,7 +185,7 @@ export const tasks = [
   { t: 'Decide what to do if someone online is threatening you', good: false, why: 'Safety calls need a trusted adult, and sometimes the police.' },
 ];
 
-/* III.1 Class rule + what a student did */
+/* compare the student's choice to the class rule */
 export const lines = [
   { rule: 'AI is fine for brainstorming if you say how you used it.', act: 'Asked for ten essay topic ideas, picked one, and noted it at the end', ok: true, why: 'Brainstorming is allowed and the use was disclosed. The writing is still theirs.' },
   { rule: 'AI is fine for brainstorming if you say how you used it.', act: 'Had a chatbot write the whole essay and changed a few words', ok: false, why: 'The thinking and writing are not theirs, and the rule only allowed brainstorming.' },
@@ -201,7 +200,7 @@ export const lines = [
   { rule: 'AI can explain topics you are stuck on.', act: 'Asked for a simpler explanation of the French Revolution, then wrote in their own words', ok: true, why: 'Learning from an explanation and writing it yourself is the point.' },
 ];
 
-/* III.3 What students might share with AI */
+/* decide what's okay to share */
 export const shares = [
   { t: '"Explain the causes of World War I in simple words."', risky: false, why: 'Nothing personal. A perfect chatbot question.' },
   { t: '"I walk home alone down Elm Street at 3:15 every day."', risky: true, why: 'A route and a time tell a stranger where to find someone.' },
@@ -219,7 +218,7 @@ export const shares = [
   { t: '"Check my essay on renewable energy for grammar."', risky: false, why: 'Your schoolwork, no private details. Just check the app\'s settings.' },
 ];
 
-/* III.4 Deepfake and fake-post scenarios: best move */
+/* figure out what to do about a fake post */
 export const fakes = [
   { t: 'A video of a famous singer announcing free concert tickets if you click a link', move: 'Check the singer\'s official accounts and trusted news first', why: 'Free stuff plus a link is a classic scam. Real news shows up in more than one place.' },
   { t: 'A phone call in your cousin\'s voice saying they are in trouble and need money now', move: 'Hang up and call your cousin back on a number you know', why: 'The FTC warns that scammers clone voices from short clips. A call back to a known number breaks the trick.' },
@@ -234,7 +233,7 @@ export const signals = {
   weak: ['The photo is in color', 'It has lots of likes', 'It was posted in the afternoon', 'The caption has no typos'],
 };
 
-/* III.6 House rules: specific vs vague, and which part they cover */
+/* see what makes a class rule clear */
 export const houseRules = [
   { t: 'AI is allowed for brainstorming and practice quizzes.', part: 'When AI helps', specific: true },
   { t: 'Use AI responsibly.', part: 'When AI helps', specific: false },

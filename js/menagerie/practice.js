@@ -1,4 +1,4 @@
-// live and practise in a module worker; if it will not start (or dies), the same calls run on the page, which yields as it goes.
+// try a worker first so practice won't freeze the page
 import * as local from './evolve.js';
 
 export function runner() {
@@ -30,7 +30,7 @@ export function runner() {
       waiting.set(++n, { name, args, onRound, resolve, reject });
       worker.postMessage({ id: n, name, args });
     });
-    p.catch(() => {}); // a call nobody awaits must not log an unhandled rejection
+    p.catch(() => {}); // handle errors even if nobody waits for this call
     return p;
   };
   return {

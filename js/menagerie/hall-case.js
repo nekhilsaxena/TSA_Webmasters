@@ -1,7 +1,4 @@
-// One case inspected, in 3D: the camera comes close in the gallery, where the creature's case has opened out into a
-// model of its job site on a marble plinth in the aisle, and the creature works there on its own brain, a new day
-// each time the last one ends. The HUD carries its plaque, its brain live, and the actions. Mounted by
-// gallery-case.js when the page has a 3D stage.
+// move in for a closer look at one case
 import { h } from '../shell.js';
 import { MAT } from './stage/look.js';
 import { createArena } from './stage/arena.js';
@@ -49,7 +46,7 @@ export function mountCase3D(el, ctx, c) {
     return () => {};
   }
 
-  // The plinth in the aisle, and the job site shrunk onto it
+  // shrink the room to fit the stand
   const [px, pz] = PLINTH, { w, h: d } = hab.world, k = Math.min(2.6 / w, 1.8 / d), PH = 0.8;
   const stand = plinth(stage, (w + 3) * k + 0.1, (d + 3) * k + 0.1, PH);
   stand.position.set(px, 0, pz);
@@ -60,7 +57,7 @@ export function mountCase3D(el, ctx, c) {
   stage.set.add(stand, holder, lamp);
   const rig = createCreature(c.body, { brain: hab.agent.brain, tint: tintOf(c) });
   let arena = null, loop = 0;
-  function newDay() { // each day is a fresh seed of the site, so the arena is rebuilt around the creature
+  function newDay() { // give the room a fresh layout each day
     if (arena) { arena.group.remove(rig.group); holder.remove(arena.group); arena.dispose(); }
     arena = createArena(hab.world);
     arena.group.add(rig.group);
@@ -70,7 +67,7 @@ export function mountCase3D(el, ctx, c) {
     day.textContent = `Day ${loop}. Drag to look around.`;
   }
 
-  /* ---------- HUD ---------- */
+  /* add the controls over the scene */
   const day = h('p', { class: 'mg-hint' });
   const brainCv = h('canvas', { class: 'mg-hall-brain', role: 'img', 'aria-label': `${c.name}'s brain, lit by what it senses and does` });
   const sees = h('button', { class: 'btn btn--ghost btn--small', type: 'button', 'aria-pressed': 'true' }, 'Show what it sees');
@@ -99,7 +96,7 @@ export function mountCase3D(el, ctx, c) {
     day);
   newDay();
 
-  // The simulation is the exhibit, so it keeps running in Calm mode; only the bobbing and blinking stop
+  // keep it running so you can watch what it learned
   let acc = 0, paintAt = 0, gone = false;
   stage.onFrame((dt, t) => {
     acc += dt;
