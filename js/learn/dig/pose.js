@@ -2,8 +2,8 @@
 export const POSE_RIG = {
   idle: { armL: [0, 0, 0.08], armR: [0, 0, -0.08], head: [0, 0, 0], tool: null },
   wave: { armL: [0, 0, 0.08], armR: [0, 0, -2.6], head: [0, 0.15, 0.05], tool: null },
-  point: { armL: [0, 0, 0.08], armR: [-1.4, -0.3, -0.2], head: [0, -0.2, 0], tool: null },
-  shrug: { armL: [0, 0, 0.9], armR: [0, 0, -0.9], head: [0, 0, 0.18], tool: null },
+  point: { armL: [0, 0, 0.08], armR: [0, 0.6, -1.5], head: [0, -0.35, 0], tool: null },
+  shrug: { armL: [-0.25, 0, 0.6], armR: [-0.25, 0, -0.6], head: [0, 0, 0.18], tool: null },
   hold: { armL: [0, 0, 0.08], armR: [-1.1, 0.4, -0.3], head: [0.12, 0, 0], tool: 'hold' },
   dig: { armL: [-0.9, 0, 0.3], armR: [-1.3, 0, -0.3], head: [0.25, 0, 0], tool: 'dig' },
 };

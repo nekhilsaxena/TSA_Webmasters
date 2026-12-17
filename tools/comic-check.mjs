@@ -8,6 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (f) => import(pathToFileURL(join(root, 'js', 'learn', 'dig', f)).href);
 const R = await load('rules.js');
 const P = await load('pose.js');
+const S = await load('shots.js');
 
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
@@ -36,6 +37,10 @@ ok(bad((c) => delete c.panels[0].cast[0].who).length >= 1, 'cast needs who');
 ok(R.checkComic({ title: 'Old', panels: [{ scene: 'classroom', cast: [{ who: 'maya', side: 'left' }] }] }).length > 0, 'an old-shape comic fails');
 ok(Object.keys(P.POSE_RIG).sort().join() === [...R.POSES].sort().join(), 'a rig for every pose');
 ok(P.lookFor('pip', 'proud').face === 'pip-face-proud' && typeof P.lookFor('geode', 'worried').eye === 'number', 'faces and the eye');
+const g = Array.from({ length: 101 }, (_, k) => S.glideAt(k / 100));
+ok(g[0] === 0 && Math.abs(g[100] - 1) < 1e-6, 'the glide runs 0 to 1');
+ok(g.every((v, k) => !k || v >= g[k - 1]), 'the glide never turns back');
+ok(Math.abs(S.glideAt(0.5) - 0.9) < 0.05, 'the glide is EASE.glide: most of the travel is done by halfway');
 
 const args = process.argv.slice(2);
 if (!args.includes('--self')) {
