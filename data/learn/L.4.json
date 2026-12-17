@@ -125,133 +125,128 @@
     "summary": "Grant Sanderson shows how a network that reads handwritten digits learns. A cost function adds up how far the network's outputs are from the right answers, averaged over thousands of training examples. Learning means finding weights and biases that make that cost small: work out the slope, called the gradient, and step downhill again and again. The negative gradient tells each of the network's roughly 13,000 weights and biases which way to move and how much it matters."
   },
   "comic": {
-    "title": "The cookie experiment",
+    "title": "Downhill in the fog",
+    "set": "camp",
     "panels": [
       {
-        "scene": "kitchen",
+        "shot": "top",
         "cast": [
           {
-            "who": "maya",
+            "who": "geode",
+            "mood": "thinking",
+            "pose": "hold",
+            "mark": "desk"
+          }
+        ],
+        "say": [
+          {
+            "who": "geode",
+            "text": "Purple flags, gold flags. I weigh x and y, add a bias, and draw a line. Above zero is purple."
+          }
+        ]
+      },
+      {
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "confused",
+            "pose": "point"
+          },
+          {
+            "who": "geode",
+            "mood": "worried"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "Your line misses three flags."
+          },
+          {
+            "who": "geode",
+            "text": "Loss counts how wrong I am. Being sure and wrong costs the most."
+          }
+        ]
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "happy",
+            "pose": "point"
+          },
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Picture fog on a hillside. You cannot see the valley, but you can feel the slope. Step downhill."
+          },
+          {
+            "who": "pip",
+            "text": "Small steps toward less loss. That is gradient descent."
+          }
+        ]
+      },
+      {
+        "shot": "low",
+        "cast": [
+          {
+            "who": "geode",
+            "mood": "surprised"
+          },
+          {
+            "who": "pip",
             "mood": "worried",
-            "side": "left"
+            "pose": "shrug"
           },
           {
-            "who": "parent",
-            "mood": "thinking",
-            "side": "right"
+            "who": "mica",
+            "mood": "thinking"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "At 300 degrees they were pale and gooey. At 400 they burned."
+            "who": "geode",
+            "text": "I took huge steps and jumped over the valley. My loss went up!"
           },
           {
-            "who": "parent",
-            "text": "Your jumps are huge. Try smaller steps."
+            "who": "mica",
+            "text": "That is the learning rate. Too big bounces. Too small crawls."
           }
         ],
-        "caption": "Maya is baking cookies for the class bake sale."
+        "caption": "Big steps, bouncing loss."
       },
       {
-        "scene": "kitchen",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "left"
+            "who": "geode",
+            "mood": "happy"
           },
           {
-            "who": "parent",
-            "mood": "happy",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "maya",
-            "text": "400 burned, so go down a little. Let's try 375."
-          },
-          {
-            "who": "parent",
-            "text": "Still a bit dark. Which way next?"
-          }
-        ]
-      },
-      {
-        "scene": "kitchen",
-        "cast": [
-          {
-            "who": "maya",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "parent",
+            "who": "mica",
             "mood": "proud",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Down again, but a smaller step. 360. Golden."
+            "who": "mica",
+            "text": "Halve the step."
           },
           {
-            "who": "parent",
-            "text": "You used each mistake to pick the direction."
-          }
-        ]
-      },
-      {
-        "scene": "classroom",
-        "cast": [
-          {
-            "who": "maya",
-            "mood": "proud",
-            "side": "left"
-          },
-          {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "text": "Loss is shrinking. The line sits between purple and gold."
           }
         ],
-        "say": [
-          {
-            "who": "maya",
-            "text": "That's gradient descent. Measure the mistake, then step the way that shrinks it."
-          },
-          {
-            "who": "teacher",
-            "text": "And the step size is the learning rate. Too big, and you bounce."
-          }
-        ]
-      },
-      {
-        "scene": "lab",
-        "cast": [
-          {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "left"
-          },
-          {
-            "who": "maya",
-            "mood": "happy",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "leo",
-            "text": "So a neural network basically bakes cookies?"
-          },
-          {
-            "who": "maya",
-            "text": "It nudges billions of numbers instead of one oven dial. Same idea."
-          }
-        ]
+        "caption": "Measure the mistake, step downhill, repeat."
       }
     ]
   },

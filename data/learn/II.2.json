@@ -24,8 +24,22 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "Answer-giving chatbot", "points": ["Practice grades up 48%", "Test without AI: about 17% lower", "Students leaned on it as a crutch"] },
-          "right": { "title": "Hint-giving tutor", "points": ["Practice grades up 127%", "Test without AI: the drop mostly disappeared", "Built to coach instead of answer"] }
+          "left": {
+            "title": "Answer-giving chatbot",
+            "points": [
+              "Practice grades up 48%",
+              "Test without AI: about 17% lower",
+              "Students leaned on it as a crutch"
+            ]
+          },
+          "right": {
+            "title": "Hint-giving tutor",
+            "points": [
+              "Practice grades up 127%",
+              "Test without AI: the drop mostly disappeared",
+              "Built to coach instead of answer"
+            ]
+          }
         }
       },
       {
@@ -50,14 +64,28 @@
         ],
         "figure": {
           "type": "steps",
-          "items": ["Get a hint", "Do the step yourself", "Ask it to check your work", "Solve the next one alone"]
+          "items": [
+            "Get a hint",
+            "Do the step yourself",
+            "Ask it to check your work",
+            "Solve the next one alone"
+          ]
         }
       }
     ],
     "terms": [
-      { "term": "guardrails", "def": "Rules built into an AI tool that shape how it helps, like giving hints instead of answers." },
-      { "term": "hint", "def": "A nudge toward the next step that leaves the step itself to you." },
-      { "term": "practice", "def": "Doing problems yourself so your brain builds the skill. It's the part a test checks." }
+      {
+        "term": "guardrails",
+        "def": "Rules built into an AI tool that shape how it helps, like giving hints instead of answers."
+      },
+      {
+        "term": "hint",
+        "def": "A nudge toward the next step that leaves the step itself to you."
+      },
+      {
+        "term": "practice",
+        "def": "Doing problems yourself so your brain builds the skill. It's the part a test checks."
+      }
     ],
     "deeper": [
       {
@@ -92,55 +120,170 @@
     "summary": "Sal Khan asks an AI tutor to help his son Imran with a triangle problem, and not to give him the answer. Instead of solving it, the AI asks Imran to name the sides of the triangle. When he picks the wrong one, it reminds him that the hypotenuse is the longest side. Imran remembers the sine formula and works out the answer, 7 over 25, himself. The AI confirms each step but never does the problem for him."
   },
   "comic": {
-    "title": "Ten problems by nine o'clock",
+    "title": "Ten cores by nine o'clock",
+    "set": "camp",
     "panels": [
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "leo", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [
-          { "who": "leo", "text": "Ten physics problems. Just give me the answers." },
-          { "who": "bot", "text": "1: 25 meters per second. 2: 12 seconds. 3: 40 meters..." }
-        ]
-      },
-      {
-        "scene": "kitchen",
-        "cast": [{ "who": "parent", "mood": "thinking", "side": "left" }, { "who": "leo", "mood": "worried", "side": "right" }],
-        "say": [
-          { "who": "parent", "text": "Done already? Walk me through number 1." },
-          { "who": "leo", "text": "Um. The bot did that part." }
-        ]
-      },
-      {
-        "scene": "kitchen",
-        "cast": [{ "who": "leo", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [
-          { "who": "leo", "text": "Don't give me answers. Give me a hint for number 1." },
-          { "who": "bot", "text": "What two things do you need to know to find a speed?" }
-        ]
-      },
-      {
-        "scene": "kitchen",
-        "cast": [{ "who": "leo", "mood": "surprised", "side": "left" }, { "who": "bot", "mood": "proud", "side": "right" }],
-        "say": [
-          { "who": "leo", "text": "Distance and time! 100 meters in 4 seconds, so 25 meters per second?" },
-          { "who": "bot", "text": "Yes. Now try number 2 on your own and tell me what you get." }
-        ]
-      },
-      {
-        "scene": "classroom",
-        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
-        "say": [
-          { "who": "teacher", "text": "Pencils only today. You may begin." },
-          { "who": "leo", "text": "Distance over time. I've done this myself." }
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "happy",
+            "pose": "wave",
+            "mark": "desk"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
         ],
-        "caption": "Friday's quiz. No phones, no chatbots."
+        "say": [
+          {
+            "who": "pip",
+            "text": "Ten core-depth problems by nine tonight. Just give me the answers."
+          },
+          {
+            "who": "geode",
+            "text": "One: 25 meters a minute. Two: 12 minutes. Three: 40 meters."
+          }
+        ]
+      },
+      {
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "pip",
+            "mood": "worried"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Done already? Walk me through number one."
+          },
+          {
+            "who": "pip",
+            "text": "Um. Geode did that part."
+          }
+        ]
+      },
+      {
+        "shot": "close",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "thinking"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "The thinking is the workout. If Geode lifts the weights, you don't get stronger."
+          },
+          {
+            "who": "flint",
+            "text": "Finished-looking work isn't the same as skill."
+          }
+        ]
+      },
+      {
+        "shot": "over",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "Don't give me answers. Give me a hint for number one."
+          },
+          {
+            "who": "geode",
+            "text": "What two things do you need to find a speed?"
+          }
+        ]
+      },
+      {
+        "shot": "low",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "surprised"
+          },
+          {
+            "who": "geode",
+            "mood": "proud",
+            "pose": "point"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "Distance and time! A hundred meters in four minutes, so twenty-five?"
+          },
+          {
+            "who": "geode",
+            "text": "Yes. Now try number two alone and tell me what you get."
+          }
+        ]
+      },
+      {
+        "shot": "top",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "proud",
+            "mark": "desk"
+          },
+          {
+            "who": "flint",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Friday's exam. Pencils only, no Geode."
+          },
+          {
+            "who": "pip",
+            "text": "Distance over time. I did this myself."
+          }
+        ],
+        "caption": "Ask for hints and checks, not answers. Reading a solution feels like understanding, but the exam takes the helper away."
       }
     ]
   },
   "sources": [
-    { "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics", "publisher": "Bastani et al., PNAS", "url": "https://doi.org/10.1073/pnas.2422633122", "year": 2025 },
-    { "title": "Making things hard on yourself, but in a good way: Creating desirable difficulties to enhance learning", "publisher": "Bjork and Bjork, UCLA Bjork Learning and Forgetting Lab", "url": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf", "year": 2011 },
-    { "title": "Khanmigo for learners", "publisher": "Khan Academy", "url": "https://www.khanmigo.ai/learners" }
+    {
+      "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics",
+      "publisher": "Bastani et al., PNAS",
+      "url": "https://doi.org/10.1073/pnas.2422633122",
+      "year": 2025
+    },
+    {
+      "title": "Making things hard on yourself, but in a good way: Creating desirable difficulties to enhance learning",
+      "publisher": "Bjork and Bjork, UCLA Bjork Learning and Forgetting Lab",
+      "url": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf",
+      "year": 2011
+    },
+    {
+      "title": "Khanmigo for learners",
+      "publisher": "Khan Academy",
+      "url": "https://www.khanmigo.ai/learners"
+    }
   ],
   "docent": {
     "intro": "I could just tell you when AI helps you learn. That would prove my point the wrong way.",

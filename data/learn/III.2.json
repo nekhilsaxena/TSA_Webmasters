@@ -121,133 +121,132 @@
     "summary": "Jeffrey Brown reports on AI art for PBS NewsHour's CANVAS series in 2023. Artist Refik Anadol trains his own models on data his team collects, such as millions of coral and flower images, and calls AI a collaborator. Artist and writer Molly Crabapple says popular image apps were trained on artists' work taken from the internet without credit or pay, and that illustrators are already losing jobs to them. A curator at the Los Angeles County Museum of Art urges viewers to ask who trains an AI and on what data, since that data can carry bias."
   },
   "comic": {
-    "title": "In the style of me",
+    "title": "In the style of Mica",
+    "set": "fossils",
     "panels": [
       {
-        "scene": "bedroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "surprised",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "right"
+            "who": "mica",
+            "mood": "surprised"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Look. This app makes art 'in the style of mayadraws.' That's my account."
+            "who": "pip",
+            "text": "Geode just drew a trilobite 'in the style of Mica.' It looks like yours."
           },
           {
-            "who": "leo",
-            "text": "Those look a lot like your fox drawings."
+            "who": "mica",
+            "text": "Those are my lines. I sketched one fossil a week for three years."
           }
         ],
-        "caption": "Maya has posted a drawing online every week for three years."
+        "caption": "Mica has posted her sketches in the survey journal every week."
       },
       {
-        "scene": "library",
+        "shot": "medium",
         "cast": [
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "left"
+            "who": "geode",
+            "mood": "thinking"
           },
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "worried",
-            "side": "right"
+            "pose": "shrug"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "It probably trained on images copied from the web. Including yours."
+            "who": "geode",
+            "text": "I learned from millions of pictures copied off the web. Yours were in the pile."
           },
           {
-            "who": "maya",
+            "who": "mica",
             "text": "Nobody asked me. I didn't even know."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "low",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold"
           },
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "confused",
-            "side": "right"
+            "mark": "case"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "That's the big fight right now. Companies call it fair use. Many artists call it taking."
+            "who": "flint",
+            "text": "That's the big fight. Companies call training fair use. Many artists call it taking."
           },
           {
-            "who": "maya",
+            "who": "mica",
             "text": "So who decides?"
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "happy",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Courts, case by case. And some companies now pay creators for a license."
+            "who": "flint",
+            "text": "Courts, case by case. One 2025 ruling: training on bought books was fair use, pirated copies were not."
           },
           {
-            "who": "leo",
-            "text": "So the rules are still being written."
+            "who": "pip",
+            "text": "And some companies now pay creators for a license. So the rules are still being written."
           }
         ]
       },
       {
-        "scene": "bedroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "proud",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "leo",
-            "mood": "happy",
-            "side": "right"
+            "who": "pip",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "I'm blocking AI crawlers on my site. And I'm signing every drawing."
+            "who": "mica",
+            "text": "I'm blocking crawlers on my page, and signing every sketch."
           },
           {
-            "who": "leo",
-            "text": "Your style took three years of practice. An app can't take that."
+            "who": "pip",
+            "text": "Your years of practice are exactly what it learned from. That's why asking matters."
           }
-        ]
+        ],
+        "caption": "Models learn from work people made. Whether that needs their permission is still being decided."
       }
     ]
   },

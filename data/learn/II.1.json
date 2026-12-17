@@ -13,8 +13,22 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "Vague prompt", "points": ["\"water cycle\"", "Gets a long, general article", "Pitched at no one in particular"] },
-          "right": { "title": "Strong prompt", "points": ["Says your grade and your goal", "Asks for 5 short steps and a quiz", "Fits what you actually need"] }
+          "left": {
+            "title": "Vague prompt",
+            "points": [
+              "\"water cycle\"",
+              "Gets a long, general article",
+              "Pitched at no one in particular"
+            ]
+          },
+          "right": {
+            "title": "Strong prompt",
+            "points": [
+              "Says your grade and your goal",
+              "Asks for 5 short steps and a quiz",
+              "Fits what you actually need"
+            ]
+          }
         }
       },
       {
@@ -40,7 +54,12 @@
         ],
         "figure": {
           "type": "flow",
-          "nodes": ["Ask", "Read the answer", "Say what's off", "Ask again"]
+          "nodes": [
+            "Ask",
+            "Read the answer",
+            "Say what's off",
+            "Ask again"
+          ]
         }
       },
       {
@@ -56,9 +75,18 @@
       }
     ],
     "terms": [
-      { "term": "prompt", "def": "The message you type to a chatbot: your question plus any instructions." },
-      { "term": "context", "def": "Background facts that help a chatbot aim its answer, like your grade and your goal." },
-      { "term": "follow-up", "def": "A new message that tells the chatbot what to change about its last answer." }
+      {
+        "term": "prompt",
+        "def": "The message you type to a chatbot: your question plus any instructions."
+      },
+      {
+        "term": "context",
+        "def": "Background facts that help a chatbot aim its answer, like your grade and your goal."
+      },
+      {
+        "term": "follow-up",
+        "def": "A new message that tells the chatbot what to change about its last answer."
+      }
     ],
     "deeper": [
       {
@@ -92,65 +120,177 @@
     "summary": "AI experts at Google teach a five-step framework for writing prompts: give the task, add context, include references or examples, evaluate the answer, and iterate. The task can name a persona for the AI and a format for the answer. Context explains your situation and goal, and references show the kind of result you want. Then you check what comes back and refine your prompt until it does the job. The clip explains each step, then puts the framework into action on an example request."
   },
   "comic": {
-    "title": "Two words, twelve paragraphs",
+    "title": "Tell the drill where to dig",
+    "set": "drill",
     "panels": [
       {
-        "scene": "bedroom",
-        "cast": [{ "who": "leo", "mood": "confused", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [
-          { "who": "leo", "text": "World War 1." },
-          { "who": "bot", "text": "World War I was a global conflict fought from 1914 to 1918 between the Allies and the Central Powers..." }
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "confused",
+            "mark": "rig"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
         ],
-        "caption": "Leo's history test is tomorrow. He types two words."
-      },
-      {
-        "scene": "bedroom",
-        "cast": [{ "who": "leo", "mood": "worried", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
         "say": [
-          { "who": "leo", "text": "Twelve paragraphs? The test is only on the causes." }
+          {
+            "who": "pip",
+            "text": "Geode, dig."
+          },
+          {
+            "who": "geode",
+            "text": "Here is everything about every layer in the quarry. Forty pages, from topsoil to bedrock."
+          }
         ]
       },
       {
-        "scene": "phone",
-        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "confused", "side": "right" }],
+        "shot": "close",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "worried"
+          }
+        ],
         "say": [
-          { "who": "maya", "text": "It doesn't know you. Say who you are, what you need and what shape you want." },
-          { "who": "leo", "text": "Shape? Like a list?" },
-          { "who": "maya", "text": "A list, steps, a quiz. Whatever helps you study." }
+          {
+            "who": "pip",
+            "text": "Forty pages? I only needed the soil near the east wall."
+          }
         ]
       },
       {
-        "scene": "bedroom",
-        "cast": [{ "who": "leo", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "pip",
+            "mood": "confused"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "I'm in 10th grade history. List the four main causes of World War I, one line each. Then quiz me." },
-          { "who": "bot", "text": "Militarism, alliances, imperialism and nationalism. Question 1: which one pulled so many countries in at once?" }
+          {
+            "who": "mica",
+            "text": "Geode starts every day knowing nothing about you. Say who you are, what you need and what shape you want."
+          },
+          {
+            "who": "pip",
+            "text": "Shape? Like a list?"
+          },
+          {
+            "who": "mica",
+            "text": "A list, steps, a quiz. Whatever helps you study."
+          }
         ]
       },
       {
-        "scene": "bedroom",
-        "cast": [{ "who": "leo", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "proud", "side": "right" }],
+        "shot": "over",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "Alliances! One fight dragged in everyone's partners." },
-          { "who": "bot", "text": "Correct. Question 2 is coming up." },
-          { "who": "leo", "text": "Make the next ones harder." }
+          {
+            "who": "pip",
+            "text": "I'm new on the crew. List the three soil types by the east wall, one line each. Then quiz me."
+          },
+          {
+            "who": "geode",
+            "text": "Clay, sand, silt. Question one: which one drains water fastest?"
+          }
         ]
       },
       {
-        "scene": "classroom",
-        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "happy"
+          },
+          {
+            "who": "geode",
+            "mood": "proud",
+            "pose": "point"
+          }
+        ],
         "say": [
-          { "who": "teacher", "text": "Great answer on the alliances question, Leo." },
-          { "who": "leo", "text": "I stopped asking for everything and asked for what I needed." }
+          {
+            "who": "pip",
+            "text": "Sand! Make the next ones harder."
+          },
+          {
+            "who": "geode",
+            "text": "Question two is coming up."
+          }
         ]
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "One more rule: keep your full name and other people's details out. Chats can be saved."
+          },
+          {
+            "who": "pip",
+            "text": "Context about the dig, not about my life."
+          }
+        ],
+        "caption": "A chatbot knows only what you type. Say who you are, what you need, which details matter and what shape you want. Your first prompt is a draft."
       }
     ]
   },
   "sources": [
-    { "title": "Prompting Essentials", "publisher": "Grow with Google", "url": "https://grow.google/prompting-essentials/", "year": 2024 },
-    { "title": "Prompt engineering", "publisher": "OpenAI API documentation", "url": "https://platform.openai.com/docs/guides/prompt-engineering" },
-    { "title": "Prompt engineering overview", "publisher": "Anthropic documentation", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" },
-    { "title": "How to create effective AI prompts for your learning journey", "publisher": "Khan Academy Blog", "url": "https://blog.khanacademy.org/how-to-create-effective-ai-prompts-khanmigo-kl/" }
+    {
+      "title": "Prompting Essentials",
+      "publisher": "Grow with Google",
+      "url": "https://grow.google/prompting-essentials/",
+      "year": 2024
+    },
+    {
+      "title": "Prompt engineering",
+      "publisher": "OpenAI API documentation",
+      "url": "https://platform.openai.com/docs/guides/prompt-engineering"
+    },
+    {
+      "title": "Prompt engineering overview",
+      "publisher": "Anthropic documentation",
+      "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview"
+    },
+    {
+      "title": "How to create effective AI prompts for your learning journey",
+      "publisher": "Khan Academy Blog",
+      "url": "https://blog.khanacademy.org/how-to-create-effective-ai-prompts-khanmigo-kl/"
+    }
   ],
   "docent": {
     "intro": "I won't hand you the perfect prompt. Let's find out what makes one work.",

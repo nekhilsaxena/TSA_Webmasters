@@ -14,8 +14,22 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "Follows rules", "points": ["A person wrote every step", "Same input, same output", "Calculator, alarm clock, timer"] },
-          "right": { "title": "Learned from examples", "points": ["Found patterns in data", "Handles cases nobody listed", "Spam filter, face unlock, video feed"] }
+          "left": {
+            "title": "Follows rules",
+            "points": [
+              "A person wrote every step",
+              "Same input, same output",
+              "Calculator, alarm clock, timer"
+            ]
+          },
+          "right": {
+            "title": "Learned from examples",
+            "points": [
+              "Found patterns in data",
+              "Handles cases nobody listed",
+              "Spam filter, face unlock, video feed"
+            ]
+          }
         }
       },
       {
@@ -25,7 +39,15 @@
           "A spam filter learns instead. Each time someone clicks \"Report spam,\" that email becomes training data, and the filter keeps catching tricks no rule list would.",
           "Nobody at the email company reads your messages to decide. The filter compares each new email with patterns from millions of reported ones and makes its call in a split second. That's also why it gets better the more people use it."
         ],
-        "figure": { "type": "flow", "nodes": ["Emails people reported", "Filter finds patterns", "A new email arrives", "Inbox or spam"] }
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Emails people reported",
+            "Filter finds patterns",
+            "A new email arrives",
+            "Inbox or spam"
+          ]
+        }
       },
       {
         "heading": "The AI you never see",
@@ -33,13 +55,25 @@
           "Movies show AI as robots. Real AI is mostly quiet. It picks the next video, unlocks your phone when it sees your face and guesses your next word as you type. Map apps predict traffic from millions of past trips.",
           "Not everything with a screen is AI, though. An alarm clock, a microwave timer or a traffic light on a fixed schedule only follows rules. When you're not sure, run a quick test."
         ],
-        "figure": { "type": "callout", "text": "Could a person write a rule for every case? If not, and the tool still handles new cases, it probably learned from examples." }
+        "figure": {
+          "type": "callout",
+          "text": "Could a person write a rule for every case? If not, and the tool still handles new cases, it probably learned from examples."
+        }
       }
     ],
     "terms": [
-      { "term": "machine learning", "def": "Getting a computer to do a job by learning from examples instead of following steps a person wrote." },
-      { "term": "training data", "def": "The examples a model learns from, like emails people reported as spam." },
-      { "term": "pattern", "def": "Something that shows up again and again in the examples, like certain words in junk email." }
+      {
+        "term": "machine learning",
+        "def": "Getting a computer to do a job by learning from examples instead of following steps a person wrote."
+      },
+      {
+        "term": "training data",
+        "def": "The examples a model learns from, like emails people reported as spam."
+      },
+      {
+        "term": "pattern",
+        "def": "Something that shows up again and again in the examples, like certain words in junk email."
+      }
     ],
     "deeper": [
       {
@@ -69,39 +103,144 @@
   },
   "comic": {
     "title": "No robot required",
+    "set": "camp",
     "panels": [
       {
-        "scene": "classroom",
-        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "thinking", "side": "right" }],
-        "say": [{ "who": "teacher", "text": "Quick poll. Who used AI today?" }, { "who": "leo", "text": "Not me. I haven't seen a single robot." }]
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "happy"
+          },
+          {
+            "who": "pip",
+            "mood": "thinking"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Quick survey, crew. Who has used AI today?"
+          },
+          {
+            "who": "pip",
+            "text": "Not me. I have not seen a single robot."
+          }
+        ]
       },
       {
-        "scene": "classroom",
-        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "surprised", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Your phone unlocked when it saw your face this morning." }, { "who": "leo", "text": "Wait, that counts?" }]
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "happy",
+            "pose": "point"
+          },
+          {
+            "who": "pip",
+            "mood": "surprised"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "Your tablet unlocked when it saw your face this morning."
+          },
+          {
+            "who": "pip",
+            "text": "Wait, that counts?"
+          }
+        ]
       },
       {
-        "scene": "classroom",
-        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "leo", "mood": "confused", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Nobody can write rules for every face. It learned faces from tons of examples." }, { "who": "leo", "text": "Then my calculator is AI too. It's really smart." }]
+        "shot": "close",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "Nobody can write a rule for every face. It learned faces from piles of examples."
+          }
+        ]
       },
       {
-        "scene": "classroom",
-        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "thinking", "side": "right" }],
-        "say": [{ "who": "teacher", "text": "A calculator follows rules someone wrote. Two plus two is four, forever." }, { "who": "leo", "text": "So AI is when it learned instead of being told?" }]
+        "set": "camp",
+        "shot": "over",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "happy",
+            "pose": "point",
+            "mark": "desk"
+          },
+          {
+            "who": "pip",
+            "mood": "confused"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "The camp calculator follows rules someone wrote. Two plus two is four, forever."
+          },
+          {
+            "who": "pip",
+            "text": "So AI is when it learned instead of being told?"
+          }
+        ]
       },
       {
-        "scene": "classroom",
-        "cast": [{ "who": "leo", "mood": "proud", "side": "left" }, { "who": "maya", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "leo", "text": "Face unlock, spam filter, my video feed. I used AI before breakfast!" }, { "who": "maya", "text": "And zero robots." }],
+        "set": "fossils",
+        "shot": "top",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          },
+          {
+            "who": "mica",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "Face unlock, spam filter, my video feed. I used AI before breakfast!"
+          },
+          {
+            "who": "geode",
+            "text": "And zero robots."
+          }
+        ],
         "caption": "Most AI is quiet. It learned from examples and works in the background."
       }
     ]
   },
   "sources": [
-    { "title": "Artificial Intelligence (AI) Coined at Dartmouth", "publisher": "Dartmouth College", "url": "https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth" },
-    { "title": "Five Big Ideas in AI", "publisher": "AI4K12 Initiative", "url": "https://ai4k12.org/" },
-    { "title": "Elements of AI", "publisher": "University of Helsinki and MinnaLearn", "url": "https://www.elementsofai.com/" }
+    {
+      "title": "Artificial Intelligence (AI) Coined at Dartmouth",
+      "publisher": "Dartmouth College",
+      "url": "https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth"
+    },
+    {
+      "title": "Five Big Ideas in AI",
+      "publisher": "AI4K12 Initiative",
+      "url": "https://ai4k12.org/"
+    },
+    {
+      "title": "Elements of AI",
+      "publisher": "University of Helsinki and MinnaLearn",
+      "url": "https://www.elementsofai.com/"
+    }
   ],
   "docent": {
     "intro": "I won't tell you what counts as AI. Let's sort it out together. Ready?",

@@ -123,125 +123,145 @@
     "summary": "Teens talk about oversharing on social media. They point out that anything you post can be screenshotted or saved, even posts that disappear or get deleted, and that a public account can reveal where you live or who you are. They suggest you don't need to post every moment to please other people. The video is about social media, but the lesson carries over to chatbots: what you type is saved somewhere, so share only what you'd be fine with others seeing."
   },
   "comic": {
-    "title": "The screenshot",
+    "title": "The radio log",
+    "set": "drill",
     "panels": [
       {
-        "scene": "bedroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "left"
+            "who": "pip",
+            "mood": "happy",
+            "mark": "left"
           },
           {
-            "who": "bot",
+            "who": "geode",
             "mood": "happy",
-            "side": "right"
+            "mark": "rig"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "I'll paste the whole group chat so the bot gets the full story."
+            "who": "pip",
+            "text": "I'll feed Geode the whole radio log so it gets the full story."
           }
         ],
-        "caption": "Leo's friend Sam feels left out, and Leo wants to make it right."
+        "caption": "Mica felt left out of the weekend dig, and Pip wants to make it right."
       },
       {
-        "scene": "phone",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "worried",
-            "side": "left"
+            "pose": "shrug"
           },
           {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "right"
+            "who": "pip",
+            "mood": "surprised"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Wait. That screenshot has Sam's phone number and everyone's names."
+            "who": "mica",
+            "text": "Wait. That log has my phone number and everyone's names."
           },
           {
-            "who": "leo",
+            "who": "pip",
             "text": "It's just a chatbot. Who would ever see it?"
           }
         ]
       },
       {
-        "scene": "phone",
+        "shot": "low",
         "cast": [
           {
-            "who": "maya",
+            "who": "flint",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold"
           },
           {
-            "who": "leo",
-            "mood": "confused",
-            "side": "right"
+            "who": "pip",
+            "mood": "confused"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "Chats can be saved, read by staff and used for training. Sam never agreed to that."
+            "who": "flint",
+            "text": "Chats are usually saved, and used for training unless you switch it off. Mica never agreed to that."
           },
           {
-            "who": "leo",
+            "who": "pip",
             "text": "Then how do I get help?"
           }
         ]
       },
       {
-        "scene": "bedroom",
+        "set": "camp",
+        "shot": "medium",
         "cast": [
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "left"
+            "who": "flint",
+            "mood": "happy",
+            "pose": "point"
           },
           {
-            "who": "bot",
-            "mood": "happy",
-            "side": "right"
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "A friend feels left out of weekend plans. I want to apologize without making it weird."
+            "who": "flint",
+            "text": "Try the postcard rule. Would you write this on a postcard anyone could read?"
           },
           {
-            "who": "bot",
-            "text": "Try: 'I should have asked you to come. Want to hang out Saturday?'"
+            "who": "pip",
+            "text": "Then I'll describe it in general terms. No names, no numbers."
           }
         ]
       },
       {
-        "scene": "bedroom",
+        "shot": "over",
         "cast": [
           {
-            "who": "leo",
-            "mood": "proud",
-            "side": "left"
+            "who": "pip",
+            "mood": "thinking"
           },
           {
-            "who": "bot",
+            "who": "geode",
             "mood": "happy",
-            "side": "right"
+            "mark": "rig"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Same help. No names, no numbers, nobody else's data in my trail."
+            "who": "pip",
+            "text": "A friend feels left out of weekend plans. How do I apologize without making it weird?"
+          },
+          {
+            "who": "geode",
+            "text": "Try: 'I should have asked you along. Want to dig together Saturday?'"
           }
         ]
+      },
+      {
+        "shot": "close",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "proud",
+            "pose": "point"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "Same help, and nobody else's data in my trail."
+          }
+        ],
+        "caption": "Give a chatbot what shapes the answer and nothing more. When in doubt, leave it out."
       }
     ]
   },

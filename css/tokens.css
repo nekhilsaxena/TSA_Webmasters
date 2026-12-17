@@ -161,47 +161,13 @@
   --marble-ink-faint: #5E4C3D;
   --walnut-ink: #F1E9D8;  /* light text on walnut: term definitions, the video poster */
 
-  /* Lesson comics: flat illustration colors (js/learn/comic.js reads these) */
+  /* Lesson comics: bubble and caption ink, and the chat avatar in lessons (css/learn.css) */
   --cm-ink: #2A1C14;
   --cm-paper: #FFFCF4;
   --cm-caption: #F2E1A6;
-  --cm-mouth: #6E2422;
-  --cm-blush: #E3846F;
-  --cm-sweat: #9CCBEA;
-  --cm-skin-1: #8A5A3C;   /* Maya */
-  --cm-skin-2: #F0C8A2;   /* Leo */
-  --cm-skin-3: #B7784C;   /* teacher */
-  --cm-skin-4: #E6B48C;   /* parent */
-  --cm-hair-1: #21150E;
-  --cm-hair-2: #8C4A22;
-  --cm-hair-3: #5A534D;
-  --cm-hair-4: #4B2D1A;
-  --cm-maya: #D99A2B;     /* ochre sweater */
-  --cm-maya-2: #1F7A72;   /* teal collar */
-  --cm-leo: #3C5FA8;      /* blue hoodie */
-  --cm-leo-2: #2A4580;
-  --cm-teacher: #6E3E6A;  /* plum cardigan */
-  --cm-parent: #7B843E;   /* olive sweater */
-  --cm-shirt: #F7F3EA;
   --cm-bot: #EAE0C8;      /* ivory body */
   --cm-screen: #1B2522;
   --cm-glow: #9BEBD0;
-  --cm-wall-class: #CFD8C3;
-  --cm-board: #2F4A3E;
-  --cm-wood: #A36D40;
-  --cm-wood-dark: #6E4527;
-  --cm-floor: #C49A6C;
-  --cm-wall-bed: #D9CDE0;
-  --cm-night: #283462;
-  --cm-moon: #F5E7B2;
-  --cm-wall-lib: #E3D2B3;
-  --cm-wall-lab: #D3E2E5;
-  --cm-glass: #C6E6EA;
-  --cm-steel: #5E6B70;
-  --cm-wall-court: #CDB48D;
-  --cm-wall-kitchen: #F1DFBA;
-  --cm-tile: #FBF6EA;
-  --cm-phone: #22262C;
 
   /* Motion */
   --motion: 1;
@@ -213,13 +179,7 @@
   --sheen: linear-gradient(100deg, transparent 20%, rgba(255, 244, 214, 0.28) 45%, rgba(255, 250, 235, 0.55) 50%, rgba(255, 244, 214, 0.28) 55%, transparent 80%);
   --leaf: radial-gradient(circle at 30% 25%, #F6E3A8, var(--gold-bright) 35%, var(--gold) 65%, #8E6E2A);
 
-  /* feat/comics: the comic stage (js/learn/comic*.js) */
-  --cm-sky: #BFDCE8;
-  --cm-cloud: #F4F8F6;
-  --cm-leaf: #5E8C4E;
-  --cm-lamp: #FFE3A0;
-  --cm-rug: #9C4A3C;
-  --cm-marble: #E9E2D3;
+  /* The comic stage: gilt and the dark mat (css/learn.css) */
   --cm-gilt: #C9A24A;
   --cm-gilt-deep: #8A6A24;
   --cm-stage: #1E1510;    /* the dark mat behind the stage and filmstrip */

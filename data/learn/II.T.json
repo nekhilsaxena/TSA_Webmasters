@@ -12,8 +12,22 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "General chatbot", "points": ["Tries many jobs", "Gives full answers by default", "Shows sources only when it searches"] },
-          "right": { "title": "Built for one job", "points": ["Tutor: hints, not answers", "Answer engine: numbered sources", "Notebook: only your files"] }
+          "left": {
+            "title": "General chatbot",
+            "points": [
+              "Tries many jobs",
+              "Gives full answers by default",
+              "Shows sources only when it searches"
+            ]
+          },
+          "right": {
+            "title": "Built for one job",
+            "points": [
+              "Tutor: hints, not answers",
+              "Answer engine: numbered sources",
+              "Notebook: only your files"
+            ]
+          }
         }
       },
       {
@@ -49,14 +63,28 @@
         ],
         "figure": {
           "type": "steps",
-          "items": ["Open the tool's settings", "Find data or privacy controls", "Turn off model training", "Use a temporary chat when you can"]
+          "items": [
+            "Open the tool's settings",
+            "Find data or privacy controls",
+            "Turn off model training",
+            "Use a temporary chat when you can"
+          ]
         }
       }
     ],
     "terms": [
-      { "term": "answer engine", "def": "A search tool that writes a short answer from web pages and links each source." },
-      { "term": "terms", "def": "The rules you agree to when you sign up for a tool, including its age limit." },
-      { "term": "temporary chat", "def": "A chat the tool doesn't keep in your history or use to train its models." }
+      {
+        "term": "answer engine",
+        "def": "A search tool that writes a short answer from web pages and links each source."
+      },
+      {
+        "term": "terms",
+        "def": "The rules you agree to when you sign up for a tool, including its age limit."
+      },
+      {
+        "term": "temporary chat",
+        "def": "A chat the tool doesn't keep in your history or use to train its models."
+      }
     ],
     "deeper": [
       {
@@ -90,59 +118,202 @@
     "summary": "Sal Khan asks the same question, how photosynthesis works, in two tools that ran on the same AI model. ChatGPT replies with a long, article-style answer. Khanmigo, which Khan Academy set up with its own instructions, asks what he already knows, the way a tutor would. Sal then shows that a prompt asking ChatGPT to act as a Socratic tutor, with short replies, gets closer to that behavior. A tool's design, and your prompt, shape the help you get."
   },
   "comic": {
-    "title": "Five apps, one report",
+    "title": "Which tool for which job",
+    "set": "camp",
     "panels": [
       {
-        "scene": "library",
-        "cast": [{ "who": "leo", "mood": "confused", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "confused",
+            "pose": "shrug",
+            "mark": "desk"
+          },
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "I have five AI apps. Which one do I use?" },
-          { "who": "maya", "text": "Depends on the job. What's the job?" }
+          {
+            "who": "pip",
+            "text": "Five AI tools on the shelf. Which one do I use?"
+          },
+          {
+            "who": "mica",
+            "text": "Depends on the job. What's the job?"
+          }
         ]
       },
       {
-        "scene": "library",
-        "cast": [{ "who": "leo", "mood": "thinking", "side": "left" }, { "who": "maya", "mood": "happy", "side": "right" }],
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "mica",
+            "mood": "happy",
+            "pose": "point"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "A study guide from the four readings our teacher posted." },
-          { "who": "maya", "text": "Try a notebook tool. It answers only from your readings and shows where." }
+          {
+            "who": "pip",
+            "text": "A study guide from the four readings Flint posted."
+          },
+          {
+            "who": "mica",
+            "text": "Try a notebook tool. It answers only from your readings and shows where."
+          }
         ]
       },
       {
-        "scene": "phone",
-        "cast": [{ "who": "leo", "mood": "surprised", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "confused"
+          },
+          {
+            "who": "flint",
+            "mood": "thinking",
+            "pose": "hold"
+          }
+        ],
         "say": [
-          { "who": "leo", "text": "Wait, this other app says 18 or older." },
-          { "who": "maya", "text": "Then it's not for you yet. Age rule first." }
+          {
+            "who": "pip",
+            "text": "Why does Geode write an essay, but the tutor tool asks me questions?"
+          },
+          {
+            "who": "flint",
+            "text": "Same kind of brain, different instructions built in. Pick the design that fits your goal."
+          }
         ]
       },
       {
-        "scene": "phone",
-        "cast": [{ "who": "maya", "mood": "worried", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "set": "assay",
+        "shot": "top",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "surprised",
+            "mark": "bench"
+          }
+        ],
         "say": [
-          { "who": "maya", "text": "Check the training setting too. Some apps learn from your chats unless you switch it off." },
-          { "who": "leo", "text": "Found it. Switched off." }
+          {
+            "who": "pip",
+            "text": "This tool's label says 18 or older. I'm not, so it's not for me yet."
+          }
         ]
       },
       {
-        "scene": "classroom",
-        "cast": [{ "who": "teacher", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
+        "set": "assay",
+        "shot": "over",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "worried",
+            "pose": "shrug"
+          },
+          {
+            "who": "pip",
+            "mood": "proud"
+          }
+        ],
         "say": [
-          { "who": "teacher", "text": "Reminder: no AI on Friday's essay." },
-          { "who": "leo", "text": "Then the right tool for Friday is my own brain." }
+          {
+            "who": "mica",
+            "text": "Check the training setting too. Some tools learn from your chats unless you switch it off."
+          },
+          {
+            "who": "pip",
+            "text": "Found it. Switched off, and no private details in my prompts."
+          }
         ]
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "happy"
+          },
+          {
+            "who": "pip",
+            "mood": "proud",
+            "pose": "point"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Reminder: no AI on Friday's report."
+          },
+          {
+            "who": "pip",
+            "text": "Then the right tool for Friday is my own brain."
+          }
+        ],
+        "caption": "Start with the job, then check the age rule, the class rule and the training setting."
       }
     ]
   },
   "sources": [
-    { "title": "Terms of Use", "publisher": "OpenAI", "url": "https://openai.com/policies/terms-of-use/", "year": 2026 },
-    { "title": "Data Controls FAQ", "publisher": "OpenAI Help Center", "url": "https://help.openai.com/en/articles/7730893-data-controls-faq", "year": 2026 },
-    { "title": "Consumer Terms of Service", "publisher": "Anthropic", "url": "https://www.anthropic.com/legal/consumer-terms", "year": 2025 },
-    { "title": "Gemini Apps Privacy Hub", "publisher": "Google", "url": "https://support.google.com/gemini/answer/13594961", "year": 2026 },
-    { "title": "Khanmigo for learners", "publisher": "Khan Academy", "url": "https://www.khanmigo.ai/learners", "year": 2026 },
-    { "title": "Product Improvement and Training setting", "publisher": "Grammarly Support", "url": "https://support.grammarly.com/hc/en-us/articles/25555503115277", "year": 2026 },
-    { "title": "Copilot individual plans", "publisher": "GitHub Docs", "url": "https://docs.github.com/en/copilot/concepts/billing/individual-plans", "year": 2026 },
-    { "title": "Terms of Service (effective January 1, 2027)", "publisher": "Perplexity AI", "url": "https://www.perplexity.ai/hub/legal/terms-of-service", "year": 2026 }
+    {
+      "title": "Terms of Use",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "year": 2026
+    },
+    {
+      "title": "Data Controls FAQ",
+      "publisher": "OpenAI Help Center",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-faq",
+      "year": 2026
+    },
+    {
+      "title": "Consumer Terms of Service",
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "year": 2025
+    },
+    {
+      "title": "Gemini Apps Privacy Hub",
+      "publisher": "Google",
+      "url": "https://support.google.com/gemini/answer/13594961",
+      "year": 2026
+    },
+    {
+      "title": "Khanmigo for learners",
+      "publisher": "Khan Academy",
+      "url": "https://www.khanmigo.ai/learners",
+      "year": 2026
+    },
+    {
+      "title": "Product Improvement and Training setting",
+      "publisher": "Grammarly Support",
+      "url": "https://support.grammarly.com/hc/en-us/articles/25555503115277",
+      "year": 2026
+    },
+    {
+      "title": "Copilot individual plans",
+      "publisher": "GitHub Docs",
+      "url": "https://docs.github.com/en/copilot/concepts/billing/individual-plans",
+      "year": 2026
+    },
+    {
+      "title": "Terms of Service (effective January 1, 2027)",
+      "publisher": "Perplexity AI",
+      "url": "https://www.perplexity.ai/hub/legal/terms-of-service",
+      "year": 2026
+    }
   ],
   "docent": {
     "intro": "So many AI tools. Let's work out how to pick one without guessing.",

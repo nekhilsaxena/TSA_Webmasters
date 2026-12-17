@@ -132,133 +132,138 @@
     "summary": "Google introduces Teachable Machine, a 2017 experiment that lets anyone teach a computer using a webcam, live in the browser, with no coding. You record examples for each class, and the model starts telling them apart almost right away, triggering things like sounds or images. The neural network trains locally on your device without sending images to a server, using a library called deeplearn.js, which later became part of TensorFlow.js."
   },
   "comic": {
-    "title": "The science fair sorter",
+    "title": "Borrowed eyes in the cave",
+    "set": "cave",
     "panels": [
       {
-        "scene": "lab",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
-            "mood": "proud",
-            "side": "left"
+            "who": "pip",
+            "mood": "confused",
+            "pose": "shrug",
+            "mark": "pool"
           },
           {
-            "who": "maya",
-            "mood": "surprised",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "My model sorts cans from paper cups. I trained it at home in one second."
+            "who": "pip",
+            "text": "Geode, I taught you amethyst from plain rock in one second. How?"
           },
           {
-            "who": "maya",
-            "text": "One second? How?"
+            "who": "geode",
+            "text": "I borrowed eyes. A model that studied a million photos turns each picture into numbers."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "medium",
         "cast": [
           {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "left"
-          },
-          {
-            "who": "leo",
+            "who": "mica",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
+          },
+          {
+            "who": "geode",
+            "mood": "proud",
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "It reuses a model that already learned to see. Leo only taught the last step."
+            "who": "mica",
+            "text": "Pip only taught the last step. Each example is a list of numbers plus his label."
           },
           {
-            "who": "leo",
-            "text": "Right. Twenty pictures of each, all on my desk."
+            "who": "geode",
+            "text": "For a new rock, I find the five closest examples. They vote."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "low",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
+            "mood": "surprised"
+          },
+          {
+            "who": "geode",
             "mood": "worried",
-            "side": "left"
+            "pose": "shrug"
           },
           {
-            "who": "maya",
-            "mood": "thinking",
-            "side": "right"
+            "who": "mica",
+            "mood": "thinking"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "It's calling every can a cup."
+            "who": "pip",
+            "text": "Out in daylight, you call every amethyst plain rock!"
           },
           {
-            "who": "maya",
-            "text": "Your examples were all on your dark desk. This table is white."
+            "who": "mica",
+            "text": "All his examples were lit by one lantern. Geode learned the lantern as much as the crystal."
           }
         ],
-        "caption": "Science fair day, under bright lights."
+        "caption": "Tent, midday sun."
       },
       {
-        "scene": "classroom",
+        "shot": "over",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold"
           },
           {
-            "who": "teacher",
+            "who": "mica",
             "mood": "happy",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "So it learned my desk as much as the cans."
+            "who": "pip",
+            "text": "So it only knows what I show it?"
           },
           {
-            "who": "teacher",
-            "text": "Add examples here, in this light, on different tables."
+            "who": "mica",
+            "text": "Yes. Show it daylight, shade, new places and new hands. Everything stays on your own device."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "geode",
             "mood": "proud",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
+            "who": "pip",
             "mood": "happy",
-            "side": "right"
+            "pose": "wave"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Twenty new examples later, it works."
+            "who": "geode",
+            "text": "Twenty varied examples later, I spot amethyst in the cave, the tent or the trench."
           },
           {
-            "who": "maya",
-            "text": "A model only knows what you show it."
+            "who": "pip",
+            "text": "Now it learned the crystal, not the lantern."
           }
-        ]
+        ],
+        "caption": "A model only knows what you show it."
       }
     ]
   },

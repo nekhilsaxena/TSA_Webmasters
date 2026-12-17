@@ -138,133 +138,141 @@
     "summary": "This short Google video explains that human bias can slip into machine learning through the data. It names three kinds: interaction bias, when the examples people give a system lean one way (like everyone drawing the same kind of shoe); latent bias, when past data teaches a stereotype (like images of physicists that are mostly men); and selection bias, when the data doesn't represent everyone the model will be used on. It ends by saying builders must work to keep these biases out."
   },
   "comic": {
-    "title": "The ruler problem",
+    "title": "The tape measure trap",
+    "set": "fossils",
     "panels": [
       {
-        "scene": "lab",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "proud",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "maya",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Our leaf model scored 98%! It spots sick leaves almost every time."
+            "who": "pip",
+            "text": "Geode scored 98% sorting fossil rocks from plain ones in photos!"
           },
           {
-            "who": "maya",
-            "text": "Let's try it on the garden tomorrow."
+            "who": "geode",
+            "text": "Ready for the field."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "medium",
         "cast": [
           {
-            "who": "maya",
-            "mood": "surprised",
-            "side": "left"
-          },
-          {
-            "who": "leo",
-            "mood": "confused",
-            "side": "right"
-          }
-        ],
-        "say": [
-          {
-            "who": "maya",
-            "text": "It says this healthy leaf is sick. And it missed that spotty one."
-          },
-          {
-            "who": "leo",
-            "text": "But it was 98% in testing!"
-          }
-        ],
-        "caption": "In the real garden, it's barely better than guessing."
-      },
-      {
-        "scene": "lab",
-        "cast": [
-          {
-            "who": "teacher",
-            "mood": "thinking",
-            "side": "left"
-          },
-          {
-            "who": "leo",
+            "who": "mica",
             "mood": "worried",
-            "side": "right"
+            "pose": "shrug"
+          },
+          {
+            "who": "geode",
+            "mood": "confused"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Look at your training photos. What do all the sick ones have?"
+            "who": "mica",
+            "text": "In the quarry it calls plain rocks fossils, and misses obvious ones."
           },
           {
-            "who": "leo",
-            "text": "A red ruler. We measured the spots. Oh no."
+            "who": "geode",
+            "text": "But I scored 98%!"
           }
-        ]
+        ],
+        "caption": "Out in the field it's barely better than guessing."
       },
       {
-        "scene": "lab",
+        "shot": "low",
         "cast": [
           {
-            "who": "maya",
+            "who": "flint",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold",
+            "mark": "case"
           },
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "right"
+            "who": "pip",
+            "mood": "surprised"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "It learned \"ruler means sick.\" And some test photos were in training too."
+            "who": "flint",
+            "text": "Look at the training photos. What do all the fossil rocks share?"
           },
           {
-            "who": "leo",
-            "text": "New rule: ruler in every photo or none. Keep test photos separate."
+            "who": "pip",
+            "text": "A red tape measure. We laid one beside each. Oh no."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "over",
         "cast": [
           {
-            "who": "teacher",
+            "who": "geode",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "point"
+          }
+        ],
+        "say": [
+          {
+            "who": "geode",
+            "text": "I learned 'tape means fossil'. It was easier than studying the rock."
+          },
+          {
+            "who": "mica",
+            "text": "And some test photos were in training too. You'd already seen those answers."
+          }
+        ]
+      },
+      {
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
             "mood": "happy",
-            "side": "left"
+            "pose": "dig"
           },
           {
-            "who": "maya",
+            "who": "geode",
+            "mood": "proud"
+          },
+          {
+            "who": "flint",
             "mood": "proud",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "Only 84% now?"
+            "who": "pip",
+            "text": "New rule: tape in every photo or none. Keep test photos separate."
           },
           {
-            "who": "maya",
-            "text": "An honest 84%. And it works on real leaves in the garden."
+            "who": "geode",
+            "text": "Honest score now: 84%. And it works on real rock."
+          },
+          {
+            "who": "flint",
+            "text": "A model learns whatever best separates its examples, wanted or not."
           }
-        ]
+        ],
+        "caption": "Train on examples that match the real world, or the model learns a shortcut."
       }
     ]
   },

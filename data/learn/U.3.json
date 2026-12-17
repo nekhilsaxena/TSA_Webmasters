@@ -132,133 +132,129 @@
     "summary": "Grant Sanderson shows how attention lets each word's vector take in meaning from the words around it. Every word makes a query by multiplying its vector by a learned matrix, and a key with another matrix. The dot product of a query with each key says how relevant that word is, and softmax turns each column of scores into weights that add up to one. The scores are divided by the square root of the key size to keep training stable, and in a model that predicts the next word, later words are masked so they can't pass information back to earlier ones."
   },
   "comic": {
-    "title": "Who is \"it\"?",
+    "title": "Which one is it?",
+    "set": "camp",
     "panels": [
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "confused",
-            "side": "left"
+            "pose": "shrug"
           },
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "thinking",
-            "side": "right"
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "\"The trophy didn't fit in the suitcase because it was too big.\" Which one is \"it\"?"
+            "who": "pip",
+            "text": "The trophy did not fit in the suitcase because it was too big. Which one is it?"
           },
           {
-            "who": "maya",
-            "text": "The trophy. A suitcase being too big wouldn't stop it fitting."
+            "who": "mica",
+            "text": "The trophy. A suitcase too big would not stop anything fitting."
           }
         ],
-        "caption": "English class: a sentence on the board."
+        "caption": "A sentence on the camp board."
       },
       {
-        "scene": "lab",
+        "shot": "medium",
         "cast": [
           {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "left"
+            "who": "pip",
+            "mood": "thinking"
           },
           {
-            "who": "bot",
+            "who": "geode",
             "mood": "happy",
-            "side": "right"
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "leo",
+            "who": "pip",
             "text": "How does a chatbot work that out?"
           },
           {
-            "who": "bot",
+            "who": "geode",
             "text": "Each word asks a question and offers an answer. I score every pair."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "top",
         "cast": [
           {
-            "who": "leo",
-            "mood": "surprised",
-            "side": "left"
-          },
-          {
-            "who": "maya",
-            "mood": "happy",
-            "side": "right"
+            "who": "geode",
+            "mood": "thinking",
+            "pose": "hold",
+            "mark": "desk"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Before training, \"it\" looks at every word about the same."
-          },
-          {
-            "who": "maya",
-            "text": "Click the trophy cell and train. Watch the matrices move."
+            "who": "geode",
+            "text": "Before training, it looks at every word about the same. The score table is a flat gray."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "medium",
         "cast": [
           {
-            "who": "leo",
-            "mood": "proud",
-            "side": "left"
+            "who": "geode",
+            "mood": "proud"
           },
           {
-            "who": "maya",
-            "mood": "proud",
-            "side": "right"
+            "who": "flint",
+            "mood": "happy",
+            "pose": "point"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Now \"it\" gives most of its attention to \"trophy\"!"
+            "who": "geode",
+            "text": "Now it gives most of its attention to trophy!"
           },
           {
-            "who": "maya",
-            "text": "Its query and trophy's key point the same way now."
+            "who": "flint",
+            "text": "Its question and the trophy offer now point the same way. Training lined them up."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "leo",
+            "who": "pip",
             "mood": "happy",
-            "side": "left"
+            "pose": "wave"
           },
           {
-            "who": "teacher",
-            "mood": "proud",
-            "side": "right"
+            "who": "flint",
+            "mood": "proud"
+          },
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
           }
         ],
         "say": [
           {
-            "who": "leo",
+            "who": "pip",
             "text": "So attention is a learned way to decide which words matter."
           },
           {
-            "who": "teacher",
-            "text": "And a real model runs dozens of these heads at once."
+            "who": "mica",
+            "text": "And a real model runs many of these at once."
           }
-        ]
+        ],
+        "caption": "Each head learns its own questions."
       }
     ]
   },

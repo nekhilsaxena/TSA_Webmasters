@@ -70,32 +70,54 @@
     "summary": "This part of the video starts with real brain cells, which fire when incoming signals cross a threshold. In 1958, Frank Rosenblatt built the Perceptron, a piano-sized artificial neuron that learned to spot triangles as he pressed yes and no buttons. A modern version multiplies each input by a weight, adds them up and compares the total with a bias. The host then trains a robot to tell donuts from bagels by mass and diameter, nudging the weights only when it guesses wrong."
   },
   "comic": {
-    "title": "The dinner neuron",
+    "title": "Dig here, said the neuron",
+    "set": "trench",
     "panels": [
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "parent", "mood": "happy", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
-        "say": [{ "who": "parent", "text": "Pizza or tacos tonight? You decide." }, { "who": "maya", "text": "I'll build a neuron for it. For science." }]
+        "shot": "wide",
+        "cast": [{ "who": "pip", "mood": "confused" }, { "who": "geode", "mood": "happy" }],
+        "say": [
+          { "who": "pip", "text": "Geode, how do you pick where we dig next?" },
+          { "who": "geode", "text": "I'm one neuron. I add up clues, and each clue has a weight." }
+        ]
       },
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "confused", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Three clues: it's Friday, Leo's here, and we had pizza yesterday." }, { "who": "leo", "text": "You're turning dinner into math?" }]
+        "shot": "medium",
+        "cast": [{ "who": "geode", "mood": "proud", "pose": "point" }, { "who": "pip", "mood": "thinking", "pose": "hold" }],
+        "say": [
+          { "who": "geode", "text": "Sparkle in the wall, plus two. Soft soil, plus three. Dug here yesterday, minus four." },
+          { "who": "pip", "text": "That adds up to plus one. Above zero, so we dig?" }
+        ]
       },
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "maya", "mood": "proud", "side": "left" }, { "who": "leo", "mood": "thinking", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Friday counts plus two. Leo loves pizza, plus three. Pizza yesterday, minus four." }, { "who": "leo", "text": "That adds up to plus one. Above zero, so pizza wins?" }]
+        "shot": "low",
+        "cast": [{ "who": "pip", "mood": "surprised", "pose": "dig" }, { "who": "flint", "mood": "worried", "mark": "ladder", "pose": "wave" }],
+        "say": [
+          { "who": "flint", "text": "Stop! We emptied this spot yesterday. There's nothing left down there." },
+          { "who": "pip", "text": "But the neuron said dig!" }
+        ]
       },
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "parent", "mood": "worried", "side": "left" }, { "who": "maya", "mood": "thinking", "side": "right" }],
-        "say": [{ "who": "parent", "text": "Pizza two nights in a row? Please, no." }, { "who": "maya", "text": "Wrong answer. The yesterday clue needs a bigger weight. Make it minus six." }]
+        "shot": "close",
+        "cast": [{ "who": "mica", "mood": "thinking", "pose": "hold" }],
+        "say": [
+          { "who": "mica", "text": "Wrong answer, so we nudge a weight. The yesterday clue counts more now: minus six." }
+        ]
       },
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "leo", "mood": "happy", "side": "left" }, { "who": "maya", "mood": "proud", "side": "right" }],
-        "say": [{ "who": "leo", "text": "Now it adds up to minus one. Tacos! You just trained it." }, { "who": "maya", "text": "Wrong answer, nudge a weight. That's how neurons learn." }],
+        "shot": "over",
+        "cast": [{ "who": "mica", "mood": "happy" }, { "who": "geode", "mood": "surprised" }],
+        "say": [
+          { "who": "geode", "text": "Two, plus three, minus six. Minus one. Below zero: don't dig here." }
+        ]
+      },
+      {
+        "shot": "top",
+        "cast": [{ "who": "pip", "mood": "happy" }, { "who": "flint", "mood": "proud" }, { "who": "geode", "mood": "happy" }],
+        "say": [
+          { "who": "pip", "text": "So a wrong answer nudges a weight, and that's learning?" },
+          { "who": "flint", "text": "Yes. Thousands of nudges later, the weights hold everything it knows." }
+        ],
         "caption": "A neuron adds up weighted clues. Training nudges the weights whenever the answer comes out wrong."
       }
     ]
