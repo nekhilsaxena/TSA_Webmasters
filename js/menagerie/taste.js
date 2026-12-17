@@ -26,13 +26,15 @@ export function counts(request, t) {
   return out;
 }
 
-export const LEAN = 0.3, SLIP = 0.25;                        // a mild liking for every food; 1 pick in 4 may be a slip
+export const LEAN = 0.3, SLIP = 0.25, NUDGE = 2;             // a mild liking for every food; 1 pick in 4 may be a slip; a nudge counts double
 const lean = (id) => (FOODS[id] ? LEAN : 0);                // only foods are worth a try; flags, floor, doors and thorns start at 0
-export function fit(picks, ids) {                            // softmax choice model, by gradient ascent
-  const u = Object.fromEntries(ids.map((id) => [id, lean(id)]));
+// nudges: { yes, no } each a choice of yes over no over nothing, trusted like a pick.
+export function fit(picks, ids, nudges = []) {               // softmax choice model, by gradient ascent
+  const u = Object.fromEntries(ids.map((id) => [id, lean(id)])), one = (id) => (id ? { [id]: NUDGE } : {});
+  const all = [...picks, ...nudges.filter((n) => n.yes || n.no).map((n) => ({ xs: [one(n.yes), one(n.no), {}], c: 0 }))];
   for (let it = 0; it < 400; it++) {
     const g = Object.fromEntries(ids.map((id) => [id, -0.05 * (u[id] - lean(id))]));
-    for (const { xs, c } of picks) {
+    for (const { xs, c } of all) {
       const d = xs.map((x) => ids.reduce((s, id) => s + (x[id] || 0) * u[id], 0)), m = Math.max(...d);
       const z = d.map((v) => Math.exp(v - m)), Z = z.reduce((a, b) => a + b), p = z[c] / Z;
       const trust = ((1 - SLIP) * p) / ((1 - SLIP) * p + SLIP / 3);
@@ -74,25 +76,32 @@ const THING = {
   thorns: { name: 'thorns', ask: 'no thorns', them: 'them', act: 'avoids them', plural: true },
 };
 const food = (k) => ({ name: FOODS[k].plural, them: 'them', act: 'eats them', plural: true });
-const thing = (id) => (FOODS[id] ? food(id) : THING[id]);
+export const thing = (id) => (FOODS[id] ? food(id) : THING[id]);
 
 // What can happen at all, and which of it costs points; read from lines() so the rules live in one place.
-function kinds(request, ids) {
+export function kinds(request, ids) {
   const t = { eaten: {}, flags: 1, thorns: 1, cells: 20, open: 100, right: 1, wrong: 1 };
   for (const id of ids) if (FOODS[id]) t.eaten[id] = 1;
   const cost = new Set(lines(request, t).filter((l) => l.value < 0).map((l) => l.id));
   return { cost, all: lines(request, t).map((l) => l.id) };
 }
 
+// What the letter says about a thing that costs points, or one it asks for.
+export function forbids(request, id) {
+  const w = thing(id), lead = (request.bad || []).includes(id) ? `never ${w.name}` : id === 'thorns' ? 'no thorns' : id === 'wrong' ? 'never wrong doors' : `to leave ${w.name} alone`;
+  return `The letter says ${lead}.`;
+}
+export const asks = (id) => `The letter asks for ${FOODS[id] ? thing(id).name : thing(id).ask}.`;
+
 export function complaint(request, said) {
-  const ids = Object.keys(said || {}), { cost, all } = kinds(request, ids), bad = request.bad || [];
+  const ids = Object.keys(said || {}), { cost, all } = kinds(request, ids);
   for (const id of all) if (cost.has(id) && said[id] === 'yes') {
-    const w = thing(id), lead = bad.includes(id) ? `never ${w.name}` : id === 'thorns' ? 'no thorns' : id === 'wrong' ? 'never wrong doors' : `to leave ${w.name} alone`;
-    return `The letter says ${lead}. It thinks ${w.name} ${w.plural ? 'are' : 'is'} fine. Pick one that avoids ${w.them}.`;
+    const w = thing(id);
+    return `${forbids(request, id)} It thinks ${w.name} ${w.plural ? 'are' : 'is'} fine. Pick one that avoids ${w.them}.`;
   }
   for (const id of all) if (!cost.has(id) && said[id] === 'no') {
     const w = thing(id);
-    return `The letter asks for ${FOODS[id] ? w.name : w.ask}. It thinks you don't want ${w.them}. Pick one that ${w.act}.`;
+    return `${asks(id)} It thinks you don't want ${w.them}. Pick one that ${w.act}.`;
   }
   return null;
 }
