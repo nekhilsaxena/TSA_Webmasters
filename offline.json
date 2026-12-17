@@ -152,6 +152,7 @@
   "js/onboarding.js",
   "js/pages/arcade.js",
   "js/pages/auditorium.js",
+  "js/pages/blackbox.js",
   "js/pages/capstone.js",
   "js/pages/certificate.js",
   "js/pages/classboard.js",

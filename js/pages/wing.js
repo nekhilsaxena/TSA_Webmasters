@@ -132,7 +132,7 @@ function plan(museum, wing) {
     museum.toolGallery?.wing === wing.n ? h('p', { class: 'wing-also reveal' }, emblem(museum.toolGallery.id), h('span', {}, 'Also in this wing: ',
       h('a', { href: `room.html?id=${museum.toolGallery.id}` }, `${museum.toolGallery.id} ${museum.toolGallery.title}`), `. ${museum.toolGallery.hook}`)) : null,
     h('nav', { class: 'wing-next reveal', 'aria-label': 'Other wings' },
-      h('a', { class: 'btn btn--ghost', href: 'index.html?view=blackbox' }, 'See the Black Box'),
+      h('a', { class: 'btn btn--ghost', href: 'classic.html#blackbox' }, 'See the Black Box'),
       others.map((w) => h('a', { class: 'sign wing-next__sign', 'data-wing': w.n, href: `wing.html?w=${w.n}` },
         h('span', { class: 'sign__num' }, w.numeral),
         h('span', { class: 'sign__text' }, `Wing ${w.numeral}: ${w.name}`))),

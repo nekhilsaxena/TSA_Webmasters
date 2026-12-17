@@ -4,6 +4,7 @@ import * as P from '../progress.js';
 import { mountRank, mountHero, mountStage, mountPlan } from './rotunda.js';
 import { HALL } from './halls.js';
 import { glasshouse } from './hall-menagerie.js';
+import { renderBlackBox } from './blackbox.js';
 
 const main = document.getElementById('main');
 
@@ -21,58 +22,14 @@ async function init() {
   mountHero(museum);
   mountStage();
   mountPlan(museum);
-  renderBlackBox(museum);
+  renderBlackBox(main.querySelector('[data-blackbox]'), museum);
   renderWings(museum);
   mountGuide(museum);
   renderFailures();
   import('../onboarding.js').then((o) => o.maybeAsk({ onDone: (ids) => { location.href = `room.html?id=${ids[0]}`; } })).catch((err) => console.error(err));
   if (P.isCurator()) toast('Curator Key on. Every room and latch is open in this browser.');
-  P.onChange(() => { renderBlackBox(museum); renderWings(museum); });
+  P.onChange(() => { renderBlackBox(main.querySelector('[data-blackbox]'), museum); renderWings(museum); });
   observeReveals();
-}
-
-/* ---------- The Black Box ---------- */
-
-// The Black Box drawing, swapped for a render when img/map/blackbox-<n>.webp loads.
-function renderBlackBox(museum) {
-  const sec = main.querySelector('[data-blackbox]');
-  const open = P.latches();
-  const n = open.length;
-  const all = n === 3;
-
-  const box = h('div', { class: 'bbox', 'data-open': all, 'aria-hidden': 'true' },
-    h('div', { class: 'bbox__top' }),
-    h('div', { class: 'bbox__lid' }),
-    h('div', { class: 'bbox__body' }),
-    museum.wings.map((w) => h('span', { class: 'latch', 'data-wing': w.n, 'data-open': open.includes(w.n) },
-      h('span', { class: 'latch__plate' }), h('span', { class: 'latch__hasp' }))),
-    h('div', { class: 'bbox__feet' }));
-  const stage = h('div', { class: 'bbox-stage' }, box);
-
-  // A rendered photo of the box replaces the drawing once it exists.
-  const photo = h('img', { class: 'bbox-photo', src: `img/map/blackbox-${n}.webp`, alt: '', decoding: 'async' });
-  photo.addEventListener('load', () => { stage.replaceChildren(photo); stage.classList.add('bbox-stage--photo'); }, { once: true });
-
-  const status = all ? 'All three latches are open.' : n === 0 ? 'All three latches are shut.' : `${n} of 3 latches open.`;
-  sec.replaceChildren(h('div', { class: 'wrap lobby-box__inner' },
-    h('div', { class: 'lobby-box__head' },
-      h('h2', { class: 'headline', id: 'blackbox-title', 'data-read': '' }, 'The Black Box'),
-      h('p', { class: 'lobby-box__status', role: 'status' }, status)),
-    stage,
-    h('ul', { class: 'latch-list' }, museum.wings.map((w) => {
-      const isOpen = open.includes(w.n);
-      return h('li', { class: 'latch-list__item', 'data-wing': w.n, 'data-open': isOpen },
-        h('span', { class: 'latch-list__state' }, `Wing ${w.numeral} latch ${isOpen ? 'open' : 'shut'}`),
-        h('a', { href: `room.html?id=${w.escape.id}` }, w.escape.title));
-    })),
-    h('div', { class: 'lobby-box__copy walltext', 'data-read': '' },
-      all
-        ? [h('p', {}, 'The lid is up. Every wing is solved.'),
-          h('p', { class: 'btn-row lobby-box__actions' },
-            h('a', { class: 'btn', href: 'passport.html' }, 'See your progress'),
-            h('a', { class: 'btn btn--ghost', href: 'certificate.html' }, 'Your certificate'))]
-        : [h('p', {}, `Each wing ends in an escape room. It opens after ${P.ESCAPE_NEEDS} rooms in that wing; solve it to open the wing's latch.`)])));
-  observeReveals(sec);
 }
 
 /* ---------- Wing bands ---------- */
