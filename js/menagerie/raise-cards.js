@@ -64,7 +64,7 @@ export function cards() {
   function taught(i, n, now = false) {
     taughts[i].hidden = !now && !n;
     taughts[i].classList.toggle('is-now', now);
-    taughts[i].textContent = now ? 'Following you' : `Taught ${many(n, 'time', 'times')}`;
+    taughts[i].textContent = now ? 'On its way' : `Taught ${many(n, 'time', 'times')}`;
   }
   /** mark the creature the keyboard controls */
   function choose(i) {
