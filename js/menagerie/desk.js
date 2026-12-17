@@ -95,7 +95,7 @@ export default function mount(el, ctx) {
 
   function render(force) {
     const s = store.load();
-    const k = JSON.stringify([s.rep, s.served, s.desk.map((r) => r.id), s.active && [s.active.request.id, s.active.gen, s.active.test, s.active.returned, !!s.active.body]]);
+    const k = JSON.stringify([s.rep, s.served, s.desk.map((r) => r.id), s.active && [s.active.request.id, s.active.gen, s.active.test, s.active.returned, !!s.active.body, nextScreen(s.active)]]);
     if (!force && k === key) return;    // other saves (field notes, gallery) don't redraw the desk
     key = k;
     const busy = !!s.active;
@@ -106,7 +106,7 @@ export default function mount(el, ctx) {
         h('h2', { class: 'mg-h2', id: 'mg-desk-h' }, 'Requests'),
         h('p', { class: 'mg-lede' }, busy
           ? 'Finish or give up on the creature in progress before taking another request.'
-          : 'Letters from around the museum. Pick one and design a creature for it.')),
+          : s.desk[0]?.first ? 'Open the letter to start.' : 'Letters from around the museum. Pick one and design a creature for it.')),
       list, fullGame(ctx));
     if (first) {
       settleIn([...list.children], 120);

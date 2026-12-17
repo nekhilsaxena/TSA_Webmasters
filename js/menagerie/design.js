@@ -38,6 +38,7 @@ export default function mount(el, ctx) {
   const raised = !!(active?.brain && active.gen);
   let touchedNeurons = false;
   note('body');
+  if (row.grounds) note('grounds');   // one note shows at a time: if body's is up, this one comes at the next visit
 
   /* ---------- Controls (the same in the HUD and the flat page) ---------- */
   const say = h('p', { class: 'mg-design-say', role: 'status' });
@@ -141,14 +142,16 @@ export default function mount(el, ctx) {
     const final = { senses: ordered(body.senses), neurons: body.neurons, move: body.move };
     store.update((st) => {
       if (!st.active) { const a = store.start(st, request.id, final); if (a && row.grounds) a.grounds = [...chosen]; return; }
-      const a = st.active;
+      const a = st.active, moved = row.grounds && chosen.join() !== (a.grounds || []).join();
       if (row.grounds) a.grounds = [...chosen];
-      if (same(final, a.body)) return;
-      a.body = final;
-      // The brain is resized, keeping what fits (a head start); its scores are void until it is raised again
-      if (a.brain) a.brain = toJSON(resize(fromJSON(a.brain), final));
-      a.train = 0; a.test = null; a.history = [];
-      a.elite = []; a.now = null; a.ready = false;   // the next generation grows from the resized brain; Before is measured again
+      if (!same(final, a.body)) {
+        a.body = final;
+        // The brain is resized, keeping what fits (a head start); its scores are void until it is raised again
+        if (a.brain) a.brain = toJSON(resize(fromJSON(a.brain), final));
+        a.train = 0; a.test = null;
+      } else if (!moved) return;
+      // New body or new grounds: the next practice grows from this brain, and Before and "ready" are measured again; the picks stay
+      a.elite = []; a.now = null; a.ready = false;
     });
     go('raise');
   }

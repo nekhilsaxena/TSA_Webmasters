@@ -5,11 +5,6 @@
 .mg-bench-head { display: grid; gap: var(--s-2); }
 .mg-bench-head .mg-h2 { margin: 0; }
 .mg-bench-note { margin: 0; font: 500 var(--t-sm)/1.4 var(--font-sign); color: var(--wing-text); }
-.mg-bench-steps .mg-bench-mark {
-  padding: 2px var(--s-3); border: 1px solid var(--gold-line); border-radius: 999px;
-  background: var(--paper-lift); box-shadow: var(--bevel);
-}
-.mg-bench-steps .mg-bench-mark::before { display: none; }
 .mg-bench-bar { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
 .mg-bench-grid { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); align-items: start; }

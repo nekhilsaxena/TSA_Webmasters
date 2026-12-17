@@ -81,7 +81,8 @@ export function report(request, t) {
     return say(a, t.flags === 0 ? 'It never found its way to the first flag.' : tail || 'It ran out of time between flags.');
   }
   if (request.job === 'survey') {
-    const a = `It looked over ${Math.round((100 * t.cells) / Math.max(1, t.open))}% of the room.`;
+    const n = Math.floor((20 * t.cells) / Math.max(1, t.open));   // in twentieths, as the cards and the goal count it
+    const a = `It looked over ${n} ${n === 1 ? 'twentieth' : 'twentieths'} of the room.`;
     if (pass) return say(a, 'Hardly a corner missed.');
     return say(a, t.bumps >= 8 ? 'It spent much of its time pressed against walls.' : 'It kept going over the same ground.');
   }

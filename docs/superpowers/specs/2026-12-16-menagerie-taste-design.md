@@ -73,11 +73,11 @@ Every time a creature scores, the points float up where it happened, as `+1` or 
 
 1. **Watch three.** Three creatures try the same room, side by side, each in its own copy. It takes about 7 seconds.
 2. **Pick one.** "Which one should the others learn from?"
-3. **See what it learned.** "It thinks you want" moves for each food or thing: yes, not sure, or no. If that disagrees with the letter, the line says so: "The letter says never thistles. It thinks thistles are fine. Pick one that avoids them."
+3. **See what it learned.** "It thinks you want" moves for each food or thing: yes, not sure, or no. If that disagrees with the letter, the line says so: "The letter says never thistles. It thinks thistles are fine. Pick one that avoids them." It stays on screen while they practise, and from the first pick on a short form (pictures and words) replaces the instructions while watching and picking, so the rooms keep their size.
 4. **They practise.** The generation runs on fast-forward under the line "Practising what you taught it". Then one line says what changed: "Before: -3 points. Now: 2 points."
 5. **Back to 1**, with three new creatures from the improved generation.
 
-When the best creature averages enough points over three practice rooms, the screen says "It looks ready" and "Prove it" becomes the main button. Proving is allowed earlier, after the first pick.
+When the best creature averages enough points over three practice rooms, the screen says "It looks ready" and "Prove it" becomes the main button. Proving is allowed earlier, after the first pick. After a fail it is not "ready" any more, and "Prove it" waits ("Teach it once more first") until a practice has finished, or the brain bench really changed its brain. "Continue" at the desk goes to proving only when it looks ready or "Prove it" was pressed and not yet answered; otherwise to teaching, and its "Next:" line says the same. Changing the grounds or the body (both on the workbench) keeps the picks but measures "Before" and "ready" again.
 
 The first pick comes before any practice. This matters: in simulation, practising first taught creatures to eat everything, which was then hard to undo.
 
@@ -171,7 +171,8 @@ Two new ones, in the same voice as the others:
 - Saved games keep working. A creature in progress keeps its brain and starts with no picks. Picks and learned tastes are saved with the creature, so leaving mid-way loses at most one unfinished practice.
 - The brain bench still works between raising and proving, and coming back keeps what the creature was taught.
 - The judge tour opens the first job, in memory only, so judges start where a new player does. After it, or from a link on the desk at any time, "See the full game" opens the existing sample (`?demo=1`) with its cases, workbench and brain bench. The tour's text changes to match.
-- Gallery plaques keep their percentages. The brain bench's two score labels change to points, to match the strip.
+- Gallery plaques speak points too: "5 points on average. The job needed 3." and "Taught with 4 picks", saved at the hand-over. Older cases saved no points and show no number. The brain bench's two score labels change to points, to match the strip.
+- The sample (`?demo=1`) creature has a brain really trained by the school on its own picks (`js/menagerie/demo-brain.js`, rebuilt with `node tools/menagerie-demo.mjs`): it looks ready and passes its proving.
 - `menagerie-check.mjs` expects targets that rise with reputation and more twists later; those expectations change to match this design.
 
 ## Done when

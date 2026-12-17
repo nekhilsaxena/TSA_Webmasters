@@ -4,13 +4,14 @@ import { generateRequest, firstRequest, fitGround, nameCreature, GROUNDS } from 
 import { createBrain, toJSON } from './brain.js';
 import { inputCount, OUTPUTS } from './parts.js';
 import { hashSeed } from './rng.js';
+import DEMO_BRAIN from './demo-brain.js';
 
 const KEY = 'glassbox.menagerie';
 const DESK = 3;
 const listeners = new Set();
 let memory = null;                      // the demo state, when the page runs with ?demo=1
 
-const fresh = () => ({ v: 1, rep: 0, served: 0, issued: 0, desk: [], active: null, cases: [], bests: {}, notes: [] });
+const fresh = () => ({ v: 1, rep: 0, served: 0, issued: 0, desk: [], active: null, cases: [], notes: [] });
 
 export function load() {
   if (memory) return memory;
@@ -25,7 +26,6 @@ export function load() {
 function repair(s) {
   let changed = false;
   for (const k of ['desk', 'cases', 'notes']) if (!Array.isArray(s[k])) { s[k] = []; changed = true; }
-  if (!s.bests || typeof s.bests !== 'object') { s.bests = {}; changed = true; }
   if (s.active && (typeof s.active !== 'object' || !s.active.request)) { s.active = null; changed = true; }
   if (s.active) for (const k of ['picks', 'elite']) if (!Array.isArray(s.active[k])) { s.active[k] = []; changed = true; }
   const keep = s.desk.filter((r) => r && typeof r.need === 'number' && r.suggest); // letters from before needs are replaced
@@ -39,11 +39,14 @@ export const rowOf = (served) => ({ body: served >= 1, grounds: served >= 2, par
 /** The steps named on the goal strip: Body arrives with the second creature, and grounds join it on the third (one screen, one step). */
 export const stepNames = (served) => ['Request', ...(served >= 2 ? ['Body and grounds'] : served >= 1 ? ['Body'] : []), 'Teach', 'Prove'];
 
-/** Where the creature in progress goes next: to be taught until it has a brain, and again after the client sends it back. */
-// proveAt: the number of times it had been sent back when the visitor last pressed "Prove it". After a fail they
-// must teach it (and press it again) before the next proving; old saves with returned set have no proveAt and teach first.
-export const needsTeaching = (a) => !a.brain || (!!a.returned && a.proveAt !== a.returned);
-export const nextScreen = (a) => (needsTeaching(a) ? 'raise' : 'prove');
+// taughtAt: how many times it had been sent back when a practice (or a real change on the bench) last finished.
+// After a fail it must be taught again before it can be proved; old saves with returned set have no taughtAt and teach first.
+// proveAt: the same count when the visitor last pressed "Prove it"; a fail raises returned, so the press is answered.
+/** True when nothing since the last fail stands in the way of proving it. */
+export const taught = (a) => !a.returned || a.taughtAt === a.returned;
+export const canProve = (a) => !!a?.brain && taught(a);
+/** Where Continue goes: to prove when it looks ready, or "Prove it" was pressed and not answered yet; else to teach. */
+export const nextScreen = (a) => (canProve(a) && (!!a.ready || a.proveAt === (a.returned || 0)) ? 'prove' : 'raise');
 /** For store.update: the visitor chose to prove it now. */
 export const markProve = (s) => { if (s.active) s.active.proveAt = s.active.returned || 0; };
 
@@ -90,13 +93,14 @@ export function start(s, requestId, body) {
   const request = s.desk.find((r) => r.id === requestId);
   if (!request) return null;
   s.desk = s.desk.filter((r) => r !== request);
-  s.active = { request, body, grounds: [], brain: null, elite: [], picks: [], gen: 0, history: [], train: 0, test: null, returned: 0, name: nameCreature(request.seed) };
+  s.active = { request, body, grounds: [], brain: null, elite: [], picks: [], gen: 0, train: 0, test: null, returned: 0, name: nameCreature(request.seed) };
   refillDesk(s);
   return s.active;
 }
 
-/** Hand-over passed: the active creature joins the cases. Seal when at or under par on neurons and energy. */
-export function retire(s, { score, energy }) {
+/** Hand-over passed: the active creature joins the cases. Seal when at or under par on neurons and energy.
+ *  pts: its average points in the proving; need: what the job needed (the plaque shows both). */
+export function retire(s, { score, energy, pts, need }) {
   const a = s.active;
   if (!a) return null;
   const par = a.request.par || {};
@@ -105,12 +109,11 @@ export function retire(s, { score, energy }) {
     id: `c${Date.now().toString(36)}`, name: a.name, body: a.body, brain: a.brain,
     request: a.request,                 // the whole request, so its case can rebuild the job site
     train: a.train, test: a.test, job: score, energy, seal, gen: a.gen, returned: a.returned, born: Date.now(),
+    pts, need, picks: (a.picks || []).length,
   };
   s.cases.unshift(creature);
   s.rep += 1 + (seal ? 1 : 0);
   s.served += 1;
-  const b = s.bests[a.request.job];
-  if (!b || score > b.score || (seal && a.body.neurons < b.neurons)) s.bests[a.request.job] = { neurons: a.body.neurons, energy, score };
   s.active = null;
   refillDesk(s);
   return creature;
@@ -133,7 +136,8 @@ export function demoFirst() {
 }
 
 // Five picks on the demo's forage letter (red and green berries good, spikes and thistles bad), so the game's guess shows real yes and no
-const DEMO_PICKS = [
+export const DEMO_BODY = { senses: ['nose', 'eyes', 'whiskers'], neurons: 6, move: 'legs' }, DEMO_GROUNDS = ['market', 'sculpture'];
+export const DEMO_PICKS = [
   { xs: [{ redberry: 5, redspike: 4 }, { redberry: 5 }, { redberry: 4, thistle: 4 }], c: 1 },
   { xs: [{ greenberry: 6, thistle: 5 }, { greenberry: 3, redspike: 6 }, { greenberry: 6 }], c: 2 },
   { xs: [{ redberry: 3, redspike: 5 }, { greenberry: 4, thistle: 4 }, { redberry: 2, greenberry: 3 }], c: 2 },
@@ -141,7 +145,9 @@ const DEMO_PICKS = [
   { xs: [{ redspike: 6 }, { thistle: 5, redberry: 1 }, { redberry: 4, greenberry: 2 }], c: 2 },
 ];
 
-/** A sample menagerie for testing screens: reputation 7, two creatures in cases, one being raised. In memory only. */
+/** A sample menagerie for testing screens: reputation 7, three creatures in cases, one being raised. In memory only.
+ *  The one being raised has a brain the school really trained on its picks (demo-brain.js, rebuilt by
+ *  node tools/menagerie-demo.mjs), so it looks ready and passes its proving. */
 export function demo() {
   const s = fresh();
   s.rep = 7; s.served = 4;
@@ -155,11 +161,13 @@ export function demo() {
     const { body, brain } = make(i, i ? ['nose', 'eyes', 'whiskers'] : ['nose', 'eyes'], 4 + i * 2);
     const r = generateRequest(hashSeed('demo-case', i), 3 + i * 2); // three different jobs, not copies of the letters on the desk
     return { id: `demo${i}`, name: nameCreature(77 + i), body, brain, request: r,
-      train: 0.82, test: 0.71, job: 0.7, energy: 2, seal: i === 0, gen: 30, returned: i % 2, born: Date.now() - i * 864e5 };
+      train: 0.82, test: 0.71, job: 0.7, energy: 2, seal: i === 0, gen: 30, returned: i % 2, born: Date.now() - i * 864e5,
+      pts: 4 + i, need: 3, picks: 4 + i };
   });
   const r = generateRequest(hashSeed('demo-active'), s.rep);
-  const { body, brain } = make(3, ['nose', 'eyes', 'whiskers'], 6);
-  s.active = { request: r, body, grounds: ['orchard'], brain, elite: [], picks: DEMO_PICKS, gen: 0, history: [], train: 0, test: null, returned: 0, name: nameCreature(r.seed) };
+  const { brain, gen, now } = DEMO_BRAIN;
+  s.active = { request: r, body: { ...DEMO_BODY, senses: [...DEMO_BODY.senses] }, grounds: [...DEMO_GROUNDS], brain, elite: [], picks: DEMO_PICKS, gen, now,
+    practised: DEMO_PICKS.length, ready: true, train: 0, test: null, returned: 0, name: nameCreature(r.seed) };
   memory = s;
   return s;
 }

@@ -137,7 +137,7 @@ export function mountDesk3D(el, ctx) {
 
   function render(force) {
     const s = store.load();
-    const k = JSON.stringify([s.rep, s.served, s.desk.map((r) => r.id), s.active && [s.active.request.id, s.active.gen, s.active.test, s.active.returned, !!s.active.body]]);
+    const k = JSON.stringify([s.rep, s.served, s.desk.map((r) => r.id), s.active && [s.active.request.id, s.active.gen, s.active.test, s.active.returned, !!s.active.body, nextScreen(s.active)]]);
     if (!force && k === key) return;    // other saves (field notes, the gallery) leave the desk alone
     key = k;
     busy = !!s.active;

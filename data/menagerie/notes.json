@@ -12,7 +12,6 @@
   {"id": "bench", "title": "Looking inside", "text": "Every line is a connection with a strength. Watching which ones light up while it acts is how researchers work out what a model does."},
   {"id": "cut", "title": "Cutting a connection", "text": "Remove one connection and watch what breaks. If nothing changes, that connection was not doing much."},
   {"id": "silence", "title": "Silencing a neuron", "text": "Turning one neuron off and watching the creature is called an ablation. It shows what that neuron was for."},
-  {"id": "retrain", "title": "Training from a head start", "text": "Raising a creature again from its old brain keeps what it already knew and adjusts it. This is called fine-tuning."},
   {"id": "memory", "title": "A memory loop", "text": "A memory loop feeds a creature's last thoughts back in, so it can remember where it has been. This is a recurrent network."},
   {"id": "attention", "title": "Attention", "text": "Antennae score every nearby thing and focus on the best match. Chatbots use the same trick to pick which words matter."},
   {"id": "seal", "title": "Small and good", "text": "It did the job with a small brain and little energy. A model only as big as the job needs is cheaper, faster and greener."}

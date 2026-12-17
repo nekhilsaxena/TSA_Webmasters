@@ -35,8 +35,8 @@ function biased(req, grounds, tallies) {
 
 export default function mount(el, ctx) {
   const { store, stage } = ctx, s0 = store.load(), a = s0.active;
-  if (!a?.brain || store.needsTeaching(a)) {
-    el.append(h('p', { class: 'mg-lede' }, 'It needs a brain first. Off to the teaching.'));
+  if (!store.canProve(a)) {
+    el.append(h('p', { class: 'mg-lede' }, 'It needs more teaching first.'));
     ctx.go('raise');
     return () => {};
   }
@@ -63,8 +63,8 @@ export default function mount(el, ctx) {
   const resize = new ResizeObserver(() => view.draw(false));
   if (canvas) resize.observe(canvas);
 
-  function say(parts, move = true) {
-    const head = parts[0];
+  function say(all, move = true) {
+    const parts = all.filter(Boolean), head = parts[0];   // a result part may be null (no news, no seal)
     head.className = 'mg-hud__title'; head.tabIndex = -1;
     if (move) live.removeAttribute('aria-live');   // the result is carried by focus, once
     live.replaceChildren(...parts);
@@ -157,12 +157,12 @@ export default function mount(el, ctx) {
     if (pass) {
       const before = store.load().rep;
       let creature = null;
-      const s = store.update((st) => { if (ours(st)) { Object.assign(st.active, done); creature = store.retire(st, { score: done.test, energy }); } });
+      const s = store.update((st) => { if (ours(st)) { Object.assign(st.active, done); creature = store.retire(st, { score: done.test, energy, pts: avg, need }); } });
       if (creature) {
         const fresh = unlocked(s.rep).filter((id) => !unlocked(before).includes(id));
         won = { creature, rep: s.rep, gained: s.rep - before, fresh, news: arrived(row, rowOf(s.served)), energy };
       }
-    } else store.update((st) => { if (ours(st)) { Object.assign(st.active, done); st.active.returned = (st.active.returned || 0) + 1; } });
+    } else store.update((st) => { if (ours(st)) { Object.assign(st.active, done); st.active.returned = (st.active.returned || 0) + 1; st.active.ready = false; } });
     const blamed = pass ? null : blame(req, tallies, school.says()), why = pass ? null : blamed || `Room ${tallies.indexOf(worst(rooms)) + 1}: ${report(req, worst(rooms))}`;
     const { parts, plaque, num } = resultParts({ a, req, pass: pass && !!won, avg, home, why, row, go, won, demo: ctx.demo });
     tools.hidden = sofar.hidden = true;

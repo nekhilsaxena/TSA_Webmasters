@@ -83,6 +83,7 @@
   "js/menagerie/bench-preview.js",
   "js/menagerie/bench.js",
   "js/menagerie/brain.js",
+  "js/menagerie/demo-brain.js",
   "js/menagerie/design.js",
   "js/menagerie/desk.js",
   "js/menagerie/draw.js",

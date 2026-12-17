@@ -20,11 +20,11 @@ import { cards, thinks } from './raise-cards.js';
 const PLAY = 7000, EVERY = 4, GHOSTS = 8, FAST = 8, PAUSE = 1800;
 const ABC = ['A', 'B', 'C'];
 
-export function mountRun(el, ctx, { onGrounds }) {
+export function mountRun(el, ctx) {
   const a0 = ctx.store.load().active, req = a0.request, body = a0.body, homes = ctx.store.homesOf(a0), calm = ctx.calm;
   const row = rowOf(ctx.store.load().served), pr = runner();
   const school = createSchool({ body, request: req, grounds: homes, saved: a0, run: pr });
-  let state = '', alive = true, sees = false, ready = !!a0.ready && school.picks > 0, change = '', shown = null, picked = 0, practised = (a0.practised || 0) > 0, run = null, timer = 0, last = performance.now();
+  let state = '', alive = true, sees = false, ready = !!a0.ready && school.picks > 0 && ctx.store.taught(a0), change = '', shown = null, picked = 0, practised = (a0.practised || 0) > 0, run = null, timer = 0, last = performance.now();
 
   /* ---------- Layout: the state in a slim banner above the rooms; below them the Before and Now line, a card
      under each room (with its Pick button), and the tools. The rooms (3D or 2D) get the rest ---------- */
@@ -33,14 +33,15 @@ export function mountRun(el, ctx, { onGrounds }) {
   const live = h('div', { class: 'mg-raise-state', 'aria-live': 'polite' });
   const again = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true, onclick: () => watch() }, 'Watch again');
   const seeBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', 'aria-pressed': 'false' }, 'Show what it sees');
-  const proveBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true }, 'Prove it');
+  const proveBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true, 'aria-describedby': 'mg-raise-why' }, 'Prove it');
+  const why = h('span', { class: 'mg-raise-why', id: 'mg-raise-why', hidden: true }, 'Teach it once more first');   // after a fail, until a practice has finished
   const link = (text, fn) => h('button', { class: 'mg-raise-link', type: 'button', onclick: fn }, text);
   const banner = h('section', { class: 'mg-hud mg-hud--top mg-raise-banner', 'aria-label': 'Teach it' }, live);
   const cardbox = h('div', { class: 'mg-raise-cardbox' }, deck.tabs, deck.el);
   const deckEl = h('div', { class: 'mg-raise-deck' }, news, cardbox,
-    h('div', { class: 'btn-row mg-raise-tools' }, again, proveBtn, seeBtn,
+    h('div', { class: 'btn-row mg-raise-tools' }, again, proveBtn, why, seeBtn,
       row.body ? link('Change the body', () => ctx.go('design')) : null,
-      row.grounds ? link('Change the grounds', () => onGrounds()) : null));
+      row.grounds ? link('Change the grounds', () => ctx.go('design')) : null));
   el.append(banner, deckEl);
   const view = ctx.stage ? trioScene(ctx.stage, el, body) : trioFlat(el, body);
   deck.onPick = (i) => pick(i);
@@ -60,11 +61,12 @@ export function mountRun(el, ctx, { onGrounds }) {
   /* ---------- States: one function sets the state, shows its panel and moves focus to its heading ---------- */
   const PANELS = {
     waiting: () => [h('h2', {}, 'Getting the rooms ready'), h('p', {}, 'Three creatures will try the same room.')],
-    watching: () => [h('h2', {}, 'Watch all three'), h('p', {}, 'Each one tries the same room. Points float up where it earns or loses them. Then you pick one.')],
-    picking: () => [h('h2', {}, 'Which one should the others learn from?'), h('p', {}, 'Pick it on its card below.')],
+    // From the first pick on, what it learned stays in view: in one short line instead of the instructions, so the rooms keep their size
+    watching: () => [h('h2', {}, 'Watch all three'), school.picks ? thinks(school.says(), true) : h('p', {}, 'Each one tries the same room. Points float up where it earns or loses them. Then you pick one.')],
+    picking: () => [h('h2', {}, 'Which one should the others learn from?'), school.picks ? thinks(school.says(), true) : h('p', {}, 'Pick it on its card below.')],
     learned: () => [h('h2', {}, 'It thinks you want'), thinks(school.says()), complaint(),
       h('div', { class: 'btn-row' }, h('button', { class: 'btn btn--wing btn--small', type: 'button', onclick: () => practise() }, 'Go on'))],
-    practising: () => [h('h2', {}, 'Practising what you taught it'),
+    practising: () => [h('h2', {}, 'Practising what you taught it'), thinks(school.says()),
       h('div', { class: 'mg-raise-bar', role: 'progressbar', 'aria-label': 'Practice', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, h('span')), complaint()],
     stopped: () => [h('h2', {}, 'Practice stopped. Your pick is saved.'),
       h('div', { class: 'btn-row' }, h('button', { class: 'btn btn--wing btn--small', type: 'button', onclick: () => practise() }, 'Practise again'))],
@@ -85,9 +87,10 @@ export function mountRun(el, ctx, { onGrounds }) {
     const say = change && ['watching', 'picking'].includes(next) ? change : '';
     if (news.textContent !== say) news.textContent = say;   // only a real change is announced
     news.hidden = !say;
-    const ok = school.picks > 0;
+    const ok = school.picks > 0, cur = ctx.store.load().active, wait = !!cur && !ctx.store.taught(cur);
     proveBtn.hidden = !ok;
-    proveBtn.disabled = next === 'practising' || !ctx.store.load().active?.brain;
+    proveBtn.disabled = next === 'practising' || !ctx.store.canProve(cur);
+    why.hidden = !ok || !wait;
     proveBtn.className = `btn btn--small ${ready && ok ? 'btn--wing' : 'btn--ghost'}`;
     proveBtn.textContent = 'Prove it';
     if (['picking', 'learned'].includes(next)) notes(next);
@@ -122,7 +125,7 @@ export function mountRun(el, ctx, { onGrounds }) {
   function pick(i) {
     if (state !== 'picking' || !school.pick(i)) return;   // a second click finds the state already moved on
     picked = i; ready = false; change = '';
-    save({ ready: false });
+    save({ ready: false, proveAt: null });   // teaching again answers an earlier "Prove it": Continue follows "ready" now
     set('learned');
     timer = setTimeout(() => { if (state === 'learned') practise(); }, PAUSE);
   }
@@ -137,7 +140,7 @@ export function mountRun(el, ctx, { onGrounds }) {
       if (!alive) return;
       ready = r.ready;
       change = `Before: ${pointsText(r.before)} on average. Now: ${pointsText(r.after)}.`;
-      save({ practised: school.picks, ready });
+      save({ practised: school.picks, ready, taughtAt: ctx.store.load().active?.returned || 0 });   // taught since the last fail
       practised = true;
       shown = null; run = null;
       watch();

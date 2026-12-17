@@ -255,14 +255,22 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
   ok(St.load().active.picks.length === 0 && St.homesOf(St.load().active)[0].size.join() === '16,11', 'raised at a copy of the job site');
   St.update((s) => St.retire(s, { score: 1, energy: 2 })); st = St.load();
   ok(st.desk.length === 3 && st.desk.every((r) => r.need && r.suggest) && st.cases[0].seal === false && st.rep === 1, 'then three letters, and no seal yet');
-  ok(St.nextScreen({ brain: null }) === 'raise' && St.nextScreen({ brain: {}, returned: 0 }) === 'prove' && St.nextScreen({ brain: {}, returned: 1 }) === 'raise', 'next screen: no brain or sent back, teach; else prove');
-  ok(St.needsTeaching({ brain: {}, returned: 1 }) && !St.needsTeaching({ brain: {}, returned: 1, proveAt: 1 }) && St.needsTeaching({ brain: {}, returned: 2, proveAt: 1 }) && !St.needsTeaching({ brain: {}, returned: 0 }), 'after a fail, proving waits for teaching and a new press of Prove it');
+  // Where Continue goes: untrained, trained, ready, pressed, sent back, sent back and taught (and an old save sent back)
+  const next = (a) => St.nextScreen({ brain: {}, returned: 0, ...a });
+  ok(St.nextScreen({ brain: null, ready: true, proveAt: 0 }) === 'raise' && next({}) === 'raise' && next({ ready: true }) === 'prove' && next({ proveAt: 0 }) === 'prove', 'Continue: untrained or not ready, teach; ready or Prove it pressed, prove');
+  ok(next({ returned: 1, proveAt: 0, ready: false }) === 'raise' && next({ returned: 1, ready: true }) === 'raise' && !St.canProve({ brain: {}, returned: 1, proveAt: 1 }), 'Continue: sent back, teach, and it cannot be proved until taught (old saves too)');
+  ok(next({ returned: 1, taughtAt: 1 }) === 'raise' && next({ returned: 1, taughtAt: 1, ready: true }) === 'prove' && next({ returned: 1, taughtAt: 1, proveAt: 1 }) === 'prove' && St.canProve({ brain: {}, returned: 1, taughtAt: 1 }), 'Continue: sent back and taught, prove when ready or pressed');
   ok(St.stepNames(0).join() === 'Request,Teach,Prove' && St.stepNames(1).join() === 'Request,Body,Teach,Prove' && St.stepNames(2).join() === 'Request,Body and grounds,Teach,Prove', 'the strip names its steps by what has arrived');
   ok(JSON.stringify([0, 1, 2, 3].map(St.rowOf)) === JSON.stringify([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]].map(([b, g, p]) => ({ body: !!b, grounds: !!g, par: !!p }))), 'things arrive one at a time');
   const old = { v: 1, rep: 4, served: 3, issued: 9, desk: [{ id: 'x', job: 'forage', target: 0.5, client: { name: 'A', role: 'B' } }], cases: [], bests: {}, notes: [],
     active: { request: { ...req0, id: 'y', twists: [], hints: [] }, body, grounds: ['orchard'], brain: B.toJSON(B.brainFor(body, 3)), gen: 12, history: [], train: 0.4, test: null, returned: 0, name: 'Pem' } };
   localStorage.setItem('glassbox.menagerie', JSON.stringify(old)); st = St.load();
   ok(st.active.brain && st.active.picks.length === 0 && st.desk.length === 3 && st.desk.every((r) => r.need), 'an old save opens: the brain stays, the old letters are replaced');
+  { // The ?demo=1 creature is really trained (tools/menagerie-demo.mjs): ready, and it passes its first proving
+    const a = St.demo().active, q = a.request, brain = B.fromJSON(a.brain);
+    const proving = [0, 1, 2].reduce((t, i) => t + S.points(q, E.evaluate(brain, a.body, q, q.site, hashSeed(q.seed, 'prove', 0, i)).tally), 0) / 3;
+    ok(St.nextScreen(a) === 'prove' && a.ready && S.isPass(q, proving), `the demo creature is ready and passes its proving (${fmt(proving)} of ${S.needOf(q)})`);
+  } // the store stays in demo memory from here on; nothing below reads it
   for (const rep of [0, 3, 6, 14]) for (let i = 0; i < 40; i++) {
     const r = J.generateRequest(i, rep);
     ok(r.suggest.body.senses.every((id) => P.unlocked(rep).includes(id)) && r.suggest.grounds.length >= 1 && r.suggest.grounds.length <= 3, 'suggestions can be followed');

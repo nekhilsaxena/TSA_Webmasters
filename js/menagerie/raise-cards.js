@@ -69,9 +69,12 @@ export function cards() {
   return Object.assign(api, { el, tabs: bar });
 }
 
-/** "It thinks you want": each thing's picture, name and yes, no or not sure. */
-export function thinks(said) {
-  return h('ul', { class: 'mg-raise-thinks' }, Object.keys(said).map((id) => h('li', {}, icon(id),
-    h('span', { class: 'mg-raise-thinks__name' }, FOODS[id] ? FOODS[id].plural[0].toUpperCase() + FOODS[id].plural.slice(1) : THINGS[id] || id),
+/** "It thinks you want": each thing's picture, name and yes, no or not sure. Short: one line, the names left to the
+ *  pictures (and to screen readers), under a small label. */
+export function thinks(said, short = false) {
+  const name = (id) => (FOODS[id] ? FOODS[id].plural[0].toUpperCase() + FOODS[id].plural.slice(1) : THINGS[id] || id);
+  const list = h('ul', { class: `mg-raise-thinks${short ? ' mg-raise-thinks--short' : ''}`, 'aria-label': short ? 'It thinks you want' : null }, Object.keys(said).map((id) => h('li', short ? { title: name(id) } : {}, icon(id),
+    h('span', { class: short ? 'visually-hidden' : 'mg-raise-thinks__name' }, name(id)),
     h('b', { class: `mg-raise-thinks__say is-${said[id].replace(' ', '-')}` }, said[id]))));
+  return short ? h('div', { class: 'mg-raise-thinks-line' }, h('span', { class: 'mg-raise-thinks-line__k', 'aria-hidden': 'true' }, 'It thinks you want'), list) : list;
 }

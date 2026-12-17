@@ -17,7 +17,6 @@ import { createNet3D } from './bench-3d.js';
 import { reader, inspector, picker } from './bench-inspect.js';
 import { preview } from './bench-preview.js';
 
-const STEPS_TRAIL = ['Request', 'Body', 'Raise', 'Prove', 'Hand over'];
 const snap = (b) => ({ w1: b.w1.slice(), w2: b.w2.slice(), cut1: b.cut1.slice(), cut2: b.cut2.slice(), off: b.off.slice() });
 // Write a snapshot back into the same arrays, so the running creature (which holds this brain) feels it at once
 const restore = (b, s) => { b.w1.set(s.w1); b.w2.set(s.w2); b.cut1.set(s.cut1); b.cut2.set(s.cut2); b.off.set(s.off); };
@@ -55,12 +54,16 @@ export default function mount(el, ctx) {
     h('p', { class: 'mg-bench-say' }, 'Three fixed days at the job site, before your changes and now, as averages.'),
     button('Run the quick test', 'btn--wing btn--small', quick), quickOut];
   const caseNote = c ? h('p', { class: 'mg-bench-note' }, 'Changes here are only a test. Its case keeps it as it was.') : null;
+  // After a fail it can be proved again only once it was taught: here, by a real change to its brain
+  const proveBtn = button('Save and prove it', 'btn--ghost', () => leave('prove'), { 'aria-describedby': 'mg-bench-why' });
+  const why = h('p', { class: 'small', id: 'mg-bench-why', hidden: true }, 'It was sent back: change something in its brain first, or teach it more.');
   const leaveEl = h('div', { class: 'mg-bench-leave' }, c
     ? h('div', { class: 'btn-row' }, button('Back to its case', 'btn--wing', () => ctx.go('case', { case: c.id })))
     : [h('div', { class: 'btn-row' },
         button('Save and teach it more', 'btn--wing', () => leave('raise')),
-        button('Save and prove it', 'btn--ghost', () => leave('prove')),
+        proveBtn,
         button('Change the body', 'btn--ghost', () => leave('design'))),
+      why,
       h('p', { class: 'small' }, 'Teaching it more starts from this brain, so your fixes stay and your picks still count.')]);
   const legend = h('ul', { class: 'mg-bench-legend', 'aria-label': 'Key' },
     h('li', {}, h('i', { class: 'is-pos' }), 'Pushes up'), h('li', {}, h('i', { class: 'is-neg' }), 'Holds back'),
@@ -80,8 +83,6 @@ export default function mount(el, ctx) {
         pickEl, inspectEl, tools, h('div', { class: 'mg-bench-quick' }, quickEl), leaveEl));
   } else {
     el.append(h('div', { class: 'mg-bench' },
-      h('nav', { 'aria-label': 'Steps' }, h('ol', { class: 'mg-steps mg-bench-steps' },
-        STEPS_TRAIL.map((s) => h('li', {}, s)), h('li', { class: 'mg-bench-mark', 'aria-current': 'step' }, 'Bench'))),
       h('header', { class: 'mg-bench-head' },
         h('h2', { class: 'mg-h2' }, `The brain bench: ${who.name}`),
         h('p', { class: 'mg-lede' }, 'This is its whole brain, and every line is a real number. Pick a line or a bead to see what it does, then cut it, flip it or silence a neuron and watch the creature change.'),
@@ -115,6 +116,12 @@ export default function mount(el, ctx) {
     resetBtn.disabled = false;
     if (quickOut.firstChild && !quickOut.querySelector('.mg-bench-stale')) quickOut.append(h('p', { class: 'mg-bench-stale small' }, 'Changed since this test.'));
     sim.replay();
+    gate();
+  }
+  function gate() {
+    if (c) return;
+    const wait = !ctx.store.canProve(ctx.store.load().active) && same();
+    proveBtn.disabled = wait; why.hidden = !wait;
   }
   insp.show(null); pk?.show(null);
 
@@ -146,11 +153,12 @@ export default function mount(el, ctx) {
   }
 
   // Save once if the brain really differs from the saved one; this creature must still be the active one.
-  // A real change voids what the old brain earned, and the next generation then grows from this brain.
+  // A real change voids what the old brain earned, and the next generation then grows from this brain. It counts as teaching.
   const same = () => ['w1', 'w2', 'cut1', 'cut2', 'off'].every((k) => brain[k].every((v, i) => v === base[k][i]));
+  gate();
   function commit() {
     if (c || same()) return;
-    ctx.store.update((s) => { const a = s.active; if (a && a.request.id === request.id) { a.brain = toJSON(brain); a.elite = []; a.now = null; a.ready = false; } });
+    ctx.store.update((s) => { const a = s.active; if (a && a.request.id === request.id) { a.brain = toJSON(brain); a.elite = []; a.now = null; a.ready = false; a.taughtAt = a.returned || 0; } });
     base = clone(brain);
   }
   function leave(to) {
