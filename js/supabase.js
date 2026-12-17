@@ -3,8 +3,8 @@
 // the rest of the museum never depends on this file.
 import * as P from './progress.js';
 
-const SUPABASE_URL = 'https://vtnunorcetjyjkkgduvn.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_mpNpHuyot_52w6tTcg4itg_2U0FktUr'; // publishable key: safe in the browser, access is limited by row-level security
+const SUPABASE_URL = 'https://yjojqvlwtckqntidtwni.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_jjtBp4634Uf46M2ZWCcCpg_zzYaLQOT'; // publishable key: safe in the browser, access is limited by row-level security
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
 const TRIP_KEY = 'glassbox.trip';
 
