@@ -126,7 +126,7 @@ def cave():
         wood.append(block(f'flag-{k}', (0.16, 0.1, 0.01), (x + 0.09, 0.48, z), K.mat('flag', K.OCHRE, 0.8)))
 
     lamps = []
-    for k, (at, hang) in enumerate((((-2.0, 2.3, -0.9), 0.36), ((-3.05, 1.18, 3.2), 0))):
+    for k, (at, hang) in enumerate((((-2.0, 2.3, -0.9), 0.36), ((-3.05, 0.73, 3.2), 0))):  # lantern-2 sits on crate-0 (top 0.6)
         lamps.append(node(f'lantern-{k + 1}', K.lantern(f'lantern-{k + 1}', at, hang)))
         lamps.append(K.empty(f'light-{k + 1}', at))
 

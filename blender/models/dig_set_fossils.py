@@ -172,7 +172,7 @@ def fossils():
         wood.append(block(f'flag-{k}', (0.16, 0.1, 0.01), (x + 0.09, 0.48, z), K.mat('flag', K.OCHRE, 0.8)))
 
     lamps = []
-    for k, (at_, hang) in enumerate((((-2.8, 2.25, -1.35), 0.3), ((2.65, 2.25, -1.45), 0.3), ((-3.05, 1.18, 3.2), 0))):
+    for k, (at_, hang) in enumerate((((-2.8, 2.25, -1.35), 0.3), ((2.65, 2.25, -1.45), 0.3), ((-3.05, 0.73, 3.2), 0))):  # lantern-3 sits on crate-0 (top 0.6)
         lamps.append(node(f'lantern-{k + 1}', K.lantern(f'lantern-{k + 1}', at_, hang)))
         lamps.append(K.empty(f'light-{k + 1}', at_))
 
