@@ -28,7 +28,7 @@ export function createDirector({ data, map, scene, camera, renderer, rig, post, 
   const tw = createTweens(calm);
   const particles = createParticles(scene, calm, prefs.C);
   let quiet = false; // while a seek replays the timeline: no sound, no particles
-  const S = { C: prefs.C, M: prefs.M, tw, calm, camera, question, map, rig, pointer, score: { cue: (...a) => quiet || score.cue(...a) }, emit: (...a) => quiet || particles.emit(...a), seeking: () => quiet };
+  const S = { C: prefs.C, M: prefs.M, tw, calm, camera, renderer, question, map, rig, pointer, score: { cue: (...a) => quiet || score.cue(...a) }, emit: (...a) => quiet || particles.emit(...a), seeking: () => quiet };
   let tokens = null;
   S.tokens = () => tokens || (tokens = (tokenize(question.text).slice(0, 12).length ? tokenize(question.text).slice(0, 12) : ['?']).map((w) => ({ text: w, id: tokenId(w) })));
 

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { canvasTex, hex, glow, flame, ease, settle, ramp, glowTex } from './kit.js';
 import { SANCTUM } from './temple.js';
 import { flyTile } from './wings.js';
+import { buildMirrorHall } from './mirrors.js';
 
 /** Where the camera hovers among the candles, and the middle of the word map in front of it. */
 export const HOVER = new THREE.Vector3(0, 34, -44);
@@ -110,7 +111,9 @@ export function buildSky(S) {
   /* ---------- Mirrors and beams ---------- */
   const mirror = new THREE.MeshStandardMaterial({ color: C.giltHi, metalness: 1, roughness: 0.08 });
   const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
-  const beams = Array.from({ length: 16 }, () => { const b = new THREE.Mesh(beamGeo, glow(C.giltHi, 0)); b.visible = false; g.add(b); return b; });
+  const hall = buildMirrorHall(S, g, SANCTUM);
+  mirror.envMap = hall.env; mirror.envMapIntensity = 1.4; mirror.roughness = 0.04; // the tiles turned to mirrors reflect the hall too
+  const beams = Array.from({ length: 1 }, () => { const b = new THREE.Mesh(beamGeo, glow(C.giltHi, 0)); b.visible = false; g.add(b); return b; });
   const glints = Array.from({ length: 15 }, () => { const s = flame(C.giltHi, 0.001); g.add(s); return s; });
   const upV = new THREE.Vector3(0, 1, 0);
   const lay = (b, a, z, k) => {
@@ -131,12 +134,14 @@ export function buildSky(S) {
     beams.forEach((b) => { b.visible = false; }); glints.forEach((s) => s.scale.setScalar(0.001));
     const pa = tiles[a].m.position;
     lay(beams[0], new THREE.Vector3(0, SANCTUM.y + 24, SANCTUM.z), pa, 1);
+    // the asker's light ricochets round the hall's mirrors; each word lights only when its beam arrives
+    const routes = [];
     tiles.forEach((t, j) => {
       if (j === a) { t.face.emissiveIntensity = 0.55; return; }
-      const k = w[j] / top;
-      lay(beams[1 + (j % 15)], pa, t.m.position, k); t.face.emissiveIntensity = 0.05 + 0.7 * k;
-      glints[j % 15].position.copy(t.m.position); glints[j % 15].userData.k = k;
+      const k = w[j] / top; t.face.emissiveIntensity = 0.05; glints[j % 15].userData.k = 0;
+      routes.push({ to: t.m.position, k, arrive: () => { t.face.emissiveIntensity = 0.05 + 0.7 * k; glints[j % 15].position.copy(t.m.position); glints[j % 15].userData.k = k; if (!calm()) emit('sparks', t.m.position, 10, 0.3); } });
     });
+    hall.fire(pa, routes, a);
     glintT = 0;
     if (!calm()) emit('sparks', pa, 30);
     return w;
@@ -170,6 +175,7 @@ export function buildSky(S) {
     mirrors(c, instant) {
       const tiles = S.temple.tiles; mark.visible = false;
       tw.add(instant ? 0 : 3, (q) => { chartOpacity(0.95 - 0.7 * ease(q)); lines.material.opacity = 1 - q; dim = 1 - 0.6 * ease(q); });
+      hall.drop(instant);
       tiles.forEach((t, i) => {
         t.m.material = [mirror, mirror, mirror, mirror, t.face, mirror]; t.face.emissiveIntensity = 0.15;
         // a dive from the sky that pulls out level at the camera, then a turn into its place on the arc
@@ -179,7 +185,7 @@ export function buildSky(S) {
       });
     },
     beams() { aim(Math.max(0, S.temple.tiles.findIndex((t) => /^(how|why|what|who|when|where|which|can|do|does|is|are)$/.test(t.text)))); },
-    unbeam() { beams.forEach((b) => { b.visible = false; }); glints.forEach((s) => s.scale.setScalar(0.001)); lines.visible = false; },
+    unbeam(c, instant) { beams.forEach((b) => { b.visible = false; }); glints.forEach((s) => s.scale.setScalar(0.001)); lines.visible = false; hall.lift(instant); },
   };
 
   return {
@@ -242,6 +248,7 @@ export function buildSky(S) {
         pairs.forEach(([tl, k], j) => { a.setXYZ(j * 2, tl.m.position.x, tl.m.position.y, tl.m.position.z); a.setXYZ(j * 2 + 1, k.at.x, k.at.y, k.at.z); });
         a.needsUpdate = true; lines.geometry.setDrawRange(0, Math.floor(pairs.length * reveal) * 2);
       }
+      hall.update(dt, t);
       glintT += dt;
       for (const s of glints) if (s.userData.k) s.scale.setScalar(0.001 + (0.4 + 0.9 * s.userData.k) * (calm() ? 1 : 0.75 + 0.25 * Math.sin(glintT * 6 + s.position.x * 3)));
     },
