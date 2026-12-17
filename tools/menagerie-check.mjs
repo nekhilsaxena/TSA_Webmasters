@@ -410,13 +410,49 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
     console.log(`copy: one 29-step lesson ${ms.toFixed(1)} ms; 4 lessons of 10 steps, full body: ${tf.map((t) => t.toFixed(1)).join(', ')} ms`);
     ok(t4 < 100, 'copy on 4 lessons takes under 100 ms'); // shortcut: the plan aims at 15 ms; this laptop gives 12 to 20 alone, 45 to 65 late in this busy check. Tighten on a steady machine
   }
+  { // an evolved brain, its neurons mostly at 1 or -1, still learns a turn either way, and nothing else
+    const demoBody = { senses: ['nose', 'eyes', 'whiskers'], neurons: 6, move: 'legs' }, demo = B.fromJSON((await load('demo-brain.js')).default.brain);
+    const out = (b, s) => B.think(b, Float32Array.from(s.x), B.newState(b));
+    for (const side of [-1, 1]) {
+      const w = W.createWorld(J.GROUNDS.glasshouse, eat, 4), a = W.createAgent(demoBody, B.clone(demo), w);
+      for (let k = 0; k < 15; k++) W.step(w, [a]);
+      W.lead(a, { x: a.x + 3 * Math.cos(a.heading + side * Math.PI / 2), y: a.y + 3 * Math.sin(a.heading + side * Math.PI / 2) });
+      for (let k = 0; k < 10; k++) W.step(w, [a]);
+      const L = { steps: a.steps }, cp = N.copy(demo, demoBody, [L], 1);
+      const turns = (b) => L.steps.filter((s) => Math.sign(out(b, s)[0]) === Math.sign(s.y[0])).length;
+      const flips = L.steps.filter((s) => s.y[2] == null && Math.sign(out(cp, s)[2]) !== Math.sign(out(demo, s)[2])).length;
+      ok(L.steps.length === 10 && turns(cp) >= 7 && N.agree(cp, [L]) >= N.agree(demo, [L]) + 0.15, `the demo brain learns to turn ${side < 0 ? 'one way' : 'the other'}`);
+      ok(flips === 0 && cp.w1.every((v, i) => Number.isFinite(v) && Math.abs(v) <= Math.max(20, Math.abs(demo.w1[i]))), 'and its bite and weights stay sane');
+    }
+  }
+  { // the mirror image of a room gives the mirrored inputs, with whiskers and antennae too
+    const mb = { senses: ['nose', 'eyes', 'whiskers', 'antennae'], neurons: 4, move: 'legs' }, br = B.brainFor(mb, 5), H0 = 16;
+    const make = (flip) => {
+      const y = (v) => (flip ? H0 - v : v), w = W.createWorld(J.GROUNDS.orchard, req0, 9);
+      Object.assign(w, { h: H0, water: [], goals: [],
+        objects: [{ id: 0, kind: 'redberry', x: 8, y: y(6.5), r: 0.35, feat: J.FOODS.redberry.feat, alive: true }, { id: 1, kind: 'thistle', x: 9, y: y(9.2), r: 0.35, feat: J.FOODS.thistle.feat, alive: true }],
+        thorns: [{ x: 6.4, y: y(7.3), r: 0.5 }], walls: [{ x: 10, y: flip ? H0 - 5 - 2 : 5, w: 1, h: 2 }] });
+      const a = W.createAgent(mb, br, w);
+      Object.assign(a, { x: 6, y: y(8), heading: flip ? -0.2 : 0.2 });
+      return Array.from(P.sense(a, w, br));
+    };
+    const x = make(false), xm = make(true), m = N.mirrorMap(br, mb);
+    ok(x.some((v, i) => v !== 0 && i >= 23 && i < 25) && x.every((_, i) => Math.abs(m.sign[i] * x[m.from[i]] - xm[i]) < 1e-6), 'the mirror matches a mirrored room');
+    ok(JSON.stringify(N.mirrorMap({ ...br, senses: null }, { ...mb, senses: ['antennae', 'whiskers', 'eyes', 'nose'] })) === JSON.stringify(m), 'the mirror follows the input order, not the body list');
+  }
+  { // a weight the lesson never touched stays as it was
+    const br = B.brainFor(body, 7); br.w1[0] = 25; br.cut1[1] = 1; br.w1[1] = -30;
+    const same = N.copy(br, body, [], 1), one = N.copy(br, body, [{ steps: [{ x: Array(br.nIn).fill(0), mem: [], y: [0.5, null, null] }] }], 1);
+    ok(same.w1[0] === 25 && same.w1[1] === -30 && one.w1[0] === 25 && one.w1[1] === -30, 'copy leaves untouched and cut weights alone');
+  }
   { // the lesson in words
     const L = (yes, no) => N.learned(eat, { yes, no, steps: [] });
     ok(L('greenberry', 'thistle').text === 'Learned: green berries over thistles.' && !L('greenberry', 'thistle').against, 'learned: this over that');
     ok(L('greenberry', null).text === 'Learned: go to green berries.' && L(null, null).text === 'Learned: go this way.' && L(null, 'thistle').text === 'Learned: keep away from thistles.', 'learned: to, nowhere, away');
     const bad = L('thistle', 'greenberry');
     ok(bad.text === 'Learned: thistles are fine. The letter says never thistles.' && bad.against, 'learned: against the letter');
-    ok(L(null, 'greenberry').against && /The letter asks for green berries\./.test(L(null, 'greenberry').text), 'learned: away from what the letter asks for');
+    ok(L('redberry', null).text === 'Learned: red berries are fine. The letter says to leave red berries alone.' && L('redberry', null).against && L('redberry', 'greenberry').against, 'learned: a food the letter does not name costs points too');
+    ok(L(null, 'greenberry').against &&/The letter asks for green berries\./.test(L(null, 'greenberry').text), 'learned: away from what the letter asks for');
     const reqs = [{ job: 'courier', flags: 4 }, { job: 'survey' }, { job: 'messenger' }, { job: 'forage' }];
     for (const r of reqs) for (const yes of [null, 'flags', 'floor', 'right', 'wrong', 'thorns', 'redberry']) for (const no of [null, 'flags', 'right', 'wrong', 'thorns', 'redberry']) {
       if (yes && yes === no) continue;

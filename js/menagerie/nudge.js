@@ -2,7 +2,7 @@
 import { lead, CELL } from './world.js';
 import { clone, tanh } from './brain.js';
 import { rng } from './rng.js';
-import { PARTS } from './parts.js';
+import { PARTS, SENSE_ORDER } from './parts.js';
 import { thing, kinds, forbids, asks } from './taste.js';
 
 export const HOLD_MS = 500, WAIT_MS = 3000; // lead for half a second, then 3 seconds with none; both on the player's clock
@@ -97,15 +97,18 @@ export function endNudge(nudge) {
 }
 
 // Learning from a lesson: the creature's own network copies the recorded steps by gradient descent.
-export const PASSES = 60, RATE = 0.03, LIMIT = 20, AGREE = 1; // tuned in Task 4
+export const PASSES = 60, RATE = 0.03, LIMIT = 20, AGREE = 1, FLOOR = 0.08; // tuned in Task 4
 const T = 0.9, X = new Float64Array(64), A = new Float64Array(16), H = new Float64Array(16), O = new Float64Array(3), D = new Float64Array(16);
-const dtanh = (x) => (x >= 3 || x <= -3 ? 0 : ((9 - x * x) / (9 + 3 * x * x)) ** 2); // slope of brain.js's tanh
+// Slope of brain.js's tanh, with a floor: evolved neurons sit flat at 1 or -1 and would otherwise learn nothing.
+const dtanh = (x) => (x >= 3 || x <= -3 ? FLOOR : Math.max(FLOOR, ((9 - x * x) / (9 + 3 * x * x)) ** 2));
+// A step that would carry a weight past the limit stops there; an evolved weight already past it may shrink, never grow.
+const nudged = (w, d) => { const v = w - d; return v > LIMIT ? (w > LIMIT ? w : LIMIT) : v < -LIMIT ? (w < -LIMIT ? w : -LIMIT) : v; };
 const fits = (b, s) => s.x.length === b.nIn && (s.mem ? s.mem.length : 0) === b.nMem;
 const aim1 = (v) => (v > T ? T : v < -T ? -T : v);
 
 // Run the network as think() does, on X (inputs, then memory): pre-activations in A, hidden in H, outputs in O.
-function forward(b, cuts, w1 = b.w1, w2 = b.w2) {
-  const nIn = b.nIn + b.nMem, nH = b.nHid, nO = b.nOut, bias = nIn * nH, cut1 = b.cut1;
+function forward(b, cuts) {
+  const nIn = b.nIn + b.nMem, nH = b.nHid, nO = b.nOut, bias = nIn * nH, w1 = b.w1, w2 = b.w2, cut1 = b.cut1;
   for (let j = 0; j < nH; j++) A[j] = cut1[bias + j] ? 0 : w1[bias + j];
   for (let i = 0, row = 0; i < nIn; i++, row += nH) { // row by row, as think() runs
     const v = X[i];
@@ -123,10 +126,10 @@ function forward(b, cuts, w1 = b.w1, w2 = b.w2) {
 const load = (b, s) => { for (let i = 0; i < b.nIn; i++) X[i] = s.x[i]; for (let m = 0; m < b.nMem; m++) X[b.nIn + m] = s.mem[m]; };
 
 // Left for right: which input each input comes from, and its sign. Memory and what has no side stay as they are.
-function mirrorMap(b, body) {
+export function mirrorMap(b, body) {
   const from = [], sign = [];
   let k = 0;
-  for (const id of b.senses || body.senses.filter((x) => x !== 'memory')) {
+  for (const id of b.senses || SENSE_ORDER.filter((x) => x !== 'memory' && body.senses.includes(x))) {
     const n = PARTS[id].inputs;
     for (let i = 0; i < n; i++) {
       from.push(k + (id === 'eyes' ? 4 * (4 - (i >> 2)) + (i & 3) : id === 'whiskers' ? 1 - i : i));
@@ -140,16 +143,18 @@ function mirrorMap(b, body) {
 // A new brain trained on every step of the lessons and their mirror images; the given brain is untouched.
 export function copy(brain, body, lessons, seed = 1) {
   const b = clone(brain), m = mirrorMap(b, body), rand = rng(seed), nIn = b.nIn + b.nMem, nH = b.nHid, nO = b.nOut;
-  const set = [], cuts = b.cut1.includes(1), w1 = Float64Array.from(b.w1), w2 = Float64Array.from(b.w2); // trained as doubles: faster in the loop
+  const set = [], cuts = b.cut1.includes(1), w1 = b.w1, w2 = b.w2;
   for (const l of lessons || []) for (const s of l.steps || []) if (fits(b, s)) {
     const x = Float64Array.from([...s.x, ...(s.mem || [])]), y = s.y.map((v) => (v == null ? null : aim1(v)));
     set.push({ x, y });
     if (m) set.push({ x: x.map((v, i) => (i < b.nIn ? m.sign[i] * x[m.from[i]] : v)), y: [-y[0], y[1], y[2]] });
   }
+  for (const { x, y } of set) for (let o = 0; o < nO; o++) if (y[o] == null) { X.set(x); forward(b, cuts); y[o] = tanh(O[o]); } // what it was not shown, it keeps doing
+  if (!set.length) return b;
   for (let p = 0; p < PASSES; p++) {
     for (let i = set.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)), t = set[i]; set[i] = set[j]; set[j] = t; }
     for (const { x, y } of set) {
-      X.set(x); forward(b, cuts, w1, w2);
+      X.set(x); forward(b, cuts);
       for (let j = 0; j < nH; j++) D[j] = 0;
       for (let o = 0; o < nO; o++) {
         if (y[o] == null) continue;
@@ -158,7 +163,7 @@ export function copy(brain, body, lessons, seed = 1) {
           const k = j * nO + o;
           if (b.cut2[k]) continue;
           if (j < nH) D[j] += g * w2[k];
-          w2[k] -= g * (j < nH ? H[j] : 1);
+          w2[k] = nudged(w2[k], g * (j < nH ? H[j] : 1));
         }
       }
       for (let j = 0; j < nH; j++) D[j] = b.off[j] ? 0 : D[j] * dtanh(A[j]);
@@ -166,13 +171,10 @@ export function copy(brain, body, lessons, seed = 1) {
       for (let i = 0, row = 0; i <= nIn; i++, row += nH) {
         const v = X[i];
         if (v === 0) continue;
-        if (cuts) { for (let j = 0; j < nH; j++) if (!b.cut1[row + j]) w1[row + j] -= D[j] * v; }
-        else for (let j = 0; j < nH; j++) w1[row + j] -= D[j] * v;
+        for (let j = 0; j < nH; j++) if (D[j] !== 0 && !(cuts && b.cut1[row + j])) w1[row + j] = nudged(w1[row + j], D[j] * v);
       }
     }
-    for (const w of [w1, w2]) for (let i = 0; i < w.length; i++) w[i] = w[i] > LIMIT ? LIMIT : w[i] < -LIMIT ? -LIMIT : w[i]; // after each pass is enough to stay bounded
   }
-  b.w1.set(w1); b.w2.set(w2);
   return b;
 }
 
