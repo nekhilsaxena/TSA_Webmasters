@@ -137,7 +137,7 @@ body.hall:not([data-mode="room"]) .ph-grid { grid-template-columns: repeat(auto-
 .hall-tour__btn--next .hall-tour__arrow { transform: rotate(-135deg); margin: 0 4px 0 0; }
 .hall-tour__stop { display: grid; justify-items: center; min-width: 190px; max-width: 260px; margin: 0; padding: 0 var(--s-2); text-align: center; }
 .hall-tour__kicker { font: 600 var(--t-xs)/1.2 var(--font-sign); color: var(--paper-deep); }
-.hall-tour__name { font: 800 var(--t-base)/1.25 var(--font-sign); color: var(--wing-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hall-tour__name { font: 800 var(--t-base)/1.25 var(--font-sign); color: var(--wing-ink); overflow-wrap: anywhere; max-width: 100%; }
 
 @media (max-width: 760px) {
   .hall-bar { gap: var(--s-2); padding: var(--s-2) var(--s-3); }

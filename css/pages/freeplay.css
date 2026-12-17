@@ -58,7 +58,7 @@
 .fp-room:hover { background: var(--lamp-soft); }
 .fp-room:focus-visible { outline: 3px solid var(--lamp); outline-offset: 1px; }
 .fp-room__id { font-weight: 900; color: var(--wing); }
-.fp-room__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-room__title { overflow-wrap: anywhere; line-height: 1.25; }
 .fp-room .fp-meter { height: 6px; }
 
 /* Play screen */
