@@ -130,131 +130,130 @@
     "summary": "IBM's Phaedra Boinodiris explains that AI built with good intentions can still cause harm, often because of rushed planning or biased data. She describes principles for trustworthy AI, such as being explainable, fair, robust, transparent and protective of privacy. She stresses that building responsible AI isn't only a technical job: it needs diverse teams and clear rules about who is accountable, set before the tool is launched."
   },
   "comic": {
-    "title": "Launch day",
+    "title": "Open the gate on Friday",
+    "set": "camp",
     "panels": [
       {
-        "scene": "classroom",
+        "shot": "wide",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "proud",
-            "side": "left"
+            "pose": "wave",
+            "mark": "desk"
           },
           {
-            "who": "leo",
-            "mood": "happy",
-            "side": "right"
+            "who": "pip",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "maya",
-            "text": "StudyPal is done! The principal says all 900 students can use it Friday."
+            "who": "mica",
+            "text": "The visitor guide bot is done. All 900 visitors get it Friday."
           },
           {
-            "who": "leo",
+            "who": "pip",
             "text": "It worked perfectly in our demo."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "teacher",
+            "who": "flint",
             "mood": "thinking",
-            "side": "left"
+            "pose": "hold"
           },
           {
-            "who": "maya",
-            "mood": "confused",
-            "side": "right"
+            "who": "pip",
+            "mood": "worried",
+            "pose": "shrug"
           }
         ],
         "say": [
           {
-            "who": "teacher",
+            "who": "flint",
             "text": "Who besides your team has tried it?"
           },
           {
-            "who": "maya",
+            "who": "pip",
             "text": "Nobody yet. Is that a problem?"
+          },
+          {
+            "who": "flint",
+            "text": "Your demo follows your own path. Visitors won't. Pilot first."
           }
         ]
       },
       {
-        "scene": "lab",
+        "shot": "low",
         "cast": [
           {
-            "who": "leo",
+            "who": "mica",
             "mood": "surprised",
-            "side": "left"
+            "pose": "point"
           },
           {
-            "who": "bot",
-            "mood": "confused",
-            "side": "right"
+            "who": "geode",
+            "mood": "worried"
           }
         ],
         "say": [
           {
-            "who": "leo",
-            "text": "Pilot day one: it made up page numbers, and someone typed their home address."
+            "who": "mica",
+            "text": "Pilot day one: it made up page numbers, and a visitor typed their home address."
           },
           {
-            "who": "bot",
+            "who": "geode",
             "text": "Saved to chat history."
           }
         ],
-        "caption": "One class, one week."
+        "caption": "One group, one week."
       },
       {
-        "scene": "lab",
+        "shot": "top",
         "cast": [
           {
-            "who": "maya",
+            "who": "mica",
             "mood": "thinking",
-            "side": "left"
-          },
-          {
-            "who": "leo",
-            "mood": "thinking",
-            "side": "right"
+            "pose": "hold",
+            "mark": "desk"
           }
         ],
         "say": [
           {
-            "who": "maya",
+            "who": "mica",
             "text": "Stop saving chats. Warn about personal info. Add a report button."
           },
           {
-            "who": "leo",
-            "text": "And a card that says what it can't do."
+            "who": "mica",
+            "text": "And a card saying what it's for, where it errs and what it keeps."
           }
         ]
       },
       {
-        "scene": "classroom",
+        "shot": "medium",
         "cast": [
           {
-            "who": "teacher",
-            "mood": "happy",
-            "side": "left"
+            "who": "pip",
+            "mood": "proud",
+            "pose": "point"
           },
           {
-            "who": "maya",
-            "mood": "proud",
-            "side": "right"
+            "who": "flint",
+            "mood": "happy"
           }
         ],
         "say": [
           {
-            "who": "teacher",
-            "text": "A report came in this morning?"
+            "who": "pip",
+            "text": "A report came in: a wrong answer about layers."
           },
           {
-            "who": "maya",
-            "text": "A wrong answer about cells. Fixed by lunch, and we told everyone what changed."
+            "who": "flint",
+            "text": "Fixed by lunch, and we told everyone what changed. Launch is the start."
           }
         ],
         "caption": "Two weeks after launch."
