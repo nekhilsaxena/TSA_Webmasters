@@ -1,4 +1,4 @@
-// Runs live and practise off the page's thread; practice.js talks to it.
+// move the runs and practice off the main page
 import { live, practise } from './evolve.js';
 
 const fns = { live, practise };

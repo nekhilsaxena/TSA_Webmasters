@@ -1,4 +1,4 @@
-// The neural network: a tanh MLP with an optional Elman memory loop and an evolved attention query.
+// give the network optional memory of its last step
 import { rng, gauss } from './rng.js';
 import { inputCount, memoryCells, OUTPUTS, PARTS, SENSE_ORDER } from './parts.js';
 
@@ -13,12 +13,12 @@ export function createBrain(nIn, nHid, nOut, { memory = 0, query = false, seed =
   return make(nIn, nHid, nOut, nMem, w1, w2, new Uint8Array(w1.length), new Uint8Array(w2.length), new Uint8Array(nHid), q, null);
 }
 
-// Every brain is built here so they all share one object shape (keeps think() fast).
+// build every brain with the same fields
 function make(nIn, nHid, nOut, nMem, w1, w2, cut1, cut2, off, q, senses) {
   cut1 = padded(cut1);
   return { nIn, nHid, nOut, nMem, w1, w2, cut1, cut2, off, q, senses, _cuts: new Float64Array(cut1.buffer) };
 }
-// Cut flags live in a buffer padded to 8 bytes, so think() can ask "any cut?" 8 flags at a time.
+// pad the cut flags to an 8-byte boundary
 function padded(a) {
   const p = new Uint8Array(new ArrayBuffer(Math.ceil(a.length / 8) * 8 || 8), 0, a.length);
   p.set(a);
@@ -26,7 +26,7 @@ function padded(a) {
 }
 function anyCut(b) {
   const v = b._cuts;
-  if (!v || v.buffer !== b.cut1.buffer) return b.cut1.includes(1); // cut1 was replaced by hand
+  if (!v || v.buffer !== b.cut1.buffer) return b.cut1.includes(1); // handle a manually replaced cut1
   for (let i = 0; i < v.length; i++) if (v[i] !== 0) return true;
   return false;
 }
@@ -42,7 +42,7 @@ export function newState(brain) {
   return { mem: new Float32Array(brain.nMem), act: { in: new Float32Array(brain.nIn), hid: new Float32Array(brain.nHid), out: new Float32Array(brain.nOut) } };
 }
 
-// tanh, as a rational curve (within 0.02 of Math.tanh and many times faster, which matters in the sim loop).
+// use a quick approximation of tanh
 export const tanh = (x) => (x > 3 ? 1 : x < -3 ? -1 : (x * (27 + x * x)) / (27 + 9 * x * x));
 const ACC = new Float64Array(64);
 
@@ -52,8 +52,8 @@ export function think(brain, inputs, state) {
   state.act.in = inputs;
   const bias = (nIn + nMem) * nHid;
   for (let j = 0; j < nHid; j++) ACC[j] = cut1[bias + j] ? 0 : w1[bias + j];
-  const cuts = anyCut(brain); // the bench's cut connections; without any, skip the checks (the sim's hot loop)
-  for (let i = 0; i < nIn + nMem; i++) { // row by row: input i (then memory cell i - nIn) into every hidden neuron
+  const cuts = anyCut(brain); // skip checking wires when none were cut
+  for (let i = 0; i < nIn + nMem; i++) { // feed each input and then each memory value into the neurons
     const v = i < nIn ? inputs[i] : mem[i - nIn];
     if (v === 0) continue;
     const row = i * nHid;
@@ -84,12 +84,12 @@ export function mutate(brain, rand, { rate = 0.1, scale = 0.5 } = {}) {
   return b;
 }
 
-// Keep what still fits after a body or neuron change; everything new starts small and random.
+// keep the weights that fit and start new ones small
 export function resize(brain, body, rand = Math.random) {
   const nb = brainFor(body, Math.floor(rand() * 4294967296));
   for (let i = 0; i < nb.w1.length; i++) nb.w1[i] *= 0.2;
   for (let i = 0; i < nb.w2.length; i++) nb.w2[i] *= 0.2;
-  // Map each new first-layer row to an old one: same sensor block, same memory cell, or the bias.
+  // match each new input to its old sense
   const rowOf = (b) => {
     const map = new Map(); let r = 0;
     for (const id of b.senses || []) for (let i = 0; i < PARTS[id].inputs; i++) map.set(`${id}${i}`, r++);
@@ -116,7 +116,7 @@ export function resize(brain, body, rand = Math.random) {
 
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const ones = (a) => { const o = []; for (let i = 0; i < a.length; i++) if (a[i]) o.push(i); return o; };
-// Plain JSON; cut1, cut2 and off are stored as the indexes that are set.
+// save cut wires and muted neurons by index in JSON
 export function toJSON(b) {
   return { nIn: b.nIn, nHid: b.nHid, nOut: b.nOut, nMem: b.nMem, w1: Array.from(b.w1, r3), w2: Array.from(b.w2, r3),
     cut1: ones(b.cut1), cut2: ones(b.cut2), off: ones(b.off), q: b.q ? Array.from(b.q, r3) : null, senses: b.senses };

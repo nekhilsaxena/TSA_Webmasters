@@ -1,4 +1,4 @@
-"""Menagerie art kit: glass-bodied creatures with a lit neural network inside, and props. Blender Z-up, metres."""
+"""shared shapes for our little glass creatures"""
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector, Euler, Matrix
 
@@ -69,7 +69,7 @@ def cyl(name, r, h, at, m, r2=None, verts=48, coll=None, bevel=0.0):
 
 
 def tube(name, pts, r, m, coll=None, r_end=None):
-    """A smooth curve tube through points (antennae, whiskers, trails, rays)."""
+    """bend a tube through these points for the antennae"""
     cu = bpy.data.curves.new(name, 'CURVE')
     cu.dimensions = '3D'
     cu.bevel_depth = r
@@ -119,7 +119,7 @@ def subsurf(o, lv=2):
     return o
 
 
-# ---------------------------------------------------------------- materials
+# give the parts their colors
 
 def glass_skin(tint):
     def make():
@@ -129,7 +129,7 @@ def glass_skin(tint):
         b.inputs['IOR'].default_value = 1.33
         b.inputs['Coat Weight'].default_value = 0.6
         b.inputs['Coat Roughness'].default_value = 0.03
-        # a rim of colour toward the silhouette, so the body reads as a shape and not clear air
+        # tint the edges so you can see the outline
         nt = m.node_tree
         fr = nt.nodes.new('ShaderNodeLayerWeight'); fr.inputs['Blend'].default_value = 0.35
         mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
@@ -173,15 +173,14 @@ WALNUT = lambda: mat('walnut', _walnut)
 MARBLE = lambda: mat('marble', lambda: marble('marble', '#F2ECE0', '#CDBFAA', 2.2, 0.18))
 
 
-# ---------------------------------------------------------------- the creature
+# put the creature together
 
 PARTS = ('eyes', 'nose', 'whiskers', 'antennae', 'memory', 'fins')
 
 
 def creature(name, at=(0, 0, 0), heading=0.0, tint='#A8C85A', parts=PARTS, size=0.5, seed=1,
              brain=1.0, ghosted=False, coll=None, look=(0, 0), blink=0.0, legs=True, core=True):
-    """A soft glass creature with a lit three-layer network inside. heading: radians, 0 faces -Y.
-    Returns its objects, parented to an empty at `at`."""
+    """show the three layers through the glass"""
     R = random.Random(seed)
     root = bpy.data.objects.new(name, None)
     (coll or bpy.context.scene.collection).objects.link(root)
@@ -189,7 +188,7 @@ def creature(name, at=(0, 0, 0), heading=0.0, tint='#A8C85A', parts=PARTS, size=
     s = size
     skin = ghost(tint) if ghosted else glass_skin(tint)
     body = subsurf(ball(name + '_body', s, (0, 0, s * 0.78), skin, scale=(1.0, 1.08, 0.86), segs=24, coll=coll))
-    # a soft squash at the base so it sits on the floor
+    # flatten the bottom so it sits on the ground
     kids.append(body)
     dark = glossy('#3E4A1E' if not ghosted else tint, 0.35)
     if legs:
@@ -199,7 +198,7 @@ def creature(name, at=(0, 0, 0), heading=0.0, tint='#A8C85A', parts=PARTS, size=
     if ghosted:
         _finish(root, kids, at, heading)
         return root
-    # the brain: inputs, hidden, outputs, front (-Y) to back, glowing beads joined by threads
+    # line up the inputs, hidden layer and outputs
     layers = [5, 4, 3]
     nodes = []
     for li, n in enumerate(layers):
@@ -225,7 +224,7 @@ def creature(name, at=(0, 0, 0), heading=0.0, tint='#A8C85A', parts=PARTS, size=
                     hot = a * b > 0.3
                     kids.append(tube(name + '_wire', [tuple(p), tuple((p + q) / 2 + Vector((0, 0, s * 0.03))), tuple(q)],
                                      s * (0.006 + 0.008 * w), emit('#F6D27A' if hot else '#8E9A5A', (4 if hot else 0.8) * brain), coll=coll))
-    # a warm core glow so the glass reads lit from inside
+    # light it from inside
     if core:
         kids.append(ball(name + '_core', s * 0.5, (0, 0, s * 0.8), emit('#FFE9B0', 0.35 * brain), scale=(1, 1, 0.8), segs=16, coll=coll))
         kids[-1].data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.18
@@ -282,7 +281,7 @@ def _walnut():
     return m
 
 
-# ---------------------------------------------------------------- food and furniture
+# give the creature food and furniture
 
 def berry(at, color, coll=None, r=0.09):
     o = ball('berry', r, at, glossy(color, 0.18, 1), coll=coll)
@@ -330,7 +329,7 @@ def _moss():
 
 
 def tile_floor(w, d, at=(0, 0, 0), a='#EFE8DA', b='#CFC5B2', scale=1.0, coll=None):
-    """A checkered marble floor."""
+    """alternate the marble tiles"""
     def make():
         m = marble('tiles', a, '#C9BCA6', 1.6, 0.22)
         nt = m.node_tree

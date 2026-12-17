@@ -1,5 +1,4 @@
-// The brain bench's inspector: what one connection, neuron, input or output does, in words, with the tools to change it.
-// Also ranks connections for the highlights (a neuron's strongest links, the paths that drive an output most).
+// explain whichever part of the brain you picked
 import { h } from '../shell.js';
 
 const sign = (w) => `${w < 0 ? '−' : '+'}${Math.abs(w).toFixed(2)}`;
@@ -7,7 +6,7 @@ const DRIVE = [['Turn right', 'Turn left'], ['Speed up', 'Slow down'], ['Eat', '
 const VERB = [['turn right', 'turn left'], ['go faster', 'slow down'], ['bite', 'hold off biting']];
 const drive = (o, w) => DRIVE[o]?.[w < 0 ? 1 : 0] || '';
 
-/** Rankings and words over one brain. n = names(brain, body) from bench-net.js. */
+/** give the strongest signals readable names */
 export function reader(brain, n) {
   const nI = brain.nIn + brain.nMem, nH = brain.nHid, nO = brain.nOut;
   const W1 = (i, j) => ({ layer: 1, k: i * nH + j, i, j, w: brain.w1[i * nH + j], cut: !!brain.cut1[i * nH + j] });
@@ -16,23 +15,23 @@ export function reader(brain, n) {
   const range = (m) => Array.from({ length: m }, (_, i) => i);
   const r = {
     wire(layer, k) { return layer === 1 ? W1(Math.floor(k / nH), k % nH) : W2(Math.floor(k / nO), k % nO); },
-    into(j, m) { return top(range(nI).map((i) => W1(i, j)), m); },           // what a neuron listens to (not the bias)
-    from(j, m) { return top(range(nO).map((o) => W2(j, o)), m); },           // what a neuron drives
-    outOf(i, m) { return top(range(nH).map((j) => W1(i, j)), m); },          // where an input goes
-    feeds(o, m) { return top(range(nH + 1).map((j) => W2(j, o)), m); },      // what drives an output directly
-    // The paths that drive an output most: input to neuron to output, ranked by |w1 x w2|, silenced neurons left out
+    into(j, m) { return top(range(nI).map((i) => W1(i, j)), m); },           // look at what feeds this neuron besides the bias
+    from(j, m) { return top(range(nO).map((o) => W2(j, o)), m); },           // see what the neuron controls
+    outOf(i, m) { return top(range(nH).map((j) => W1(i, j)), m); },          // follow an input into the brain
+    feeds(o, m) { return top(range(nH + 1).map((j) => W2(j, o)), m); },      // check what feeds straight into this action
+    // follow the strongest paths from a sense to an action
     paths(o, m) {
       const out = [];
       for (let j = 0; j < nH; j++) {
         if (brain.off[j]) continue;
         const b = W2(j, o);
         if (b.cut) continue;
-        for (let i = 0; i < nI; i++) { const a = W1(i, j); if (!a.cut) out.push({ a, b, s: a.w * b.w }); } // sensed paths only, not the bias
+        for (let i = 0; i < nI; i++) { const a = W1(i, j); if (!a.cut) out.push({ a, b, s: a.w * b.w }); } // skip bias when tracing the senses
       }
       return out.sort((x, y) => Math.abs(y.s) - Math.abs(x.s)).slice(0, m);
     },
     name(c) { return c.layer === 1 ? `${n.in(c.i)} to ${n.hid(c.j).toLowerCase()}` : `${n.hid(c.j)} to ${n.out(c.o)}`; },
-    // Plain meaning of a connection
+    // explain what this wire does
     means(c) {
       if (c.cut) return 'Cut. Nothing flows along it.';
       if (c.layer === 2) return c.j === nH ? `A steady nudge: on its own the creature tends to ${VERB[c.o][c.w < 0 ? 1 : 0]}.`
@@ -41,7 +40,7 @@ export function reader(brain, n) {
       return `When ${n.in(c.i)} is high, it ${c.w < 0 ? 'holds' : 'pushes'} ${n.hid(c.j).toLowerCase()} ${c.w < 0 ? 'down' : 'up'}.`;
     },
   };
-  // What to bring forward in the network for a selection or a trace
+  // decide what to highlight for this pick
   r.focus = (sel) => {
     if (!sel) return null;
     const set = (cs, nodes) => ({ wires: cs.map((c) => [c.layer, c.k]), nodes });
@@ -57,7 +56,7 @@ export function reader(brain, n) {
   return r;
 }
 
-/** The inspector panel. tools: { edit(fn, noteId), select(sel) }. Returns { show(sel, act) }. */
+/** hook up the inspector and editing controls */
 export function inspector(el, brain, n, r, tools) {
   const nI = brain.nIn + brain.nMem, nH = brain.nHid;
   let sel = null;
@@ -115,10 +114,7 @@ export function inspector(el, brain, n, r, tools) {
   };
 }
 
-/**
- * The keyboard and screen reader way into the 3D brain: one list of every input, neuron and output, and one list of
- * every connection of the part picked. select(sel) picks; show(sel) follows a pick made in the scene.
- */
+/** let keyboards and screen readers explore the same brain */
 export function picker(el, brain, n, r, select) {
   const nI = brain.nIn + brain.nMem, nH = brain.nHid, nO = brain.nOut;
   const range = (m) => Array.from({ length: m }, (_, i) => i);
@@ -133,7 +129,7 @@ export function picker(el, brain, n, r, select) {
   el.append(h('div', { class: 'mg-bench-pick' },
     h('label', { for: 'mg-bench-part' }, 'Look at'), part,
     h('label', { for: 'mg-bench-wire' }, 'Its connections'), wire));
-  // Every connection touching a part: a wire's own list is that of the neuron it runs to or from
+  // find every wire attached to the selection
   const of = (sel) => {
     if (!sel) return [];
     const c = sel.kind === 'wire' ? r.wire(sel.layer, sel.k) : null;

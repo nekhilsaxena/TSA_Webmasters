@@ -1,11 +1,9 @@
-// Watch tab: a click-to-load facade (a drawn poster, so nothing loads from YouTube until the visitor
-// presses play), "watch for" prompts, and a written summary that is always one tap away and takes over offline.
-// Returns { pause, destroy } so the lesson can stop playback when the tab, step or room changes.
+// show a poster until someone chooses to play
 import { h } from '../shell.js';
 
-// How long to wait for the player before the written summary takes over.
+// give the video time to start before switching to text
 const LOAD_TIMEOUT = 12000;
-// Said instead of the video when the visitor has no connection.
+// explain what happened if you're offline
 const OFFLINE = "You're offline, so here's what the video covers.";
 const FAILED = "The video didn't load here, so here's what it covers.";
 
@@ -17,7 +15,7 @@ export function renderVideo(el, v, { uid }) {
   const minutes = v.minutes ? `${v.minutes} min` : '';
   let iframe = null;
 
-  /* The facade: a poster in the wing color with the title, channel and length */
+  /* match the poster to the wing */
   const facade = h('button', { class: 'lx-vid__facade', type: 'button', 'aria-label': `Play the video ${v.title}${minutes ? `, ${minutes}` : ''}. It loads from YouTube.` },
     h('span', { class: 'lx-vid__poster', 'aria-hidden': 'true' }),
     h('span', { class: 'lx-vid__play', 'aria-hidden': 'true', html: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M26 20v24l19-12z"/></svg>' }),
@@ -26,7 +24,7 @@ export function renderVideo(el, v, { uid }) {
       h('span', { class: 'lx-vid__by' }, [v.channel, minutes].filter(Boolean).join(', '))));
   const frame = h('div', { class: 'lx-vid__frame' }, facade);
 
-  /* The summary: always available, and the fallback */
+  /* keep the written version handy even if the video works */
   const note = h('p', { class: 'lx-vid__note', role: 'status' });
   const summary = h('div', { class: 'lx-vid__summary', id: `${uid}-summary`, hidden: true, 'data-read': '' },
     h('p', { class: 'lx-vid__sumhead' }, 'What the video covers'),
@@ -35,7 +33,7 @@ export function renderVideo(el, v, { uid }) {
       h('a', { href: watchUrl, target: '_blank', rel: 'noopener' }, 'Open the video on YouTube'),
       ' and choose Show transcript under the description.'));
   const toggle = h('button', { class: 'lx-link', type: 'button', 'aria-expanded': 'false', 'aria-controls': summary.id }, 'Read the summary instead');
-  // One tap from the video to its summary, and one tap back.
+  // switch between the summary and the player
   const showSummary = (on, why = '') => {
     if (on) pause();
     summary.hidden = !on;
@@ -46,10 +44,10 @@ export function renderVideo(el, v, { uid }) {
   };
   toggle.addEventListener('click', () => showSummary(summary.hidden));
 
-  // Nothing loads from YouTube until this click.
+  // wait for a click before contacting YouTube
   facade.addEventListener('click', () => {
     if (navigator.onLine === false) { showSummary(true, OFFLINE); return; }
-    const q = new URLSearchParams({ rel: '0', autoplay: '1', enablejsapi: '1', cc_load_policy: '1', cc_lang_pref: 'en' }); // captions on
+    const q = new URLSearchParams({ rel: '0', autoplay: '1', enablejsapi: '1', cc_load_policy: '1', cc_lang_pref: 'en' }); // start with captions on
     if (start) q.set('start', String(start));
     if (end) q.set('end', String(end));
     iframe = h('iframe', {
@@ -67,7 +65,7 @@ export function renderVideo(el, v, { uid }) {
     iframe.focus();
   });
 
-  // What to notice, shown beside the video when the lesson names it.
+  // give the viewer something to look for
   const watch = v.watchFor?.length
     ? h('aside', { class: 'lx-vid__watch', 'aria-label': 'Watch for' },
       h('p', { class: 'lx-vid__watchhead' }, 'Watch for'),
@@ -82,7 +80,7 @@ export function renderVideo(el, v, { uid }) {
 
   if (navigator.onLine === false) showSummary(true, OFFLINE);
 
-  /** Ask the player to pause (works because of enablejsapi=1); harmless if it isn't ready. */
+  /** enablejsapi lets us pause the player from here */
   function pause() {
     try { iframe?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch {}
   }

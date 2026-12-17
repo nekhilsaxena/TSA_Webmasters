@@ -1,10 +1,9 @@
-// Shared parts of the Undercroft stations (U.1 to U.4): the Lab / Code tabs, the code view that prints
-// the real running functions with fn.toString(), the "Try these" challenge list, and the train event.
+// shared controls for the four downstairs labs
 import { h } from '../shell.js';
 
 let uid = 0;
 
-/** Tabs: [{ label, body }]. Arrow keys move between tabs, as the ARIA tabs pattern asks. */
+/** let the arrow keys switch between Lab and Code */
 export function tabs(name, list) {
   const id = `undercroft-${name}-${++uid}`;
   const btns = list.map((t, i) => h('button', { class: 'undercroft-tab', type: 'button', role: 'tab', id: `${id}-t${i}`, 'aria-controls': `${id}-p${i}`, 'aria-selected': String(!i), tabindex: i ? '-1' : '0' }, t.label));
@@ -25,7 +24,7 @@ export function tabs(name, list) {
   return h('div', { class: 'undercroft-tabs' }, h('div', { class: 'undercroft-tablist', role: 'tablist', 'aria-label': 'Station views' }, btns), panes);
 }
 
-/** The Code tab: the math once, then the source of each function that does the work. */
+/** show the math and the actual functions that run it */
 export function code(math, fns) {
   return h('div', { class: 'undercroft-code' },
     h('dl', { class: 'undercroft-math' }, math.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))),
@@ -33,7 +32,7 @@ export function code(math, fns) {
     fns.map((fn) => h('pre', { class: 'undercroft-src', tabindex: '0', 'aria-label': `Source of ${fn.name}` }, h('code', {}, fn.toString()))));
 }
 
-/** "Try these": a list of challenges. done(id) ticks one and returns how many are ticked. */
+/** check off a challenge by id and count how many you've done */
 export function challenges(list, onTick) {
   const ticked = new Set();
   const items = new Map(list.map((c) => [c.id, h('li', { class: 'undercroft-try__item', 'data-done': 'false' },
@@ -56,8 +55,8 @@ export function challenges(list, onTick) {
 
 export const fireTrain = (station, examples) => window.dispatchEvent(new CustomEvent('glassbox:train', { detail: { station, examples } }));
 
-/** A color token, read where the widget sits (inside the walnut panel the ink and paper tokens are re-scoped). */
+/** read the colors here because the dark panel swaps the ink and paper */
 export const tok = (el, name, fb) => getComputedStyle(el).getPropertyValue(name).trim() || fb;
 
-/** Numbers short enough to read: two decimals, a minus sign that lines up. */
+/** keep two decimals and line up the minus signs */
 export const n2 = (v) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);

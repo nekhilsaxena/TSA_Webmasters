@@ -1,4 +1,4 @@
-// One creature's schooling: watch three, pick one, practise what the picks taught, see if it is ready. Pure: runs in Node and the page.
+// watch three, pick one and let it practice
 import { rng, hashSeed } from './rng.js';
 import { brainFor, mutate, resize, toJSON, fromJSON } from './brain.js';
 import { inputCount, memoryCells } from './parts.js';
@@ -13,7 +13,7 @@ const num = (x) => x && typeof x === 'object' && Object.values(x).every(Number.i
 const sound = (p) => p && Array.isArray(p.xs) && p.xs.length === 3 && p.xs.every(num) && [0, 1, 2].includes(p.c);
 const list = (a) => Array.isArray(a) || ArrayBuffer.isView(a);
 const r2 = (v) => Math.round(v * 100) / 100;
-// A lesson as it is kept and saved: plain arrays, every second step, 2 decimals; steps that do not fit this body are dropped
+// save the lesson as plain arrays
 const lessonOf = (l, nIn, nMem, thin) => {
   if (!l || typeof l !== 'object') return null;
   const id = (v) => (typeof v === 'string' ? v : null), yes = id(l.yes), no = id(l.no);
@@ -28,22 +28,22 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
   const saved = kept || {}, gs = grounds && grounds.length ? grounds : [request.site], R = rng(hashSeed(request.seed, 'school'));
   const ids = idsFor(request, gs), picks = (Array.isArray(saved.picks) ? saved.picks : []).filter(sound).map(({ xs, c }) => ({ xs, c }));
   const keep = (ls, thin) => (Array.isArray(ls) ? ls : []).map((l) => lessonOf(l, inputCount(body), memoryCells(body), thin)).filter(Boolean);
-  let lessons = keep(saved.lessons, false).slice(-LESSONS);  // only the picked creatures' lessons, newest last
+  let lessons = keep(saved.lessons, false).slice(-LESSONS);  // keep the winner's lessons in the order they happened
   const seed = (purpose, room = 0) => hashSeed(request.seed, purpose, picks.length, room);
-  const load = (o) => {                                       // a saved brain, resized if the body changed; null if it is junk
+  const load = (o) => {                                       // resize the saved brain to fit the current body
     try {
       const b = o && (ArrayBuffer.isView(o.w1) ? o : fromJSON(o));
       return b && (b.nIn === inputCount(body) && b.nMem === memoryCells(body) && b.nHid === body.neurons ? b : resize(b, body, R));
     } catch { return null; }
   };
-  let u = fit(picks, ids, lessons), lk = likesOf(u), gen = Number.isFinite(saved.gen) ? saved.gen : 0, now = Number.isFinite(saved.now) ? saved.now : null, busy = false, watching = null, shown = null, pool = [], epoch = 0, running = null;  // epoch: raised by pick and practise, so an older watch knows it is stale
+  let u = fit(picks, ids, lessons), lk = likesOf(u), gen = Number.isFinite(saved.gen) ? saved.gen : 0, now = Number.isFinite(saved.now) ? saved.now : null, busy = false, watching = null, shown = null, pool = [], epoch = 0, running = null;  // bump the round number so old results can't sneak back in
   let best = load(saved.brain);
   const elite = (Array.isArray(saved.elite) ? saved.elite : []).map(load).filter(Boolean).slice(0, KEEP), base = elite.length ? elite : best ? [best] : [];
   const size = picks.length ? SIZE : SIZE * POOL;
   let pop = base.slice();
   while (pop.length < size) pop.push(base.length ? mutate(base[pop.length % base.length], R, MUTATION) : brainFor(body, hashSeed(request.seed, 'brain', pop.length)));
 
-  // The three home rooms, the same every time: the average of f over their tallies (points, or the gallery's score)
+  // average over the same three home rooms every time
   const home = (b = best, f = points) => {
     if (!b) return null;
     let t = 0;
@@ -51,14 +51,14 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
     return t / HOME;
   };
   const seen = () => {
-    if (busy) return running.then(seen, seen);                // wait for the practice, then show the new creatures
+    if (busy) return running.then(seen, seen);                // finish practice before showing the new group
     if (!watching) {
       const e = epoch, g0 = gs[picks.length % gs.length], g = typeof g0 === 'string' ? GROUNDS[g0] : g0;
-      // From round 2: the best and two small variations of it, in places shuffled by a seed, so a reload shows the same three
+      // try the best brain and two variations after round one
       const Q = rng(seed('show')), more = picks.length && best ? [best, mutate(best, Q, SHOW), mutate(best, Q, SHOW)] : [], all = [...pop, ...more];
       const me = (async () => {
         const s = seed('watch'), [tl] = await run.live({ pop: all, body, request, grounds: [g], seeds: [s] });
-        if (e !== epoch) return seen();                       // a pick or a practice came first: these creatures are gone
+        if (e !== epoch) return seen();                       // discard these if we've already moved on
         const cs = tl.map((t) => counts(request, t)), n = pop.length;
         const three = more.length ? [n, n + 1, n + 2] : trio(cs.slice(0, n), cs.slice(0, n).map((c) => taste(lk, c)));
         if (more.length) for (let k = 2; k > 0; k--) { const j = Math.floor(Q() * (k + 1)); [three[k], three[j]] = [three[j], three[k]]; }
@@ -73,8 +73,7 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
 
   return {
     watch: seen,
-    // saw: { brains, tallies, lessons } as the player left the round (brains already taught, tallies without what was
-    // earned while led); without it, the watched run with no lessons. The picked creature is the best at once.
+    // remember the brains, scores and lessons the player saw
     pick(i, saw) {
       if (!shown || busy || !Number.isInteger(i) || i < 0 || i > 2) return false;
       const xs = saw && Array.isArray(saw.tallies) && saw.tallies.length === 3 ? saw.tallies.map((t) => counts(request, t)) : shown.xs;
@@ -82,7 +81,7 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
       picks.push({ xs: xs.map((c) => Object.fromEntries(Object.entries(c).filter(([, v]) => v))), c: i });
       lessons = [...lessons, ...keep(saw && saw.lessons && saw.lessons[i], true)].slice(-LESSONS);
       u = fit(picks, ids, lessons); lk = likesOf(u);
-      // Practice starts from half the picked creature and its variations, half the best of the last group, so one poor pick is not all
+      // start half the group from the creature you picked
       const P = rng(seed('group')), half = SIZE / 2, rest = pop.map((_, k) => k).filter((k) => pop[k] !== me)
         .sort((a, b) => taste(lk, pool[b]) - taste(lk, pool[a]) || a - b).slice(0, half).map((k) => pop[k]);
       pop = [me, ...Array.from({ length: half - 1 }, () => mutate(me, P, MUTATION)), ...rest];
@@ -99,8 +98,7 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
           const r = await run.practise({ pop, body, request, grounds: gs, likes: lk, seed: seed('gen'), gen, lessons, copyWeight: request.job === 'messenger' ? 0 : COPY, onRound }); // a messenger's steps cannot show its memory
           const top = r.pop.slice(0, ELITE), rooms = await run.live({ pop: top, body, request, grounds: gs, seeds: Array.from({ length: CHECK }, (_, k) => seed('check', k)) });
           const rank = top.map((_, i) => rooms.reduce((s, room) => s + taste(lk, counts(request, room[i])), 0)), w = rank.indexOf(Math.max(...rank));
-          // "Now" is the average over the rooms that decide "ready", so the two always agree; "Before" is the last "Now"
-          // shown, or (first practice, or a save from before this) the creature as it was, in those same rooms
+          // average over the rooms that decide readiness
           const ready = await run.live({ pop: [top[w], was], body, request, grounds: gs, seeds: Array.from({ length: HOME }, (_, k) => seed('ready', k)) });
           const avg = (i) => ready.reduce((s, room) => s + points(request, room[i]), 0) / HOME, before = now ?? avg(1);
           pop = [top[w], ...r.pop.filter((b) => b !== top[w])]; gen = r.gen; best = pop[0]; now = avg(0);

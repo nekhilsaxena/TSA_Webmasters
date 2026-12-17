@@ -1,10 +1,7 @@
-// Touching the props (the theatre's furniture, the temple's torches, the golden idols): point at one and it warms with gilt light and names what it will do;
-// click or tap and it answers (the globe spins, the piano plays, the sandbags swing). Props register
-// with { obj, name, poke }; the nearest one in front of anything solid wins. springs() gives the props
-// their physical answer: a kick that rings out and settles.
+// make the props respond when you touch them
 import * as THREE from 'three';
 
-/** Damped springs on an object's rotation or position: kick(v) adds speed, update(dt) rings it out. */
+/** give the prop a kick and let it settle */
 export function springs() {
   const all = [];
   return {
@@ -15,7 +12,7 @@ export function springs() {
     update(dt) {
       for (const s of all) {
         if (!s.v && !s.x) continue;
-        for (let n = 0, h = dt / 4; n < 4; n++) { s.v += (-s.k * s.x - s.c * s.v) * h; s.x += s.v * h; } // small steps keep stiff springs stable
+        for (let n = 0, h = dt / 4; n < 4; n++) { s.v += (-s.k * s.x - s.c * s.v) * h; s.x += s.v * h; } // take small steps so the springs don't jump
         if (Math.abs(s.x) < 1e-4 && Math.abs(s.v) < 1e-3) s.x = s.v = 0;
         if (s.o) s.o[s.key][s.axis] = s.base + s.x;
       }
@@ -26,7 +23,7 @@ export function springs() {
 export function createTouch({ canvas, camera, overlay, getSets, C }) {
   const ray = new THREE.Raycaster(); ray.params.Line.threshold = 0.04; ray.params.Points.threshold = 0.1; ray.camera = camera;
   const tip = document.createElement('p'); tip.className = 'au-tip'; tip.hidden = true; overlay.append(tip);
-  const lit = new Map(); // material -> its gilded twin, for the one under the pointer
+  const lit = new Map(); // swap in gold while you're pointing at it
   const warm = (m) => {
     if (!lit.has(m)) {
       const w = m.clone();
@@ -48,13 +45,13 @@ export function createTouch({ canvas, camera, overlay, getSets, C }) {
       if (!shown(h.object)) continue;
       const p = owner.get(h.object);
       if (p) return p;
-      if (h.object.isSprite || h.object.isLine || h.object.isPoints || h.object.material?.transparent) continue; // light and glass don't hide what's behind
-      return null; // something solid is in the way
+      if (h.object.isSprite || h.object.isLine || h.object.isPoints || h.object.material?.transparent) continue; // let taps pass through glass and lights
+      return null; // stop at the first solid object
     }
     return null;
   }
   function hover(p) {
-    if (p === hot) { if (p) tip.textContent = p.name; return; } // a name can change once touched (light the torch, then stoke it)
+    if (p === hot) { if (p) tip.textContent = p.name; return; } // update the action name once the torch is lit
     swapped.forEach(([o, m]) => { o.material = m; }); swapped = [];
     hot = p; canvas.style.cursor = p ? 'pointer' : '';
     tip.hidden = !p;
@@ -62,7 +59,7 @@ export function createTouch({ canvas, camera, overlay, getSets, C }) {
     tip.textContent = p.name;
     p.obj.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.material && !Array.isArray(o.material)) { swapped.push([o, o.material]); o.material = warm(o.material); } });
   }
-  const place = (x, y) => { // beside the pointer, on whichever side has room
+  const place = (x, y) => { // put the label on whichever side fits
     const r = overlay.getBoundingClientRect(), left = x - r.left > r.width * 0.65;
     tip.style.left = `${x - r.left}px`; tip.style.top = `${y - r.top}px`; tip.style.translate = left ? 'calc(-100% - 0.9rem) 0.9rem' : '';
   };
@@ -74,13 +71,13 @@ export function createTouch({ canvas, camera, overlay, getSets, C }) {
     const p = pick(e.clientX, e.clientY);
     if (!p?.drag) return;
     grab = { p, x: e.clientX, y: e.clientY }; canvas.setPointerCapture?.(e.pointerId); hover(p);
-    e.stopImmediatePropagation(); // a draggable prop takes the drag; the look-around doesn't
+    e.stopImmediatePropagation(); // let the prop take over the drag
   });
   canvas.addEventListener('pointermove', (e) => { if (!grab) return; grab.p.drag(e.clientX - grab.x, e.clientY - grab.y); grab.x = e.clientX; grab.y = e.clientY; });
   canvas.addEventListener('pointerup', (e) => {
     if (!down) return;
     const [x, y, t] = down, held = grab; down = grab = null;
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 6 || (!held && performance.now() - t > 600)) return; // that was a look around (or a drag), not a touch
+    if (Math.hypot(e.clientX - x, e.clientY - y) > 6 || (!held && performance.now() - t > 600)) return; // skip the tap after dragging or looking around
     const p = pick(e.clientX, e.clientY);
     if (!p) return;
     if (e.pointerType !== 'mouse') { hover(p); place(e.clientX, e.clientY); setTimeout(() => { if (hot === p) hover(null); }, 1400); }
@@ -88,7 +85,7 @@ export function createTouch({ canvas, camera, overlay, getSets, C }) {
   });
 
   return {
-    /** The camera moves under a still pointer, so look again now and then. */
+    /** recheck even when the mouse stays still since the camera moves */
     update(dt) { since += dt; if (since > 0.25 && at && !down) { since = 0; hover(pick(...at)); } },
   };
 }

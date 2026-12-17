@@ -1,14 +1,13 @@
-/* Themed halls without 3D (js/pages/halls.js): the wing pages and their lobby bands, dressed like the 3D halls.
-   Wing I, the Hall of Machines: glass roof on iron ribs, brass pipes, the great gear, riveted iron plates. */
+/* give each hall its look even without 3D */
 
-/* ---------- Emblems: each room's 3D object, engraved in line ---------- */
+/* turn the room props into little line drawings */
 .hall-emblem { display: block; color: var(--wing); }
 .hall-emblem svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .hall-emblem .lit { fill: var(--gold); stroke: var(--gold-ink); }
 .hall-emblem .dot { fill: currentColor; stroke: none; }
 .hall-emblem .wheel { transform-box: fill-box; transform-origin: center; }
 
-/* In a room door: beside the question, turning a little when the door is pointed at */
+/* put the symbol beside the question */
 .wing-room:not(.wing-room--escape) .wing-room__door:has(.hall-emblem) .wing-room__hook { grid-column: 1; }
 .wing-room:not(.wing-room--escape) .hall-emblem { grid-column: 2; grid-row: 2; justify-self: end; width: 4.5rem; height: 4.5rem; }
 .wing-room--escape .wing-room__door:has(.hall-emblem) { grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -26,12 +25,12 @@
   .wing-room--escape .hall-emblem { grid-column: 1; grid-row: auto; width: 4.5rem; height: 4.5rem; }
 }
 
-/* ---------- Hall of Machines: the wing page's hero ---------- */
+/* open with the machine hall */
 .wing-hero[data-hall="machines"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: var(--s-9); }
 .wing-hero[data-hall="machines"] > .wrap { position: relative; z-index: 1; }
 .mx-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .mx-roof {
-  /* the glass barrel roof seen down the nave: iron ribs over panes, fading to emerald */
+  /* look down the curved glass roof */
   position: absolute; right: 4%; top: 1.5rem; bottom: 4rem; width: min(34rem, 48%);
   border-radius: 50% 50% 0 0 / 14rem 14rem 0 0;
   background:
@@ -52,12 +51,12 @@
     linear-gradient(var(--gold-bright), var(--gold) 45%, var(--gold-ink)) 0 1.4rem / 100% 0.6rem no-repeat;
 }
 .mx-pipes::before {
-  /* flanges along the pipes */
+  /* join the pipes here */
   content: ""; position: absolute; left: 0; right: 0; top: -0.15rem; height: 1.2rem;
   background: repeating-linear-gradient(90deg, transparent 0 9rem, var(--gold-ink) 9rem 9.5rem);
 }
 .mx-pipes::after {
-  /* steam: a pale pulse runs along the brass */
+  /* send a puff along the pipe */
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--wing-ink) 75%, transparent) 50%, transparent 70%) no-repeat;
   background-size: 25% 100%;
@@ -67,7 +66,7 @@
 .mx-valve .hall-emblem { width: 100%; height: 100%; rotate: calc(var(--turn, 0deg) * 3); }
 .mx-valve svg path { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1.5; }
 
-/* The great gear: turns with the page, and a notch for each click (three finds the secret) */
+/* turn the big gear as you scroll */
 .mx-gear { position: absolute; z-index: 1; right: -5rem; bottom: -6rem; width: 19rem; height: 19rem; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .mx-gear .hall-emblem { width: 100%; height: 100%; rotate: calc(var(--notch, 0deg) + var(--turn, 0deg)); transition: rotate calc(500ms * var(--motion)) var(--ease-thud); }
 .mx-gear svg path { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 3; }
@@ -75,7 +74,7 @@
 .mx-gear:hover svg path { fill: var(--gold-bright); }
 .mx-gear:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: -3rem; }
 .mx-gear--small { z-index: 0; right: 11.5rem; bottom: -1.75rem; width: 7.5rem; height: 7.5rem; cursor: default; }
-.mx-gear--small .hall-emblem { rotate: calc((var(--notch, 0deg) + var(--turn, 0deg)) * -2.6); } /* 26 teeth to 10 */
+.mx-gear--small .hall-emblem { rotate: calc((var(--notch, 0deg) + var(--turn, 0deg)) * -2.6); } /* match 26 teeth to 10 */
 .mx-gear--small svg path { fill: var(--gold-bright); }
 
 @media (max-width: 860px) {
@@ -85,16 +84,16 @@
   .mx-gear--small { width: 5rem; height: 5rem; right: 7rem; bottom: -1.5rem; }
 }
 
-/* ---------- Hall of Machines: the floor plan ---------- */
+/* map out the machine rooms */
 [data-hall="machines"] .wing-floor { background: repeating-linear-gradient(90deg, transparent 0 7rem, color-mix(in srgb, var(--walnut) 5%, transparent) 7rem 7.4rem); }
 [data-hall="machines"] .wing-floor__head::after {
-  /* a brass pipe for the section rule, flanged every few feet */
+  /* use a pipe to split the sections */
   content: ""; display: block; height: 0.7rem; margin-top: var(--s-2); border-radius: 0.35rem;
   background: repeating-linear-gradient(90deg, transparent 0 8rem, var(--gold-ink) 8rem 8.4rem), linear-gradient(var(--gold-bright), var(--gold) 45%, var(--gold-ink));
 }
 [data-hall="machines"] .wing-plan { --wall: 0.45rem; }
 [data-hall="machines"] .wing-plan__corridor {
-  /* an emerald inlay down the nave, edged in brass */
+  /* run a green stripe down the hall */
   background: linear-gradient(var(--wing), var(--wing)) center / 6px 100% no-repeat, linear-gradient(var(--gold), var(--gold)) center / 12px 100% no-repeat;
   -webkit-mask: none;
 }
@@ -112,7 +111,7 @@
 [data-hall="machines"] .wing-room:not(.wing-room--escape) .wing-room__door:hover { transform: translateY(calc(-3px * var(--motion))); box-shadow: inset 0 0 0 1px var(--gold), 0 6px 0 var(--walnut-deep), var(--shadow-2); }
 [data-hall="machines"] .wing-room--escape .wing-room__door { background: radial-gradient(ellipse at 85% 50%, color-mix(in srgb, var(--wing) 35%, transparent), transparent 55%), var(--stone-veins), var(--grain); }
 
-/* Signs are riveted iron plates */
+/* bolt the signs onto iron plates */
 body[data-hall="machines"] .sign {
   background:
     radial-gradient(circle at 0.45rem 0.45rem, var(--gold) 0 0.13rem, transparent 0.17rem),
@@ -122,17 +121,17 @@ body[data-hall="machines"] .sign {
     linear-gradient(180deg, var(--walnut-lift), var(--walnut-deep));
 }
 
-/* the escape room's sign stays a marble plate on its dark door */
+/* keep the escape sign marble */
 [data-hall="machines"] .wing-room--escape .wing-room__sign { background: var(--veins), var(--paper-lift); }
 
-/* ---------- Hall of Machines: Wing I's band in the lobby ---------- */
+/* preview the machines in the lobby */
 .lobby-wing[data-hall="machines"] {
   position: relative; overflow: hidden; isolation: isolate;
   background: repeating-linear-gradient(90deg, transparent 0 6rem, color-mix(in srgb, var(--walnut-deep) 30%, transparent) 6rem 6.35rem), var(--stone-veins), var(--wing);
 }
 .lobby-wing[data-hall="machines"] > .wrap { position: relative; z-index: 1; }
 .lobby-wing[data-hall="machines"]::before {
-  /* a great gear turning slowly behind the wing's object */
+  /* turn the gear behind the title */
   content: ""; position: absolute; right: -5rem; bottom: -5rem; width: 18rem; aspect-ratio: 1; border-radius: 50%; opacity: 0.4;
   background: radial-gradient(circle, transparent 0 13%, var(--gold) 14% 64%, transparent 65%), repeating-conic-gradient(var(--gold) 0 6deg, transparent 6deg calc(360deg / 26));
   -webkit-mask: radial-gradient(circle, transparent 0 13%, #000 14% 71%, transparent 72%);
@@ -140,17 +139,17 @@ body[data-hall="machines"] .sign {
   animation: mx-spin calc(80s * var(--motion)) linear infinite;
 }
 .lobby-wing[data-hall="machines"]::after {
-  /* the brass pipe along the foot of the band */
+  /* finish the bottom with a pipe */
   content: ""; position: absolute; left: 0; right: 0; bottom: 0.75rem; height: 0.8rem;
   background: repeating-linear-gradient(90deg, transparent 0 9rem, var(--gold-ink) 9rem 9.5rem), linear-gradient(var(--gold-bright), var(--gold) 45%, var(--gold-ink));
 }
 
-/* ---------- The Grand Reading Room: the wing page's hero ---------- */
+/* look up into the reading room */
 .wing-hero[data-hall="reading"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-7) + 7.5rem); }
 .wing-hero[data-hall="reading"] > .wrap { position: relative; z-index: 1; }
 .rd-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .rd-dome {
-  /* a sapphire coffered dome seen from below, a ring of windows at its foot */
+  /* tile the blue dome overhead */
   position: absolute; right: 4%; top: 2.5rem; width: min(34rem, 48%); aspect-ratio: 2 / 1;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   background:
@@ -160,19 +159,19 @@ body[data-hall="machines"] .sign {
   box-shadow: inset 0 0 0 0.5rem var(--walnut-deep), inset 0 0 0 0.65rem var(--gold-line);
 }
 .rd-dome::after {
-  /* the ring of windows */
+  /* wrap windows around the dome */
   content: ""; position: absolute; left: 0.65rem; right: 0.65rem; bottom: -2.2rem; height: 2.2rem;
   background: repeating-linear-gradient(90deg, var(--walnut-deep) 0 1.4rem, color-mix(in srgb, var(--marble) 85%, var(--lamp)) 1.4rem 3rem), var(--walnut-deep);
   -webkit-mask: radial-gradient(0.8rem 1.1rem at 50% 1.1rem, #000 98%, transparent) 0.6rem 0.4rem / 3rem 100% repeat-x, linear-gradient(#000, #000) 0 0 / 100% 0.35rem no-repeat;
 }
 .rd-lantern {
-  /* the lantern on top */
+  /* top it with a lantern */
   position: absolute; left: 50%; top: -2rem; width: 2.6rem; height: 2.2rem; translate: -50% 0;
   background: linear-gradient(90deg, var(--walnut-deep) 0 15%, color-mix(in srgb, var(--marble) 85%, var(--lamp)) 15% 45%, var(--walnut-deep) 45% 55%, color-mix(in srgb, var(--marble) 85%, var(--lamp)) 55% 85%, var(--walnut-deep) 85%);
   border-radius: 1.3rem 1.3rem 0.2rem 0.2rem; box-shadow: 0 0 1.5rem color-mix(in srgb, var(--lamp) 55%, transparent);
 }
 .rd-gallery {
-  /* the gallery: shelves behind a brass rail on balusters, under the dome */
+  /* put books behind the railing */
   position: absolute; left: 0; right: 0; bottom: 7.5rem; height: 5.5rem; opacity: 0.55;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
           mask-image: linear-gradient(90deg, transparent, #000 45%);
@@ -188,7 +187,7 @@ body[data-hall="machines"] .sign {
   border-radius: 2px 2px 0 0;
 }
 .rd-shelf {
-  /* the bookcase along the foot of the hero, a walnut board top and bottom */
+  /* line the bottom with shelves */
   position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 6.5rem; padding-top: 0.6rem;
   background: linear-gradient(var(--walnut-lift), var(--walnut-deep)) top / 100% 0.6rem no-repeat, var(--walnut-deep);
   border-bottom: 0.6rem solid var(--walnut);
@@ -202,7 +201,7 @@ body[data-hall="machines"] .sign {
 .rd-duck .eye { fill: var(--walnut-deep); stroke: none; }
 .rd-duck:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
 .rd-lamps {
-  /* six green lamps on top of the bookcase, one lit for each room visited */
+  /* space six green lamps along the shelf */
   position: absolute; z-index: 2; right: 4%; bottom: 6.5rem; display: flex; gap: clamp(1.5rem, 4vw, 4rem);
 }
 .rd-lamp { position: relative; width: 2.6rem; height: 2.6rem; }
@@ -211,7 +210,7 @@ body[data-hall="machines"] .sign {
 .rd-lamp .brass { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1; }
 .rd-lamp[data-lit="true"] .shade { fill: var(--wing-1); stroke: var(--gold); }
 .rd-lamp[data-lit="true"]::after {
-  /* its pool of light, switched on one after another */
+  /* switch their lights on one by one */
   content: ""; position: absolute; left: 50%; top: 1.1rem; width: 6rem; height: 4rem; translate: -50% 0;
   background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--lamp) 55%, transparent), transparent 70%);
   animation: rd-on calc(700ms * var(--motion)) var(--ease-settle) calc((400ms + var(--i) * 180ms) * var(--motion)) both;
@@ -223,8 +222,8 @@ body[data-hall="machines"] .sign {
   .rd-lamp { width: 2rem; }
 }
 
-/* ---------- The Grand Reading Room: the floor plan ---------- */
-/* Signs are library catalogue cards, ruled, with a punched hole */
+/* lay out the reading room */
+/* style the signs like library cards */
 body[data-hall="reading"] .sign {
   position: relative; padding-bottom: 0.75rem; color: var(--ink); border: 1px solid var(--marble-deep); border-top: 3px solid var(--wing-3); border-radius: 2px;
   background: repeating-linear-gradient(transparent 0 1.15rem, color-mix(in srgb, var(--wing) 22%, transparent) 1.15rem calc(1.15rem + 1px)), var(--paper-lift);
@@ -233,21 +232,21 @@ body[data-hall="reading"] .sign {
 body[data-hall="reading"] .sign::after { content: ""; position: absolute; left: 50%; bottom: 0.15rem; width: 0.45rem; height: 0.45rem; translate: -50% 0; border-radius: 50%; background: var(--walnut-deep); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.4); }
 body[data-hall="reading"] .sign__text small { color: var(--ink-soft); }
 body[data-hall="reading"] .wing-floor__head::after {
-  /* a gallery's brass rail for the section rule */
+  /* split the sections with a brass railing */
   content: ""; display: block; height: 1.1rem; margin-top: var(--s-2);
   background: linear-gradient(var(--gold-bright), var(--gold-ink)) 0 0 / 100% 0.3rem no-repeat, repeating-linear-gradient(90deg, transparent 0 1.1rem, var(--gold) 1.1rem 1.35rem) 0 0.3rem / 100% 100% no-repeat;
 }
 body[data-hall="reading"] .wing-plan__corridor {
-  /* a deep sapphire carpet down the middle, with a gold border */
+  /* roll out a deep blue carpet */
   background: linear-gradient(90deg, transparent 20%, var(--gold) 20% 23%, var(--wing) 23% 77%, var(--gold) 77% 80%, transparent 80%);
   -webkit-mask: none;
 }
 body[data-hall="reading"] .wing-room__door { transform-style: preserve-3d; }
-/* The visit marker is a green reading lamp, lit once the room is visited */
+/* mark visits with a reading lamp */
 body[data-hall="reading"] .wing-room__state::before { width: 1.4rem; height: 0.8rem; border: 0; border-radius: 0.7rem 0.7rem 0.1rem 0.1rem; background: var(--walnut-lift); }
 body[data-hall="reading"] .wing-room__door[data-done] .wing-room__state::before { background: var(--wing-1); box-shadow: 0 0.4rem 0.9rem color-mix(in srgb, var(--lamp) 70%, transparent); }
 
-/* The tool gallery is a glass-fronted walnut cabinet whose doors swing open as it comes into view */
+/* put the tools behind glass */
 body[data-hall="reading"] .wing-also {
   position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-4);
   max-width: 46rem; padding: var(--s-5) var(--s-6); perspective: 900px;
@@ -268,17 +267,17 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
   body[data-hall="reading"] .wing-also { grid-template-columns: 1fr; padding: var(--s-4); }
 }
 
-/* ---------- The Grand Reading Room: Wing II's band in the lobby ---------- */
+/* show the library in the lobby */
 .lobby-wing[data-hall="reading"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-8) + 3rem); }
 .lobby-wing[data-hall="reading"] > .wrap { position: relative; z-index: 1; }
 .lobby-wing[data-hall="reading"]::before {
-  /* the dome's coffers fanned out behind the wing's object */
+  /* fan the dome panels out behind the title */
   content: ""; position: absolute; right: -4rem; top: 2rem; width: 32rem; aspect-ratio: 2 / 1; opacity: 0.35;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   background: radial-gradient(circle at 50% 100%, transparent 0 30%, var(--gold) 30.5% 31.5%, transparent 32% 62%, var(--gold) 62.5% 63.5%, transparent 64%), repeating-conic-gradient(from -90deg at 50% 100%, var(--gold) 0 1deg, transparent 1deg 15deg);
 }
 .lobby-wing[data-hall="reading"]::after {
-  /* a shelf of book spines along the foot of the band */
+  /* line up the book spines below */
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3.4rem;
   background:
     linear-gradient(var(--walnut-lift), var(--walnut-deep)) top / 100% 0.45rem no-repeat,
@@ -286,13 +285,13 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
   border-bottom: 0.45rem solid var(--walnut);
 }
 
-/* ---------- The Hall of Justice: the wing page's hero ---------- */
+/* set the scene for the courtroom */
 .hall-emblem .gavel { transform-box: fill-box; transform-origin: 100% 100%; }
 .wing-hero[data-hall="justice"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-7) + 5rem); }
 .wing-hero[data-hall="justice"] > .wrap { position: relative; z-index: 1; }
 .js-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .js-coffers {
-  /* garnet coffers over the nave, each a sunken gilt-edged square */
+  /* recess the red ceiling panels */
   position: absolute; left: 0; right: 0; top: 0; height: 4.5rem;
   background:
     linear-gradient(var(--gold-line), var(--gold-line)) 0 100% / 100% 2px no-repeat,
@@ -303,7 +302,7 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
   -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
 }
 .js-apse {
-  /* garnet damask under a gilt half dome, the scales in relief at its heart */
+  /* hang patterned fabric below the dome */
   position: absolute; right: 6%; top: 3.5rem; bottom: 4rem; width: min(26rem, 38%);
   border-radius: 13rem 13rem 0 0;
   background:
@@ -318,7 +317,7 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
 .js-scales .lit { fill: var(--gold-bright); }
 .js-scales .beam { transform-box: view-box; transform-origin: 32px 18px; animation: js-settle calc(3.2s * var(--motion)) var(--ease-settle) calc(1.2s * var(--motion)) both; }
 .js-column {
-  /* fluted marble columns either side of the apse */
+  /* frame both sides with marble columns */
   position: absolute; top: 4.5rem; bottom: 3rem; width: 2.4rem;
   background: repeating-linear-gradient(90deg, var(--marble) 0 0.3rem, var(--marble-deep) 0.3rem 0.45rem), var(--marble);
   border-top: 1rem solid var(--marble-deep); border-bottom: 1.2rem solid var(--marble-deep);
@@ -327,7 +326,7 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
 .js-column--a { right: calc(6% + min(26rem, 38%) + 1rem); }
 .js-column--b { right: calc(6% - 3.4rem); }
 .js-floor {
-  /* marble floor with the garnet runner up the nave to the apse */
+  /* run the red carpet over marble */
   position: absolute; left: 0; right: 0; bottom: 0; height: 4rem;
   background:
     linear-gradient(90deg, transparent calc(50% + 6rem), var(--gold) calc(50% + 6rem) calc(50% + 6.3rem), color-mix(in srgb, var(--walnut-deep) 20%, var(--wing)) calc(50% + 6.3rem) calc(100% - 10rem), var(--gold) calc(100% - 10rem) calc(100% - 9.7rem), transparent calc(100% - 9.7rem)),
@@ -335,7 +334,7 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
   border-top: 0.3rem solid var(--gold-ink);
 }
 .js-bench {
-  /* the judge's bench, walnut with a gilt rail, the gavel resting on it */
+  /* trim the judge's bench in gold */
   position: absolute; z-index: 1; right: calc(6% + min(26rem, 38%) / 2); bottom: 1.5rem; width: 15rem; height: 4.5rem; translate: 50% 0;
   background: linear-gradient(var(--gold-bright), var(--gold-ink)) 0 0 / 100% 0.35rem no-repeat, repeating-linear-gradient(90deg, transparent 0 2.4rem, var(--walnut-deep) 2.4rem 2.6rem), linear-gradient(var(--walnut-lift), var(--walnut-deep));
   box-shadow: var(--shadow-2);
@@ -349,7 +348,7 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
 .js-gavel:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
 .js-drapes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .js-drape {
-  /* garnet velvet, its folds in light and shadow, held back by a gilt tieback */
+  /* shade the folds in the velvet */
   position: absolute; top: 0; bottom: 0; width: 3rem;
   background:
     linear-gradient(var(--gold-bright), var(--gold-ink)) 0 62% / 100% 0.6rem no-repeat,
@@ -359,7 +358,7 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
 .js-drape--l { left: 0; clip-path: polygon(0 0, 100% 0, 45% 62%, 100% 100%, 0 100%); }
 .js-drape--r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 62%); }
 .js-swag {
-  /* the swag across the top: scallops of garnet with a gilt hem */
+  /* drape the curtain across the top */
   position: absolute; left: 0; right: 0; top: 0; height: 1.6rem;
   background: radial-gradient(ellipse 1.7rem 1.4rem at 50% 0, var(--wing) 0 92%, var(--gold) 92% 100%, transparent) 0 0 / 3.2rem 100% repeat-x;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
@@ -372,8 +371,8 @@ body[data-hall="reading"] .wing-also[data-shown]::after { transform: rotateY(100
   .js-drape { width: 1rem; }
 }
 
-/* ---------- The Hall of Justice: the floor plan ---------- */
-/* Signs are engraved brass name plates */
+/* map out the courtroom */
+/* engrave the names on brass */
 body[data-hall="justice"] .sign {
   color: var(--walnut-deep); border-color: var(--gold-ink);
   background: linear-gradient(170deg, var(--gold-bright), var(--gold) 45%, var(--gold-ink));
@@ -382,18 +381,18 @@ body[data-hall="justice"] .sign {
 body[data-hall="justice"] .sign__text { text-shadow: 0 1px 0 color-mix(in srgb, var(--wing-ink) 45%, transparent); }
 body[data-hall="justice"] .sign__text small { color: var(--walnut); }
 body[data-hall="justice"] .wing-floor__head::after {
-  /* a gilt swag rail for the section rule */
+  /* divide the sections with a gold rail */
   content: ""; display: block; height: 1rem; margin-top: var(--s-2);
   background: radial-gradient(ellipse 1.7rem 1rem at 50% 0, var(--wing) 0 90%, var(--gold) 90% 100%, transparent) 0 0 / 3.2rem 100% repeat-x;
 }
 body[data-hall="justice"] .wing-plan__corridor {
-  /* the garnet runner up the nave between rows of pews */
+  /* follow the red carpet down the middle */
   background: linear-gradient(90deg, transparent 28%, var(--gold) 28% 31%, var(--wing) 31% 69%, var(--gold) 69% 72%, transparent 72%),
     repeating-linear-gradient(transparent 0 1.6rem, var(--walnut) 1.6rem 2.2rem) 0 0 / 22% 100% no-repeat,
     repeating-linear-gradient(transparent 0 1.6rem, var(--walnut) 1.6rem 2.2rem) 100% 0 / 22% 100% no-repeat;
   -webkit-mask: none;
 }
-/* Every room opens between two fluted pilasters */
+/* put a pillar on either side of each door */
 body[data-hall="justice"] .wing-room:not(.wing-room--escape) .wing-room__door {
   padding-inline: calc(var(--s-5) + 0.9rem) calc(var(--s-6) + 0.9rem);
   background:
@@ -403,7 +402,7 @@ body[data-hall="justice"] .wing-room:not(.wing-room--escape) .wing-room__door {
 }
 body[data-hall="justice"] .wing-room__door[data-done] .wing-room__state::before { background: var(--gold); box-shadow: inset 0 0 0 2px var(--gold-ink); }
 
-/* The Hall of Failures: a framed board on the aisle wall, its labels in brass, one case read at a time */
+/* frame the failures board */
 .js-failures__lede { margin-top: var(--s-2); font-family: var(--font-wall); font-style: italic; color: var(--ink-soft); }
 .js-board {
   display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: var(--s-5); margin-top: var(--s-5);
@@ -437,16 +436,16 @@ body[data-hall="justice"] .wing-room__door[data-done] .wing-room__state::before 
   .js-label__nav { padding: 0 var(--s-4) var(--s-4); }
 }
 
-/* ---------- The Hall of Justice: Wing III's band in the lobby ---------- */
+/* bring the courtroom into the lobby */
 .lobby-wing[data-hall="justice"] { position: relative; overflow: hidden; isolation: isolate; }
 .lobby-wing[data-hall="justice"] > .wrap { position: relative; z-index: 1; }
 .lobby-wing[data-hall="justice"]::before {
-  /* the swag across the top of the band */
+  /* drape fabric across the top */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.4rem;
   background: radial-gradient(ellipse 1.7rem 1.2rem at 50% 0, color-mix(in srgb, var(--walnut-deep) 40%, var(--wing)) 0 90%, var(--gold) 90% 100%, transparent) 0 0 / 3.2rem 100% repeat-x;
 }
 .lobby-wing[data-hall="justice"]::after {
-  /* velvet drapes tied back at both sides */
+  /* pull the curtains back */
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
     linear-gradient(var(--gold-bright), var(--gold-ink)) 0 60% / 2.2rem 0.5rem no-repeat,
@@ -455,12 +454,12 @@ body[data-hall="justice"] .wing-room__door[data-done] .wing-room__state::before 
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 55%, var(--wing)) 0 0.35rem, var(--wing) 0.35rem 0.9rem, color-mix(in srgb, var(--wing-ink) 18%, var(--wing)) 0.9rem 1.1rem) 100% 0 / 2.2rem 100% no-repeat;
 }
 
-/* ---------- The Lab: the page's hero ---------- */
+/* introduce the upstairs lab */
 .wing-hero[data-hall="lab"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: var(--s-9); }
 .wing-hero[data-hall="lab"] > .wrap { position: relative; z-index: 1; }
 .lb-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .lb-skylight {
-  /* daylight through a skylight of small panes on amethyst-painted iron */
+  /* let daylight through the roof panes */
   position: absolute; left: 0; right: 0; top: 0; height: 3.5rem;
   background:
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 70%, var(--wing)) 0 0.3rem, transparent 0.3rem 2.8rem),
@@ -506,9 +505,9 @@ body[data-hall="justice"] .wing-room__door[data-done] .wing-room__state::before 
   .lb-orrery { right: auto; left: 1rem; width: 6.5rem; top: 3.5rem; }
 }
 
-/* ---------- The Lab: the floor plan ---------- */
+/* lay out the lab stations */
 body[data-hall="lab"] .wing-floor__head {
-  /* the heading is chalk on a blackboard, with a line of working beside it */
+  /* write the heading in chalk */
   position: relative; padding: var(--s-4) var(--s-5); color: var(--marble);
   background: var(--grain), var(--ink); border: 0.5rem solid var(--walnut); box-shadow: inset 0 0 2rem color-mix(in srgb, var(--marble) 8%, transparent), var(--shadow-1);
 }
@@ -518,11 +517,11 @@ body[data-hall="lab"] .wing-floor__head::after {
   color: color-mix(in srgb, var(--marble) 65%, transparent);
 }
 body[data-hall="lab"] .wing-plan__corridor {
-  /* the amethyst inlay down the floor, edged in brass */
+  /* run a purple stripe down the floor */
   background: linear-gradient(90deg, transparent 30%, var(--gold) 30% 33%, var(--wing) 33% 67%, var(--gold) 67% 70%, transparent 70%);
   -webkit-mask: none;
 }
-/* Stations stand in glass cabinets over amethyst panels, a glass tube at each side that glows once visited */
+/* put each station behind glass */
 body[data-hall="lab"] .wing-room:not(.wing-room--arches) .wing-room__door {
   padding-bottom: calc(var(--s-6) + 1.4rem);
   background:
@@ -538,7 +537,7 @@ body[data-hall="lab"] .wing-room:not(.wing-room--arches) .wing-room__door::befor
 }
 body[data-hall="lab"] .wing-room__door[data-done]::before { border-color: color-mix(in srgb, var(--wing-ink) 30%, var(--wing)); box-shadow: -0.4rem 0 0.8rem -0.3rem var(--wing), 0.4rem 0 0.8rem -0.3rem var(--wing); }
 body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { background: var(--wing); box-shadow: 0 0 0.6rem var(--wing); }
-/* The arches to the Workshop and the Auditorium close the end of the Lab */
+/* show the way to the Workshop and Auditorium */
 .wing-room--arches { grid-column: 1 / -1; grid-row: var(--row); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-top: var(--s-5); }
 .wing-arch.wing-room__door {
   border-radius: 9rem 9rem 0 0 / 5rem 5rem 0 0; padding: var(--s-7) var(--s-6) var(--s-6); justify-items: center; text-align: center;
@@ -555,32 +554,32 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
   .wing-arch.wing-room__door { padding: var(--s-6) var(--s-4) var(--s-5); }
 }
 
-/* ---------- The Lab: its band in the lobby ---------- */
+/* give the Lab its lobby preview */
 .lobby-wing[data-hall="lab"] { position: relative; overflow: hidden; isolation: isolate; padding-top: calc(var(--s-8) + 1.5rem); }
 .lobby-wing[data-hall="lab"] > .wrap { position: relative; z-index: 1; }
 .lobby-wing[data-hall="lab"]::before {
-  /* the skylight overhead */
+  /* put the skylight overhead */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.2rem; opacity: 0.75;
   background: repeating-linear-gradient(90deg, var(--walnut-deep) 0 0.25rem, transparent 0.25rem 2.4rem), linear-gradient(color-mix(in srgb, var(--marble) 60%, var(--lamp)), color-mix(in srgb, var(--marble) 25%, var(--wing)));
   border-bottom: 0.3rem solid var(--gold-ink);
 }
 .lobby-wing[data-hall="lab"]::after {
-  /* the gilt balustrade of the grand stair climbing across the corner */
+  /* bring in the gold stair rail */
   content: ""; position: absolute; right: -3rem; bottom: -2rem; width: 26rem; height: 12rem; opacity: 0.35;
   background: linear-gradient(var(--gold-bright), var(--gold-bright)) 0 0 / 100% 0.4rem no-repeat, repeating-linear-gradient(90deg, var(--gold) 0 0.25rem, transparent 0.25rem 1.6rem);
   transform: skewY(-24deg); transform-origin: left top;
 }
 
-/* ---------- Every hall's hero: the text layer lets clicks through its empty space to the art (the hidden secrets) ---------- */
+/* let clicks through the title text */
 .wing-hero[data-hall] > .wrap { pointer-events: none; }
 .wing-hero[data-hall] > .wrap > * { pointer-events: auto; }
 
-/* ---------- The Workshop: the page's hero ---------- */
+/* show the workshop from the doorway */
 .wing-hero[data-hall="workshop"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-8) + 2.5rem); }
 .wing-hero[data-hall="workshop"] > .wrap { position: relative; z-index: 1; }
 .wk-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .wk-coffers {
-  /* copper coffers in walnut frames, either side of a long skylight */
+  /* frame the copper panels in wood */
   position: absolute; left: 0; right: 0; top: 0; height: 3.6rem;
   background:
     linear-gradient(color-mix(in srgb, var(--marble) 75%, var(--lamp)), color-mix(in srgb, var(--marble) 35%, var(--wing))) 50% 0.6rem / 40% 2.4rem no-repeat,
@@ -590,7 +589,7 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
   border-bottom: 0.3rem solid var(--gold-ink);
 }
 .wk-lamp {
-  /* a copper pendant lamp on its chain, swaying a little */
+  /* let the hanging lamp sway */
   position: absolute; top: 3.6rem; width: 3.4rem; height: 5.5rem; translate: -50% 0; transform-origin: 50% 0;
   background:
     radial-gradient(ellipse 1.7rem 1.1rem at 50% 100%, var(--gold) 0 80%, var(--gold-ink) 80% 96%, transparent) 50% 4.4rem / 100% 1.1rem no-repeat,
@@ -599,13 +598,13 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
 }
 .wk-lamp::after { content: ""; position: absolute; left: 50%; top: 5.3rem; width: 9rem; height: 6rem; translate: -50% 0; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--lamp) 45%, transparent), transparent 70%); }
 .wk-bench {
-  /* the workbench along the floor: marble top, walnut body with drawers */
+  /* build the bench along the bottom */
   position: absolute; left: 0; right: 0; bottom: 0; height: 2.8rem;
   background: linear-gradient(var(--marble), var(--marble-deep)) 0 0 / 100% 0.7rem no-repeat, repeating-linear-gradient(90deg, var(--walnut) 0 9rem, var(--walnut-deep) 9rem 9.2rem), var(--walnut);
   box-shadow: 0 -0.3rem 0.8rem color-mix(in srgb, var(--walnut-deep) 45%, transparent);
 }
 .wk-rack {
-  /* the pegboard in a walnut frame, painted with the shape of each tool */
+  /* frame the pegboard in walnut */
   position: absolute; z-index: 0; right: 4%; top: 7rem; width: min(30rem, 40%); padding: 1.2rem 1rem 0.8rem;
   background: radial-gradient(circle, color-mix(in srgb, var(--walnut-deep) 55%, transparent) 0 0.14rem, transparent 0.18rem) 0 0 / 1.1rem 1.1rem, linear-gradient(color-mix(in srgb, var(--marble) 30%, var(--lamp)), color-mix(in srgb, var(--marble-deep) 70%, var(--lamp)));
   border: 0.55rem solid var(--walnut); box-shadow: inset 0 0 0 1px var(--gold-line), var(--shadow-2);
@@ -619,7 +618,7 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
 .wk-tool .gilt { fill: var(--gold); stroke: var(--gold-ink); visibility: hidden; }
 .wk-tool[data-hung="true"] .gilt { visibility: visible; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.35)); }
 .wk-screw {
-  /* one screw in the frame's corner sits proud and crooked */
+  /* leave one corner screw loose */
   position: absolute; top: -1.35rem; right: -1.35rem; width: 2.2rem; height: 2.2rem; padding: 0.6rem; border: 0; border-radius: 50%; background: none; cursor: pointer;
 }
 .wk-screw:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 0; }
@@ -633,8 +632,8 @@ body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { ba
   .wk-lamp { display: none; }
 }
 
-/* ---------- The Workshop: the floor plan ---------- */
-/* Signs are brass tags, a hole punched at the pointed end */
+/* lay out the work areas */
+/* punch a hole in each brass tag */
 body[data-hall="workshop"] .sign {
   color: var(--walnut-deep); border: 0; border-radius: 0; padding-left: 0.9rem;
   background: radial-gradient(circle at 0.75rem 50%, var(--walnut-deep) 0 0.2rem, transparent 0.24rem), linear-gradient(170deg, var(--gold-bright), var(--gold) 50%, var(--gold-ink));
@@ -644,17 +643,17 @@ body[data-hall="workshop"] .sign {
 body[data-hall="workshop"] .sign__num { margin-left: 0.6rem; }
 body[data-hall="workshop"] .sign__text small { color: var(--walnut); }
 body[data-hall="workshop"] .wing-floor__head::after {
-  /* a steel rule with its marks for the section rule */
+  /* use a ruler to split the sections */
   content: ""; display: block; height: 1rem; margin-top: var(--s-2); border-radius: 2px;
   background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 2.5rem) 0 0 / 100% 0.7rem no-repeat, repeating-linear-gradient(90deg, var(--ink-soft) 0 1px, transparent 1px 0.5rem) 0 0 / 100% 0.35rem no-repeat, linear-gradient(var(--marble), var(--marble-deep));
   box-shadow: inset 0 0 0 1px var(--ink-faint);
 }
 body[data-hall="workshop"] .wing-plan__corridor {
-  /* a copper runner with gilt borders */
+  /* edge the copper carpet in gold */
   background: linear-gradient(90deg, transparent 28%, var(--gold) 28% 31%, var(--wing) 31% 69%, var(--gold) 69% 72%, transparent 72%);
   -webkit-mask: none;
 }
-/* Each room is a blueprint in a gilt frame: white lines on deep blue that draw themselves in as the plan comes into view */
+/* frame each room like a blueprint */
 body[data-hall="workshop"] .wing-room:not(.wing-room--arches) .wing-room__door {
   color: var(--marble); border-color: var(--gold-ink);
   background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--marble) 10%, transparent) 0 1px, transparent 1px 1.5rem), repeating-linear-gradient(color-mix(in srgb, var(--marble) 10%, transparent) 0 1px, transparent 1px 1.5rem), var(--wing-2);
@@ -671,11 +670,11 @@ body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem :is(path, rect, c
 body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem .lit { animation-name: wk-draw, wk-fill; }
 .wing-room--arch { grid-template-columns: minmax(0, 26rem); justify-content: center; }
 
-/* ---------- The Workshop: its band in the lobby ---------- */
+/* preview the workshop downstairs */
 .lobby-wing[data-hall="workshop"] { position: relative; overflow: hidden; isolation: isolate; padding-top: calc(var(--s-8) + 1.5rem); }
 .lobby-wing[data-hall="workshop"] > .wrap { position: relative; z-index: 1; }
 .lobby-wing[data-hall="workshop"]::before {
-  /* copper coffers and the long skylight overhead */
+  /* fit the skylight between copper panels */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.4rem;
   background:
     linear-gradient(color-mix(in srgb, var(--marble) 70%, var(--lamp)), color-mix(in srgb, var(--marble) 30%, var(--wing))) 50% 0.4rem / 40% 1.6rem no-repeat,
@@ -684,23 +683,23 @@ body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem .lit { animation-
   border-bottom: 0.25rem solid var(--gold-ink);
 }
 .lobby-wing[data-hall="workshop"]::after {
-  /* a corner of pegboard */
+  /* peek at the pegboard */
   content: ""; position: absolute; right: -1rem; bottom: -1rem; width: 18rem; height: 12rem; opacity: 0.35; border: 0.5rem solid var(--walnut-deep);
   background: radial-gradient(circle, var(--walnut-deep) 0 0.14rem, transparent 0.18rem) 0 0 / 1.1rem 1.1rem, color-mix(in srgb, var(--marble) 40%, var(--lamp));
 }
 
-/* ---------- The Undercroft: the page's hero ---------- */
+/* head underground for the dig */
 .wing-hero[data-hall="undercroft"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: var(--s-9); }
 .wing-hero[data-hall="undercroft"] > .wrap { position: relative; z-index: 1; }
 .uc-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .uc-roof {
-  /* the sloping rock roof */
+  /* slope the rock overhead */
   position: absolute; left: 0; right: 0; top: 0; height: 5rem; z-index: 1;
   background: var(--grain), color-mix(in srgb, var(--walnut-deep) 80%, var(--wing));
   clip-path: polygon(0 0, 100% 0, 100% 30%, 0 100%);
 }
 .uc-band {
-  /* one band of rock or earth, sliding into place, then sinking at its own speed as the page scrolls */
+  /* slide in one rock layer */
   position: absolute; left: 0; right: 0; bottom: -40%;
   background: var(--grain), var(--c);
   translate: 0 calc(var(--sink, 0px) * (0.04 + var(--i) * 0.035));
@@ -709,7 +708,7 @@ body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem .lit { animation-
 .uc-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--marble) 14%, transparent), transparent 0.8rem); }
 .uc-art--still .uc-band { animation: none; }
 .uc-fossil {
-  /* an ammonite in the deepest band, sinking with it; faint until found */
+  /* let the fossil sink into the bottom layer */
   position: absolute; z-index: 2; left: 46%; bottom: 1.4rem; width: 2.8rem; height: 2.8rem; padding: 0.2rem; border: 0; border-radius: 50%; background: none; cursor: pointer;
   translate: 0 calc(var(--sink, 0px) * 0.215);
 }
@@ -735,7 +734,7 @@ body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem .lit { animation-
 .uc-passage .flame { fill: var(--lamp); stroke: none; filter: drop-shadow(0 0 5px var(--lamp)); animation: uc-flicker calc(2.3s * var(--motion)) steps(1, end) infinite; }
 .uc-passage .l2 .flame { animation-duration: calc(3.1s * var(--motion)); animation-delay: -0.8s; }
 .uc-passage::after {
-  /* the stair goes down into the dark */
+  /* fade the stairs into darkness */
   content: ""; position: absolute; left: 11%; right: 11%; top: 15%; bottom: 0;
   background: linear-gradient(160deg, transparent 35%, color-mix(in srgb, var(--ink) 85%, transparent));
 }
@@ -744,27 +743,27 @@ body[data-hall="workshop"] .wing-plan[data-shown] .hall-emblem .lit { animation-
   .uc-passage { width: 15rem; right: 0.75rem; top: 4.5rem; bottom: auto; }
 }
 
-/* ---------- The Undercroft: the floor plan ---------- */
-/* Signs are carved gold on walnut */
+/* map out the dig sites */
+/* carve the labels into dark wood */
 body[data-hall="undercroft"] .sign { background: var(--grain), var(--walnut-deep); }
 body[data-hall="undercroft"] .sign__text { color: var(--gold-bright); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6), 0 1px 0 color-mix(in srgb, var(--gold-bright) 25%, transparent); }
 body[data-hall="undercroft"] .sign__text small { color: color-mix(in srgb, var(--gold-bright) 70%, transparent); }
 body[data-hall="undercroft"] .wing-floor {
-  /* the section sits in the strata, the earth deepening as you go down */
+  /* nest the section in the rock */
   background: linear-gradient(transparent, color-mix(in srgb, var(--walnut) 14%, transparent) 60%, color-mix(in srgb, var(--walnut-deep) 22%, transparent));
 }
 body[data-hall="undercroft"] .wing-floor__head::after {
-  /* a band of strata for the section rule */
+  /* split the sections with a rock layer */
   content: ""; display: block; height: 1.1rem; margin-top: var(--s-2);
   background: linear-gradient(var(--walnut-lift) 0 30%, color-mix(in srgb, var(--walnut-deep) 55%, var(--wing)) 30% 62%, var(--walnut) 62%);
   clip-path: polygon(0 20%, 10% 0, 22% 25%, 35% 5%, 48% 22%, 62% 0, 75% 18%, 88% 4%, 100% 15%, 100% 100%, 0 100%);
 }
 body[data-hall="undercroft"] .wing-plan__corridor {
-  /* the marble walk between the pits, laid in slabs */
+  /* run a path between the pits */
   background: repeating-linear-gradient(transparent 0 3rem, var(--marble-deep) 3rem calc(3rem + 2px)) 50% 0 / 50% 100% no-repeat, linear-gradient(var(--marble), var(--marble)) 50% 0 / 50% 100% no-repeat;
   -webkit-mask: none;
 }
-/* Each station is a pit of excavated earth, strung into a survey grid that draws across it as the plan comes into view */
+/* dig out a pit for each activity */
 body[data-hall="undercroft"] .wing-room:not(.wing-room--arches) .wing-room__door {
   color: var(--marble); border-color: var(--walnut-deep);
   background:
@@ -782,20 +781,20 @@ body[data-hall="undercroft"] .wing-room__door[data-done] .wing-room__state::befo
 body[data-hall="undercroft"] .wing-room .hall-emblem { color: var(--marble); }
 body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); stroke-width: 3; filter: drop-shadow(0 0 3px var(--wing-ink)); }
 
-/* ---------- The Undercroft: its band in the lobby ---------- */
+/* preview the dig from the lobby */
 .lobby-wing[data-hall="undercroft"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--s-8) + 4rem); }
 .lobby-wing[data-hall="undercroft"] > .wrap { position: relative; z-index: 1; }
 .lobby-wing[data-hall="undercroft"]::before, .lobby-wing[data-hall="undercroft"]::after {
-  /* strata along the foot of the band */
+  /* stack the rock layers at the bottom */
   content: ""; position: absolute; left: 0; right: 0; bottom: 0;
 }
 .lobby-wing[data-hall="undercroft"]::before { height: 5rem; background: var(--grain), color-mix(in srgb, var(--walnut-lift) 60%, var(--wing)); clip-path: polygon(0 30%, 12% 10%, 25% 28%, 40% 6%, 55% 24%, 70% 4%, 85% 20%, 100% 8%, 100% 100%, 0 100%); }
 .lobby-wing[data-hall="undercroft"]::after { height: 2.6rem; background: var(--grain), var(--walnut-deep); clip-path: polygon(0 20%, 15% 40%, 30% 10%, 46% 35%, 60% 12%, 78% 38%, 92% 14%, 100% 30%, 100% 100%, 0 100%); }
 
-/* ---------- The Menagerie: the glasshouse, its band in the lobby ---------- */
+/* bring the greenhouse into the lobby */
 .lobby-wing--menagerie {
   position: relative; overflow: hidden; isolation: isolate; padding-top: calc(var(--s-8) + 3rem);
-  /* botanical paper: gilt sprigs on deep peridot */
+  /* draw gold leaves on green wallpaper */
   background:
     radial-gradient(ellipse 0.35rem 0.9rem at 50% 50%, color-mix(in srgb, var(--gold) 14%, transparent) 0 95%, transparent) 0 0 / 3rem 3rem,
     radial-gradient(ellipse 0.9rem 0.35rem at 50% 50%, color-mix(in srgb, var(--gold) 10%, transparent) 0 95%, transparent) 1.5rem 1.5rem / 3rem 3rem,
@@ -803,20 +802,20 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
 }
 .lobby-wing--menagerie > .wrap { position: relative; z-index: 1; }
 .lobby-wing--menagerie::before {
-  /* the glasshouse roof: glazing bars with daylight through them */
+  /* split the glass roof into panes */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3rem;
   background: repeating-linear-gradient(90deg, var(--walnut-deep) 0 0.25rem, transparent 0.25rem 4rem), linear-gradient(color-mix(in srgb, var(--marble) 85%, var(--wing)), color-mix(in srgb, var(--marble) 45%, var(--wing)));
   border-bottom: 0.3rem solid var(--gold-ink);
 }
 .lobby-wing--menagerie::after {
-  /* daylight falling through the glass */
+  /* let the sunlight through */
   content: ""; position: absolute; inset: 3rem 0 0; pointer-events: none;
   background: linear-gradient(170deg, color-mix(in srgb, var(--marble) 16%, transparent), transparent 45%);
 }
 .mg-cases > li { display: grid; }
 .mg-cases { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-4); position: relative; z-index: 1; }
 .mg-case {
-  /* a terrarium case: walnut base, gilt frame, lit from within */
+  /* build the glass case on a wooden stand */
   display: grid; text-decoration: none; color: var(--marble); border-radius: 0.4rem 0.4rem 0.2rem 0.2rem;
   background: var(--walnut-deep); padding: 0.45rem 0.45rem 0; box-shadow: inset 0 0 0 2px var(--gold), var(--shadow-2);
   transition: translate calc(250ms * var(--motion)) var(--ease-settle);
@@ -828,7 +827,7 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
   background: radial-gradient(ellipse 70% 40% at 50% 0, color-mix(in srgb, var(--lamp) 55%, transparent), transparent 70%), linear-gradient(color-mix(in srgb, var(--wing) 55%, var(--walnut-deep)), color-mix(in srgb, var(--wing) 75%, var(--ink)));
 }
 .mg-case__glass::after {
-  /* the glass catches the light as you point at it */
+  /* catch a reflection as you point at it */
   content: ""; position: absolute; inset: 0; translate: -120% 0;
   background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--marble) 35%, transparent) 50%, transparent 65%);
   transition: translate calc(700ms * var(--motion)) var(--ease-glide);
@@ -854,7 +853,7 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
 .mg-scene .stalk, .mg-scene .feet { fill: none; stroke: var(--gold-ink); stroke-width: 2; }
 .mg-scene .tip { fill: var(--gold-ink); stroke: none; }
 .mg-scene .sense { fill: var(--lamp); stroke: none; filter: drop-shadow(0 0 4px var(--lamp)); }
-/* Creatures idle: a bob, a hop, a look round and a squash */
+/* let the creatures move a little while waiting */
 .mg-scene .critter { transform-box: fill-box; transform-origin: 50% 100%; animation: calc(3s * var(--motion)) ease-in-out calc(var(--i) * -0.7s) infinite; }
 .mg-scene .critter--bob { animation-name: mg-bob; }
 .mg-scene .critter--hop { animation-name: mg-hop; animation-duration: calc(2.4s * var(--motion)); }
@@ -864,7 +863,7 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
 .mg-case__plate strong { font-family: var(--font-carve); color: var(--gold-bright); font-size: 0.95rem; }
 .mg-case__plate small { color: color-mix(in srgb, var(--marble) 80%, transparent); }
 .mg-pot {
-  /* a palm pot at the end of the row, with a shy creature in it */
+  /* finish the row with a palm */
   position: relative; width: 5.5rem; height: 6.5rem; margin: var(--s-4) 0 0 auto;
 }
 .mg-pot__palm {
@@ -885,7 +884,7 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
 .mg-shy--hiding .hall-emblem { translate: 0 105%; transition-duration: calc(160ms * var(--motion)); }
 .mg-shy--caught .body { fill: color-mix(in srgb, var(--wing-3) 40%, var(--gold)); }
 .mg-pot__rim {
-  /* the pot in front, hiding whatever ducks into it */
+  /* keep the pot in front so they can hide */
   position: absolute; z-index: 2; left: 50%; bottom: 0; width: 4.6rem; height: 2.2rem; translate: -50% 0; pointer-events: none;
   background: linear-gradient(var(--gold), var(--gold-ink)) 0 0 / 100% 0.35rem no-repeat, linear-gradient(90deg, color-mix(in srgb, var(--wing-5) 70%, var(--walnut-deep)), var(--wing-5) 40%, color-mix(in srgb, var(--wing-5) 60%, var(--walnut-deep)));
   clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);

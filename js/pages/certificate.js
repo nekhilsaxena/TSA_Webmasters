@@ -1,12 +1,11 @@
-// Certificate: a printable, engraved-style certificate with a stable ID derived from progress.
-// If the visitor hasn't finished all 18 rooms (and isn't using the Curator Key), it lists what's left.
+// put your progress on a printable certificate
 import { h, getJSON } from '../shell.js';
 import * as P from '../progress.js';
 import { capstoneText } from './capstone.js';
 
 const NAME_KEY = 'glassbox.name';
 const main = document.getElementById('main');
-// The date written out in full, the way a printed certificate reads.
+// spell out the date for the printout
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
 const SEAL_SVG = `<svg viewBox="0 0 200 200" role="img" aria-label="Glassbox seal">
@@ -34,7 +33,7 @@ init().catch((err) => {
     h('p', { class: 'lede', style: { marginTop: '1rem' } }, 'Refresh the page to try again. Your progress is still saved in this browser.')));
 });
 
-// All 18 rooms, or the Curator Key, before the certificate is drawn.
+// check for all 18 rooms or the Curator Key
 async function init() {
   const museum = await getJSON('data/museum.json');
   const left = P.ALL_ROOMS.filter((id) => !P.isDone(id));
@@ -42,9 +41,9 @@ async function init() {
   certificate(museum);
 }
 
-/* ---------- Not finished yet ---------- */
+/* check what's left to finish */
 
-// Not finished yet: what is left, wing by wing, with a link into each room.
+// link to unfinished rooms by wing
 function waiting(museum, left) {
   main.replaceChildren(h('section', { class: 'wrap section cert-wait' },
     h('h1', { class: 'headline' }, 'Your certificate'),
@@ -63,9 +62,9 @@ function waiting(museum, left) {
       h('a', { class: 'btn btn--ghost', href: 'index.html' }, 'Walk into a wing'))));
 }
 
-/* ---------- The certificate ---------- */
+/* make the finished certificate */
 
-/** FNV-1a over the progress that matters, shown as GB-XXXX-XXXX. Same progress, same ID. */
+/** turn progress into a GB-XXXX-XXXX id with FNV-1a */
 function certId(s) {
   const done = Object.keys(s.rooms).filter((k) => s.rooms[k].done).sort().join(',');
   const text = `${s.created || 0}|${done}|${[...s.latches].sort().join(',')}`;
@@ -79,18 +78,18 @@ function certId(s) {
   return `GB-${part(a)}-${part(b)}`;
 }
 
-// The name on the certificate, kept in this browser and nowhere else.
+// keep the printed name in this browser
 function readName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } }
 function saveName(v) { try { localStorage.setItem(NAME_KEY, v); } catch {} }
 
-// The certificate itself, with its ID in the address so a saved link prints the same page.
+// include the certificate id in the link
 function certificate(museum) {
   const s = P.state();
   const rank = P.rank();
   const id = certId(s);
   const done = P.ALL_ROOMS.filter(P.isDone).length;
   const latches = P.latches().length;
-  const workshop = P.punches(5).length;   // the Workshop upstairs is a bonus: shown once begun
+  const workshop = P.punches(5).length;   // show the bonus Workshop once you've started it
   const times = Object.values(s.rooms).map((r) => r.at).filter(Boolean);
   const when = dateFmt.format(new Date(times.length ? Math.max(...times) : Date.now()));
 
@@ -109,7 +108,7 @@ function certificate(museum) {
   nameIn.addEventListener('input', () => { saveName(nameIn.value.trim()); showName(nameIn.value); });
   showName(nameIn.value);
 
-  const seal = h('div', { class: 'cert__seal', html: SEAL_SVG }); // drawn in code; there is no seal render
+  const seal = h('div', { class: 'cert__seal', html: SEAL_SVG }); // draw the seal ourselves
 
   main.replaceChildren(h('section', { class: 'wrap cert-page' },
     h('div', { class: 'cert-tools' },
@@ -144,7 +143,7 @@ function certificate(museum) {
     capstones(museum)));
 }
 
-// The wing capstones the visitor saved, printed under the certificate.
+// print your saved reflections underneath
 function capstones(museum) {
   const done = museum.wings.map((w) => ({ w, text: capstoneText(w) })).filter((x) => x.text);
   return h('section', { class: 'cert-caps', 'aria-labelledby': 'cert-caps-title' },

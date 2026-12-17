@@ -1,9 +1,9 @@
-/* Widget styles. One section per widget, classes prefixed with the widget name. */
+/* keep each activity's styles together */
 
-/* Shared by sliders, sorter and casefile: hidden always wins over .btn and flex displays */
+/* bits the sliders, card sort and case file share */
 .sliders [hidden], .sorter [hidden], .casefile [hidden] { display: none !important; }
 
-/* ---------- sliders ---------- */
+/* set up the slider demos */
 .sliders { display: grid; gap: var(--s-6); }
 .sliders-task {
   font-family: var(--font-wall);
@@ -14,7 +14,7 @@
   border-left: 3px solid var(--wing);
 }
 
-/* The sentence the chatbot is writing: the centrepiece */
+/* show what the chatbot has written so far */
 .sliders-sentence {
   padding: var(--s-5) var(--s-5) var(--s-4);
   background: var(--paper-lift);
@@ -58,7 +58,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 @media (prefers-reduced-motion: reduce) { .sliders-sentence__slot { animation: none !important; } }
 .sliders-sentence__note { margin-top: var(--s-3); }
 
-/* Knobs */
+/* give the sliders handles */
 .sliders-knobs { display: grid; gap: var(--s-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .sliders-knob__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
 .sliders-knob__label { font-weight: 600; }
@@ -109,7 +109,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sliders-knob__range:focus-visible { outline-offset: 0; }
 .sliders-knob__ends { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 
-/* Probability bars */
+/* show the odds as bars */
 .sliders-bars__head, .sliders-picks__head { font-weight: 600; font-size: var(--t-sm); color: var(--ink-soft); margin-bottom: var(--s-3); }
 .sliders-bars { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .sliders-bar {
@@ -134,7 +134,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sliders-actions { margin-top: var(--s-5); }
 .sliders--softmax .sliders-model, .sliders--softmax .sliders-knobs { max-width: 46rem; }
 
-/* Last picks: a running ledger */
+/* keep a list of recent picks */
 .sliders-picks { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
 .sliders-picks__list { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: 0; padding: 0; list-style: none; }
 .sliders-pick { display: grid; padding-bottom: var(--s-1); border-bottom: 2px solid var(--rule); color: var(--ink-soft); }
@@ -143,7 +143,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sliders-pick__meta { font-size: var(--t-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .sliders-picks__summary { margin-top: var(--s-4); font-family: var(--font-wall); font-weight: 500; color: var(--ink-soft); max-width: 52ch; }
 
-/* Goal reached and the explore-done button */
+/* show when you've hit the goal */
 .sliders-status:empty { display: none; }
 .sliders-goal {
   display: grid;
@@ -168,7 +168,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sliders-goal__text { font-family: var(--font-wall); color: var(--ink-soft); margin-top: var(--s-1); }
 .sliders-done { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 
-/* Neuron */
+/* show when the neuron fires */
 .sliders-neuron { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--s-6); align-items: start; }
 .sliders-inputs { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .sliders-input {
@@ -202,7 +202,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sliders-neuron__verdict { display: grid; gap: var(--s-1); }
 .sliders-neuron__verdict strong { font-family: var(--font-wall); font-size: var(--t-xl); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
 
-/* Sum */
+/* add up the inputs */
 .sliders-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--s-5); }
 .sliders-total { padding-top: var(--s-3); border-top: 3px solid var(--wing); }
 .sliders-total__label { font-weight: 600; font-size: var(--t-sm); color: var(--ink-soft); }
@@ -211,7 +211,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sliders-total__unit { font-weight: 600; color: var(--ink-soft); }
 .sliders-total__compare { margin: var(--s-2) 0 0; padding: 0; list-style: none; font-family: var(--font-wall); color: var(--ink-soft); }
 
-/* Stages */
+/* walk through the stages */
 .sliders-stages__pips { display: flex; gap: 4px; margin: 0 0 var(--s-4); padding: 0; list-style: none; }
 .sliders-stages__pip { flex: 1; height: 6px; background: var(--paper-deep); border-radius: 1px; }
 .sliders-stages__pip[data-on] { background: var(--wing); }
@@ -229,7 +229,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   .sliders-bar__word { font-size: var(--t-base); }
 }
 
-/* ---------- sorter ---------- */
+/* style the card sorting game */
 .sorter { display: grid; gap: var(--s-5); }
 .sorter-task {
   font-family: var(--font-wall);
@@ -241,7 +241,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 }
 .sorter-how { margin-top: calc(-1 * var(--s-2)); }
 
-/* The pile: loose cards waiting on the table */
+/* spread the unsorted cards out */
 .sorter-pile {
   padding: var(--s-4);
   background: var(--paper-lift);
@@ -293,7 +293,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sorter-card[data-result="wrong"]::before { background: var(--wrong); }
 .sorter-card[data-result="wrong"] { border-color: var(--wrong); }
 
-/* Bins: labelled trays */
+/* label the trays */
 .sorter-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--s-4); }
 .sorter-bin {
   display: grid;
@@ -324,7 +324,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sorter-bin[data-over], .sorter-pile[data-over] { border-style: solid; border-color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .sorter[data-checked] .sorter-bin { border-style: solid; border-color: var(--rule); }
 
-/* Check and results */
+/* show how the sort went */
 .sorter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
 .sorter-results { display: grid; gap: var(--s-4); justify-items: start; padding-top: var(--s-5); border-top: 1px solid var(--rule); }
 .sorter-score { font-family: var(--font-wall); font-size: var(--t-xl); line-height: 1.2; }
@@ -338,7 +338,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .sorter-result__text { font-weight: 600; }
 .sorter-result__why { font-family: var(--font-wall); color: var(--ink-soft); line-height: 1.5; margin-top: var(--s-1); }
 
-/* ---------- casefile ---------- */
+/* lay out the case file */
 .casefile { display: grid; gap: var(--s-5); }
 .casefile-task {
   font-family: var(--font-wall);
@@ -350,7 +350,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 }
 .casefile-how { margin-top: calc(-1 * var(--s-2)); }
 
-/* The desk: evidence laid out, each piece slightly askew */
+/* put each clue on the desk */
 .casefile-desk {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -401,12 +401,12 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   overflow: hidden;
 }
 
-/* Quote: a clipped pull quote */
+/* clip out the quote */
 .casefile-item--quote .casefile-quote-mark { font-family: var(--font-wall); font-size: 3.5rem; line-height: 0.6; height: 1.4rem; color: var(--wing-text); }
 .casefile-item--quote .casefile-body { font-style: italic; font-size: var(--t-md); line-height: 1.4; }
 .casefile-item--quote .casefile-title { font-size: var(--t-sm); }
 
-/* Citation: a ruled index card */
+/* put the source on a lined card */
 .casefile-item--citation { border-top: 4px solid var(--wing); }
 .casefile-item--citation .casefile-title { font-family: var(--font-wall); }
 .casefile-item--citation .casefile-body {
@@ -417,7 +417,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   background: repeating-linear-gradient(to bottom, transparent 0 calc(1.5rem - 1px), var(--rule) calc(1.5rem - 1px) 1.5rem);
 }
 
-/* Social post */
+/* make it look like a post */
 .casefile-post-head { display: flex; align-items: center; gap: var(--s-3); }
 .casefile-post-head .casefile-title { display: block; font-size: var(--t-sm); }
 .casefile-avatar {
@@ -431,7 +431,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .casefile-item--post .casefile-body { font-family: var(--font-sign); font-size: var(--t-base); }
 .casefile-item--post .casefile-img { margin-top: var(--s-2); border-radius: 12px; }
 
-/* Chat: a speech bubble */
+/* put the message in a bubble */
 .casefile-item--chat .casefile-title { font-size: var(--t-xs); color: var(--ink-faint); font-weight: 600; }
 .casefile-bubble {
   position: relative;
@@ -443,14 +443,14 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 }
 .casefile-bubble .casefile-body { font-family: var(--font-sign); }
 
-/* Image: a print with a white border */
+/* leave a white photo border */
 .casefile-item--image .casefile-open { padding: var(--s-3) var(--s-3) var(--s-4); }
 .casefile-photo { display: block; }
 .casefile-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--paper-deep); }
 .casefile-img--missing { background: repeating-linear-gradient(45deg, var(--paper-deep) 0 8px, var(--paper) 8px 16px); }
 .casefile-item--image .casefile-title { font-family: var(--font-wall); font-weight: 600; margin-top: var(--s-1); }
 
-/* Plain text: a typed sheet with a folded corner */
+/* fold the corner of the typed page */
 .casefile-item--text { clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 0 100%); }
 .casefile-item--text::before {
   content: "";
@@ -461,7 +461,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   clip-path: polygon(0 0, 0 100%, 100% 100%);
 }
 
-/* Flags and the stamp */
+/* mark the suspicious stuff */
 .casefile-flag {
   min-height: 2.25rem;
   padding: var(--s-1) var(--s-3);
@@ -491,7 +491,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .casefile-item[data-flagged] .casefile-stamp { display: block; animation: casefile-stamp calc(320ms * var(--motion)) var(--ease-thud); }
 @keyframes casefile-stamp { from { transform: rotate(4deg) scale(calc(1 + 0.7 * var(--motion))); opacity: 0; } }
 
-/* After the case is closed */
+/* reveal the answers once you're done */
 .casefile-verdict { padding: 0 var(--s-4) var(--s-3); font-weight: 700; font-size: var(--t-sm); color: var(--right); }
 .casefile-item[data-result="wrong"] { outline: 2px solid var(--wrong); outline-offset: 3px; }
 .casefile-item[data-result="wrong"] .casefile-verdict { color: var(--wrong); }
@@ -507,7 +507,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .casefile-result[data-result="wrong"] .casefile-result__mark { color: var(--wrong); }
 .casefile-result__why { font-family: var(--font-wall); color: var(--ink-soft); line-height: 1.5; margin-top: var(--s-1); }
 
-/* Inspect dialog */
+/* take a closer look at a clue */
 .casefile-dialog {
   width: min(40rem, calc(100% - 2rem));
   max-height: calc(100% - 2rem);
@@ -529,8 +529,8 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .casefile-dialog__why { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-left: 3px solid var(--wing); font-family: var(--font-wall); }
 .casefile-dialog__foot { display: flex; margin-top: var(--s-4); }
 
-/* ---------- story ---------- */
-/* Reads like a transcript: the speaker sits in a narrow left column, the words beside it. */
+/* lay out the story */
+/* line up each speaker with their words */
 .story { display: grid; gap: var(--s-5); max-width: 50rem; }
 .story-task { font-size: var(--t-sm); color: var(--ink-soft); max-width: var(--measure); }
 
@@ -608,7 +608,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .story-ending__actions { margin-top: var(--s-2); }
 
 
-/* ---------- builder ---------- */
+/* set up the writing form */
 .builder { display: grid; gap: var(--s-5); max-width: 46rem; }
 .builder-task { font-family: var(--font-wall); font-size: var(--t-md); line-height: 1.45; max-width: var(--measure); }
 .builder-form { display: grid; gap: var(--s-5); }
@@ -657,9 +657,8 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .builder-example__head { font-weight: 600; font-size: var(--t-sm); color: var(--ink-soft); }
 .builder-example__text { margin: var(--s-2) 0 0; font-family: var(--font-wall); font-size: var(--t-base); line-height: 1.6; white-space: pre-line; }
 
-/* ---------- Palace identity: shared finish for every widget ---------- */
-/* Inside the walnut case the tokens are already ivory-on-walnut (css/panel.css).
-   Here: Caslon for what is read, Cinzel for scores and titles, brass edges instead of soft cards. */
+/* give all the activities the same trim */
+/* use the colors the panel already set */
 .sliders-task, .sorter-task, .casefile-task, .builder-task {
   font-style: italic;
   font-weight: 400;
@@ -724,25 +723,24 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .builder-example { border-radius: var(--r-sign); border: 1px solid var(--gold-line); border-left: 3px solid var(--wing); }
 .builder-example__text { font-weight: 400; font-style: italic; }
 
-/* ---------- Phones and touch: thumb-sized controls in every widget ---------- */
+/* make the controls easy to tap */
 @media (max-width: 720px), (pointer: coarse) {
-  /* Slider thumbs: big enough to grab with a thumb (sliders, perceptron, textgen, feed).
-     input:is() outranks the per-widget sheets, which load after this one. */
+  /* give thumbs enough slider to grab */
   input:is(.sliders-knob__range, .perceptron-range, .textgen-range, .feed-range) { height: 3rem; touch-action: pan-y; }
   input:is(.sliders-knob__range, .perceptron-range, .textgen-range, .feed-range)::-webkit-slider-thumb { width: 1.75rem; height: 2.5rem; margin-top: calc(3px - 1.25rem); }
   input:is(.sliders-knob__range, .perceptron-range, .textgen-range, .feed-range)::-moz-range-thumb { width: 1.75rem; height: 2.5rem; }
   .sliders-input { min-height: 2.75rem; }
-  /* Sorter: a vertical swipe on a card scrolls the sheet; a sideways drag or tap-then-tap still sorts */
+  /* let a vertical swipe scroll the cards */
   .sorter-card { touch-action: pan-y; min-height: 3rem; }
   .sorter-bin { min-height: 5rem; }
   .casefile-flag { min-height: 2.75rem; }
-  /* Story choices and builder fields: roomy rows, 16px text so iOS doesn't zoom */
+  /* give the choices and fields some space */
   .story-choice { min-height: 3.25rem; padding-block: var(--s-3); }
   .builder-field :is(input, select, textarea) { font-size: max(1rem, 16px); }
   .builder-field textarea { min-height: 9rem; }
 }
 @media (max-width: 720px) {
-  /* Casefile inspect dialog: nearly full screen, clear of the notch and home indicator, scrolls inside */
+  /* use most of the phone screen for a clue */
   .casefile-dialog {
     width: calc(100vw - 1rem);
     max-height: calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -753,7 +751,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   .casefile-dialog__foot .btn { flex: 1; }
 }
 
-/* Builder: a weak and a strong prompt side by side, shown after passing */
+/* compare a vague prompt with a clear one */
 .builder-compare { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
 .builder-compare__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--s-3); }
 .builder-compare__side { display: grid; gap: var(--s-2); align-content: start; margin: 0; padding: var(--s-4); background: var(--paper-lift); border: 1px solid var(--gold-line); border-radius: var(--r-sign); }
@@ -764,7 +762,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .builder-compare__reply { font-size: var(--t-sm); line-height: 1.55; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-strong); border-radius: 12px 12px 12px 3px; white-space: pre-wrap; max-width: 92%; }
 .builder-compare__note { font-size: var(--t-xs); font-style: italic; color: var(--ink-soft); }
 
-/* ---------- AI use (III.6): three parts, each reusing a widget ---------- */
+/* reuse the activities for three parts of AI use */
 .aiuse { display: grid; gap: var(--s-5); }
 .aiuse-steps { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .aiuse-step {
@@ -780,7 +778,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .aiuse-out__item { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-3) var(--s-4); border: 1px solid var(--gold-line); border-left: 3px solid var(--wing); border-radius: var(--r-sign); }
 .aiuse-out__text { font-family: var(--font-wall); line-height: 1.6; overflow-wrap: anywhere; }
 
-/* ---------- confusion (W.5): a threshold over a scored test set ---------- */
+/* move the cutoff and compare the results */
 .confusion { display: grid; gap: var(--s-5); }
 .confusion-task {
   font-family: var(--font-wall); font-style: italic; font-size: var(--t-md); line-height: 1.4; max-width: 52ch;
@@ -792,7 +790,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .confusion-goal[data-met="yes"] { color: var(--ink); }
 .confusion-goal[data-met="yes"] .confusion-goal__mark { color: var(--wing-text); }
 
-/* Knob: same brass slider as the sliders widget */
+/* borrow the brass knob from the sliders */
 .confusion-knob__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
 .confusion-knob__label { font-weight: 600; }
 .confusion-knob__value { font-family: var(--font-carve); font-weight: 700; font-size: var(--t-lg); font-variant-numeric: tabular-nums; color: var(--wing-text); }
@@ -804,9 +802,9 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .confusion-knob__range::-moz-range-thumb { width: 1.25rem; height: 2rem; border-radius: 3px; background: var(--gold); border: 3px solid var(--walnut-deep); box-shadow: 0 0 0 1px var(--gold); }
 .confusion-knob__ends { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--t-xs); color: var(--ink-faint); }
 
-/* Board: the test set beside the matrix and the rates */
+/* put the examples next to the score breakdown */
 .confusion-board { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
-/* On phones the totals come first, so they stay near the knob as it moves */
+/* put totals first on phones */
 @media (max-width: 760px) { .confusion-board { grid-template-columns: minmax(0, 1fr); } .confusion-side { order: -1; } }
 .confusion-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--gold-line); border-radius: 2px; }
 .confusion-row {
@@ -831,7 +829,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .confusion-line:first-child { border-top: 0; }
 .confusion-line:last-child { border-bottom: 0; }
 
-/* Matrix */
+/* compare guesses with answers */
 .confusion-side { display: grid; gap: var(--s-5); }
 @media (min-width: 761px) { .confusion-side { position: sticky; top: var(--s-4); } }
 .confusion-matrix { width: 100%; border-collapse: separate; border-spacing: 4px; font-family: var(--font-sign); font-size: var(--t-xs); }
@@ -844,7 +842,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .confusion-cell__num { display: block; font-family: var(--font-carve); font-weight: 700; font-size: var(--t-xl); line-height: 1.1; font-variant-numeric: tabular-nums; }
 .confusion-cell__name { display: block; font-weight: 600; color: var(--ink-soft); }
 
-/* Rates */
+/* show how often it got each outcome */
 .confusion-rates { display: grid; gap: var(--s-3); }
 .confusion-rate__head { display: flex; justify-content: space-between; font-family: var(--font-sign); font-weight: 700; }
 .confusion-rate__num { font-family: var(--font-carve); font-variant-numeric: tabular-nums; }
@@ -852,7 +850,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .confusion-rate__fill { display: block; height: 100%; width: 100%; background: var(--wing); transform-origin: left; transform: scaleX(var(--v, 0)); transition: transform calc(320ms * var(--motion)) var(--ease-settle, ease-out); }
 .confusion-rate__means { font-family: var(--font-wall); font-size: var(--t-xs); color: var(--ink-faint); margin-top: var(--s-1); }
 
-/* Goal reached */
+/* mark the goal as done */
 .confusion-status:empty { display: none; }
 .confusion-reached { display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); align-items: start; padding: var(--s-4) var(--s-5); background: var(--paper-lift); border: 1px solid var(--gold-line); border-left: 4px solid var(--wing); border-radius: 2px; }
 .confusion-reached__mark { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--wing); color: var(--wing-ink); animation: sliders-stamp calc(480ms * var(--motion)) var(--ease-thud, ease-out) both; }
@@ -865,9 +863,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
   .confusion-knob__range::-moz-range-thumb { width: 1.75rem; height: 2.5rem; }
 }
 
-/* ==========================================================================
-   The Undercroft (U.1 to U.4): shared station parts. Lab and Code tabs, the code view, "Try these"
-   ========================================================================== */
+/* share the layout across the four downstairs labs */
 .undercroft-tablist { display: flex; gap: var(--s-1); border-bottom: 1px solid var(--gold-line); margin-bottom: var(--s-4); }
 .undercroft-tab { min-height: 2.75rem; padding: var(--s-2) var(--s-4); font: 600 var(--t-sm) var(--font-sign); color: var(--ink-soft); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 2px 2px 0 0; cursor: pointer; }
 .undercroft-tab:hover { color: var(--ink); }
@@ -885,7 +881,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .undercroft-try__mark { width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; border: 2px solid var(--gold-line); border-radius: 50%; }
 .undercroft-try__item[data-done="true"] .undercroft-try__mark { background: var(--wing); border-color: var(--gold-bright); box-shadow: inset 0 0 0 2px var(--paper); animation: sliders-stamp calc(480ms * var(--motion)) var(--ease-thud); }
 
-/* netlab (U.1 Train a network): a decision field beside its instrument panel */
+/* show how the network splits the dots */
 .netlab { display: grid; gap: var(--s-4); container-type: inline-size; }
 .netlab [hidden] { display: none !important; }
 .netlab-task, .convnet-task, .attention-task, .agentloop-task { font-size: var(--t-md); line-height: 1.4; max-width: 50ch; padding-left: var(--s-4); border-left: 3px solid var(--wing-text); margin: 0; }
@@ -926,7 +922,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .netlab-status, .convnet-status, .attention-status, .agentloop-status { margin: 0; color: var(--ink-soft); min-height: 1.5em; }
 @container (max-width: 40rem) { .netlab-grid { grid-template-columns: 1fr; } }
 
-/* convnet (U.2 Inside a CNN): training gauge, drawing pad, then the layers as rows of small maps */
+/* show training progress and the CNN layers */
 .convnet { display: grid; gap: var(--s-4); container-type: inline-size; }
 .convnet-train { display: grid; gap: var(--s-2); margin-bottom: var(--s-4); }
 .convnet-bar { display: block; height: 8px; background: var(--paper-deep); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
@@ -953,7 +949,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .convnet-status { font-weight: 600; }
 @container (max-width: 36rem) { .convnet-draw { grid-template-columns: 1fr; } .convnet-padwrap { max-width: 18rem; } }
 
-/* attention (U.3 Attention, by hand): a 12 × 12 heatmap of buttons beside the row's arithmetic */
+/* show how the twelve words connect */
 .attention { display: grid; gap: var(--s-4); container-type: inline-size; }
 .attention-bar { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-3); }
 .attention-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
@@ -964,7 +960,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .attention-row[data-on="true"] .attention-rowname { color: var(--gold-bright); }
 .attention-cell { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 1px; cursor: pointer;
   font: 600 0.625rem var(--font-sign); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--paper-lift); }
-.attention-cell::before { content: ""; position: absolute; inset: 0; background: var(--gold-bright); opacity: calc(var(--a, 0) * 0.9); } /* the heat */
+.attention-cell::before { content: ""; position: absolute; inset: 0; background: var(--gold-bright); opacity: calc(var(--a, 0) * 0.9); } /* use color to show attention */
 .attention-cell[data-neg="true"]::before { background: var(--wing); }
 .attention-cell > span { position: relative; }
 .attention-cell[data-mark="true"] { outline: 2px solid var(--ink); outline-offset: -3px; }
@@ -982,7 +978,7 @@ html[data-calm] .sliders-sentence__slot { animation: none; }
 .attention-details summary { cursor: pointer; font: 600 var(--t-sm) var(--font-sign); min-height: 2.5rem; display: flex; align-items: center; }
 @container (max-width: 44rem) { .attention-grid { grid-template-columns: 1fr; } .attention-cell { font-size: 0; } }
 
-/* agentloop (U.4 The agent loop): four brass stations on a belt, then the answer that shipped */
+/* lay out the steps the agent takes */
 .agentloop { display: grid; gap: var(--s-4); container-type: inline-size; }
 .agentloop-lab { display: grid; gap: var(--s-3); }
 .agentloop-toggle { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 2.75rem; font: 600 var(--t-sm) var(--font-sign); cursor: pointer; }

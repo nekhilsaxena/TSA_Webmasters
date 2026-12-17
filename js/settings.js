@@ -1,33 +1,26 @@
-// Site-wide settings: one localStorage key, applied to <html> as attributes and CSS variables.
-// shell.js imports this first and calls apply(), so every page (the 3D museum too) gets them.
-//   import * as S from './settings.js';
-//   S.get('font')  S.set('size', 130)  S.all()  S.reset()  S.apply()
-//   window.addEventListener('glassbox:settings', (e) => e.detail /* { key, value, all } */);
-// Low performance mode (`performance`) is one switch over three others: while it is on, get() reports
-// quality 'low', motionBlur false and animations false, and the visitor's own choices stay stored
-// underneath, so turning it off brings them back. S.stored(key) reads those choices.
+// save preferences together and apply them to the whole page before it draws
 const KEY = 'glassbox.settings';
-const CALM_KEY = 'glassbox.calm'; // Calm mode keeps its own key so older code keeps working
+const CALM_KEY = 'glassbox.calm'; // older pages still look for Calm here
 const root = document.documentElement;
 
 export const DEFAULTS = Object.freeze({
-  font: 'default',        // 'default' | 'lexend' | 'atkinson' | 'opendyslexic'
-  size: 100,              // 90 | 100 | 115 | 130 | 150 (percent of the root font size)
-  spacing: 'normal',      // 'normal' | 'relaxed'
-  contrast: false,        // high contrast: stronger text and borders, solid panels
-  cbWings: false,         // color-blind friendly wings: patterns, labels, tuned palette
-  ruler: false,           // reading ruler band
+  font: 'default',        // pick default, lexend, atkinson or opendyslexic
+  size: 100,              // text size in percent (90, 100, 115, 130 or 150)
+  spacing: 'normal',      // normal spacing or a little extra room
+  contrast: false,        // make borders and text stand out on solid panels
+  cbWings: false,         // add labels and patterns so color isn't the only clue
+  ruler: false,           // highlight the line you're reading
   underlineLinks: false,
-  calm: false,            // mirrors localStorage 'glassbox.calm'
-  animations: true,       // punch thud, card flip, small UI animations
-  motionBlur: true,       // 3D museum motion blur
-  sound: true,            // sound effects (the Black Box clunk)
-  voice: '',              // SpeechSynthesisVoice.voiceURI, '' = browser default
-  rate: 1,                // read-aloud speed, 0.75 to 1.5
-  quality: 'auto',        // 3D museum: 'auto' | 'high' | 'low'
-  performance: false,     // [perf] low performance mode: forces quality low, motion blur and animations off
-  no3d: false,            // always open the museum without 3D (index.html -> classic.html)
-  bossTimer: true,        // Freeplay: 20-second timer in the Boss round
+  calm: false,            // keep this in sync with glassbox.calm
+  animations: true,       // little touches like the card flip and stamp
+  motionBlur: true,       // blur the scene as you move
+  sound: true,            // play the clunk when the box opens
+  voice: '',              // leave the voice ID blank for the browser's pick
+  rate: 1,                // how fast to read (0.75 to 1.5)
+  quality: 'auto',        // let the museum pick a quality level or set high or low
+  performance: false,     // dial down detail and skip blur and animations
+  no3d: false,            // go straight to classic.html
+  bossTimer: true,        // give each Boss question 20 seconds
 });
 
 export const OPTIONS = Object.freeze({
@@ -42,12 +35,12 @@ const FONT_CSS = {
   atkinson: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap',
 };
 
-let memory = null;   // used when localStorage is blocked
-let preview = {};    // ?preview=font:opendyslexic,size:130 overrides, never saved
+let memory = null;   // remember it for this page if storage is blocked
+let preview = {};    // try ?preview=font:opendyslexic,size:130 without saving it
 let memoryCalm = null;
 
-/* ---------- Storage ---------- */
-/** Keep a stored value only if it is valid: one of OPTIONS, a real boolean, or in range. */
+/* remembering your choices */
+/** ignore saved values we can't use */
 function clean(key, value) {
   const d = DEFAULTS[key];
   if (d === undefined) return undefined;
@@ -60,10 +53,10 @@ function clean(key, value) {
   return String(value ?? d);
 }
 
-/** [perf] What low performance mode forces while it is on. */
+/** what gets turned down to speed things up */
 export const PERF_FORCES = Object.freeze({ quality: 'low', motionBlur: false, animations: false });
 
-/** What is on disk, with Calm and any ?preview= override on top, before low performance mode has its say. */
+/** start with saved choices, then layer on Calm and the preview */
 function loadStored() {
   let saved = memory;
   try {
@@ -76,21 +69,21 @@ function loadStored() {
   for (const [k, v] of Object.entries(preview)) out[k] = v;
   return out;
 }
-/** The settings in force: the stored ones, with low performance mode's overrides on top. */
+/** what actually runs with performance mode applied */
 function load() {
   const out = loadStored();
-  if (out.performance) Object.assign(out, PERF_FORCES); // [perf]
+  if (out.performance) Object.assign(out, PERF_FORCES); // apply the lighter graphics settings last so they take priority
   return out;
 }
 
-/** Save everything but Calm, which keeps its own key so older code still works. */
+/** leave Calm in its old spot so earlier pages still find it */
 function store(s) {
   const { calm, ...rest } = s;
   memory = rest;
   try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch {}
 }
 
-/** Calm mode reads and writes '1' or '0' under its own key, the same key the 3D HUD uses. */
+/** the museum buttons expect Calm as 1 or 0 */
 function readCalm() {
   try {
     const v = localStorage.getItem(CALM_KEY);
@@ -103,14 +96,14 @@ function writeCalm(on) {
   try { localStorage.setItem(CALM_KEY, on ? '1' : '0'); } catch {}
 }
 
-/* ---------- Public API ---------- */
+/* settings the rest of the site can use */
 export const get = (key) => load()[key];
 export const all = () => load();
-/** The visitor's own choice for a key, ignoring low performance mode (Settings shows it greyed out). */
+/** show the original choice even if it's greyed out */
 export const stored = (key) => loadStored()[key];
 
-/* ---------- [perf] Which 3D tier runs, for labels (lighting.js has the same rule plus ?quality=) ---------- */
-/** Phones, small touch screens and low-memory devices get the low tier when quality is 'auto'. */
+/* match the quality label to lighting.js */
+/** auto goes easy on phones and low-memory devices */
 export function weakDevice() {
   try {
     const mem = navigator.deviceMemory;
@@ -122,7 +115,7 @@ export function weakDevice() {
     return (touch && mobileUA) || (touch && small);
   } catch { return false; }
 }
-/** 'performance' | 'low' | 'auto-low' | 'auto' | 'high', with a short sentence-case label. */
+/** give the current quality level a readable name */
 export function museumTier() {
   const s = load();
   if (s.performance) return { key: 'performance', label: 'Low performance mode' };
@@ -131,7 +124,7 @@ export function museumTier() {
   return weakDevice() ? { key: 'auto-low', label: 'Auto, running at low quality on this device' } : { key: 'auto', label: 'Auto quality' };
 }
 
-/** Save one setting, apply it to the page, then tell listeners through glassbox:settings. */
+/** save it, show it and tell the other controls */
 export function set(key, value) {
   if (!(key in DEFAULTS)) return;
   const v = clean(key, value);
@@ -142,7 +135,7 @@ export function set(key, value) {
   emit(key, v);
 }
 
-/** Back to the defaults, Calm included. */
+/** start fresh, including Calm */
 export function reset() {
   preview = {};
   store({ ...DEFAULTS });
@@ -155,7 +148,7 @@ function emit(key, value) {
   window.dispatchEvent(new CustomEvent('glassbox:settings', { detail: { key, value, all: load() } }));
 }
 
-/* ---------- Applying ---------- */
+/* put the choices on the page */
 function attr(name, value) {
   if (value === null || value === false) root.removeAttribute(name);
   else root.setAttribute(name, value === true ? '' : value);
@@ -188,7 +181,7 @@ export function apply() {
   attr('data-motion-blur', s.motionBlur ? null : 'off');
   attr('data-sound', s.sound ? null : 'off');
   attr('data-quality', s.quality);
-  attr('data-performance', s.performance ? 'on' : null); // [perf]
+  attr('data-performance', s.performance ? 'on' : null); // let the renderer know we're saving power
 
   attr('data-calm', s.calm);
   lastCalm = s.calm;
@@ -197,7 +190,7 @@ export function apply() {
   ruler(s.ruler);
 }
 
-/* ---------- Reading ruler ---------- */
+/* follow the line you're reading */
 let rulerEl = null;
 function moveRuler(y) {
   if (rulerEl) rulerEl.style.transform = `translateY(${Math.round(y - rulerEl.offsetHeight / 2)}px)`;
@@ -224,7 +217,7 @@ function ruler(on) {
   }
 }
 
-/* ---------- Debug preview: ?preview=font:opendyslexic,size:130,contrast:1 ---------- */
+/* try ?preview=font:opendyslexic,size:130,contrast:1 without changing your defaults */
 try {
   const p = new URLSearchParams(location.search).get('preview');
   if (p) {
@@ -235,8 +228,8 @@ try {
   }
 } catch {}
 
-/* ---------- Keep Calm mode in step with the shell and museum buttons ---------- */
-// Those buttons toggle html[data-calm] and write glassbox.calm themselves; announce it here.
+/* keep both Calm buttons in sync */
+// the buttons already saved it, we just need to tell the page
 new MutationObserver(() => {
   const on = root.hasAttribute('data-calm');
   if (on === lastCalm) return;
@@ -245,13 +238,13 @@ new MutationObserver(() => {
   emit('calm', on);
 }).observe(root, { attributes: true, attributeFilter: ['data-calm'] });
 
-// Other tabs: pick up changes made on the Settings page elsewhere.
+// catch changes from another tab
 window.addEventListener('storage', (e) => {
   if (e.key === KEY || e.key === CALM_KEY) { apply(); emit(null, null); }
 });
 
-/* ---------- Always open the museum without 3D ---------- */
-// Module scripts run after parsing, so the 3D page's canvas is already in the DOM.
+/* skip 3D if that's what they picked */
+// the canvas is already there by the time this runs
 export function redirectIfNo3D() {
   if (!get('no3d')) return;
   if (!document.querySelector('[data-hud="canvas"]')) return;

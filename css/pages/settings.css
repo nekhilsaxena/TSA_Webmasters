@@ -1,9 +1,9 @@
-/* Settings page. Token colors only, so it follows the site-wide restyle. */
+/* use the site colors so preferences carry over */
 
 .set-top { padding-block: var(--s-8) var(--s-7); }
 .set-top .lede { margin-top: var(--s-5); max-width: 46ch; }
 
-/* A sticky side column (section index and a live preview) beside one reading column of settings */
+/* keep the section links in reach */
 .set-layout {
   display: grid;
   grid-template-columns: minmax(0, 20rem) minmax(0, 44rem);
@@ -31,7 +31,7 @@
 .set-nav a:hover { color: var(--ink); border-left-color: var(--gold); }
 .set-group__title { scroll-margin-top: calc(4.25rem + var(--s-5)); }
 
-/* ---------- Preview: a wall label in the current settings ---------- */
+/* try the changes on a sample label */
 .set-preview {
   display: grid;
   gap: var(--s-3);
@@ -102,7 +102,7 @@
 }
 .set-preview__note { max-width: 30ch; }
 
-/* ---------- Groups: each under a gold rule, titles cut in Cinzel ---------- */
+/* split groups with a gold line */
 .set-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); min-width: 0; }
 .set-group {
   display: grid;
@@ -140,7 +140,7 @@
   flex: none;
 }
 
-/* Font cards (two by two) and check rows (a ruled ledger, not a stack of boxes) */
+/* pair up the font options */
 .set-choices { display: grid; gap: var(--s-3); }
 .set-choices--fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .set-choices--row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -152,7 +152,7 @@
   cursor: pointer;
 }
 .set-choice {
-  overflow-wrap: anywhere; /* "OpenDyslexic" in its own face at 150% is wider than a phone */
+  overflow-wrap: anywhere; /* give the long font name room at 150% */
   padding: var(--s-3) var(--s-4);
   background: var(--paper-lift);
   border: 1px solid var(--rule-strong);
@@ -170,7 +170,7 @@
 }
 .set-choice:hover, .set-pill:hover { border-color: var(--ink); }
 
-/* Size, spacing and quality pills: real radios, shown */
+/* let the real radio buttons handle the choices */
 .set-pill {
   display: inline-flex;
   align-items: center;
@@ -203,7 +203,7 @@
 .set-range__ends { display: flex; justify-content: space-between; max-width: 32rem; }
 #set-rate-out { font-variant-numeric: tabular-nums; }
 
-/* ---------- [perf] Low performance mode: a walnut-and-gold switch plate at the top of 3D museum ---------- */
+/* give slower devices a lighter setting */
 .set-perf {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -218,7 +218,7 @@
 .set-perf__text { flex: 1; display: grid; gap: var(--s-1); min-width: 0; overflow-wrap: anywhere; }
 .set-perf__text strong { font-family: var(--font-sign); font-weight: 700; font-size: var(--t-md); line-height: 1.25; }
 .set-perf__text small { font-size: var(--t-sm); color: var(--ink-faint); line-height: 1.45; }
-/* The real checkbox sits over the drawn track, so it keeps its own focus, click and screen reader role */
+/* keep the real checkbox on top so keyboards and screen readers still work */
 .set-perf__switch { position: relative; }
 .set-form .set-perf__input {
   position: absolute; right: 0; top: 50%;
@@ -247,12 +247,12 @@
 .set-perf__now { margin: 0; font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft); }
 .set-perf__now strong { color: var(--ink); }
 .set-perf-note { font-style: italic; }
-/* The three settings low performance mode forces, greyed out while it is on */
+/* show which three settings change together */
 .set-pill:has(input:disabled), .set-check:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
 .set-pill:has(input:disabled):hover { border-color: var(--rule-strong); }
 .set-check:has(input:disabled):hover { background: none; }
 
-/* Preview: which 3D tier is running */
+/* show which graphics level is running */
 .set-preview__state {
   display: flex; align-items: center; gap: var(--s-2);
   margin: 0;
@@ -265,7 +265,7 @@
 }
 .set-preview__state[data-perf-state="on"] .set-preview__gauge { background: var(--gold); box-shadow: 0 0 0 2px var(--paper-lift), 0 0 0 3px var(--gold-line); }
 
-/* Data */
+/* manage saved progress */
 .set-group .field { max-width: 32rem; }
 .set-details summary { cursor: pointer; font-family: var(--font-sign); font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); }
 .set-details[open] summary { margin-bottom: var(--s-3); }
@@ -273,7 +273,7 @@
 .set-stored li { line-height: 1.5; }
 .set-danger .btn-row { margin-top: var(--s-2); }
 
-/* Shortcuts */
+/* quick ways around the museum */
 .set-keys { width: 100%; border-collapse: collapse; font-size: var(--t-base); }
 .set-keys th, .set-keys td { overflow-wrap: anywhere; text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--rule); vertical-align: top; }
 .set-keys thead th { font-family: var(--font-sign); font-size: var(--t-sm); color: var(--ink-soft); border-bottom: 2px solid var(--ink); }
@@ -292,7 +292,7 @@
   text-align: center;
 }
 
-/* ---------- Showing a judge: one card per Black Box latch ---------- */
+/* give judges a card for each lock */
 .set-latches { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
 .set-latch {
   display: grid;
@@ -328,7 +328,7 @@
   .set-choice { padding: var(--s-3); }
 }
 
-/* ---------- Phones: no zoom on the save-code field, a big rate slider ---------- */
+/* stop phones zooming into the save code */
 @media (max-width: 720px), (pointer: coarse) {
   .set-code { font-size: max(1rem, 16px); }
   .set-range { height: 2.75rem; }

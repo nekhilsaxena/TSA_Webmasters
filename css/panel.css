@@ -1,5 +1,4 @@
-/* Walnut vitrine: one room as a short stepper, over the 3D museum (overlay) or centered on room.html (page).
-   The panel re-scopes the paper and ink tokens, so every widget inside turns ivory-on-walnut by itself. */
+/* walk through a room one step at a time */
 
 .gbp {
   --gbp-pad: clamp(1rem, 0.6rem + 1.4vw, 1.75rem);
@@ -20,7 +19,7 @@
   --shadow-lift: 0 2px 0 rgba(0, 0, 0, 0.3), 0 14px 22px -12px rgba(0, 0, 0, 0.7);
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-columns: minmax(0, 1fr); /* never wider than the panel, whatever the text size */
+  grid-template-columns: minmax(0, 1fr); /* keep everything inside the panel */
   overflow-wrap: break-word;
   font-family: var(--font-wall);
   color: var(--ink);
@@ -42,7 +41,7 @@
 .gbp ::selection { background: var(--gold); color: var(--walnut-deep); }
 .gbp [hidden] { display: none !important; }
 
-/* Overlay: slides in from the right over the 3D view, not modal */
+/* slide the room in over the museum */
 .gbp--overlay {
   position: fixed;
   z-index: 60;
@@ -54,11 +53,11 @@
   transition: transform calc(480ms * var(--motion)) var(--ease-out);
 }
 .gbp--overlay.is-open { transform: none; }
-/* Filled the window (the expand button, or a Lab station on a wide screen): the glass blurs the whole hall */
+/* let the panel fill the window */
 .gbp--overlay.gbp--wide { left: 0.75rem; width: auto; z-index: 90; }
 .gbp--wide .gbp-body > * { max-width: 78rem; margin-inline: auto; }
 
-/* Page: the same panel, centered (room.css sets the page behind it) */
+/* center the same panel on its own page */
 .gbp--page {
   position: relative;
   max-width: 760px;
@@ -67,7 +66,7 @@
   min-height: 32rem;
 }
 
-/* ---------- Head: the room plate and close ---------- */
+/* pair the room label with the close button */
 .gbp-head {
   display: flex;
   align-items: flex-start;
@@ -96,15 +95,14 @@
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
 }
 .gbp-plate__text { min-width: 0; }
-/* Container queries measure in the page's current rem, so this follows the visitor's text size:
-   when a large text size leaves the head under 17rem, the title moves under the room number. */
+/* size things by the space inside the panel */
 .gbp-head { container: gbp-head / inline-size; }
 @container gbp-head (max-width: 17rem) {
   .gbp-plate { flex-direction: column; align-items: flex-start; }
 }
 .gbp-title { font-family: var(--font-carve); font-size: var(--t-md); font-weight: 600; line-height: 1.2; letter-spacing: 0.05em; color: var(--gold-bright); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55); }
 .gbp-title:focus { outline: none; }
-/* Headings that receive focus from code (for screen readers) never show a ring */
+/* show where the code moved keyboard focus */
 .gbp [tabindex="-1"]:focus,
 .gbp [tabindex="-1"]:focus-visible { outline: none; }
 .gbp-wing { font-family: var(--font-wall); font-style: italic; font-size: var(--t-sm); color: var(--ink-faint); margin-top: 0.2rem; }
@@ -130,7 +128,7 @@
 .gbp-close__icon { display: grid; }
 .gbp-close svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
-/* ---------- Stepper dots ---------- */
+/* mark each step with a dot */
 .gbp-steps {
   display: flex;
   align-items: center;
@@ -143,7 +141,7 @@
 }
 .gbp-dots { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
 .gbp-steps { position: relative; }
-/* The gold bead rides the rail to the current step (js/panel.js places it; it stretches as it travels) */
+/* slide the bead to the current step */
 .gbp-bead {
   position: absolute; left: 0; top: 0;
   width: 14px; height: 14px; margin: -7px 0 0 -7px;
@@ -157,7 +155,7 @@
 .gbp-dots li { display: flex; align-items: center; }
 .gbp-dots li + li::before {
   content: "";
-  width: clamp(12px, 2vw, 24px); /* px: the dots are controls and stay put at any text size */
+  width: clamp(12px, 2vw, 24px); /* keep the dots a steady size as text grows */
   height: 2px;
   background: linear-gradient(180deg, var(--gold-line) 50%, rgba(0, 0, 0, 0.5) 50%);
 }
@@ -184,15 +182,14 @@
 .gbp-steps__label { font-family: var(--font-sign); font-weight: 600; font-size: var(--t-sm); color: var(--ink); }
 .gbp-steps__label::after { content: attr(data-count); margin-left: var(--s-2); font-weight: 400; font-size: var(--t-sm); color: var(--ink-faint); }
 
-/* ---------- Body: one step at a time, scrolls only when a widget is tall ---------- */
+/* scroll the current step if it gets long */
 .gbp-body {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--gbp-pad) var(--gbp-pad) var(--s-7);
   scrollbar-gutter: stable;
 }
-/* Steps turn like pages: js/motion.js turnPage(). The first step's pieces settle in one after another
-   as the vitrine opens (js/panel.js calls settleIn); calm mode skips it. */
+/* turn each step like a page */
 .gbp-loading { color: var(--ink-faint); font-weight: 600; }
 
 .gbp-hook {
@@ -214,7 +211,7 @@
 .gbp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .gbp-lede { font-size: var(--t-md); font-style: italic; }
 
-/* ---------- Big answer buttons ---------- */
+/* make answers easy to hit */
 .gbp-q { font-size: var(--t-md); font-weight: 400; line-height: 1.45; margin: var(--s-6) 0 var(--s-4); max-width: 44ch; text-wrap: pretty; }
 .gbp-options { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
 .gbp-locked { display: grid; gap: var(--s-2); margin: var(--s-5) 0 0; padding: 0; list-style: none; }
@@ -279,8 +276,8 @@
 .gbp-why[data-good] { border-color: var(--right); }
 .gbp-why strong { font-weight: 700; }
 
-/* ---------- Key idea with Read more ---------- */
-/* The key idea is the one marble tablet inside the walnut case */
+/* let the reader open the longer explanation */
+/* put the main takeaway on light marble */
 .gbp-idea {
   padding: var(--s-5) var(--s-5);
   background: var(--light-top), var(--veins), linear-gradient(180deg, var(--marble), var(--marble-deep));
@@ -310,13 +307,13 @@
 .gbp-more { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid rgba(110, 80, 22, 0.25); color: var(--marble-ink-soft); line-height: var(--leading-wall); max-width: 56ch; }
 .gbp-more p + p { margin-top: var(--s-3); }
 
-/* Sources, folded under the exhibit */
+/* tuck the sources below the activity */
 .gbp-sources { margin-top: var(--s-6); padding-top: var(--s-3); border-top: 1px solid var(--rule); font-size: var(--t-sm); color: var(--ink-soft); }
 .gbp-sources summary { font-family: var(--font-sign); font-weight: 600; color: var(--gold-ink); cursor: pointer; }
 .gbp-sources ol { margin-top: var(--s-2); padding-left: 1.4em; display: grid; gap: var(--s-1); }
 .gbp-sources a { color: inherit; overflow-wrap: anywhere; }
 
-/* ---------- Play ---------- */
+/* make room for the game */
 .gbp-stage { margin-top: var(--s-6); min-height: 8rem; }
 .gbp-prompt + .gbp-stage { margin-top: var(--s-4); }
 .gbp-result:empty { display: none; }
@@ -332,11 +329,11 @@
 .gbp-result__head { font-family: var(--font-carve); font-size: var(--t-md); font-weight: 700; letter-spacing: 0.04em; color: var(--gold-bright); }
 .gbp-notice { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-5); border: 1px dashed var(--rule-strong); border-radius: var(--r-sign); }
 
-/* ---------- Footer ---------- */
+/* keep the next action at the bottom */
 .gbp-foot {
   display: flex;
   align-items: center;
-  flex-wrap: wrap; /* large text: the next-step button takes its own row instead of squeezing */
+  flex-wrap: wrap; /* give Next its own space when text grows */
   justify-content: space-between;
   gap: var(--s-3);
   padding: var(--s-4) var(--gbp-pad);
@@ -346,7 +343,7 @@
 }
 .gbp-foot[data-last] { justify-content: flex-start; }
 
-/* ---------- Buttons ---------- */
+/* style the room controls */
 .gbp-btn {
   display: inline-flex;
   align-items: center;
@@ -368,7 +365,7 @@
 }
 .gbp-btn:hover:not(:disabled) { transform: translateY(calc(-1px * var(--motion))); }
 .gbp-btn:active:not(:disabled) { transform: translateY(calc(1px * var(--motion))); }
-/* Not yet: an unlit, engraved plate, clearly waiting rather than faded */
+/* leave the plate dark till it's ready */
 .gbp-btn:disabled { cursor: not-allowed; background: rgba(0, 0, 0, 0.3); color: var(--ink-faint); border: 1px dashed var(--rule-strong); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4); text-shadow: none; }
 .gbp-btn--wing { background: var(--gilt); color: var(--walnut-deep); border-color: var(--gilt-pale); text-shadow: 0 1px 0 rgba(255, 244, 214, 0.45); box-shadow: inset 0 1px 0 var(--gilt-pale), inset 0 -2px 3px -1px rgba(80, 55, 10, 0.5), inset 0 0 0 2px rgba(255, 240, 200, 0.18), 0 2px 0 var(--gilt-dark), 0 3px 0 rgba(0, 0, 0, 0.45), 0 12px 18px -10px rgba(0, 0, 0, 0.8); }
 .gbp-btn--wing:hover:not(:disabled) { background: var(--gilt-hover); }
@@ -381,12 +378,12 @@
 .gbp-btn--quiet:hover { color: var(--gold-bright); text-decoration-color: var(--gold-bright); }
 .gbp-btn--big { min-height: 3.5rem; font-size: var(--t-md); }
 .gbp-continue { min-width: 10rem; }
-/* Widget buttons inside the panel follow the same shape */
+/* match the activity buttons to the panel */
 .gbp .btn { border-radius: var(--r-sign); }
 .gbp .btn--ghost { color: var(--ink); border-color: var(--gold); background: linear-gradient(180deg, var(--walnut-lift), var(--walnut-deep)); box-shadow: var(--bevel-dark), inset 0 0 0 2px var(--walnut-deep), inset 0 0 0 3px rgba(195, 160, 80, 0.35), 0 2px 0 rgba(0, 0, 0, 0.45); }
 .gbp .btn--ghost:hover { color: var(--gold-bright); border-color: var(--gold-bright); background: linear-gradient(180deg, var(--walnut-hover), var(--walnut)); }
 
-/* ---------- Escape: digits and the lock ---------- */
+/* enter the code and try the lock */
 .gbp-digit { display: flex; align-items: center; gap: var(--s-3); font-weight: 800; font-size: var(--t-md); }
 .gbp-digit strong, .gbp-found__d {
   display: inline-grid; place-items: center;
@@ -417,7 +414,7 @@
 .gbp-lock__digit:focus { outline: 3px solid var(--lamp); outline-offset: 2px; }
 .gbp-lock.is-open .gbp-lock__digit { background: var(--wing); color: var(--wing-ink); }
 
-/* ---------- Reward ---------- */
+/* show what you earned */
 .gbp-reward { display: grid; gap: var(--s-5); }
 .gbp-reward__top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4); align-items: center; }
 .gbp-xp {
@@ -483,13 +480,13 @@
   color: var(--marble-ink);
 }
 .gbp-card__art { flex: 1; min-height: 0; margin-bottom: var(--s-2); border-radius: var(--r-sign); background: var(--wing) center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--gold); }
-/* The same wing patterns as the passport's cards: node grid, notebook ruling, hatching, lab graph paper */
+/* match the patterns in the passport */
 .gbp-card__art[data-wing="1"] { background-image: radial-gradient(circle, rgba(221, 191, 116, 0.42) 1.5px, transparent 2px); background-size: 13px 13px; background-repeat: repeat; }
 .gbp-card__art[data-wing="2"] { background-image: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(221, 191, 116, 0.32) 12px 13px); }
 .gbp-card__art[data-wing="3"] { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(221, 191, 116, 0.28) 8px 9px); }
 .gbp-card__art[data-wing="4"] { background-image: linear-gradient(rgba(221, 191, 116, 0.26) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 191, 116, 0.26) 1px, transparent 1px); background-size: 12px 12px; background-repeat: repeat; }
-.gbp-card__art[data-wing="5"] { background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold-bright) 24%, transparent) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold-bright) 12%, transparent) 0 1px, transparent 1px 18px); background-repeat: repeat; } /* the Workshop: drafting hatch */
-.gbp-card__art[data-wing="6"] { background-image: repeating-linear-gradient(180deg, transparent 0 9px, rgba(221, 191, 116, 0.3) 9px 10px, transparent 10px 15px, rgba(221, 191, 116, 0.16) 15px 17px); } /* the Undercroft: strata */
+.gbp-card__art[data-wing="5"] { background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold-bright) 24%, transparent) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold-bright) 12%, transparent) 0 1px, transparent 1px 18px); background-repeat: repeat; } /* use drafting lines for the Workshop */
+.gbp-card__art[data-wing="6"] { background-image: repeating-linear-gradient(180deg, transparent 0 9px, rgba(221, 191, 116, 0.3) 9px 10px, transparent 10px 15px, rgba(221, 191, 116, 0.16) 15px 17px); } /* use rock layers for the dig */
 .gbp-card__id { font-family: var(--font-sign); font-size: var(--t-xs); font-weight: 700; color: var(--gold-ink); }
 .gbp-card__title { font-family: var(--font-carve); font-size: var(--t-base); font-weight: 700; letter-spacing: 0.03em; line-height: 1.15; }
 .gbp-card__text { font-size: var(--t-xs); line-height: 1.45; color: var(--marble-ink-soft); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
@@ -542,10 +539,10 @@
 }
 .gbp-note__field:focus { border-color: var(--gold-bright); outline: none; box-shadow: 0 0 0 3px var(--lamp-soft); }
 
-/* ---------- Phones: a bottom sheet ---------- */
+/* bring the room up from the bottom */
 @media (max-width: 720px) {
-  .gbp-expand { display: none; } /* the sheet is already full width */
-  /* No backdrop blur over the live 3D view on phones (costly per frame); the sheet is near-opaque walnut */
+  .gbp-expand { display: none; } /* we're already using the whole width */
+  /* spare the phone a blur over the live scene */
   .gbp { --gbp-radius: 10px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--stone-veins), var(--grain); }
   .gbp--overlay {
     top: auto; left: 0; right: 0; bottom: 0;
@@ -563,17 +560,17 @@
     border-radius: 2px;
     background: var(--rule-strong);
   }
-  /* The sheet: room for the grab handle, content scrolls in the middle, the footer sits above the home indicator */
+  /* leave space to grab the panel */
   .gbp--overlay .gbp-head { padding-top: var(--s-5); }
   .gbp--overlay .gbp-body { -webkit-overflow-scrolling: touch; }
   .gbp-head, .gbp-steps, .gbp-body, .gbp-foot { padding-inline: max(var(--gbp-pad), env(safe-area-inset-left)) max(var(--gbp-pad), env(safe-area-inset-right)); }
   .gbp-foot { padding-block: var(--s-3) calc(var(--s-3) + env(safe-area-inset-bottom)); }
-  /* Step dots: 44px hit areas, shorter connectors */
+  /* give the dots 44px each and shrink the gaps */
   .gbp-dot { width: 44px; height: 44px; }
   .gbp-dots li + li::before { width: 4px; }
   .gbp-steps { gap: var(--s-2); padding-block: var(--s-1); }
   .gbp-more__toggle { min-height: 2.75rem; }
-  /* Page mode on a phone: the page scrolls, not a box inside it, and the footer stays in reach */
+  /* let the whole phone page scroll */
   .gbp--page { height: auto; min-height: 0; overflow: clip; }
   .gbp--page .gbp-body { overflow: visible; }
   .gbp--page .gbp-foot { position: sticky; bottom: 0; z-index: 2; background: var(--case-deep); }
@@ -586,14 +583,14 @@
   .gbp-continue { min-width: 0; flex: 1; }
 }
 @media (max-width: 480px) {
-  /* Too narrow for card and ticket side by side: the card is shown on its own, like an object on a plinth */
+  /* stack the card and ticket if they're cramped */
   .gbp-reward__row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "card" "ticket" "actions"; }
   .gbp-reward__row > .gbp-card { justify-self: center; width: 11rem; }
 }
 @media (max-width: 400px) {
   .gbp-reward__top { grid-template-columns: 1fr; gap: var(--s-3); justify-items: start; }
 }
-/* Phones held sideways: a full-height side sheet with a compact head and footer, so the body keeps most of the 390px */
+/* use a tall side panel in landscape */
 @media (max-height: 500px) and (orientation: landscape) {
   .gbp--overlay {
     top: 0; bottom: 0; right: 0;

@@ -1,4 +1,4 @@
-// Passport: wing tickets, rank, card collection, notebook, certificate, save codes, start over.
+// put your tickets, rank, collection and notes together
 import { h, getJSON, toast, observeReveals, exhibits, roomPath } from '../shell.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
@@ -8,7 +8,7 @@ import { progressBoard } from './progress-board.js';
 const main = document.getElementById('main');
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 let museum;
-const roomFiles = new Map(); // id -> room JSON, for card titles and backs
+const roomFiles = new Map(); // get card titles and backs from the room files
 
 init().catch((err) => {
   console.error(err);
@@ -17,21 +17,21 @@ init().catch((err) => {
     h('p', { class: 'lede', style: { marginTop: '1rem' } }, 'Refresh the page to try again. Your progress is still saved in this browser.')));
 });
 
-// Draw first, then redraw on every saved change; room files fill the card faces in afterwards.
+// draw right away and update as saves and room data come in
 async function init() {
   museum = await getJSON('data/museum.json');
   render();
   P.onChange(render);
   A.onChange(render);
-  window.addEventListener('glassbox:profile', render); // a changed onboarding path
-  // Fill earned cards with their real titles once the room files arrive
+  window.addEventListener('glassbox:profile', render); // pick up a change to the suggested route
+  // fill in the real card names once they load
   const earned = P.cards();
   const results = await Promise.allSettled(earned.map((id) => getJSON(roomPath(id))));
   results.forEach((r, i) => { if (r.status === 'fulfilled') roomFiles.set(earned[i], r.value); });
   if (roomFiles.size) render();
 }
 
-// Redraw the whole passport, and put focus back on the control that was in use.
+// give focus back to the same control after redrawing
 function render() {
   const keep = document.activeElement?.id;
   main.replaceChildren(
@@ -52,9 +52,9 @@ function render() {
   observeReveals(main);
 }
 
-/* ---------- Top: who you are ---------- */
+/* start with your visitor details */
 
-// Who you are: rooms finished, latches open, and whether the Curator Key is on.
+// count finished rooms and open locks and check the key
 function intro() {
   const done = P.ALL_ROOMS.filter(P.isDone).length, built = P.punches(5).length;
   return h('div', { class: 'pp-intro' },
@@ -65,7 +65,7 @@ function intro() {
     P.isCurator() ? h('p', { class: 'notice notice--lamp pp-curator' }, 'Curator Key is on. ', h('a', { href: 'passport.html?key=off' }, 'Turn it off')) : null);
 }
 
-// The rank, and the XP still needed for the next one.
+// show how much XP you need to rank up
 function rankPanel() {
   const r = P.rank();
   const pct = Math.round(r.progress * 100);
@@ -77,9 +77,9 @@ function rankPanel() {
     h('p', { class: 'pp-rank__xp' }, r.next ? `${r.xp} XP, ${r.next.xp - r.xp} to ${r.next.name}` : `${r.xp} XP, the top rank`));
 }
 
-/* ---------- Tickets ---------- */
+/* lay out your tickets */
 
-// One wing ticket: a room count and a punched hole for each finished room.
+// punch a hole for each room you finish
 function ticket(wing) {
   const done = P.punches(wing.n);
   const latch = P.latches().includes(wing.n);
@@ -97,9 +97,9 @@ function ticket(wing) {
       h('a', { class: 'pp-ticket__latch', href: `room.html?id=${wing.escape.id}`, title: wing.escape.title, 'aria-label': `${wing.escape.title}: latch ${latch ? 'open' : 'shut'}` }, latch ? 'Open' : 'Shut')));
 }
 
-/* ---------- Cards ---------- */
+/* show your collection */
 
-// One row per wing, with the Tool Gallery in its wing, then rows for the Lab and the Workshop.
+// group cards by wing and keep the tools with their hall
 function cardRows() {
   const all = exhibits(museum);
   return [
@@ -129,12 +129,12 @@ function card(r) {
     h('div', { class: 'gcard__inner' },
       h('div', { class: 'gcard__face gcard__face--back', 'aria-hidden': 'true' }),
       h('div', { class: 'gcard__face gcard__face--front' },
-        h('div', { class: 'gcard__art', 'data-wing': r.wing, 'aria-hidden': 'true' }, // Lab cards are wing 4, Workshop 5, Undercroft 6
+        h('div', { class: 'gcard__art', 'data-wing': r.wing, 'aria-hidden': 'true' }, // use 4 for Lab, 5 for Workshop and 6 for the dig
           h('span', { class: 'gcard__glyph' }, r.id)),
         h('p', { class: 'gcard__title pp-card__title' }, title))));
 }
 
-/* ---------- Plaques: a compact medal case ---------- */
+/* fit the awards into a little case */
 
 function plaquesCase() {
   const c = A.counts();
@@ -151,7 +151,7 @@ function plaquesCase() {
       : h('div', { class: 'ach-case' }, h('p', { class: 'ach-case__empty' }, 'None yet. Finish rooms, make predictions and play Freeplay to earn them.')));
 }
 
-/* ---------- Notebook ---------- */
+/* bring up your saved notes */
 
 function notebook() {
   const notes = P.notes();
@@ -164,7 +164,7 @@ function notebook() {
       : h('p', { class: 'pp-notes__empty' }, 'No notes yet. Save one at the end of any room.'));
 }
 
-/* ---------- Desk: certificate, freeplay, save code, start over ---------- */
+/* put the certificate, arcade and save options together */
 
 function desk() {
   const left = P.ALL_ROOMS.filter((id) => !P.isDone(id)).length;

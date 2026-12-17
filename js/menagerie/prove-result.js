@@ -1,5 +1,4 @@
-// The proving result, as the words and buttons of one panel: the outcome first, then why, then one main button.
-// DOM only; prove.js decides, saves, and puts it on screen.
+// turn the test result into text and buttons
 import { h } from '../shell.js';
 import { PARTS } from './parts.js';
 import { needOf, pointsText } from './points.js';
@@ -7,7 +6,7 @@ import { needOf, pointsText } from './points.js';
 const btn = (text, cls, onclick) => h('button', { type: 'button', class: `btn ${cls}`, onclick }, text);
 const link = (text, onclick) => h('button', { class: 'mg-raise-link', type: 'button', onclick }, text);
 
-/** What the next creature gets that this one did not, one line per thing that just arrived. */
+/** show what unlocks for the next creature */
 export function arrived(rowNow, rowNext) {
   const out = [];
   if (!rowNow.body && rowNext.body) out.push('Next time you choose its body at the workbench, and three letters wait on the desk.');
@@ -16,10 +15,7 @@ export function arrived(rowNow, rowNext) {
   return out;
 }
 
-/**
- * The panel's parts: [heading, plaque, ...lines, buttons]. The plaque and its number come back too, for the gilding.
- * o: { a, req, pass, avg, home, why, row, go, won: { creature, rep, gained, fresh, news, energy } }
- */
+/** assemble the heading, score, details and buttons */
 export function resultParts(o) {
   const { a, req, pass, avg, home, why, row, go, won, demo } = o, client = req.client.name;
   const head = h('h2', {}, pass ? `Passed. ${client} takes ${a.name}.` : `Not this time. ${client} sent ${a.name} back.`);

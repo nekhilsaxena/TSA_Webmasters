@@ -1,4 +1,4 @@
-/* The goal strip: the client's rules, what is needed and the steps, above every working screen. */
+/* keep the client's goals in sight */
 .mg-play { --mg-goal-h: 0px; }
 .mg-goal {
   position: absolute; z-index: 5; top: 4.1rem; left: var(--s-4); right: var(--s-4);
@@ -21,14 +21,14 @@
 .mg-goal__steps li[aria-current="step"]::after { content: ' (now)'; font-weight: 400; }
 .mg-goal__steps li + li::before { content: ''; display: inline-block; width: 0.9rem; height: 1px; margin-right: var(--s-2); vertical-align: middle; background: var(--gold-line); }
 
-/* The screens' panels start below the strip (only where they float over the stage) */
+/* start the panels below the goal */
 @media (min-width: 48rem) {
   .mg-play:not(.mg-play--flat) .mg-hud--tl, .mg-play:not(.mg-play--flat) .mg-hud--tr, .mg-play:not(.mg-play--flat) .mg-hud--top { top: calc(5.5rem + var(--mg-goal-h)); }
   .mg-play:not(.mg-play--flat) .mg-hud { max-height: calc(100% - 7rem - var(--mg-goal-h)); }
 }
 
 .mg-play--flat .mg-goal { position: relative; inset: auto; border-radius: 0; }
-/* Phones: the strip sticks to the top under the title bar, and the steps wrap below it */
+/* pin the goal under the phone header */
 @media (max-width: 47.99rem) {
   .mg-goal { position: sticky; inset: 0 0 auto 0; order: 0; border-radius: 0; padding: var(--s-2) var(--s-3); gap: var(--s-1) var(--s-3); font-size: var(--t-sm); }
   .mg-goal__steps { margin-left: 0; flex-basis: 100%; font-size: var(--t-xs); gap: var(--s-1) var(--s-2); }

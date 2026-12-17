@@ -1,9 +1,6 @@
-// Learn step: one idea four ways (Read, Watch, Comic, Ask) as an accessible tablist over an ivory marble leaf.
-// renderLesson(el, lesson, { wing, calm }) builds it into el and returns { select, pause, destroy }.
-// Each tab renders the first time it opens.
-// Opening a tab dispatches `glassbox:learn` { room, format }. The last-used tab is remembered.
+// teach the same idea four different ways
 import { h } from '../shell.js';
-import { renderArticle } from './article.js?v=20261217-3'; // ?v= matches LEARN_V in panel.js
+import { renderArticle } from './article.js?v=20261217-3'; // keep the lesson version in step with panel.js
 import { renderVideo } from './video.js?v=20261217-3';
 import { renderComic } from './comic.js?v=20261217-3';
 import { renderDocent } from './docent.js?v=20261217-3';
@@ -58,12 +55,12 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
   const root = h('div', { class: 'lx', 'data-wing': wing }, list, h('div', { class: 'lx-leaf' }, panes));
   el.append(root);
 
-  // A tab renders the first time it opens, not before.
+  // wait until you open a tab to build it
   const built = new Set();
-  const views = {}; // format id -> { pause, destroy } returned by its renderer
+  const views = {}; // save each tab's pause and cleanup functions
   let at = -1;
 
-  // Open one tab, build it the first time, and pause whatever was playing.
+  // pause the old tab before showing the next one
   function select(i, { focus = false, remember = true } = {}) {
     if (i === at) { if (focus) tabs[i].focus(); return; }
     if (at >= 0) views[formats[at].id]?.pause?.();
@@ -88,7 +85,7 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
     window.dispatchEvent(new CustomEvent('glassbox:learn', { detail: { room, format: f.id } }));
   }
 
-  // Arrow keys, Home and End move between tabs, the way a tablist should.
+  // support arrow keys, Home and End like regular tabs
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(i));
     t.addEventListener('keydown', (e) => {
@@ -100,14 +97,14 @@ export function renderLesson(el, lesson, { wing = 1, calm = false } = {}) {
     });
   });
 
-  // Reopen the tab used last time, or the first one the lesson has.
+  // go back to the last tab if it's available
   const start = Math.max(0, formats.findIndex((f) => f.id === savedTab()));
   select(start, { remember: false });
-  // Call one method on every view that has it, and never let one stop the rest.
+  // only call methods a view actually has
   const each = (fn) => Object.values(views).forEach((v) => { try { v?.[fn]?.(); } catch {} });
   return {
     select: (id) => select(Math.max(0, formats.findIndex((f) => f.id === id))),
-    pause: () => each('pause'),     // the panel calls this when the visitor leaves the Learn step
-    destroy: () => each('destroy'), // and this when the room closes
+    pause: () => each('pause'),     // pause when you leave the lesson
+    destroy: () => each('destroy'), // clean up when the room closes
   };
 }
