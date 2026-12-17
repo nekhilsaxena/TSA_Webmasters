@@ -3,7 +3,6 @@ import { h, speak, toast, getJSON } from '../shell.js';
 import * as S from '../settings.js';
 import * as P from '../progress.js';
 import * as A from '../achievements.js';
-import { resetMastery } from '../learn/mastery.js';
 import { currentTrip, leaveTrip } from '../supabase.js';
 
 const form = document.getElementById('set-form');
@@ -147,9 +146,6 @@ const actions = {
   'clear-progress'() {
     if (!confirm('Clear your progress? Rooms, cards, latches, notes and Freeplay mastery in this browser will be erased. Make a save code first if you want to keep them.')) return;
     P.reset();
-    resetMastery();
-    announce('Your progress is cleared.');
-    toast('Progress cleared.');
   },
   'shut-latches'() {
     P.shutLatches();
