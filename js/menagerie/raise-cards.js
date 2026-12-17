@@ -1,5 +1,6 @@
-// The raise screen's cards: one per creature (A, B, C) with what its points came from and its total, the tabs that
-// pick one room at a time on narrow screens, and the "It thinks you want" list. DOM only; raise-run.js drives them.
+// The raise screen's cards: one per creature (A, B, C) under its room, with what it did, the points each thing
+// earned, its total and its Pick button; the Look closer links; the tabs that show one room at a time on narrow
+// screens; and the "It thinks you want" list. DOM only; raise-run.js drives them.
 import { h } from '../shell.js';
 import { FOODS } from './jobs.js';
 import { pointsText } from './points.js';
@@ -7,20 +8,28 @@ import { foodIcon, markIcon } from './draw.js';
 import { sign } from './raise-stage.js';
 
 const ABC = ['A', 'B', 'C'];
-const WORDS = { flags: 'flags', floor: 'floor covered', right: 'right doors', wrong: 'wrong doors', thorns: 'thorns' };
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+// What it did, as a count: "4 thistles", "1 green berry", "3 thorn pricks"; the floor in twentieths, as the goal counts it
+const did = (l) => (FOODS[l.id] ? many(l.n, FOODS[l.id].name.toLowerCase(), FOODS[l.id].plural)
+  : l.id === 'floor' ? `${many(l.value, 'twentieth', 'twentieths')} of the floor`
+    : many(l.n, ...({ flags: ['flag', 'flags'], right: ['right door', 'right doors'], wrong: ['wrong door', 'wrong doors'], thorns: ['thorn prick', 'thorn pricks'] }[l.id] || [l.label, l.label])));
 const THINGS = { flags: 'Flags', floor: 'Covering the floor', right: 'The right door', wrong: 'Wrong doors', thorns: 'Thorns' };
 const MARK = { flags: 'flag', floor: 'floor', right: 'door', wrong: 'door', thorns: 'thorn' };
 const icon = (id) => (FOODS[id] ? foodIcon(id, 20) : markIcon(MARK[id] || 'thorn', 20));
 
 export function cards() {
-  const totals = [], lists = [], looks = [], tabs = [];
-  const api = { tab: 0, onTab: null, onCloser: null, select, tally, closer };
+  const totals = [], lists = [], looks = [], tabs = [], picks = [];
+  const api = { tab: 0, onTab: null, onCloser: null, onPick: null, select, tally, closer, pickable };
+  // The three cards first, then the Look closer links in a second row: the keyboard meets Pick A, B and C in a row
   const el = h('div', { class: 'mg-raise-cards' }, ABC.map((n, i) => {
     lists[i] = h('ul', { class: 'mg-raise-card__lines' });
     totals[i] = h('strong', { class: 'mg-raise-card__total' }, pointsText(0));
-    looks[i] = h('button', { class: 'mg-raise-link mg-raise-card__look', type: 'button', 'aria-pressed': 'false', onclick: () => api.onCloser?.(i) }, 'Look closer');
+    picks[i] = h('button', { class: 'btn btn--wing btn--small mg-raise-card__pick', type: 'button', disabled: true, onclick: () => api.onPick?.(i) }, `Pick ${n}`);
     return h('section', { class: 'mg-raise-card', id: `mg-raise-card-${n}`, 'aria-labelledby': `mg-raise-card-${n}-h` },
-      h('h3', { class: 'mg-raise-card__name', id: `mg-raise-card-${n}-h` }, `Creature ${n}`), lists[i], totals[i], looks[i]);
+      h('h3', { class: 'mg-raise-card__name', id: `mg-raise-card-${n}-h` }, `Creature ${n}`), lists[i], totals[i], picks[i]);
+  }), ABC.map((n, i) => {
+    looks[i] = h('button', { class: 'mg-raise-link mg-raise-card__look', type: 'button', 'aria-pressed': 'false', 'aria-label': `Look closer at creature ${n}`, onclick: () => api.onCloser?.(i) }, 'Look closer');
+    return looks[i];
   }));
   // Narrow screens: one room at a time; the tabs keep all three totals in sight
   const bar = h('div', { class: 'mg-raise-tabs', role: 'tablist', 'aria-label': 'Creatures' }, ABC.map((n, i) => {
@@ -44,13 +53,15 @@ export function cards() {
   }
   /** Card i: what its points came from ("+3 green berries", "-8 thistles") and its total. */
   function tally(i, ls, total) {
-    lists[i].replaceChildren(...ls.map((l) => h('li', {}, icon(l.id), h('span', {}, `${sign(l.value)} ${FOODS[l.id] ? FOODS[l.id].plural : WORDS[l.id] || l.label}`))));
+    lists[i].replaceChildren(...ls.map((l) => h('li', {}, icon(l.id), h('span', { class: 'mg-raise-card__did' }, did(l)), h('b', { class: 'mg-raise-card__pts' }, sign(l.value)))));
     totals[i].textContent = pointsText(total);
     tabs[i].lastChild.textContent = pointsText(total);
   }
+  /** The Pick buttons work only while the visitor is choosing. */
+  function pickable(on) { picks.forEach((b) => { b.disabled = !on; }); }
   /** Which card's Look closer is pressed (null: none). */
   function closer(i) {
-    looks.forEach((b, k) => { b.setAttribute('aria-pressed', String(k === i)); b.textContent = k === i ? 'Back to all three' : 'Look closer'; });
+    looks.forEach((b, k) => { b.setAttribute('aria-pressed', String(k === i)); b.textContent = k === i ? 'Back to all three' : 'Look closer'; b.setAttribute('aria-label', k === i ? 'Back to all three rooms' : `Look closer at creature ${ABC[k]}`); });
   }
   return Object.assign(api, { el, tabs: bar });
 }

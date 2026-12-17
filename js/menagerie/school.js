@@ -22,7 +22,7 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
       return b && (b.nIn === inputCount(body) && b.nMem === memoryCells(body) && b.nHid === body.neurons ? b : resize(b, body, R));
     } catch { return null; }
   };
-  let u = fit(picks, ids), lk = likesOf(u), gen = Number.isFinite(saved.gen) ? saved.gen : 0, busy = false, watching = null, shown = null, pool = [], epoch = 0, running = null;  // epoch: raised by pick and practise, so an older watch knows it is stale
+  let u = fit(picks, ids), lk = likesOf(u), gen = Number.isFinite(saved.gen) ? saved.gen : 0, now = Number.isFinite(saved.now) ? saved.now : null, busy = false, watching = null, shown = null, pool = [], epoch = 0, running = null;  // epoch: raised by pick and practise, so an older watch knows it is stale
   let best = load(saved.brain);
   const elite = (Array.isArray(saved.elite) ? saved.elite : []).map(load).filter(Boolean).slice(0, KEEP), base = elite.length ? elite : best ? [best] : [];
   const size = picks.length ? SIZE : SIZE * POOL;
@@ -68,13 +68,16 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
       busy = true; epoch++; shown = watching = null;
       return (running = (async () => {
         try {
-          const was = best || pop[0], before = home(was);
+          const was = best || pop[0];
           const r = await run.practise({ pop, body, request, grounds: gs, likes: lk, seed: seed('gen'), gen, onRound });
           const top = r.pop.slice(0, ELITE), rooms = await run.live({ pop: top, body, request, grounds: gs, seeds: Array.from({ length: CHECK }, (_, k) => seed('check', k)) });
           const rank = top.map((_, i) => rooms.reduce((s, room) => s + taste(lk, counts(request, room[i])), 0)), w = rank.indexOf(Math.max(...rank));
-          const ready = await run.live({ pop: [top[w]], body, request, grounds: gs, seeds: Array.from({ length: HOME }, (_, k) => seed('ready', k)) });
-          pop = [top[w], ...r.pop.filter((b) => b !== top[w])]; gen = r.gen; best = pop[0];
-          return { before, after: home(best), ready: isPass(request, ready.reduce((s, room) => s + points(request, room[0]), 0) / HOME) };
+          // "Now" is the average over the rooms that decide "ready", so the two always agree; "Before" is the last "Now"
+          // shown, or (first practice, or a save from before this) the creature as it was, in those same rooms
+          const ready = await run.live({ pop: [top[w], was], body, request, grounds: gs, seeds: Array.from({ length: HOME }, (_, k) => seed('ready', k)) });
+          const avg = (i) => ready.reduce((s, room) => s + points(request, room[i]), 0) / HOME, before = now ?? avg(1);
+          pop = [top[w], ...r.pop.filter((b) => b !== top[w])]; gen = r.gen; best = pop[0]; now = avg(0);
+          return { before, after: now, ready: isPass(request, now) };
         } finally { busy = false; epoch++; }
       })());
     },
@@ -83,6 +86,6 @@ export function createSchool({ body, request, grounds, saved: kept, run = { live
     get picks() { return picks.length; },
     get best() { return best; },
     home,
-    save: () => ({ brain: best ? toJSON(best) : null, elite: picks.length ? pop.slice(0, KEEP).map(toJSON) : [], picks: picks.map(({ xs, c }) => ({ xs, c })), gen }),
+    save: () => ({ brain: best ? toJSON(best) : null, elite: picks.length ? pop.slice(0, KEEP).map(toJSON) : [], picks: picks.map(({ xs, c }) => ({ xs, c })), gen, now }),
   };
 }

@@ -13,7 +13,7 @@ import { createSchool } from './school.js';
 import { runner } from './practice.js';
 import { lines, gains, points, pointsText } from './points.js';
 import { rowOf } from './store.js';
-import { trioScene } from './raise-stage.js';
+import { trioScene, gapOf } from './raise-stage.js';
 import { trioFlat } from './raise-flat.js';
 import { cards, thinks } from './raise-cards.js';
 
@@ -26,20 +26,24 @@ export function mountRun(el, ctx, { onGrounds }) {
   const school = createSchool({ body, request: req, grounds: homes, saved: a0, run: pr });
   let state = '', alive = true, sees = false, ready = !!a0.ready && school.picks > 0, change = '', shown = null, picked = 0, run = null, timer = 0, last = performance.now();
 
-  /* ---------- Layout: the rooms (3D or 2D), the news line, the three cards, and one panel for the state ---------- */
+  /* ---------- Layout: the state in a slim banner above the rooms; below them the Before and Now line, a card
+     under each room (with its Pick button), and the tools. The rooms (3D or 2D) get the rest ---------- */
   const deck = cards();
-  const news = h('p', { class: 'mg-raise-news', hidden: true });
+  const news = h('p', { class: 'mg-raise-news', 'aria-live': 'polite' });
   const live = h('div', { class: 'mg-raise-state', 'aria-live': 'polite' });
+  const again = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true, onclick: () => watch() }, 'Watch again');
   const seeBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', 'aria-pressed': 'false' }, 'Show what it sees');
   const proveBtn = h('button', { class: 'btn btn--ghost btn--small', type: 'button', hidden: true }, 'Prove it');
   const link = (text, fn) => h('button', { class: 'mg-raise-link', type: 'button', onclick: fn }, text);
-  const panel = h('section', { class: 'mg-hud mg-raise-panel', 'aria-label': 'Teach it' }, live,
-    h('div', { class: 'btn-row mg-raise-tools' }, proveBtn, seeBtn,
+  const banner = h('section', { class: 'mg-hud mg-hud--top mg-raise-banner', 'aria-label': 'Teach it' }, live);
+  const cardbox = h('div', { class: 'mg-raise-cardbox' }, deck.tabs, deck.el);
+  const deckEl = h('div', { class: 'mg-raise-deck' }, news, cardbox,
+    h('div', { class: 'btn-row mg-raise-tools' }, again, proveBtn, seeBtn,
       row.body ? link('Change the body', () => ctx.go('design')) : null,
       row.grounds ? link('Change the grounds', () => onGrounds()) : null));
-  const cardbox = h('div', { class: 'mg-raise-cardbox' }, news, deck.tabs, deck.el);
-  el.append(h('div', { class: 'mg-raise-deck' }, cardbox, panel));
+  el.append(banner, deckEl);
   const view = ctx.stage ? trioScene(ctx.stage, el, body) : trioFlat(el, body);
+  deck.onPick = (i) => pick(i);
 
   // Which room is framed: under 48rem one room at a time (the tabs), else all three unless one is looked at closely
   const narrow = matchMedia('(max-width: 47.99rem)');
@@ -54,12 +58,10 @@ export function mountRun(el, ctx, { onGrounds }) {
   frame();
 
   /* ---------- States: one function sets the state, shows its panel and moves focus to its heading ---------- */
-  const pickRow = (on) => h('div', { class: 'btn-row mg-raise-picks' }, ABC.map((n, i) => h('button', { class: 'btn btn--wing btn--small', type: 'button', disabled: !on, onclick: () => pick(i) }, `Pick ${n}`)),
-    on ? h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => watch() }, 'Watch again') : null);
   const PANELS = {
-    waiting: () => [h('h2', {}, 'Three creatures are coming in'), h('p', {}, 'They will all try the same room.')],
-    watching: () => [h('h2', {}, 'Watch all three'), h('p', {}, 'Each one tries the same room. Points float up where it earns or loses them. Then you pick one.'), pickRow(false)],
-    picking: () => [h('h2', {}, 'Which one should the others learn from?'), pickRow(true)],
+    waiting: () => [h('h2', {}, 'Getting the rooms ready'), h('p', {}, 'Three creatures will try the same room.')],
+    watching: () => [h('h2', {}, 'Watch all three'), h('p', {}, 'Each one tries the same room. Points float up where it earns or loses them. Then you pick one.')],
+    picking: () => [h('h2', {}, 'Which one should the others learn from?'), h('p', {}, 'Pick it on its card below.')],
     learned: () => [h('h2', {}, 'It thinks you want'), thinks(school.says()), complaint(),
       h('div', { class: 'btn-row' }, h('button', { class: 'btn btn--wing btn--small', type: 'button', onclick: () => practise() }, 'Go on'))],
     practising: () => [h('h2', {}, 'Practising what you taught it'),
@@ -78,8 +80,11 @@ export function mountRun(el, ctx, { onGrounds }) {
     if (!calm) settleIn(parts.slice(1));
     if (move) head.focus({ preventScroll: true });
     cardbox.style.visibility = ['practising', 'stopped'].includes(next) ? 'hidden' : '';   // their cards belong to the three just watched
-    news.hidden = !change || !['watching', 'picking'].includes(next);
-    news.textContent = change;
+    deck.pickable(next === 'picking');
+    again.hidden = next !== 'picking';
+    const say = change && ['watching', 'picking'].includes(next) ? change : '';
+    if (news.textContent !== say) news.textContent = say;   // only a real change is announced
+    news.hidden = !say;
     const ok = school.picks > 0;
     proveBtn.hidden = !ok;
     proveBtn.disabled = next === 'practising' || !ctx.store.load().active?.brain;
@@ -103,8 +108,7 @@ export function mountRun(el, ctx, { onGrounds }) {
     try { w = await school.watch(); } catch { if (alive) set('lost'); return; }
     if (!alive) return;
     shown = w;
-    set('watching', move);
-    play(w);
+    play(w, move);
   }
   function pick(i) {
     if (state !== 'picking' || !school.pick(i)) return;   // a second click finds the state already moved on
@@ -123,7 +127,7 @@ export function mountRun(el, ctx, { onGrounds }) {
       const r = await school.practise((k, n) => { bar.firstChild.style.width = `${(100 * k) / n}%`; bar.setAttribute('aria-valuenow', String(Math.round((100 * k) / n))); });
       if (!alive) return;
       ready = r.ready;
-      change = `Before: ${pointsText(r.before)}. Now: ${pointsText(r.after)}.`;
+      change = `Before: ${pointsText(r.before)} on average. Now: ${pointsText(r.after)}.`;
       save({ practised: school.picks, ready });
       ctx.note('evolution');
       shown = null; run = null;
@@ -132,15 +136,21 @@ export function mountRun(el, ctx, { onGrounds }) {
   }
 
   /* ---------- Playback: the same room, seed and brains watch() used, so the cards add up to its tallies ---------- */
-  function play(w) {
-    const worlds = ABC.map(() => createWorld(w.ground, req, w.seed));
-    run = { worlds, lists: worlds.map((wd, i) => [createAgent(body, w.brains[i], wd)]), n: 0, ms: 0, prev: [[], [], []], ghosts: false };
-    view.show(run.worlds, run.lists, { ghosts: false });
+  let plays = 0;
+  async function play(w, move) {
+    const me = ++plays, worlds = ABC.map(() => createWorld(w.ground, req, w.seed)), lists = worlds.map((wd, i) => [createAgent(body, w.brains[i], wd)]);
+    if (ctx.stage) deck.el.style.setProperty('--mg-room-gap', `${(100 * gapOf(worlds[0].w)).toFixed(2)}%`);   // cards under their rooms
+    run = null;
+    await view.show(worlds, lists, { ghosts: false });   // the 7 seconds start once the rooms are up
+    if (!alive || me !== plays) return;
+    run = { worlds, lists, n: 0, ms: 0, prev: [[], [], []], ghosts: false };
     ABC.forEach((_, i) => deck.tally(i, [], 0));
+    set('watching', move);
     if (calm) { advance(STEPS); view.frame(0, 0, sees); end(); }
   }
   // While they practise: the same room, eight faint copies of the picked creature in each, at eight times the speed
   function ghosts() {
+    plays++;
     if (calm) return;
     const R = rng(hashSeed(req.seed, 'ghosts', school.picks)), src = shown ? shown.brains[picked] : school.best || brainFor(body, req.seed);
     const ground = shown ? shown.ground : homes[0], seed = shown ? shown.seed : hashSeed(req.seed, 'ghosts');
@@ -164,7 +174,7 @@ export function mountRun(el, ctx, { onGrounds }) {
   }
   function end() {
     run.done = true;
-    if (state === 'watching') set('picking');
+    if (state === 'watching') set('picking', !deckEl.contains(document.activeElement));   // never pull focus off a card or tool
   }
   function tick(dt0, t) {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000);   // by the clock, not by frames

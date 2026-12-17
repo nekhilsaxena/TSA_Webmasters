@@ -58,53 +58,67 @@
 .mg-raise-pick__about strong { font-family: var(--font-carve); color: var(--gold-bright); }
 .mg-raise-pick__count { font: 500 var(--t-sm)/1.45 var(--font-sign); color: var(--gold-bright); }
 
-/* ---------- The loop of picks: the cards and the state panel along the bottom, the rooms above them ---------- */
+/* ---------- The loop of picks: the state in a slim banner above the rooms; the line, the cards and the tools below ---------- */
+.mg-raise-banner, .mg-play:not(.mg-play--flat) .mg-raise-banner { width: min(46rem, calc(100% - 2 * var(--s-5))); max-height: none; overflow: visible; padding: var(--s-2) var(--s-4); }
 .mg-raise-deck {
-  position: absolute; left: var(--s-5); right: var(--s-5); bottom: var(--s-4); pointer-events: none;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem); align-items: end; gap: var(--s-4);
+  position: absolute; left: var(--s-5); right: var(--s-5); bottom: var(--s-3); pointer-events: none;
+  display: grid; gap: var(--s-2); justify-items: center;
 }
 .mg-raise-deck > * { pointer-events: auto; }
-.mg-raise-cardbox { display: grid; gap: var(--s-2); min-width: 0; }
+.mg-raise-cardbox { display: grid; gap: var(--s-2); width: 100%; min-width: 0; }
 .mg-raise-news {
-  justify-self: center; margin: 0; padding: var(--s-1) var(--s-4); border-radius: 999px;
+  margin: 0; padding: var(--s-1) var(--s-4); border-radius: 999px;
   background: var(--hud-bg); border: 1px solid var(--gold-line); font: 700 var(--t-base)/1.3 var(--font-sign); color: var(--gold-bright);
 }
-.mg-raise-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+/* One card under each room: the gap between the cards is the gap between the rooms */
+.mg-raise-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--mg-room-gap, var(--s-3)); row-gap: var(--s-1); }
 .mg-raise-card {
-  display: grid; align-content: start; gap: var(--s-1); min-width: 0; padding: var(--s-3) var(--s-4);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: var(--s-1) var(--s-3); min-width: 0; padding: var(--s-2) var(--s-4);
   background: var(--hud-bg); color: var(--walnut-ink); border: 1px solid var(--gold-line); border-radius: var(--r-paper); box-shadow: var(--shadow-2);
 }
 .mg-raise-card__name { margin: 0; font: 700 var(--t-md)/1.2 var(--font-carve); color: var(--walnut-ink); }
-.mg-raise-card__lines { display: grid; gap: 2px; min-height: 3.2em; margin: 0; padding: 0; list-style: none; font: 500 var(--t-sm)/1.35 var(--font-sign); }
+.mg-raise-card__total { grid-column: 2; grid-row: 1; justify-self: end; font: 700 var(--t-lg)/1.1 var(--font-carve); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.mg-raise-card__lines { grid-column: 1 / -1; display: grid; gap: 2px; min-height: 2.7em; margin: 0; padding: 0; list-style: none; font: 500 var(--t-sm)/1.35 var(--font-sign); }
 .mg-raise-card__lines li { display: flex; align-items: center; gap: var(--s-2); color: inherit; }
 .mg-raise-card__lines canvas { flex: none; }
-.mg-raise-card__total { font: 700 var(--t-xl)/1.1 var(--font-carve); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
-.mg-raise-card__look { justify-self: start; }
+.mg-raise-card__did { flex: 1; min-width: 0; }
+.mg-raise-card__pts { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.mg-raise-card__pick { grid-column: 1 / -1; justify-self: stretch; }
+.mg-raise-card__look { justify-self: center; padding: 0 var(--s-3); border-radius: 999px; background: var(--hud-bg); }
 .mg-raise-tabs { display: none; }
 
-.mg-raise-panel, .mg-play:not(.mg-play--flat) .mg-raise-deck .mg-raise-panel { position: relative; inset: auto; max-height: none; display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-4); }
-.mg-raise-state { display: grid; gap: var(--s-2); }
+.mg-raise-state { display: grid; gap: var(--s-1); justify-items: center; text-align: center; }
 .mg-raise-state > * { margin: 0; }
 .mg-raise-state p { font-size: var(--t-sm); line-height: 1.45; }
-.mg-raise-state .mg-hud__title { font-size: var(--t-lg); }
+.mg-raise-state .mg-hud__title { font-size: var(--t-lg); margin: 0; }
 .mg-raise-state .mg-hud__title:focus { outline: none; }
 .mg-raise-state .mg-hud__title:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
-.mg-raise-picks, .mg-raise-tools { margin: 0; align-items: center; }
-.mg-raise-tools { padding-top: var(--s-3); border-top: 1px solid var(--gold-line); }
+.mg-raise-state .btn-row { margin: 0; justify-content: center; }
+.mg-raise-tools {
+  margin: 0; align-items: center; justify-content: center; padding: var(--s-1) var(--s-3);
+  background: var(--hud-bg); border: 1px solid var(--gold-line); border-radius: 999px;
+}
 .mg-raise-tools .btn--ghost[aria-pressed="true"] { background: var(--grain); color: var(--gold-bright); border-color: var(--gold); }
-.mg-raise-complaint { padding-left: var(--s-3); border-left: 3px solid var(--gold); font-weight: 700; }
+.mg-raise-complaint { padding-left: var(--s-3); border-left: 3px solid var(--gold); font-weight: 700; text-align: left; }
 .mg-raise-ready { font: 700 var(--t-base)/1.3 var(--font-sign); color: var(--gold-bright); }
 
+/* Field notes on this screen sit up by the strip, clear of the cards, the Pick buttons and the Before and Now line */
+@media (min-width: 48rem) {
+  body[data-mg-screen="raise"] .mg-notes { bottom: auto; top: 30vh; left: auto; right: var(--s-4); transform: none; }
+}
+@media (max-width: 47.99rem) {
+  body[data-mg-screen="raise"] .mg-notes { position: static; transform: none; width: auto; margin: var(--s-3); }
+}
+
 /* "It thinks you want": picture, name, and the word (never colour alone) */
-.mg-raise-thinks { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; font: 500 var(--t-sm)/1.3 var(--font-sign); }
+.mg-raise-thinks { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1) var(--s-4); margin: 0; padding: 0; list-style: none; font: 500 var(--t-sm)/1.3 var(--font-sign); }
 .mg-raise-thinks li { display: flex; align-items: center; gap: var(--s-2); color: inherit; }
-.mg-raise-thinks__name { flex: 1; }
 .mg-raise-thinks__say { padding: 1px var(--s-2); border-radius: 999px; border: 1px solid var(--gold-line); }
 .mg-raise-thinks__say.is-yes { background: var(--grain); color: var(--gold-bright); border-color: var(--gold); }
 .mg-raise-thinks__say.is-no { text-decoration: line-through; text-decoration-thickness: 1px; }
 
 /* Practice: an unnumbered bar */
-.mg-raise-bar { height: 0.7rem; border-radius: 999px; overflow: hidden; background: var(--walnut-deep); border: 1px solid var(--gold-line); }
+.mg-raise-bar { width: min(24rem, 100%); height: 0.7rem; border-radius: 999px; overflow: hidden; background: var(--walnut-deep); border: 1px solid var(--gold-line); }
 .mg-raise-bar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--gilt-dark), var(--gold-bright)); transition: width calc(300ms * var(--motion)) linear; }
 
 /* Points that float up from where they were earned, and the room letters (3D tags) */
@@ -120,10 +134,12 @@
 .mg-raise-flat.is-one { grid-template-columns: 1fr; }
 .mg-raise-flat.is-one .mg-raise-flat__room:not(.is-shown) { display: none; }
 .mg-play--flat .mg-raise-deck { position: relative; inset: auto; padding: 0; }
+.mg-play--flat .mg-raise-banner { justify-self: center; }
 
 @media (max-width: 47.99rem) {
   .mg-raise-info, .mg-raise-pick { width: auto; }
-  .mg-raise-deck { position: relative; inset: auto; grid-template-columns: minmax(0, 1fr); }
+  .mg-raise-deck { position: relative; inset: auto; }
+  .mg-raise-banner { width: auto; }
   .mg-raise-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
   .mg-raise-tab {
     display: grid; justify-items: center; gap: 2px; min-height: 2.75rem; padding: var(--s-1) var(--s-2); cursor: pointer;
@@ -133,5 +149,6 @@
   .mg-raise-tab__name { font: 700 var(--t-md)/1 var(--font-carve); }
   .mg-raise-tab__total { font: 600 var(--t-xs)/1.2 var(--font-sign); }
   .mg-raise-cards { grid-template-columns: minmax(0, 1fr); }
+  .mg-raise-cards { column-gap: 0; }
   .mg-raise-card:not(.is-tab), .mg-raise-card__look { display: none; }
 }

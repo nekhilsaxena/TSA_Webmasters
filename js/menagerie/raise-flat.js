@@ -13,7 +13,7 @@ export function trioFlat(el, body) {
   const cans = rooms.map((r) => r.firstChild);
   const box = h('div', { class: 'mg-hud mg-raise-flat' }, rooms);
   el.prepend(box);
-  let worlds = [], agents = [[], [], []], ghostly = false, trails = [[], [], []], floats = [], views = [], sees = false;
+  let worlds = [], agents = [[], [], []], ghostly = false, trails = [[], [], []], floats = [], views = [], sees = false, was = '';
   const api = { show, mark, float, frame, focus, dispose, onPick: null };
   cans.forEach((c, i) => c.addEventListener('click', () => api.onPick?.(i)));
   const refit = () => { views = cans.map((c, i) => (worlds[i] && c.clientWidth ? fit(c, worlds[i]) : null)); };
@@ -50,13 +50,18 @@ export function trioFlat(el, body) {
 
   function show(ws, lists, { ghosts = false } = {}) {
     worlds = ws; agents = lists; ghostly = ghosts; trails = [[], [], []]; floats = [];
-    refit();
+    refit(); paint();
+    return Promise.resolve();
   }
   function mark(i) { const a = agents[i][0]; if (a) trails[i].push(a.x, a.y); }
   function float(i, id, value) { const a = agents[i][0]; if (a) floats.push({ i, id, x: a.x, y: a.y, text: sign(value), age: 0 }); }
+  // Paint only when something moved, a point is still rising, or the eye rays were switched
   function frame(dt, t, on) {
+    const now = `${on}|${agents.flat().reduce((s, a) => s + a.x + a.y * 7, 0)}`, rising = dt && floats.length;
+    if (rising) { for (const f of floats) f.age += dt; floats = floats.filter((f) => f.age < RISE); } // Calm (dt 0): the points stay
     sees = on;
-    if (dt) { for (const f of floats) f.age += dt; floats = floats.filter((f) => f.age < RISE); } // Calm (dt 0): the points stay
+    if (now === was && !rising) return;
+    was = now;
     paint();
   }
   /** One room larger (i), or all three (null). */

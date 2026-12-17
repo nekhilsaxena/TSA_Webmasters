@@ -3,6 +3,7 @@
 // creatures. Points float up where they are earned. Same shape as raise-flat.js.
 // Contract: docs/superpowers/specs/2026-12-16-menagerie-taste-design.md ("What the player does")
 import { createArena } from './stage/arena.js';
+import { floorTexture } from './stage/look.js';
 import { createCreature } from './stage/creature.js';
 import { tags } from './workbench-tags.js';
 
@@ -33,6 +34,8 @@ export function trailLine(THREE, max = TRAIL_MAX) {
 export const farOf = ({ pos, look }, k = 2) => ({ pos: pos.map((p, i) => look[i] + (p - look[i]) * k), look });
 
 export const sign = (v) => (v > 0 ? `+${v}` : `${v}`);
+/** Room i's share of the row, for lining the cards up under the rooms: the gap between rooms over the whole row. */
+export const gapOf = (w) => GAP / (3 * w + 2 * GAP);
 
 /**
  * stage: ctx.stage. el: the screen (the floating points and room letters live in it). body: the creature's body.
@@ -51,9 +54,15 @@ export function trioScene(stage, el, body) {
   ghosts.flat().forEach((g) => g.group.traverse((o) => { if (o.material) { faint = faint || o.material; o.material = faint; } }));
   faint.opacity = 0.4;
   const trails = holders.map(() => trailLine(THREE));
+  // The rooms stand on the glasshouse lawn, not in a void
+  const turf = floorTexture('grass').clone();
+  turf.needsUpdate = true; turf.repeat.set(60, 60);
+  const lawn = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: turf, color: '#9A9878', roughness: 0.95 }));
+  lawn.rotation.x = -Math.PI / 2; lawn.position.y = -0.32; lawn.receiveShadow = true;
+  stage.set.add(lawn);
   const letters = holders.map((g, i) => label.add('ABC'[i], new THREE.Vector3(0, -99, 0), { cls: 'mg-raise-room' }));
   const floats = [], brains = [];
-  let base = null, rooms = [], key = '', builds = 0, agents = [[], [], []], ghostly = false, focused = null, w = 0, h = 0, slow = 0, lean = false;
+  let base = null, rooms = [], key = '', shown = null, flown = false, builds = 0, agents = [[], [], []], ghostly = false, focused = null, w = 0, h = 0, slow = 0, lean = false;
   const api = { show, mark, float, frame, focus, dispose, onPick: null };
   const offs = holders.map((g, i) => stage.pickable(g, () => api.onPick?.(i)));
   const x = (i) => (i - 1) * (w + GAP);
@@ -61,7 +70,9 @@ export function trioScene(stage, el, body) {
   // The rooms are built from the first world (all three are copies of it); the copies wait for the Blender props
   function build(world) {
     takeDown();
-    const gen = ++builds, first = !base;
+    let done;
+    const built = new Promise((r) => { done = r; });
+    const gen = ++builds;
     base = createArena(world); w = world.w; h = world.h;
     holders.forEach((g, i) => { g.position.x = x(i); letters[i].at.set(x(i), 0.6, h / 2 + 1.4); });
     const L = base.lighting(), span = 3 * w + 2 * GAP;
@@ -71,15 +82,16 @@ export function trioScene(stage, el, body) {
       rooms = [base, base.copy(), base.copy()];
       rooms.forEach((r, i) => { holders[i].add(r.group); r.group.add(mains[i].group, trails[i].line, ...ghosts[i].map((g) => g.group)); });
       frame(0, 0, false);
-      requestAnimationFrame(() => { if (gen === builds) { if (first) stage.fly(farOf(poseOf(focused)), 0); focus(focused); } });
+      requestAnimationFrame(() => { if (gen === builds) { if (!flown) stage.fly(farOf(poseOf(focused)), 0); flown = true; focus(focused); } done(); });
     });
+    return built;
   }
   function takeDown() {
     rooms.forEach((r, i) => { r.group.remove(mains[i].group, trails[i].line, ...ghosts[i].map((g) => g.group)); holders[i].remove(r.group); if (r !== base) r.dispose(); });
     base?.dispose(); base = null; rooms = [];
   }
 
-  /** worlds: three copies of one room. agentLists[i]: the creatures in room i. ghosts: all faint (practice). */
+  /** worlds: three copies of one room. agentLists[i]: the creatures in room i. ghosts: all faint (practice). Resolves when the rooms are up. */
   function show(worlds, lists, { ghosts: many = false } = {}) {
     const wd = worlds[0], k = `${wd.seed}|${wd.ground?.id || wd.ground?.name}|${wd.w}x${wd.h}`;
     agents = lists; ghostly = many;
@@ -90,7 +102,9 @@ export function trioScene(stage, el, body) {
       if (!many && brains[i] !== l[0].brain) { brains[i] = l[0].brain; mains[i].setBrain(l[0].brain); }
       ghosts[i].forEach((g, n) => { g.group.visible = many && n < l.length && !(lean && n >= 2); });
     });
-    if (k !== key || !base) { key = k; build(wd); } else rooms.forEach((r, i) => r.follow(lists[i][0]));
+    if (k !== key || !base) { key = k; return (shown = build(wd)); }
+    rooms.forEach((r, i) => r.follow(lists[i][0]));
+    return shown;
   }
   function mark(i) { const a = agents[i][0]; if (a) trails[i].push(a.x, a.y); }
   /** A gain floats up from where creature i stands: a sign and a number, never colour alone. */
@@ -122,14 +136,15 @@ export function trioScene(stage, el, body) {
 
   // Frame a span of the rooms inside the part of the canvas the strip and the cards leave free
   function box() {
-    const c = stage.canvas.getBoundingClientRect(), strip = document.querySelector('.mg-goal')?.getBoundingClientRect();
-    const deck = el.querySelector('.mg-raise-cards')?.getBoundingClientRect();
-    let y0 = strip && strip.bottom > c.top && strip.bottom < c.bottom ? strip.bottom : c.top, y1 = c.bottom, x0 = c.left, x1 = c.right;
+    const c = stage.canvas.getBoundingClientRect(), r = (q) => (q && q.offsetParent ? q.getBoundingClientRect() : null);
+    const top = r(el.querySelector('.mg-raise-banner')) || r(document.querySelector('.mg-goal')), deck = r(el.querySelector('.mg-raise-cards'));
+    let y0 = top && top.bottom > c.top && top.bottom < c.bottom - 120 ? top.bottom : c.top, y1 = c.bottom, x0 = c.left, x1 = c.right;
     if (deck && deck.height && deck.top > y0 + 120 && deck.top < c.bottom) { y1 = deck.top; x0 = deck.left; x1 = deck.right; }
     return { x0: (x0 - c.left) / c.width, x1: (x1 - c.left) / c.width, y0: (y0 - c.top) / c.height, y1: (y1 - c.top) / c.height };
   }
   function poseOf(i) {
-    const W = (i == null ? 3 * w + 2 * GAP : w) + 3, cx = i == null ? 0 : x(i), b = box();
+    // All three: the floors span the cards (their walnut rims may spill past); one room: the whole of it
+    const W = i == null ? 3 * w + 2 * GAP : w + 3, cx = i == null ? 0 : x(i), b = box();
     const a = camera.aspect, tv = Math.tan((camera.fov * Math.PI) / 360), s = Math.sin(TILT), c = Math.cos(TILT);
     const d = 1.06 * Math.max(W / (2 * tv * a * (b.x1 - b.x0)), (h * s + 2) / (2 * tv * (b.y1 - b.y0)));
     // Slide the camera along the screen's own axes so the rooms' centre lands in the middle of the box
@@ -150,8 +165,9 @@ export function trioScene(stage, el, body) {
     offs.forEach((off) => off());
     builds++; takeDown();
     holders.forEach((g) => stage.set.remove(g));
+    stage.set.remove(lawn); lawn.geometry.dispose(); lawn.material.dispose(); turf.dispose();
+    label.dispose();
     for (const f of floats.splice(0)) f.tag.remove();
-    letters.forEach((t) => t.remove());
     mains.forEach((m) => m.dispose()); glass.dispose(); ghosts.flat().forEach((g) => g.dispose()); trails.forEach((t) => t.dispose());
   }
   return api;

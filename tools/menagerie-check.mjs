@@ -134,7 +134,14 @@ const Sc = await load('school.js');
   ok(s2.picks === 1 && s2.best && JSON.stringify(s2.says()) === JSON.stringify(s1.says()), 'a saved school comes back with what it was taught');
   ok(JSON.stringify(s1.save()).length < 150000, 'a save stays small');
   const s3 = Sc.createSchool({ body, request: job1, grounds: [tiny], run: E });
-  for (let i = 0; i < 4; i++) { const w = await s3.watch(), p = w.tallies.map((x) => S.points(job1, x)); s3.pick(p.indexOf(Math.max(...p))); await s3.practise(); }
+  let lastAfter = null, agree = true;
+  for (let i = 0; i < 4; i++) {
+    const w = await s3.watch(), p = w.tallies.map((x) => S.points(job1, x)); s3.pick(p.indexOf(Math.max(...p)));
+    const r = await s3.practise();
+    agree = agree && (lastAfter === null || r.before === lastAfter) && r.ready === S.isPass(job1, r.after) && s3.save().now === r.after;
+    lastAfter = r.after;
+  }
+  ok(agree, 'each Before is the last Now, ready means Now passes, and Now is saved');
   ok(s3.says().greenberry === 'yes' && s3.says().thistle !== 'yes' && s3.home() > 0, 'careful picks raise a creature that earns points');
   console.log(`school: after 4 careful picks it says ${JSON.stringify(s3.says())}, earns ${fmt(s3.home())} points at home, needs ${S.needOf(job1)}`);
   const bad = school({ brain: { nIn: 1 }, elite: [null, 3], picks: [{ xs: [1], c: 0 }, { xs: [{}, {}, {}], c: 7 }, { xs: [{}, { a: 'x' }, {}], c: 1 }, { xs: [{ greenberry: 2 }, {}, {}], c: 0 }] });
