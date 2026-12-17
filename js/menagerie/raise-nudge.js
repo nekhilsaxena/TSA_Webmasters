@@ -2,7 +2,7 @@
 import { h } from '../shell.js';
 import { createClock } from './nudge.js';
 
-const KEYS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, AHEAD = 4;
+const KEYS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, AHEAD = 4, PX = 16;   // a hitbox is at least PX pixels past a thing's edge
 const HINT = {
   mouse: 'Click a spot in a room. The creature walks there and learns from it. Then pick one.',
   touch: 'Tap a spot in a room. The creature walks there and learns from it. Then pick one.',
@@ -33,10 +33,11 @@ export function mountNudge({ view, deck, now, can, agent, onStart, arrived, onEn
   }
 
   function pulse() { for (const e of [ring, bar]) { e.classList.remove('is-pulse'); void e.offsetWidth; e.classList.add('is-pulse'); } }
-  function press(i, p) {
+  function press(i, p, reach = 0) {
     if (!can()) return false;
-    if (clock.tick(now()) !== 'idle' || !onStart(i, p)) { pulse(); return false; }   // pulse to show you're still waiting
-    clock.press(now()); who = i; target = p;
+    const at = clock.tick(now()) === 'idle' ? onStart(i, p, reach) : null;   // onStart snaps the click to a thing in reach
+    if (!at) { pulse(); return false; }   // pulse to show you're still waiting
+    clock.press(now()); who = i; target = at;
     return true;
   }
   // end the nudge the same way however you let go
@@ -82,7 +83,9 @@ export function mountNudge({ view, deck, now, can, agent, onStart, arrived, onEn
     if (!r) return;
     e.preventDefault();
     if (who != null) { pulse(); return; }   // already on its way: the spot stays
-    press(r.i, { x: r.x, y: r.y });
+    // room units under PX pixels around the click, the widest way (the 3D floor is foreshortened)
+    const reach = Math.max(...[[PX, 0], [-PX, 0], [0, PX], [0, -PX]].map(([dx, dy]) => { const q = view.roomAt(e.clientX + dx, e.clientY + dy, r.i); return q ? Math.hypot(q.x - r.x, q.y - r.y) : 0; }));
+    press(r.i, { x: r.x, y: r.y }, reach);
   };
   const leave = () => { over = false; };
   const hide = () => { if (document.hidden) finish(); };
