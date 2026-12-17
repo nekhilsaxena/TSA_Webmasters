@@ -163,14 +163,15 @@ export default function mount(el, ctx) {
       const i = chosen.indexOf(g.id);
       if (i >= 0 && chosen.length > 1) chosen.splice(i, 1);
       else if (i < 0 && chosen.length < 3) chosen.push(g.id);
-      else say.textContent = i >= 0 ? 'It needs at least one ground.' : 'Three grounds at most. Take one away first.';
+      else gsay.textContent = i >= 0 ? 'It needs at least one ground.' : 'Three grounds at most. Take one away first.';
       for (const t of groundTiles) t.setAttribute('aria-pressed', String(chosen.includes(t.dataset.ground)));
     });
     return b;
   }) : [];
+  const gsay = h('p', { class: 'mg-design-say', role: 'status' }); // its own line, next to the tiles it answers
   const groundSet = row.grounds ? h('div', { class: stage ? 'mg-design-grounds' : 'mg-design-set' },
     h('h3', { class: 'mg-design-n__label', id: 'mg-design-gl' }, 'Where it practises'),
-    h('div', { class: 'mg-design-tiles mg-design-tiles--hud', role: 'group', 'aria-labelledby': 'mg-design-gl' }, groundTiles)) : null;
+    h('div', { class: 'mg-design-tiles mg-design-tiles--hud', role: 'group', 'aria-labelledby': 'mg-design-gl' }, groundTiles), gsay) : null;
   const hints = request.hints?.length ? h('ul', { class: 'mg-design-hints', 'aria-label': 'Hints' }, request.hints.map((x) => h('li', null, x))) : null;
   const name = active?.name || 'a creature not yet named';
   let view;

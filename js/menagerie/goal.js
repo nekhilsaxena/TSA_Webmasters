@@ -5,7 +5,7 @@ import { h } from '../shell.js';
 import { FOODS } from './jobs.js';
 import { goal, pointsText } from './points.js';
 import { NEURONS } from './parts.js';
-import { foodIcon } from './draw.js';
+import { foodIcon, markIcon } from './draw.js';
 export { stepNames } from './store.js';
 import { stepNames } from './store.js';
 
@@ -19,7 +19,11 @@ export function suggestOf(request) {
   return { body: { senses: ['nose', 'eyes'], neurons: Math.max(NEURONS.min, Math.min(NEURONS.max, n)), move: 'legs' }, grounds: [] };
 }
 
-const food = (k) => h('span', { class: 'mg-goal__food' }, foodIcon(k, 22), h('span', null, FOODS[k].name));
+const food = (k) => h('span', { class: 'mg-goal__food' }, foodIcon(k, 22), h('span', null, FOODS[k].plural));
+// A picture for each rule that is not about food; the door stands for both right and wrong doors
+const MARK = { flags: 'flag', floor: 'floor', right: 'door', wrong: 'door', thorns: 'thorn' };
+// "Eat green berries", "Never red spikes or blue berries": a verb, then the foods with pictures, joined in words
+const foods = (verb, list, joiner) => [`${verb} `, ...list.flatMap((k, i) => [i ? ` ${joiner} ` : '', food(k)])];
 const split = (text) => { const m = /^(.*) \(([^()]*)\)$/.exec(text); return m ? [m[1], m[2]] : [text, '']; };
 
 /** request: the job. served: creatures handed over. current: the name of the step the visitor is on. */
@@ -28,7 +32,8 @@ export function goalStrip(request, { served = 0, current = '', kinds = kindsOf(r
   const rules = g.rules.map((r) => {
     const [words, pts] = split(r.text);
     const list = r.id === 'good' ? request.good : r.id === 'bad' ? request.bad : null;
-    const label = list ? [r.id === 'good' ? 'Eat ' : 'Never ', ...list.map(food)] : words;
+    const label = list ? (r.id === 'good' ? foods('Eat', list, 'and') : foods('Never', list, 'or'))
+      : [MARK[r.id] ? h('span', { class: 'mg-goal__food' }, markIcon(MARK[r.id], 22)) : '', words];
     return h('li', { class: 'mg-goal__rule' }, h('span', { class: 'mg-goal__words' }, label), h('b', { class: 'mg-goal__pts' }, pts));
   });
   const steps = stepNames(served).map((n) => h('li', n === current ? { 'aria-current': 'step' } : null, n));

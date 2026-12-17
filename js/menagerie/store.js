@@ -36,8 +36,8 @@ function repair(s) {
 /** What each creature gets by how many were served: a body, then grounds, then par for the seal. */
 export const rowOf = (served) => ({ body: served >= 1, grounds: served >= 2, par: served >= 3 });
 
-/** The steps named on the goal strip: Body arrives with the second creature, Grounds with the third. */
-export const stepNames = (served) => ['Request', ...(served >= 1 ? ['Body'] : []), ...(served >= 2 ? ['Grounds'] : []), 'Teach', 'Prove'];
+/** The steps named on the goal strip: Body arrives with the second creature, and grounds join it on the third (one screen, one step). */
+export const stepNames = (served) => ['Request', ...(served >= 2 ? ['Body and grounds'] : served >= 1 ? ['Body'] : []), 'Teach', 'Prove'];
 
 /** The grounds a creature practises on: its chosen ones fitted to the job, or a copy of the job site. */
 export function homesOf(a) {

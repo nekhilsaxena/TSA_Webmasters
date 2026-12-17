@@ -48,7 +48,7 @@ export function mountDesk3D(el, ctx) {
     h('h2', { class: 'mg-hud__title', id: 'mg-desk-h' }, 'Requests'), list);
   const card = h('section', { class: 'mg-hud mg-hud--br mg-hall-card', 'aria-labelledby': 'mg-letter-h', hidden: true });
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  el.append(panel, card, h('p', { class: 'mg-hint' }, 'Click a letter to open it, or a case to visit its creature.'));
+  el.append(panel, card, h('p', { class: 'mg-hint' }, store.load().cases.length ? 'Click a letter to open it, or a case to visit its creature.' : 'Open the letter to start.'));
 
   /* ---------- The letters on the desk ---------- */
   function build(s, drop) {
@@ -56,7 +56,7 @@ export function mountDesk3D(el, ctx) {
     for (const L of letters) { stage.set.remove(L.group); dispose(L.group); }
     picks.forEach((off) => off());
     letters = s.desk.map((r, i) => {
-      const L = makeLetter(stage, r), [x, z, turn] = SPOTS[i % SPOTS.length];
+      const L = makeLetter(stage, r), [x, z, turn] = SPOTS[s.desk.length === 1 ? 1 : i % SPOTS.length]; // a lone letter sits in the middle
       L.r = r; L.restY = TOP + 0.012;
       L.group.position.set(x, L.restY, DESK_Z + z); L.group.rotation.y = turn;
       stage.set.add(L.group);

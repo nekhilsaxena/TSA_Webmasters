@@ -79,7 +79,7 @@ function showGoal(screen, p) {
   playEl.style.removeProperty('--mg-goal-h');
   const s = store.load(), request = s.active ? s.active.request : s.desk.find((r) => r.id === p.request);
   if (!STEP[screen] || !request) return;
-  const strip = goalStrip(request, { served: s.served, current: STEP[screen] });
+  const strip = goalStrip(request, { served: s.served, current: screen === 'design' && s.served >= 2 ? 'Body and grounds' : STEP[screen] });
   document.querySelector('.mg-top').after(strip);
   goalRO = new ResizeObserver(() => playEl.style.setProperty('--mg-goal-h', `${strip.offsetHeight + 8}px`));
   goalRO.observe(strip);

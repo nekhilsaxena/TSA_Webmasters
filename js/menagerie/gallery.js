@@ -46,6 +46,7 @@ export default function mount(el, ctx) {
   if (ctx.stage) return mountCases3D(el, ctx); // the cases in 3D; below are the flat cases for browsers without WebGL
   const cases = [...ctx.store.load().cases].sort((a, b) => (b.born || 0) - (a.born || 0));
   el.classList.add('mg-gallery');
+  if (!cases.length) { el.hidden = true; return () => {}; } // nothing to show before the first hand-over
   el.append(h('div', { class: 'mg-gallery__head' },
     h('h2', { class: 'mg-h2', id: 'mg-cases-h' }, 'Your cases'),
     cases.length ? h('p', { class: 'mg-lede' }, `${cases.length} ${cases.length === 1 ? 'creature lives' : 'creatures live'} here, each still doing its job. Open a case to watch it think.`) : null));

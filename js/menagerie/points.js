@@ -67,7 +67,7 @@ export function goal(request, kinds = []) {
   const rules = [], rule = (id, text, value, note) => rules.push({ id, text: `${text} (${note || sign(value)})`, value });
   const good = request.good || [], bad = request.bad || [];
   if (request.job === 'courier') rule('flags', 'Reach the flags in order', 1, '+1 each');
-  else if (request.job === 'survey') rule('floor', 'Look over the whole floor', 1, '+1 for every 5%');
+  else if (request.job === 'survey') rule('floor', 'Look over the whole floor', 1, '+1 for every twentieth of the floor');
   else if (request.job === 'messenger') { rule('right', 'Take the door that matches the lamp', 1); rule('wrong', 'The wrong door', -1); }
   else {
     if (good.length) rule('good', `Eat ${join(good.map((k) => FOODS[k].plural))}`, 1);

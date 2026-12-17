@@ -94,7 +94,8 @@ export function mountCases3D(el, ctx) {
   const label = (at) => { walkBtn.textContent = at === 'desk' ? 'Walk to the gallery' : 'Back to the desk'; };
   view.on.add(label);
   label(view.at);
-  el.append(h('section', { class: 'mg-hud mg-hud--tr mg-hall-panel', 'aria-labelledby': 'mg-cases-h' },
+  // No panel until a creature has been handed over
+  if (cases.length) el.append(h('section', { class: 'mg-hud mg-hud--tr mg-hall-panel', 'aria-labelledby': 'mg-cases-h' },
     h('p', { class: 'mg-hud__kicker' }, 'The gallery'),
     h('h2', { class: 'mg-hud__title', id: 'mg-cases-h' }, 'Your cases'),
     cases.length
