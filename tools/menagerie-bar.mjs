@@ -48,11 +48,7 @@ export function playRound(shown, body, request, hand, play = PLAY) {
     was = phase;
     if (!nudge && phase === 'idle') {
       const p = hand.press(now, free, worlds, agents);
-      if (p && clock.press(now)) {
-        k = p.k; nudge = startNudge(worlds[k], agents[k], request, p.point);
-        if (!nudge) clock.release(now); // held at the lamp: the press only starts the wait
-        was = clock.tick(now);
-      }
+      if (p && (nudge = startNudge(worlds[p.k], agents[p.k], request, p.point))) { k = p.k; clock.press(now); was = clock.tick(now); } // refused (held at the lamp): no wait
     }
     for (let i = 0; i < 3; i++) step(worlds[i], [agents[i]]);
   }
@@ -215,8 +211,8 @@ if (main && args.length) {
   process.exit(r.ok ? 0 : 1);
 }
 if (main) {
-// Every row, one child process each, at most one per core less one (and no more than 6).
-const queue = ROWS.slice(), lines = [], rate = (l) => { const m = l.text.match(/ (\d+) of (\d+) played/); return m ? m[1] / m[2] : 1; }, width = Math.max(1, Math.min(6, cpus().length - 1));
+// Every row, one child process each, at most one per core less one (and no more than 5).
+const queue = ROWS.slice(), lines = [], rate = (l) => { const m = l.text.match(/ (\d+) of (\d+) played/); return m ? m[1] / m[2] : 1; }, width = Math.max(1, Math.min(5, cpus().length - 1));
 const next = () => {
   const r = queue.shift();
   if (!r) return Promise.resolve();

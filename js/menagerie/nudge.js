@@ -87,7 +87,8 @@ export function endNudge(nudge) {
   const { world, agent, request, from } = nudge;
   lead(agent, null);
   const bit = Object.keys(agent.ledTally.eaten).find((k) => agent.ledTally.eaten[k] > 0);
-  const yes = bit || (agent.ledTally.flags > 0 ? 'flags' : null) || thingAt(world, agent, request, nudge.point)?.id || null; // a flag taken on the way is gone from goals[next]
+  const yes = bit || (agent.ledTally.flags > 0 ? 'flags' : null) || thingAt(world, agent, request, nudge.point)?.id
+    || (world.job === 'survey' && agent.ledTally.cells > 0 ? 'floor' : null); // a flag taken on the way is gone from goals[next]; floor covered is seen by then
   let no = from && from.id !== yes ? from.id : null;
   if (!yes && no) { // led away from something: only if it ended turned well away from it
     const e = Math.atan2(from.y - agent.y, from.x - agent.x) - agent.heading;

@@ -123,6 +123,37 @@ The owner asked for little testing: one tuning pass for each job, and the full t
 
 The 0.5 and 3 seconds are fixed. Everything else may be tuned: how long a run plays (7 seconds today, up to 12), learning strength, how much a nudge weighs against a pick, and practice length.
 
+### Results, 2026-12-17
+
+The values as they are: 7 second runs, nudge weight 2, copy weight 1, 60 training passes, 12 practice rounds. Every job's slip row passed on its first run, so it was not tuned. `node tools/menagerie-bar.mjs`, 18 minutes:
+
+```
+pass  first slip             16 of 17 played (at least 16 of 20) | 258 s | 5 2 1 1 3 4 3 2 3 3 4 3 1 3 - 1 1
+pass  first random           1 of 9 played (at most 12 of 20) | 266 s | 2 - - - - - - - -
+pass  first wrong            0 of 18 played (at most 2 of 20) | 520 s | - - - - - - - - - - - - - - - - - -
+pass  first watcher          15 of 20 played (printed) | 291 s | 1 1 2 - - 4 2 3 2 1 1 1 2 - 1 2 - 2 2 -
+pass  messenger slip         16 of 16 played (at least 16 of 20) | 138 s | 1 2 4 3 1 1 1 2 3 6 2 5 2 1 2 3
+pass  messenger random       7 of 15 played (at most 12 of 20) | 301 s | 8 - - 1 9 - 2 - 2 4 - 2 - - -
+seen  messenger watcher      17 of 20 played (printed) | 182 s | 5 1 - - 1 5 1 2 1 2 2 2 1 4 3 2 4 3 2 -
+pass  forage slip            16 of 16 played (at least 16 of 20) | 250 s | 3 2 2 3 4 4 2 3 2 2 10 4 3 2 8 4
+pass  forage random          4 of 12 played (at most 12 of 20) | 412 s | 4 3 - 10 4 - - - - - - -
+seen  forage watcher         14 of 20 played (printed) | 424 s | 3 - - - 1 1 1 - 1 2 5 1 8 3 2 - 7 6 2 -
+pass  forage wrong           0 of 18 played (at most 2 of 20) | 609 s | - - - - - - - - - - - - - - - - - -
+pass  courier slip           16 of 16 played (at least 16 of 20) | 66 s | 2 1 2 4 2 1 3 2 2 1 1 1 1 1 2 1
+MISS  courier random         13 of 17 played (at most 12 of 20) | 150 s | 1 - 2 - 2 - 4 2 1 2 1 2 1 5 1 - 5
+seen  courier watcher        14 of 20 played (printed) | 192 s | 1 1 1 - 2 5 1 1 2 1 1 1 - - - 1 - 1 - 2
+pass  survey slip            16 of 16 played (at least 16 of 20) | 121 s | 2 3 2 1 1 6 4 1 1 1 2 2 1 1 1 6
+MISS  survey random          13 of 16 played (at most 12 of 20) | 184 s | 2 2 8 1 1 - 1 1 1 2 - 5 - 1 2 1
+seen  survey watcher         14 of 20 played (printed) | 170 s | 3 - 1 - 1 - 1 - 1 1 2 4 1 - 3 - 1 1 1 1
+MISS  desk slip              6 of 11 played (at least 16 of 20) | 216 s | 6 - 1:thorns -:dark 6:big+water -:big+maze 7:newfood+thorns 3 1 -:newfood -:thorns | twists never drawn: lookalike
+15 of 18 rows pass in 18 min
+```
+
+- On the first job nudging matters: slip passes 16 of 17, the watcher 15 of 20, and wrong none of 18.
+- Couriers and surveyors are too easy for random players, who pass 13 of 17 and 13 of 16. Couriers already missed this before nudges (13 of 19).
+- On desk letters slip passes only 6 of 11. The misses are letters with the dark, thorns, maze or new food twists.
+- One tuning pass was tried on these three rows: copy weight 6 instead of 1, after a practice printout showed the likes spread at about 1.5 to 2.2 and the copy term at about 0.1 to 0.3. Nothing changed (desk 6 of 11, couriers 13 of 19, surveyors 13 of 14), so the weight went back to 1 and tuning stopped there. Still to try: thornier courier and surveyor rooms (EASE), and work on the twists.
+
 ## Field note
 
 One new note, after the first nudge: **"It copied you."** "It matched what it sensed to what you did, and adjusted its brain to do the same. This is called imitation learning. Some self-driving systems have been taught this way."

@@ -404,6 +404,9 @@ ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreatur
     ok(c.a.next === 1 && c.a.tally.near === 0, 'a flag taken while led clears the credit toward it');
     ok(ml.yes === 'flags', 'a flag taken while led is the yes');
     const sv = room('survey');
+    const fl = room('survey'), sn = N.startNudge(fl.w, fl.a, fl.r, { x: 12, y: 8 });
+    for (let i = 0; i < 30; i++) W.step(fl.w, [fl.a]);
+    ok(N.endNudge(sn).yes === 'floor', 'a surveyor led over new floor learns floor, though the point is covered by then');
     ok(N.thingAt(sv.w, sv.a, sv.r, { x: -1, y: 8 }) === null, 'a point outside the room is on nothing');
   }
   { // the lesson: what the point was on, what it had been heading for, once
