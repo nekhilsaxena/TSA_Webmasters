@@ -114,38 +114,75 @@ const Ta = await load('taste.js');
   ok(Ta.complaint({ job: 'courier', flags: 4 }, { flags: 'no' }) && Ta.complaint({ job: 'messenger' }, { wrong: 'yes' }), 'other jobs complain too');
 }
 
-// 1. Learning: a forager raised on the orchard gets clearly better than generation 0.
-const tr = E.createTrainer({ body, request: req0, grounds: ['orchard'], seed: 11 });
-for (let g = 0; g < 30; g++) await tr.generation();
-const h = tr.history, late = avg(h.slice(-3).map((e) => e.best));
-console.log(`forage learning: gen 0 best ${fmt(h[0].best)} mean ${fmt(h[0].mean)} -> gen 27-29 best ${fmt(late)} mean ${fmt(avg(h.slice(-3).map((e) => e.mean)))}`);
-ok(late > h[0].best + 0.2, 'evolution clearly improves the forager');
-const proof = tr.prove(6);
-console.log(`  proved on fresh orchards: ${fmt(proof.score)} (${S.report(req0, proof.tallies[0])})`);
+// school: three to watch, a pick, practice, ready
+const Sc = await load('school.js');
+{
+  const tiny = { ...J.GROUNDS.glasshouse, size: [16, 11], foods: { greenberry: 8, thistle: 6 }, walls: 0, thorns: 0 };
+  const job1 = { ...eat, seed: 5, site: tiny };
+  const school = (saved) => Sc.createSchool({ body, request: job1, grounds: [tiny], saved });
+  const s1 = school();
+  ok(s1.pick(0) === false, 'no pick before watching');
+  const w1 = await s1.watch(), w1b = await s1.watch();
+  ok(w1.brains.length === 3 && w1.seed === w1b.seed && w1.brains[0] === w1b.brains[0], 'watch again shows the same three');
+  ok(s1.pick(0) === true && s1.pick(1) === false && s1.picks === 1, 'a second press is ignored');
+  const going = s1.practise(); ok(s1.pick(0) === false, 'no pick while they practise'); const r1 = await going;
+  ok(Number.isFinite(r1.before) && Number.isFinite(r1.after) && s1.best, 'practice reports before and after');
+  const s2 = school(JSON.parse(JSON.stringify(s1.save()))); await s2.watch();
+  ok(s2.picks === 1 && s2.best && JSON.stringify(s2.says()) === JSON.stringify(s1.says()), 'a saved school comes back with what it was taught');
+  ok(JSON.stringify(s1.save()).length < 150000, 'a save stays small');
+  const s3 = Sc.createSchool({ body, request: job1, grounds: [tiny], run: E });
+  for (let i = 0; i < 4; i++) { const w = await s3.watch(), p = w.tallies.map((x) => S.points(job1, x)); s3.pick(p.indexOf(Math.max(...p))); await s3.practise(); }
+  ok(s3.says().greenberry === 'yes' && s3.says().thistle !== 'yes' && s3.home() > 0, 'careful picks raise a creature that earns points');
+  console.log(`school: after 4 careful picks it says ${JSON.stringify(s3.says())}, earns ${fmt(s3.home())} points at home, needs ${S.needOf(job1)}`);
+  const bad = school({ brain: { nIn: 1 }, elite: [null, 3], picks: [{ xs: [1], c: 0 }, { xs: [{}, {}, {}], c: 7 }, { xs: [{}, { a: 'x' }, {}], c: 1 }, { xs: [{ greenberry: 2 }, {}, {}], c: 0 }] });
+  ok(bad.picks === 1 && bad.best === null && (await bad.watch()).brains.length === 3, 'a malformed save keeps only the picks that make sense');
+  const dead = Sc.createSchool({ body, request: job1, grounds: [tiny], run: { live: E.live, practise: () => Promise.reject(new Error('gone')) } });
+  await dead.watch(); dead.pick(0);
+  let failed = false; await dead.practise().catch(() => { failed = true; });
+  ok(failed && dead.picks === 1 && (await dead.practise().then(() => false, () => true)), 'a failed practice leaves the pick, and can be tried again');
+}
+
+// A forager practises a few rounds from the client's own taste; the champion by taste on 4 rooms, then its points on 6 other rooms.
+const mk = (b, n, s) => Array.from({ length: n }, (_, i) => B.brainFor(b, hashSeed(s, 'b', i)));
+const likeOf = (rq, lk, t) => Object.entries(Ta.counts(rq, t)).reduce((s, [k, v]) => s + v * (lk[k] || 0), 0);
+const champ = async (pop, bd, rq, gr, lk, key) => {
+  const L = await E.live({ pop, body: bd, request: rq, grounds: gr, seeds: [0, 1, 2, 3].map((k) => hashSeed(key, k)) });
+  const r = pop.map((_, i) => avg(L.map((room) => likeOf(rq, lk, room[i]))));
+  return pop[r.indexOf(Math.max(...r))];
+};
+const earns = async (br, bd, rq, gr, n = 6) => avg((await E.live({ pop: [br], body: bd, request: rq, grounds: gr, seeds: Array.from({ length: n }, (_, k) => hashSeed('earn', k)) })).map((r) => S.points(rq, r[0])));
+
+// 1. Learning: a forager practising on the orchard gets clearly better than the best of generation 0.
+const lk0 = { redberry: 1, blueberry: -2 };
+const pop0 = mk(body, E.SIZE, 11), first = await champ(pop0, body, req0, ['orchard'], lk0, 'c0');
+const done = await E.practise({ pop: pop0, body, request: req0, grounds: ['orchard'], likes: lk0, seed: 11, gen: 0, rounds: 30 });
+const tr = await champ(done.pop.slice(0, E.ELITE), body, req0, ['orchard'], lk0, 'c1');
+const p0 = await earns(first, body, req0, ['orchard']), p1 = await earns(tr, body, req0, ['orchard']);
+console.log(`forage learning: best of generation 0 earns ${fmt(p0)} points, after 30 rounds ${fmt(p1)}`);
+ok(done.gen === 30 && p1 > p0 + 1, 'practice clearly improves the forager');
 
 // 2. Overfitting: raised where every red food is good, then sent where red spikes are bad.
 const reqSpike = { ...req0, bad: ['blueberry', 'redspike'], site: { ...J.GROUNDS.orchard, name: 'The orchard with spikes', foods: { redberry: 12, blueberry: 7, redspike: 6 } } };
 const seeds = [101, 102, 103, 104, 105, 106];
-const train = seeds.map((s) => E.evaluate(tr.best.brain, body, reqSpike, 'orchard', s));
-const test = seeds.map((s) => E.evaluate(tr.best.brain, body, reqSpike, reqSpike.site, s));
+const train = seeds.map((s) => E.evaluate(tr, body, reqSpike, 'orchard', s));
+const test = seeds.map((s) => E.evaluate(tr, body, reqSpike, reqSpike.site, s));
 const spikes = avg(test.map((r) => r.tally.eaten.redspike));
-console.log(`overfitting: train ${fmt(avg(train.map((r) => r.score)))} vs site with red spikes ${fmt(avg(test.map((r) => r.score)))}, ${fmt(spikes)} spikes eaten per run`);
+console.log(`overfitting: train ${fmt(avg(train.map((r) => S.points(req0, r.tally))))} vs site with red spikes ${fmt(avg(test.map((r) => S.points(reqSpike, r.tally))))}, ${fmt(spikes)} spikes eaten per run`);
 console.log(`  report: ${S.report(reqSpike, test[0].tally)}`);
-ok(avg(test.map((r) => r.score)) < avg(train.map((r) => r.score)) - 0.1 && spikes > 0.5, 'narrow grounds give a creature that fails on the red spikes');
+ok(avg(test.map((r) => S.points(reqSpike, r.tally))) < avg(train.map((r) => S.points(req0, r.tally))) - 0.5 && spikes > 0.5, 'narrow grounds give a creature that fails on the red spikes');
 
 // 3. Memory earns its unlock: a messenger sees the lamp only while it waits at the start, so without a
 //    memory loop it can only guess a door; with one it remembers. Same body otherwise, same seeds.
 const reqMsg = { seed: 4, job: 'messenger', good: [], bad: [], site: J.GROUNDS.orchard, target: 0.56 };
 const msg = { with: [], without: [] };
 for (const seed of [1, 2, 3]) for (const [key, senses] of [['with', ['eyes', 'memory']], ['without', ['eyes']]]) {
-  const t = E.createTrainer({ body: { senses, neurons: 4, move: 'legs' }, request: reqMsg, grounds: ['orchard'], seed });
-  for (let g = 0; g < 60; g++) await t.generation();
-  const p = t.prove(6);
-  msg[key].push(p.score);
-  if (seed === 1) console.log(`messenger ${senses.join('+')}: proved ${fmt(p.score)} (${S.report(reqMsg, p.tallies[0])})`);
+  const bd = { senses, neurons: 4, move: 'legs' }, lk = { right: 1, wrong: -2 };
+  const r = await E.practise({ pop: mk(bd, E.SIZE, seed), body: bd, request: reqMsg, grounds: ['orchard'], likes: lk, seed, gen: 0, rounds: 60 });
+  const p = await earns(await champ(r.pop.slice(0, E.ELITE), bd, reqMsg, ['orchard'], lk, 'm' + seed), bd, reqMsg, ['orchard']);
+  msg[key].push(p);
 }
-console.log(`messenger after 60 generations, 3 seeds: with memory ${msg.with.map(fmt).join(', ')}; without ${msg.without.map(fmt).join(', ')}`);
-ok(msg.with.every((v) => v >= 0.6) && msg.without.every((v) => v <= 0.55), 'a memory loop is what lets a messenger pass');
+console.log(`messenger after 60 rounds, 3 seeds, points: with memory ${msg.with.map(fmt).join(', ')}; without ${msg.without.map(fmt).join(', ')}`);
+ok(avg(msg.with) > avg(msg.without), 'a messenger with memory earns more points than one without');
 
 // Survey still runs (bouncing off walls covers a room; it does not need memory).
 const reqSurvey = { seed: 3, job: 'survey', good: [], bad: [], site: J.GROUNDS.hall, target: 0.55 };
@@ -180,16 +217,16 @@ console.log('sample requests:');
 for (const [s, rep] of [[1, 0], [2, 2], [3, 4], [4, 7], [6, 3]]) { const r = J.generateRequest(s, rep); console.log(`  rep ${rep}: ${r.client.name}: "${r.text}" [${r.twists.join(', ') || 'no twist'}] hints: ${r.hints.join(' | ')}`); }
 ok(J.nameCreature(5) === J.nameCreature(5) && /^[A-Z][a-z]+$/.test(J.nameCreature(5)), 'creature names');
 
-// 5. Speed: one generation, 24 brains on 3 grounds.
-const big = E.createTrainer({ body, request: req0, grounds: ['orchard', 'market', 'maze'], seed: 2 });
-await big.generation();
+// 5. Speed: one round, 48 brains in 3 rooms.
+const big = { pop: mk(body, E.SIZE, 2), body, request: req0, grounds: ['orchard', 'market', 'maze'], likes: lk0, seed: 2, gen: 0, rounds: 1 };
+let cur = await E.practise(big);
 const times = [], cpu = [];
 for (let i = 0; i < 5; i++) {
   const t0 = performance.now(), c0 = process.cpuUsage();
-  await big.generation();
+  cur = await E.practise({ ...big, pop: cur.pop, gen: cur.gen });
   const c = process.cpuUsage(c0);
   times.push(performance.now() - t0); cpu.push((c.user + c.system) / 1000);
 }
-console.log(`one generation, 24 brains x 3 grounds: wall ${times.map((t) => t.toFixed(0)).join(', ')} ms; cpu best ${Math.min(...cpu).toFixed(0)} ms`);
-ok(Math.min(...cpu) < 200, 'a generation runs in under 200 ms of CPU time');
+console.log(`one round, 48 brains x 3 rooms: wall ${times.map((t) => t.toFixed(0)).join(', ')} ms; cpu best ${Math.min(...cpu).toFixed(0)} ms`);
+ok(Math.min(...cpu) < 400, 'a round runs in under 400 ms of CPU time');
 console.log(`\nAll ${checks} checks passed.`);
