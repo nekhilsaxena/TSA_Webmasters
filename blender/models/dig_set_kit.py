@@ -163,3 +163,36 @@ def mark(name, at, turn=0.0):
     o = empty(name, at)
     o.rotation_euler = (0, 0, turn)  # Blender Z is three.js y, same sense
     return o
+
+
+# The quarry every set stands in: a back wall with its face at z -1.8 and side walls at x -3.6 and 3.6.
+# Each maps (u along the wall, y up, w into the rock) to a three.js point.
+def back(u, y, w):
+    return (u, y, -1.8 - w)
+
+
+def left(u, y, w):
+    return (-3.6 - w, y, u)
+
+
+def right(u, y, w):
+    return (3.6 + w, y, u)
+
+
+def flat(cx, cz):
+    """An outline (u, v) on the floor around (cx, cz); w is height."""
+    return lambda u, y, w: (cx + u, w, cz + y)
+
+
+def matte(name, color, rough=0.88):
+    return mat(name, color, rough=rough)
+
+
+def walls(bands, height, drop, seed, wave=(0.07, 1.3)):
+    """The quarry's three cut walls of `bands`: the back one `height` tall with a wavy top, the sides cut
+    away toward the front from `height` down by `drop`. Uses seeds seed, seed + 1 and seed + 2."""
+    a, f = wave
+    slope = lambda u: height if u < -1.8 else height - (u + 1.8) / 2.7 * drop  # noqa: E731
+    return (strata('back', bands, -4.15, 4.15, back, 0.55, seed, top=lambda u: height + a * math.sin(u * f))
+            + strata('left', bands, -2.35, 0.9, left, 0.55, seed + 1, top=slope)
+            + strata('right', bands, -2.35, 0.9, right, 0.55, seed + 2, top=slope))

@@ -1,6 +1,6 @@
 """Dig comics models: models/dig-crew.glb and models/dig-<set>.glb. Node contracts in dig_crew.py and dig_sets.py.
 
-Run: blender -b --python blender/models/dig.py -- crew trench cave fossils
+Run: blender -b --python blender/models/dig.py -- crew trench cave fossils camp
 """
 import os
 import sys
@@ -9,7 +9,8 @@ import dig_crew  # noqa: E402
 import dig_sets  # noqa: E402
 import dig_set_cave  # noqa: E402
 import dig_set_fossils  # noqa: E402
+import dig_set_camp  # noqa: E402
 
-BUILD = {'crew': dig_crew.crew, 'trench': dig_sets.trench, 'cave': dig_set_cave.cave, 'fossils': dig_set_fossils.fossils}
+BUILD = {'crew': dig_crew.crew, 'trench': dig_sets.trench, 'cave': dig_set_cave.cave, 'fossils': dig_set_fossils.fossils, 'camp': dig_set_camp.camp}
 for name in sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['crew']:
     BUILD[name]()
