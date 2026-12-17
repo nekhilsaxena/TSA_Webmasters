@@ -57,7 +57,7 @@ function crewShape(json) {
   return errs;
 }
 
-const setNodes = (set) => [`set-${set}`, 'mark-left', 'mark-center', 'mark-right', ...NAMED_MARKS[set].map((m) => `mark-${m}`), 'cam-wide', 'cam-low', 'cam-top', 'light-1'];
+const setNodes = (set) => [`set-${set}`, 'mark-left', 'mark-center', 'mark-right', ...NAMED_MARKS[set].map((m) => `mark-${m}`), 'cam-wide', 'cam-low', 'cam-top', 'light-1', 'light-2', 'plinth', 'case'];
 
 // A quaternion [x, y, z, w] turning vector v.
 function turn([x, y, z, w], [vx, vy, vz]) {
@@ -65,9 +65,10 @@ function turn([x, y, z, w], [vx, vy, vz]) {
   return [vx + w * tx + y * tz - z * ty, vy + w * ty + z * tx - x * tz, vz + w * tz + x * ty - y * tx];
 }
 
-// Marks stand on the floor inside the set, lanterns hang inside it, cameras sit inside the case and look
-// down their -z at the marks. Sets are built unturned (only cameras and marks turn), so world positions
-// are the sum of translations and the case is the bounds of every mesh.
+// The plinth's top is the floor: marks stand on it (a named mark may stand on a step), facing the front.
+// Lanterns (light-1..n, n >= 2, glass material 'lantern-glass'), marks and cameras sit inside the case's
+// edges; cameras look down their -z at mark-center. Sets are built unturned (only cameras and marks turn),
+// so world positions are the sum of translations.
 function setShape(set, json) {
   const errs = [];
   const nodes = json.nodes || [];
@@ -75,24 +76,32 @@ function setShape(set, json) {
   nodes.forEach((n, i) => (n.children || []).forEach((c) => parent.set(c, i)));
   const at = (i) => { const p = [0, 0, 0]; for (let k = i; k !== undefined; k = parent.get(k)) (nodes[k].translation || [0, 0, 0]).forEach((v, j) => { p[j] += v; }); return p; };
   const idx = (name) => nodes.findIndex((n) => n.name === name);
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  nodes.forEach((n, i) => {
-    if (n.mesh === undefined) return;
+  const box = (name) => { // world bounds of a named mesh node
+    const i = idx(name), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    if (i < 0 || nodes[i].mesh === undefined) return null;
     const p = at(i);
-    for (const pr of json.meshes[n.mesh].primitives) {
+    for (const pr of json.meshes[nodes[i].mesh].primitives) {
       const a = json.accessors[pr.attributes.POSITION];
       for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], p[j] + a.min[j]); hi[j] = Math.max(hi[j], p[j] + a.max[j]); }
     }
+    return { lo, hi };
+  };
+  const plinth = box('plinth'), glass = box('case');
+  if (!plinth || !glass) return [`${plinth ? '' : 'plinth '}${glass ? '' : 'case '}mesh node missing`];
+  const floor = plinth.hi[1];
+  const inside = (p) => p.every((v, j) => (j === 1 ? v > floor - 0.1 : v > glass.lo[j]) && v < glass.hi[j]);
+  const marks = ['left', 'center', 'right', ...NAMED_MARKS[set]].map((m) => [`mark-${m}`, idx(`mark-${m}`)]);
+  marks.forEach(([name, i], k) => {
+    const p = at(i), lift = p[1] - floor;
+    if (!inside(p)) errs.push(`${name} is outside the case`);
+    if (k < 3 ? Math.abs(lift) > 0.1 : lift < -0.1 || lift > 0.7) errs.push(`${name} is ${lift.toFixed(2)} m above the plinth's top, not on the floor`);
+    if (turn(nodes[i].rotation || [0, 0, 0, 1], [0, 0, 1])[2] < 0.5) errs.push(`${name} does not face the front (+z)`);
   });
-  const inside = (p) => p.every((v, j) => v > lo[j] && v < hi[j]);
-  const marks = ['left', 'center', 'right', ...NAMED_MARKS[set]].map((m) => [`mark-${m}`, at(idx(`mark-${m}`))]);
-  const floor = marks[1][1][1];
-  for (const [name, p] of marks) {
-    if (!inside(p)) errs.push(`${name} is outside the set`);
-    if (p[1] - lo[1] > 0.3 * (hi[1] - lo[1]) || Math.abs(p[1] - floor) > 0.6) errs.push(`${name} at y ${p[1].toFixed(2)} is not on the floor`);
-  }
-  for (let k = 1; idx(`light-${k}`) >= 0; k++) if (!inside(at(idx(`light-${k}`)))) errs.push(`light-${k} is outside the set`);
-  const centre = marks[1][1];
+  const lights = nodes.map((n) => /^light-(\d+)$/.exec(n.name || '')?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+  if (lights.length < 2 || lights.some((n, k) => n !== k + 1)) errs.push(`lights ${lights.join(', ')}: expected light-1..n with n >= 2`);
+  for (const n of lights) if (!inside(at(idx(`light-${n}`)))) errs.push(`light-${n} is outside the case`);
+  if (!(json.materials || []).some((m) => m.name === 'lantern-glass')) errs.push('no lantern-glass material');
+  const centre = at(marks[1][1]);
   for (const shot of ['wide', 'low', 'top']) {
     const i = idx(`cam-${shot}`), p = at(i), q = nodes[i].rotation || [0, 0, 0, 1];
     if (!inside(p)) errs.push(`cam-${shot} is outside the case`);

@@ -4,7 +4,8 @@ Node contract (tools/dig-models-check.mjs checks it), three.js metres, the floor
   set-<name>                root at the origin; every other node is its child
   mark-left/-center/-right  where a figure's origin stands, turned the way it faces; plus mark-<named>
   cam-wide/-low/-top        camera position, looking down its own -z (fov: wide 40, low 44, top 36)
-  light-1 ... light-n       lantern flames (each lantern's glass uses material 'lantern-glass')
+  light-1 ... light-n       lantern flames, n >= 2 (each lantern's glass uses material 'lantern-glass')
+  plinth, case              meshes: the walnut plinth (its top is the floor) and the case's gilt edges (cameras stay inside)
 The crew are about 1.5 m tall; Geode floats 1.3 m above its mark. The space in front of the marks is
 left open: the stage places the medium, close and over cameras there, inside the case.
 """
@@ -14,7 +15,7 @@ import random
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
-import dig_kit as K  # noqa: E402
+import dig_set_kit as K  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from common import reset, bake, export, block, lathe, torus, join  # noqa: E402
 
@@ -108,11 +109,11 @@ def trench():
     ground.append(K.jagged_rock('spoil', 0.62, (3.0, -0.12, 4.3), umber, seed=2, scale=(1.5, 0.55, 1.0)))
     ground.append(K.jagged_rock('spoil-2', 0.38, (2.3, -0.08, 4.9), dirt, seed=4, scale=(1.3, 0.5, 1.1)))
     grass = K.mat('grass', K.GRASS, 0.9)
-    tufts = [(u, 3.2 + 0.07 * math.sin(u * 1.4), -1.86 - rnd.uniform(0, 0.4)) for u in [rnd.uniform(-4, 4) for _ in range(14)]]
-    tufts += [(sx * (3.66 + rnd.uniform(0, 0.4)), slope(z) - 0.02, z) for sx in (-1, 1) for z in [rnd.uniform(-1.7, 0.8) for _ in range(5)]]
+    tufts = [(u, 3.2 + 0.07 * math.sin(u * 1.4), -1.86 - rnd.uniform(0, 0.4)) for u in [rnd.uniform(-4, 4) for _ in range(9)]]
+    tufts += [(sx * (3.66 + rnd.uniform(0, 0.4)), slope(z) - 0.02, z) for sx in (-1, 1) for z in [rnd.uniform(-1.7, 0.8) for _ in range(3)]]
     for k, (x, y, z) in enumerate(tufts):
-        for b in range(4):
-            a = b * 1.6 + k
+        for b in range(3):
+            a = b * 2.1 + k
             ground.append(K.crystal(f'tuft-{k}-{b}', (x, y - 0.02, z), (x + 0.12 * math.cos(a), y + 0.22 + 0.05 * (b % 2), z + 0.12 * math.sin(a)),
                                     0.022, grass, sides=3))
 
@@ -153,12 +154,12 @@ def trench():
         lamps.append(K.empty(f'light-{k + 1}', at))
 
     sky = block('daylight', (8.4, 1.6, 0.04), (0, 3.95, -2.38), K.mat('daylight', K.DAYLIGHT, emit=K.DAYLIGHT, strength=1.2))
-    plinth, gilt = K.case(*CASE)
+    plinth, edges = K.case(*CASE)
 
     # Bake each node's ambient occlusion over a floor-less scene (the plinth is the floor)
-    nodes = [node('trench-rock', rock, ao=512), node('trench-ground', ground, ao=512),
-             node('trench-timber', wood, ao=384), node('trench-plinth', plinth, ao=512),
-             node('trench-gilt', gilt), node('trench-crystals', crystals), node('trench-sky', [sky])]
+    nodes = [node('trench-rock', rock, ao=512), node('trench-ground', ground, ao=256),
+             node('trench-timber', wood, ao=384), node('plinth', plinth, ao=256),
+             node('case', edges), node('trench-crystals', crystals), node('trench-sky', [sky])]
     marks = [K.mark('mark-left', (-1.2, 0, 0.1), 0.3), K.mark('mark-center', (0, 0, 0.25)),
              K.mark('mark-right', (1.2, 0, 0.1), -0.3), K.mark('mark-ladder', (2.3, 0, -0.5), -0.4)]
     cams = [K.camera('cam-wide', (0.3, 2.7, 5.6), (0.3, 1.25, -0.9)),
