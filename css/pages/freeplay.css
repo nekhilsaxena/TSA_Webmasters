@@ -12,7 +12,7 @@
 .fp-stat dd { margin: 0; font-weight: 800; font-size: var(--t-lg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Cabinets */
-.fp-cabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); }
+.fp-cabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
 .fp-cab {
   display: grid; grid-template-rows: auto 1fr auto; align-content: stretch; gap: var(--s-3);
   min-height: 14rem;
@@ -111,7 +111,6 @@
 
 @media (max-width: 960px) {
   .fp-cabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .fp-cab--gilt { grid-column: 1 / -1; }
   .fp-board { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
@@ -192,6 +191,7 @@
 
 /* ---------- Relic rush (js/pages/arcade.js): relics on plinths in a lit gallery ---------- */
 .fp-cab--gilt { --cab: var(--gold-ink); }
+.fp-cab--peridot { --cab: var(--wing-7); }
 .fp-cab--gilt .fp-cab__meta { color: var(--wing-ink); }
 
 .rr-card {

@@ -173,8 +173,8 @@ export default function mount(el, ctx) {
     if (pass) {
       gild(plaque);
       if (won?.creature.seal) { const r = plaque.getBoundingClientRect(); dust(plaque, r.right - 40, r.top + 40); ctx.note('seal'); }
-      // Endless game, so its XP shares Freeplay's daily practice cap; the demos never save
-      const xp = won && !ctx.demo ? addPracticeXp(won.creature.seal ? 60 : 40) : 0;
+      // Endless game, so its XP has a daily cap of its own; the demos never save
+      const xp = won && !ctx.demo ? addPracticeXp(won.creature.seal ? 60 : 40, 'menagerie') : 0;
       if (xp) toast(`+${xp} XP for ${a.name}`);
       window.dispatchEvent(new CustomEvent('glassbox:menagerie', { detail: { type: 'handover', success: true, seal: !!won?.creature.seal, rep: won?.rep } }));
     } else {

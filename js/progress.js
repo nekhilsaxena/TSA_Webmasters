@@ -23,6 +23,9 @@ const RANKS = [
 const XP = { room: 50, predict: 10, check: 20, escape: 100 };
 // Practice XP per day: Freeplay keeps teaching after this, but rank comes from learning new rooms.
 export const PRACTICE_CAP = 100;
+// The Menagerie's own daily cap: it never ends, so it can't carry a visitor's rank on its own.
+export const MENAGERIE_CAP = 100;
+const CAPS = { practice: PRACTICE_CAP, menagerie: MENAGERIE_CAP };
 // Rooms finished in a wing before its escape room opens.
 export const ESCAPE_NEEDS = 4;
 
@@ -116,21 +119,21 @@ export function shutLatches() {
 
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
 
-/** Practice XP already earned today, and how much is left before the daily cap. */
-export function practiceToday() {
-  const p = load().practice;
+/** Capped XP already earned today, and how much is left. kind: 'practice' (Freeplay) or 'menagerie'. */
+export function practiceToday(kind = 'practice') {
+  const p = load()[kind];
   const used = p?.day === today() ? p.xp : 0;
-  return { used, left: Math.max(0, PRACTICE_CAP - used), cap: PRACTICE_CAP };
+  return { used, left: Math.max(0, CAPS[kind] - used), cap: CAPS[kind] };
 }
 
-/** XP from Freeplay, capped per day. Returns the XP actually added. */
-export function addPracticeXp(n) {
+/** XP from Freeplay (or the Menagerie, with kind), capped per day. Returns the XP actually added. */
+export function addPracticeXp(n, kind = 'practice') {
   const want = Math.max(0, Math.round(Number(n) || 0));
-  const gained = Math.min(want, practiceToday().left);
+  const gained = Math.min(want, practiceToday(kind).left);
   if (!gained) return 0;
   const s = load();
-  const used = s.practice?.day === today() ? s.practice.xp : 0;
-  s.practice = { day: today(), xp: used + gained };
+  const used = s[kind]?.day === today() ? s[kind].xp : 0;
+  s[kind] = { day: today(), xp: used + gained };
   s.xp += gained;
   save(s);
   return gained;
@@ -211,7 +214,7 @@ const payload = (d) => JSON.stringify([d.r, d.c, d.x, d.l, d.n]);
 /** The most XP a save could hold from rooms alone, plus plaques and a year of daily practice. */
 function maxXp(d) {
   const rooms = d.r.filter((id) => !/\.E$/.test(id)).length * (XP.room + XP.predict + XP.check);
-  return rooms + d.l.length * XP.escape + 29 * 4 * 50 + 365 * PRACTICE_CAP;
+  return rooms + d.l.length * XP.escape + 29 * 4 * 50 + 365 * (PRACTICE_CAP + MENAGERIE_CAP);
 }
 
 export async function exportCode() {
