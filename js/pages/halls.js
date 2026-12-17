@@ -5,9 +5,10 @@ import { play, EASE } from '../motion.js';
 import * as machines from './hall-machines.js';
 import * as reading from './hall-reading.js';
 import * as justice from './hall-justice.js';
+import * as lab from './hall-lab.js';
 
-export const HALL = { 1: 'machines', 2: 'reading', 3: 'justice' };
-const HALLS = { machines, reading, justice };
+export const HALL = { 1: 'machines', 2: 'reading', 3: 'justice', 4: 'lab' };
+const HALLS = { machines, reading, justice, lab };
 
 // Used by the hall files only when they draw, after every module has loaded, so the circular import is safe
 export const svg = (viewBox, body, cls = '') => h('span', { class: `hall-emblem ${cls}`, 'aria-hidden': 'true',

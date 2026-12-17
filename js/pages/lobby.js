@@ -145,12 +145,14 @@ function featureBand({ id, n, numeral, name, intro, href, cta }) {
 // Upstairs: the Lab, five stations where the visitor trains real models in the browser, and the Workshop beside it.
 function upperBand(lab, id, noun) {
   if (!lab) return null;
-  return h('section', { class: 'band lobby-wing', 'data-wing': lab.n, id, 'aria-labelledby': `${id}-title` },
+  return h('section', { class: 'band lobby-wing', 'data-wing': lab.n, 'data-hall': HALL[lab.n] || false, id, 'aria-labelledby': `${id}-title` },
     h('div', { class: 'wrap' },
       h('div', { class: 'lobby-wing__head reveal' },
         h('p', { class: 'lobby-wing__numeral', 'aria-hidden': 'true' }, lab.numeral),
         h('h2', { class: 'headline', id: `${id}-title` }, lab.name),
-        h('p', { class: 'lobby-wing__intro' }, lab.intro)),
+        h('p', { class: 'lobby-wing__intro' }, lab.intro),
+        // the Lab has a page of its own; the other upstairs and downstairs areas are these signs for now
+        HALL[lab.n] ? h('p', { class: 'btn-row' }, h('a', { class: 'btn lobby-wing__walk', href: `wing.html?w=${lab.n}` }, `Climb to ${lab.name.replace(/^The /, 'the ')}`)) : null),
       h('ul', { class: 'lobby-signs reveal', 'aria-label': `${noun} in ${lab.name}` },
         (lab.stations || lab.rooms).map((r) => {
           const isDone = P.isDone(r.id);

@@ -455,16 +455,136 @@ body[data-hall="justice"] .wing-room__door[data-done] .wing-room__state::before 
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 55%, var(--wing)) 0 0.35rem, var(--wing) 0.35rem 0.9rem, color-mix(in srgb, var(--wing-ink) 18%, var(--wing)) 0.9rem 1.1rem) 100% 0 / 2.2rem 100% no-repeat;
 }
 
+/* ---------- The Lab: the page's hero ---------- */
+.wing-hero[data-hall="lab"] { position: relative; overflow: hidden; isolation: isolate; padding-bottom: var(--s-9); }
+.wing-hero[data-hall="lab"] > .wrap { position: relative; z-index: 1; }
+.lb-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.lb-skylight {
+  /* daylight through a skylight of small panes on amethyst-painted iron */
+  position: absolute; left: 0; right: 0; top: 0; height: 3.5rem;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--walnut-deep) 70%, var(--wing)) 0 0.3rem, transparent 0.3rem 2.8rem),
+    linear-gradient(color-mix(in srgb, var(--walnut-deep) 70%, var(--wing)) 0 0.3rem, transparent 0.3rem 1.6rem, color-mix(in srgb, var(--walnut-deep) 70%, var(--wing)) 1.6rem 1.9rem, transparent 1.9rem),
+    linear-gradient(color-mix(in srgb, var(--marble) 70%, var(--lamp)), color-mix(in srgb, var(--marble) 30%, var(--wing)));
+  border-bottom: 0.35rem solid var(--gold-ink);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+.lb-orrery { position: absolute; top: 3.5rem; right: calc(4% + min(34rem, 46%) * 0.62); width: 9.5rem; }
+.lb-orrery .hall-emblem { width: 100%; height: auto; aspect-ratio: 120 / 140; color: var(--gold); }
+.lb-orrery svg { stroke-width: 1.4; }
+.lb-orrery .ring { stroke: color-mix(in srgb, var(--gold) 60%, transparent); }
+.lb-orrery .sun { fill: var(--gold-bright); stroke: var(--gold-ink); filter: drop-shadow(0 0 6px var(--lamp)); }
+.lb-orrery .planet { fill: var(--marble); stroke: var(--gold-ink); }
+.lb-orrery .moon { fill: var(--gold-bright); stroke: none; }
+.lb-orrery .orbit { transform-box: view-box; transform-origin: 60px 80px; animation: mx-spin linear infinite; }
+.lb-orrery .o1 { animation-duration: calc(9s * var(--motion)); }
+.lb-orrery .o2 { animation-duration: calc(16s * var(--motion)); animation-direction: reverse; }
+.lb-orrery .o3 { animation-duration: calc(26s * var(--motion)); }
+.lb-stair { position: absolute; z-index: 0; right: 0; bottom: 0; width: min(34rem, 46%); aspect-ratio: 4 / 3; }
+.lb-stair .hall-emblem { width: 100%; height: 100%; color: var(--gold); }
+.lb-stair svg { stroke-width: 2; overflow: hidden; }
+.lb-stair .tread { fill: var(--marble); stroke: none; }
+.lb-stair .step:nth-child(odd) .tread { fill: color-mix(in srgb, var(--marble-deep) 70%, var(--marble)); }
+.lb-stair .nose { stroke: var(--marble-deep); stroke-width: 3; }
+.lb-stair .baluster { stroke: var(--gold); stroke-width: 3; }
+.lb-stair .rail { stroke: var(--gold-bright); stroke-width: 6; stroke-dasharray: 1; animation: lb-rail calc(1.2s * var(--motion)) var(--ease-glide) calc(900ms * var(--motion)) backwards; }
+.lb-stair .newel { fill: var(--walnut-lift); stroke: var(--gold-ink); }
+.lb-stair .lamp { fill: var(--lamp); stroke: var(--gold-ink); filter: drop-shadow(0 0 8px var(--lamp)); }
+.lb-stair .step { animation: lb-step calc(500ms * var(--motion)) var(--ease-glide) calc((150ms + var(--i) * 70ms) * var(--motion)) backwards; }
+.lb-art--still ~ .lb-stair .step, .lb-art--still ~ .lb-stair .rail { animation: none; }
+.lb-stair .glass { fill: color-mix(in srgb, var(--marble) 75%, var(--wing)); stroke: none; transition: fill calc(900ms * var(--motion)); }
+.lb-stair .tracery { stroke: var(--walnut-deep); stroke-width: 2.5; }
+.lb-stair .frame { stroke: var(--gold); stroke-width: 4; }
+.lb-stair--lit .glass { fill: color-mix(in srgb, var(--marble) 70%, var(--lamp)); }
+.lb-stair--lit .window { filter: drop-shadow(0 0 14px var(--lamp)); }
+.lb-window { position: absolute; left: 76.5%; top: 6.7%; width: 17%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.lb-window:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
+@media (max-width: 860px) {
+  .wing-hero[data-hall="lab"] { padding-top: 13rem; }
+  .lb-stair { width: 19rem; right: 0.5rem; top: 3.5rem; bottom: auto; opacity: 0.9; }
+  .lb-orrery { right: auto; left: 1rem; width: 6.5rem; top: 3.5rem; }
+}
+
+/* ---------- The Lab: the floor plan ---------- */
+body[data-hall="lab"] .wing-floor__head {
+  /* the heading is chalk on a blackboard, with a line of working beside it */
+  position: relative; padding: var(--s-4) var(--s-5); color: var(--marble);
+  background: var(--grain), var(--ink); border: 0.5rem solid var(--walnut); box-shadow: inset 0 0 2rem color-mix(in srgb, var(--marble) 8%, transparent), var(--shadow-1);
+}
+body[data-hall="lab"] .wing-floor__head .subhead { color: var(--marble); text-shadow: 0 0 1px var(--marble), 0 0 6px color-mix(in srgb, var(--marble) 35%, transparent); }
+body[data-hall="lab"] .wing-floor__head::after {
+  content: "weight = weight + rate \00D7  error \00D7  input"; font-family: var(--font-wall); font-style: italic; font-size: var(--t-sm);
+  color: color-mix(in srgb, var(--marble) 65%, transparent);
+}
+body[data-hall="lab"] .wing-plan__corridor {
+  /* the amethyst inlay down the floor, edged in brass */
+  background: linear-gradient(90deg, transparent 30%, var(--gold) 30% 33%, var(--wing) 33% 67%, var(--gold) 67% 70%, transparent 70%);
+  -webkit-mask: none;
+}
+/* Stations stand in glass cabinets over amethyst panels, a glass tube at each side that glows once visited */
+body[data-hall="lab"] .wing-room:not(.wing-room--arches) .wing-room__door {
+  padding-bottom: calc(var(--s-6) + 1.4rem);
+  background:
+    linear-gradient(var(--gold-ink), var(--gold-ink)) 0 calc(100% - 1.4rem) / 100% 0.2rem no-repeat,
+    linear-gradient(color-mix(in srgb, var(--wing-ink) 18%, var(--wing)), var(--wing)) bottom / 100% 1.4rem no-repeat,
+    linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--marble) 80%, transparent) 38%, transparent 46%),
+    var(--veins), var(--paper-lift);
+}
+body[data-hall="lab"] .wing-room:not(.wing-room--arches) .wing-room__door::before {
+  content: ""; position: absolute; top: 0.6rem; bottom: 1.8rem; left: 0.5rem; right: 0.5rem; pointer-events: none;
+  border-inline: 0.3rem solid color-mix(in srgb, var(--wing) 25%, var(--marble));
+  border-radius: 0.2rem;
+}
+body[data-hall="lab"] .wing-room__door[data-done]::before { border-color: color-mix(in srgb, var(--wing-ink) 30%, var(--wing)); box-shadow: -0.4rem 0 0.8rem -0.3rem var(--wing), 0.4rem 0 0.8rem -0.3rem var(--wing); }
+body[data-hall="lab"] .wing-room__door[data-done] .wing-room__state::before { background: var(--wing); box-shadow: 0 0 0.6rem var(--wing); }
+/* The arches to the Workshop and the Auditorium close the end of the Lab */
+.wing-room--arches { grid-column: 1 / -1; grid-row: var(--row); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-top: var(--s-5); }
+.wing-arch.wing-room__door {
+  border-radius: 9rem 9rem 0 0 / 5rem 5rem 0 0; padding: var(--s-7) var(--s-6) var(--s-6); justify-items: center; text-align: center;
+  background: var(--stone-veins), var(--grain); color: var(--wing-ink); border-color: var(--walnut);
+  box-shadow: inset 0 0 0 0.35rem var(--walnut-deep), inset 0 0 0 0.45rem var(--gold-line), var(--shadow-1);
+  transition: transform calc(300ms * var(--motion)) var(--ease-settle);
+}
+.wing-arch.wing-room__door::after { display: none; }
+.wing-arch.wing-room__door:hover { background: var(--stone-veins), var(--grain); transform: translateY(calc(-3px * var(--motion))); }
+.wing-arch .wing-room__sign { justify-self: center; }
+.wing-arch .sign__text small { display: block; }
+@container wing-floor (max-width: 42rem) {
+  .wing-room--arches { grid-column: 2; grid-row: var(--mrow); grid-template-columns: 1fr; }
+  .wing-arch.wing-room__door { padding: var(--s-6) var(--s-4) var(--s-5); }
+}
+
+/* ---------- The Lab: its band in the lobby ---------- */
+.lobby-wing[data-hall="lab"] { position: relative; overflow: hidden; isolation: isolate; padding-top: calc(var(--s-8) + 1.5rem); }
+.lobby-wing[data-hall="lab"] > .wrap { position: relative; z-index: 1; }
+.lobby-wing[data-hall="lab"]::before {
+  /* the skylight overhead */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.2rem; opacity: 0.75;
+  background: repeating-linear-gradient(90deg, var(--walnut-deep) 0 0.25rem, transparent 0.25rem 2.4rem), linear-gradient(color-mix(in srgb, var(--marble) 60%, var(--lamp)), color-mix(in srgb, var(--marble) 25%, var(--wing)));
+  border-bottom: 0.3rem solid var(--gold-ink);
+}
+.lobby-wing[data-hall="lab"]::after {
+  /* the gilt balustrade of the grand stair climbing across the corner */
+  content: ""; position: absolute; right: -3rem; bottom: -2rem; width: 26rem; height: 12rem; opacity: 0.35;
+  background: linear-gradient(var(--gold-bright), var(--gold-bright)) 0 0 / 100% 0.4rem no-repeat, repeating-linear-gradient(90deg, var(--gold) 0 0.25rem, transparent 0.25rem 1.6rem);
+  transform: skewY(-24deg); transform-origin: left top;
+}
+
 @keyframes mx-spin { to { rotate: 360deg; } }
 @keyframes mx-steam { 0%, 50% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
 @keyframes mx-blink { 50% { opacity: 0.25; } }
 @keyframes js-part { from { width: 50.5%; clip-path: polygon(0 0, 100% 0, 100% 62%, 100% 100%, 0 100%, 0 62%); } }
 @keyframes js-settle { 0% { rotate: 9deg; } 30% { rotate: -6deg; } 55% { rotate: 3deg; } 80% { rotate: -1deg; } 100% { rotate: 0deg; } }
+@keyframes lb-step { from { opacity: 0; transform: translateY(18px); } }
+@keyframes lb-rail { from { stroke-dashoffset: 1; } }
 @keyframes rd-on { from { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0.4; } to { opacity: 1; } }
 
 html[data-calm] .mx-pipes::after, html[data-calm] .hall-emblem .blink, html[data-calm] .wing-room__door .wheel,
 html[data-calm] .lobby-wing[data-hall="machines"]::before, html[data-calm] .rd-lamp::after,
-html[data-calm] .js-drape, html[data-calm] .js-scales .beam { animation: none; }
+html[data-calm] .js-drape, html[data-calm] .js-scales .beam,
+html[data-calm] .lb-orrery .orbit, html[data-calm] .lb-stair .step, html[data-calm] .lb-stair .rail { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after, .js-drape, .js-scales .beam { animation: none; }
+  .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after, .js-drape, .js-scales .beam,
+  .lb-orrery .orbit, .lb-stair .step, .lb-stair .rail { animation: none; }
 }
