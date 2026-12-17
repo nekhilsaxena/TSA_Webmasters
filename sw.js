@@ -3,7 +3,7 @@
 // Site files: network first, so updates show up at once online; the saved copy is used offline.
 // three.js from the CDN and Google Fonts: saved copy first, since those URLs never change.
 // Everything else (the field trip backend, YouTube, TensorFlow models) goes straight to the network.
-const CACHE = 'glassbox-v1';
+const CACHE = 'glassbox-v2';
 const STATIC_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {

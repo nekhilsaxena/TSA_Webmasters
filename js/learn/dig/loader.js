@@ -5,7 +5,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 // Draco geometry decoder, same three.js version as the importmap (listed on the Visitor Desk)
 const DRACO = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/';
-export const DIG_V = '20261217a'; // cache key: bump when a dig model changes
+export const DIG_V = '20261217b'; // cache key: bump when a dig model changes
 let loader = null;
 const files = new Map();
 
