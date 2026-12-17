@@ -35,7 +35,7 @@ export function dressHero(hero, n) {
 /* ---------- Leaving through a door: each hall's door moves before its room opens ---------- */
 
 /** Run a door's motion on a plain click, then follow its link (modified clicks and calm go straight there). */
-function leaveBy(link, motion) {
+export function leaveBy(link, motion) {
   link.addEventListener('click', async (e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || isCalm()) return;
     e.preventDefault();

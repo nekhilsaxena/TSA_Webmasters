@@ -3,6 +3,7 @@ import { h, getJSON, observeReveals, speak, toast } from '../shell.js';
 import * as P from '../progress.js';
 import { mountRank, mountHero, mountStage, mountPlan } from './rotunda.js';
 import { HALL } from './halls.js';
+import { glasshouse } from './hall-menagerie.js';
 
 const main = document.getElementById('main');
 
@@ -82,7 +83,7 @@ function renderWings(museum) {
   holder.replaceChildren(
     floorSign('Ground floor', 'The rotunda, three wings and the glasshouse'),
     ...museum.wings.map((w) => wingBand(w, museum)),
-    featureBand({ id: 'menagerie', n: 7, numeral: 'VII', name: 'The Menagerie', href: 'menagerie.html', cta: 'Enter the Menagerie',
+    featureBand({ id: 'menagerie', n: 7, numeral: 'VII', name: 'The Menagerie', href: 'menagerie.html', cta: 'Enter the Menagerie', extra: glasshouse(),
       intro: 'Raise small creatures with real neural network brains. Choose their senses, pick what they learn from, test them somewhere new and fix them when they fail.' }),
     floorSign('Upstairs', 'Up the grand staircase from the rotunda'),
     upperBand(museum.lab, 'lab', 'Stations'), upperBand(museum.workshop, 'workshop', 'Rooms'),
@@ -133,13 +134,13 @@ function wingBand(w, museum) {
 const floorSign = (name, where) => h('p', { class: 'lobby-floor' }, h('span', { class: 'lobby-floor__name' }, name), h('span', {}, where));
 
 // An area that opens its own page rather than rooms: the Menagerie and the Auditorium.
-function featureBand({ id, n, numeral, name, intro, href, cta }) {
+function featureBand({ id, n, numeral, name, intro, href, cta, extra = null }) {
   return h('section', { class: `band lobby-wing lobby-wing--${id}`, 'data-wing': n || false, id, 'aria-labelledby': `${id}-title` },
     h('div', { class: 'wrap' }, h('div', { class: 'lobby-wing__head reveal' },
       numeral ? h('p', { class: 'lobby-wing__numeral', 'aria-hidden': 'true' }, numeral) : null,
       h('h2', { class: 'headline', id: `${id}-title` }, name),
       h('p', { class: 'lobby-wing__intro' }, intro),
-      h('p', { class: 'btn-row' }, h('a', { class: 'btn lobby-wing__walk', href }, cta)))));
+      h('p', { class: 'btn-row' }, h('a', { class: 'btn lobby-wing__walk', href }, cta))), extra));
 }
 
 // Upstairs: the Lab, five stations where the visitor trains real models in the browser, and the Workshop beside it.

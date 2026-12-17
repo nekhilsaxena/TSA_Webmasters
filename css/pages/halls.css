@@ -769,6 +769,80 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
 .lobby-wing[data-hall="undercroft"]::before { height: 5rem; background: var(--grain), color-mix(in srgb, var(--walnut-lift) 60%, var(--wing)); clip-path: polygon(0 30%, 12% 10%, 25% 28%, 40% 6%, 55% 24%, 70% 4%, 85% 20%, 100% 8%, 100% 100%, 0 100%); }
 .lobby-wing[data-hall="undercroft"]::after { height: 2.6rem; background: var(--grain), var(--walnut-deep); clip-path: polygon(0 20%, 15% 40%, 30% 10%, 46% 35%, 60% 12%, 78% 38%, 92% 14%, 100% 30%, 100% 100%, 0 100%); }
 
+/* ---------- The Menagerie: the glasshouse, its band in the lobby ---------- */
+.lobby-wing--menagerie {
+  position: relative; overflow: hidden; isolation: isolate; padding-top: calc(var(--s-8) + 3rem);
+  /* botanical paper: gilt sprigs on deep peridot */
+  background:
+    radial-gradient(ellipse 0.35rem 0.9rem at 50% 50%, color-mix(in srgb, var(--gold) 14%, transparent) 0 95%, transparent) 0 0 / 3rem 3rem,
+    radial-gradient(ellipse 0.9rem 0.35rem at 50% 50%, color-mix(in srgb, var(--gold) 10%, transparent) 0 95%, transparent) 1.5rem 1.5rem / 3rem 3rem,
+    linear-gradient(color-mix(in srgb, var(--walnut-deep) 35%, var(--wing)), var(--wing));
+}
+.lobby-wing--menagerie > .wrap { position: relative; z-index: 1; }
+.lobby-wing--menagerie::before {
+  /* the glasshouse roof: glazing bars with daylight through them */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3rem;
+  background: repeating-linear-gradient(90deg, var(--walnut-deep) 0 0.25rem, transparent 0.25rem 4rem), linear-gradient(color-mix(in srgb, var(--marble) 85%, var(--wing)), color-mix(in srgb, var(--marble) 45%, var(--wing)));
+  border-bottom: 0.3rem solid var(--gold-ink);
+}
+.lobby-wing--menagerie::after {
+  /* daylight falling through the glass */
+  content: ""; position: absolute; inset: 3rem 0 0; pointer-events: none;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--marble) 16%, transparent), transparent 45%);
+}
+.mg-cases { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-4); position: relative; z-index: 1; }
+.mg-case {
+  /* a terrarium case: walnut base, gilt frame, lit from within */
+  display: grid; text-decoration: none; color: var(--marble); border-radius: 0.4rem 0.4rem 0.2rem 0.2rem;
+  background: var(--walnut-deep); padding: 0.45rem 0.45rem 0; box-shadow: inset 0 0 0 2px var(--gold), var(--shadow-2);
+  transition: translate calc(250ms * var(--motion)) var(--ease-settle);
+}
+.mg-case:hover { translate: 0 -3px; }
+.mg-case:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
+.mg-case__glass {
+  position: relative; overflow: hidden; aspect-ratio: 6 / 5; border: 2px solid var(--gold-ink); border-radius: 0.2rem;
+  background: radial-gradient(ellipse 70% 40% at 50% 0, color-mix(in srgb, var(--lamp) 55%, transparent), transparent 70%), linear-gradient(color-mix(in srgb, var(--wing) 55%, var(--walnut-deep)), color-mix(in srgb, var(--wing) 75%, var(--ink)));
+}
+.mg-case__glass::after {
+  /* the glass catches the light as you point at it */
+  content: ""; position: absolute; inset: 0; translate: -120% 0;
+  background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--marble) 35%, transparent) 50%, transparent 65%);
+  transition: translate calc(700ms * var(--motion)) var(--ease-glide);
+}
+.mg-case:is(:hover, :focus-visible) .mg-case__glass::after { translate: 120% 0; }
+.mg-case__glass .hall-emblem { display: block; width: 100%; height: 100%; }
+.mg-scene svg { overflow: visible; stroke-linecap: round; }
+.mg-scene .fern { fill: none; stroke: color-mix(in srgb, var(--wing) 40%, var(--marble)); stroke-width: 2.5; }
+.mg-scene .moss { fill: color-mix(in srgb, var(--wing) 70%, var(--gold-bright)); stroke: none; }
+.mg-scene .cap { fill: var(--wing-3); stroke: none; }
+.mg-scene .shroom { stroke: var(--marble); stroke-width: 4; }
+.mg-scene .stone { fill: var(--marble-deep); stroke: var(--walnut-deep); stroke-width: 1.5; }
+.mg-scene .food { fill: var(--gold-bright); stroke: none; }
+.mg-scene .lens { fill: color-mix(in srgb, var(--marble) 30%, transparent); stroke: var(--gold); stroke-width: 2.5; }
+.mg-scene .tag { fill: var(--paper); stroke: var(--gold-ink); stroke-width: 1; }
+.mg-scene .thread { fill: none; stroke: var(--gold); stroke-width: 1; }
+.mg-scene .body { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1.5; }
+.mg-case[style*="--i: 1"] .body, .mg-case[style*="--i: 4"] .body { fill: color-mix(in srgb, var(--wing-6) 60%, var(--marble)); }
+.mg-case[style*="--i: 2"] .body, .mg-case[style*="--i: 5"] .body { fill: color-mix(in srgb, var(--wing-3) 55%, var(--marble)); }
+.mg-scene .belly { fill: color-mix(in srgb, var(--marble) 55%, transparent); stroke: none; }
+.mg-scene .eye { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+.mg-scene .pupil { fill: var(--ink); stroke: none; }
+.mg-scene .stalk, .mg-scene .feet { fill: none; stroke: var(--gold-ink); stroke-width: 2; }
+.mg-scene .tip { fill: var(--gold-ink); stroke: none; }
+.mg-scene .sense { fill: var(--lamp); stroke: none; filter: drop-shadow(0 0 4px var(--lamp)); }
+/* Creatures idle: a bob, a hop, a look round and a squash */
+.mg-scene .critter { transform-box: fill-box; transform-origin: 50% 100%; animation: calc(3s * var(--motion)) ease-in-out calc(var(--i) * -0.7s) infinite; }
+.mg-scene .critter--bob { animation-name: mg-bob; }
+.mg-scene .critter--hop { animation-name: mg-hop; animation-duration: calc(2.4s * var(--motion)); }
+.mg-scene .critter--squash { animation-name: mg-squash; }
+.mg-scene .critter--look .eyes .pupil { animation: mg-look calc(4s * var(--motion)) ease-in-out calc(var(--i) * -0.9s) infinite; }
+.mg-case__plate { display: grid; padding: var(--s-2) var(--s-3) var(--s-3); text-align: center; }
+.mg-case__plate strong { font-family: var(--font-carve); color: var(--gold-bright); font-size: 0.95rem; }
+.mg-case__plate small { color: color-mix(in srgb, var(--marble) 80%, transparent); }
+@media (max-width: 1100px) { .mg-cases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .mg-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); } }
+@media (max-width: 420px) { .mg-case__plate small { display: none; } .mg-case__plate { padding: var(--s-2); } .mg-case__plate strong { font-size: 0.9rem; } }
+
 @keyframes mx-spin { to { rotate: 360deg; } }
 @keyframes mx-steam { 0%, 50% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
 @keyframes mx-blink { 50% { opacity: 0.25; } }
@@ -783,6 +857,10 @@ body[data-hall="undercroft"] .hall-emblem .edge { stroke: var(--wing-ink); strok
 @keyframes uc-step { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes uc-flicker { 0%, 100% { opacity: 1; } 22% { opacity: 0.75; } 27% { opacity: 1; } 61% { opacity: 0.85; } 64% { opacity: 0.6; } 70% { opacity: 1; } }
 @keyframes uc-strings { from { background-size: 0 100%, 100% 0, auto, auto; } }
+@keyframes mg-bob { 50% { transform: translateY(-3px); } }
+@keyframes mg-hop { 0%, 60%, 100% { transform: none; } 70% { transform: scale(1.06, 0.9); } 80% { transform: translateY(-10px); } 90% { transform: scale(1.04, 0.94); } }
+@keyframes mg-squash { 50% { transform: scale(1.12, 0.86); } }
+@keyframes mg-look { 0%, 20% { transform: translateX(-2px); } 45%, 70% { transform: translateX(2px); } 100% { transform: translateX(-2px); } }
 @keyframes rd-on { from { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0.4; } to { opacity: 1; } }
 
 html[data-calm] .mx-pipes::after, html[data-calm] .hall-emblem .blink, html[data-calm] .wing-room__door .wheel,
@@ -790,9 +868,10 @@ html[data-calm] .lobby-wing[data-hall="machines"]::before, html[data-calm] .rd-l
 html[data-calm] .js-drape, html[data-calm] .js-scales .beam,
 html[data-calm] .lb-orrery .orbit, html[data-calm] .lb-stair .step, html[data-calm] .lb-stair .rail,
 html[data-calm] .wk-lamp, html[data-calm] [data-hall="workshop"] .wing-plan .hall-emblem *,
+html[data-calm] .mg-scene .critter, html[data-calm] .mg-scene .pupil,
 html[data-calm] .uc-band, html[data-calm] .uc-passage .step, html[data-calm] .uc-passage .flame, html[data-calm] [data-hall="undercroft"] .wing-room__door { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .mx-pipes::after, .hall-emblem .blink, .wing-room__door .wheel, .lobby-wing[data-hall="machines"]::before, .rd-lamp::after, .js-drape, .js-scales .beam,
   .lb-orrery .orbit, .lb-stair .step, .lb-stair .rail, .wk-lamp, [data-hall="workshop"] .wing-plan .hall-emblem *,
-  .uc-band, .uc-passage .step, .uc-passage .flame, [data-hall="undercroft"] .wing-room__door { animation: none; }
+  .mg-scene .critter, .mg-scene .pupil, .uc-band, .uc-passage .step, .uc-passage .flame, [data-hall="undercroft"] .wing-room__door { animation: none; }
 }
