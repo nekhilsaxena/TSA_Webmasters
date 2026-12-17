@@ -10,7 +10,12 @@
           "A chatbot writes one word at a time, picking words that are likely to come next. It learned what's likely from enormous amounts of text. It doesn't look facts up in a database. Everything it writes comes from patterns it picked up in training.",
           "Most of the time, likely and true line up. But there's no built-in fact checker. When the model doesn't know, it still writes something that sounds right, in the same calm, confident voice. Experts call this a hallucination."
         ],
-        "figure": { "type": "example", "prompt": "Who wrote the book The Silent River of Ohio?", "response": "The Silent River of Ohio was written by historian Harlan Voss in 1987. It traces life along the river in the 1800s.", "note": "We made up this book for the exhibit. The chatbot answered anyway, with an author and a year." }
+        "figure": {
+          "type": "example",
+          "prompt": "Who wrote the book The Silent River of Ohio?",
+          "response": "The Silent River of Ohio was written by historian Harlan Voss in 1987. It traces life along the river in the 1800s.",
+          "note": "We made up this book for the exhibit. The chatbot answered anyway, with an author and a year."
+        }
       },
       {
         "heading": "Why sources are the danger zone",
@@ -18,7 +23,20 @@
           "Citations follow a strict pattern: author, title, year, page. The model knows that pattern very well, so it can fill it with details that don't exist. On the page, a real title and a fake one look exactly alike.",
           "A 2023 study asked ChatGPT to write short research reviews, with sources, on 42 topics. 55 percent of the citations from GPT-3.5 were made up. With the newer GPT-4, it was still 18 percent."
         ],
-        "figure": { "type": "bars", "label": "Made-up citations in a 2023 study", "bars": [{ "label": "GPT-3.5", "value": 0.55 }, { "label": "GPT-4", "value": 0.18 }] }
+        "figure": {
+          "type": "bars",
+          "label": "Made-up citations in a 2023 study",
+          "bars": [
+            {
+              "label": "GPT-3.5",
+              "value": 0.55
+            },
+            {
+              "label": "GPT-4",
+              "value": 0.18
+            }
+          ]
+        }
       },
       {
         "heading": "Real consequences",
@@ -26,7 +44,10 @@
           "In 2023, two New York lawyers filed a court brief citing cases ChatGPT had invented, complete with fake quotes. The judge fined them $5,000.",
           "The chatbot never warned them. When one lawyer asked if a case was real, it said the case did indeed exist. Their real mistake wasn't using a new tool. It was trusting it without checking a single case."
         ],
-        "figure": { "type": "callout", "text": "Asking a chatbot \"Are you sure?\" isn't checking. Its yes can be made up too." }
+        "figure": {
+          "type": "callout",
+          "text": "Asking a chatbot \"Are you sure?\" isn't checking. Its yes can be made up too."
+        }
       },
       {
         "heading": "Why they guess",
@@ -36,15 +57,38 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "Easy to invent", "points": ["Quotes and page numbers", "Book and case titles", "Exact numbers and dates"] },
-          "right": { "title": "How to check", "points": ["Find the original source", "Search a library database", "Ask a teacher or librarian"] }
+          "left": {
+            "title": "Easy to invent",
+            "points": [
+              "Quotes and page numbers",
+              "Book and case titles",
+              "Exact numbers and dates"
+            ]
+          },
+          "right": {
+            "title": "How to check",
+            "points": [
+              "Find the original source",
+              "Search a library database",
+              "Ask a teacher or librarian"
+            ]
+          }
         }
       }
     ],
     "terms": [
-      { "term": "hallucination", "def": "When an AI states something false or made up as if it were true." },
-      { "term": "citation", "def": "A note that points to a source, like an author, a title and a year." },
-      { "term": "brief", "def": "A written argument a lawyer files with a court." }
+      {
+        "term": "hallucination",
+        "def": "When an AI states something false or made up as if it were true."
+      },
+      {
+        "term": "citation",
+        "def": "A note that points to a source, like an author, a title and a year."
+      },
+      {
+        "term": "brief",
+        "def": "A written argument a lawyer files with a court."
+      }
     ],
     "deeper": [
       {
@@ -73,46 +117,179 @@
     "summary": "An IBM engineer opens with three confident facts that are all false, including a famous mistake Google's Bard chatbot made about the James Webb telescope. He sorts hallucinations into types, from a chatbot contradicting itself to stating false facts. He names three causes: messy or incomplete training data, the way models pick their words, and prompts without enough context. He ends with ways to reduce them, like clear, specific prompts and a lower temperature setting."
   },
   "comic": {
-    "title": "The quote that wasn't",
+    "title": "The report that was not there",
+    "set": "camp",
     "panels": [
       {
-        "scene": "bedroom",
-        "cast": [{ "who": "leo", "mood": "happy", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "leo", "text": "I need a quote from Abraham Lincoln about libraries." }, { "who": "bot", "text": "\"A library is the backbone of a free people.\" From Speeches of Lincoln, page 214." }]
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "happy",
+            "pose": "wave",
+            "mark": "desk"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "I need a source for the quarry report. Anything about layer depths."
+          },
+          {
+            "who": "geode",
+            "text": "Survey Depth Tables, 1931, page 214. Full details included."
+          }
+        ]
       },
       {
-        "scene": "bedroom",
-        "cast": [{ "who": "leo", "mood": "proud", "side": "left" }],
-        "say": [{ "who": "leo", "text": "It even has a page number. Essay done!" }]
+        "shot": "close",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "proud"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "It even has a page number. Report done!"
+          }
+        ]
       },
       {
-        "scene": "library",
-        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "leo", "mood": "confused", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Did you find it in the book?" }, { "who": "leo", "text": "Why would I? It gave me the page number." }]
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "pip",
+            "mood": "confused"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "Did you find it on the shelf?"
+          },
+          {
+            "who": "pip",
+            "text": "Why would I? It gave me the page number."
+          }
+        ]
       },
       {
-        "scene": "library",
-        "cast": [{ "who": "maya", "mood": "surprised", "side": "left" }, { "who": "leo", "mood": "worried", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Page 214 is about railroads. The quote isn't anywhere in this book." }, { "who": "leo", "text": "But it sounded so real!" }]
+        "set": "assay",
+        "shot": "over",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "surprised",
+            "pose": "point",
+            "mark": "bench"
+          },
+          {
+            "who": "pip",
+            "mood": "worried"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "No such book on the shelf. The catalog has nothing either."
+          },
+          {
+            "who": "pip",
+            "text": "But it sounded so real!"
+          }
+        ]
       },
       {
-        "scene": "library",
-        "cast": [{ "who": "leo", "mood": "worried", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "leo", "text": "Are you sure that Lincoln quote is real?" }, { "who": "bot", "text": "Yes, I'm sure!" }]
+        "set": "assay",
+        "shot": "low",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "worried",
+            "pose": "shrug"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "Geode, are you sure that book is real?"
+          },
+          {
+            "who": "geode",
+            "text": "Yes, I am sure!"
+          }
+        ]
       },
       {
-        "scene": "library",
-        "cast": [{ "who": "maya", "mood": "happy", "side": "left" }, { "who": "leo", "mood": "proud", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Checking means finding it yourself." }, { "who": "leo", "text": "New rule: no quote goes in my essay until I see it in the source." }],
+        "set": "assay",
+        "shot": "top",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "happy"
+          },
+          {
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "flint",
+            "mood": "proud"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "Checking means finding it yourself."
+          },
+          {
+            "who": "pip",
+            "text": "New rule: no source goes in my report until I see it on the shelf."
+          }
+        ],
         "caption": "Chatbots write what sounds right. Check names, quotes and numbers somewhere trusted."
       }
     ]
   },
   "sources": [
-    { "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT", "publisher": "Walters and Wilder, Scientific Reports", "url": "https://www.nature.com/articles/s41598-023-41032-5", "year": 2023 },
-    { "title": "Why language models hallucinate", "publisher": "OpenAI", "url": "https://openai.com/index/why-language-models-hallucinate/", "year": 2025 },
-    { "title": "Lawyers who cited fake cases invented by ChatGPT must pay", "publisher": "The Register", "url": "https://www.theregister.com/2023/06/22/lawyers_fake_cases/", "year": 2023 },
-    { "title": "Mata v. Avianca, Inc.", "publisher": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Mata_v._Avianca,_Inc." }
+    {
+      "title": "Fabrication and errors in the bibliographic citations generated by ChatGPT",
+      "publisher": "Walters and Wilder, Scientific Reports",
+      "url": "https://www.nature.com/articles/s41598-023-41032-5",
+      "year": 2023
+    },
+    {
+      "title": "Why language models hallucinate",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/why-language-models-hallucinate/",
+      "year": 2025
+    },
+    {
+      "title": "Lawyers who cited fake cases invented by ChatGPT must pay",
+      "publisher": "The Register",
+      "url": "https://www.theregister.com/2023/06/22/lawyers_fake_cases/",
+      "year": 2023
+    },
+    {
+      "title": "Mata v. Avianca, Inc.",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Mata_v._Avianca,_Inc."
+    }
   ],
   "docent": {
     "intro": "Chatbots sometimes make things up. Let's work out why, one question at a time.",

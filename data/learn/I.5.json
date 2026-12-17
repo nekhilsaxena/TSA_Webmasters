@@ -10,7 +10,15 @@
           "Photo apps can erase a stranger from your picture or fix a torn corner. This is called inpainting. The AI looks at the pixels around the gap and paints in what usually goes there.",
           "It learned \"what usually goes there\" from millions of other pictures. It has never seen your photo's missing piece, because that piece is gone. Nothing is being recovered."
         ],
-        "figure": { "type": "flow", "nodes": ["Photo with a gap", "Read the edges", "Match patterns from other photos", "Paint a likely fill"] }
+        "figure": {
+          "type": "flow",
+          "nodes": [
+            "Photo with a gap",
+            "Read the edges",
+            "Match patterns from other photos",
+            "Paint a likely fill"
+          ]
+        }
       },
       {
         "heading": "Repairing or inventing",
@@ -18,7 +26,24 @@
           "A small scratch across a blue sky is easy. Sky next to sky is almost always more sky, so the guess is nearly always right.",
           "A missing face is different. Many faces could fit, and the AI has to pick one. The fill is a prediction built from patterns, so the bigger the gap, the more the AI invents."
         ],
-        "figure": { "type": "bars", "label": "How much the AI has to guess, roughly", "bars": [{ "label": "Scratch on the sky", "value": 0.1 }, { "label": "Missing hand", "value": 0.5 }, { "label": "Missing face", "value": 0.9 }] }
+        "figure": {
+          "type": "bars",
+          "label": "How much the AI has to guess, roughly",
+          "bars": [
+            {
+              "label": "Scratch on the sky",
+              "value": 0.1
+            },
+            {
+              "label": "Missing hand",
+              "value": 0.5
+            },
+            {
+              "label": "Missing face",
+              "value": 0.9
+            }
+          ]
+        }
       },
       {
         "heading": "Sharp doesn't mean real",
@@ -28,8 +53,22 @@
         ],
         "figure": {
           "type": "compare",
-          "left": { "title": "Repair", "points": ["Small gaps", "Copies what's nearby", "Usually close to the truth"] },
-          "right": { "title": "Invention", "points": ["Big gaps", "Picks a likely answer", "Looks real, may be wrong"] }
+          "left": {
+            "title": "Repair",
+            "points": [
+              "Small gaps",
+              "Copies what's nearby",
+              "Usually close to the truth"
+            ]
+          },
+          "right": {
+            "title": "Invention",
+            "points": [
+              "Big gaps",
+              "Picks a likely answer",
+              "Looks real, may be wrong"
+            ]
+          }
         }
       },
       {
@@ -38,13 +77,25 @@
           "In 2024, a Washington state judge barred AI-enhanced cellphone video from being used as evidence in a murder trial. The ruling said the tool showed what the AI model \"thinks\" should be shown.",
           "A restored photo is fine for a family album. When a picture is used as proof, in court, in the news or in a history project, people need to know which parts are guesses."
         ],
-        "figure": { "type": "callout", "text": "A filled-in part is a prediction, not a record." }
+        "figure": {
+          "type": "callout",
+          "text": "A filled-in part is a prediction, not a record."
+        }
       }
     ],
     "terms": [
-      { "term": "inpainting", "def": "Filling a missing or erased part of a picture with a likely guess." },
-      { "term": "pixel", "def": "One tiny colored square. A digital photo is a grid of millions of them." },
-      { "term": "prediction", "def": "A best guess based on patterns, not a record of what was really there." }
+      {
+        "term": "inpainting",
+        "def": "Filling a missing or erased part of a picture with a likely guess."
+      },
+      {
+        "term": "pixel",
+        "def": "One tiny colored square. A digital photo is a grid of millions of them."
+      },
+      {
+        "term": "prediction",
+        "def": "A best guess based on patterns, not a record of what was really there."
+      }
     ],
     "deeper": [
       {
@@ -72,42 +123,172 @@
     "summary": "Tech reviewer Marques Brownlee looks at how Samsung phones photograph the Moon at extreme zoom. When someone pointed one at a deliberately blurred Moon picture, the result came out with sharp detail that wasn't in the source. The phone recognizes the Moon and uses AI to sharpen the image toward what the Moon is supposed to look like. He argues that phone photos are now the camera's interpretation of a scene, not a plain record of it."
   },
   "comic": {
-    "title": "Who's in the corner?",
+    "title": "Who is in the corner?",
+    "set": "fossils",
     "panels": [
       {
-        "scene": "bedroom",
-        "cast": [{ "who": "maya", "mood": "worried", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Grandma's 1962 class photo is torn. A whole corner is missing." }, { "who": "bot", "text": "I can restore it. One second!" }]
+        "shot": "wide",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "worried",
+            "pose": "shrug",
+            "mark": "case"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "This slab cracked in the truck. A whole corner is missing."
+          },
+          {
+            "who": "geode",
+            "text": "I can restore it. One second!"
+          }
+        ]
       },
       {
-        "scene": "bedroom",
-        "cast": [{ "who": "maya", "mood": "surprised", "side": "left" }, { "who": "bot", "mood": "proud", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Whoa. There's a girl in a plaid dress now. She looks totally real." }],
-        "caption": "The app fills the corner with a smiling face."
+        "shot": "medium",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "surprised"
+          },
+          {
+            "who": "geode",
+            "mood": "proud",
+            "pose": "point"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "Whoa. There is a perfect trilobite in the corner now. It looks totally real."
+          }
+        ],
+        "caption": "Geode fills the corner with a sharp, detailed fossil."
       },
       {
-        "scene": "kitchen",
-        "cast": [{ "who": "parent", "mood": "confused", "side": "left" }, { "who": "maya", "mood": "proud", "side": "right" }],
-        "say": [{ "who": "parent", "text": "Grandma says a boy named Tom sat in that corner. Who's this girl?" }]
+        "shot": "low",
+        "cast": [
+          {
+            "who": "flint",
+            "mood": "confused",
+            "pose": "hold",
+            "mark": "case"
+          },
+          {
+            "who": "pip",
+            "mood": "confused"
+          }
+        ],
+        "say": [
+          {
+            "who": "flint",
+            "text": "My notes say that corner held a fern. Where did this trilobite come from?"
+          }
+        ]
       },
       {
-        "scene": "bedroom",
-        "cast": [{ "who": "maya", "mood": "thinking", "side": "left" }, { "who": "bot", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "maya", "text": "Where did that girl come from?" }, { "who": "bot", "text": "I painted a face that usually fits a photo like this one." }]
+        "shot": "close",
+        "cast": [
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "geode",
+            "text": "The corner was gone. I painted what usually fits a slab like this one."
+          }
+        ]
       },
       {
-        "scene": "classroom",
-        "cast": [{ "who": "maya", "mood": "proud", "side": "left" }, { "who": "teacher", "mood": "happy", "side": "right" }],
-        "say": [{ "who": "maya", "text": "My label says the corner was filled in by AI. That face is a guess." }, { "who": "teacher", "text": "That label makes your project more trustworthy, not less." }],
-        "caption": "AI restoration predicts what's likely. Label the parts it filled in."
+        "set": "assay",
+        "shot": "over",
+        "cast": [
+          {
+            "who": "mica",
+            "mood": "thinking",
+            "pose": "hold"
+          },
+          {
+            "who": "flint",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "mica",
+            "text": "A scratch in plain rock is an easy guess. A missing fossil is a big one."
+          },
+          {
+            "who": "flint",
+            "text": "The bigger the gap, the more it invents."
+          }
+        ]
+      },
+      {
+        "set": "fossils",
+        "shot": "top",
+        "cast": [
+          {
+            "who": "pip",
+            "mood": "proud"
+          },
+          {
+            "who": "flint",
+            "mood": "proud"
+          },
+          {
+            "who": "geode",
+            "mood": "happy"
+          }
+        ],
+        "say": [
+          {
+            "who": "pip",
+            "text": "I will tag the corner as filled in by AI. That part is a guess."
+          },
+          {
+            "who": "flint",
+            "text": "That tag makes your report more trustworthy, not less."
+          }
+        ],
+        "caption": "AI restoration predicts what is likely. Label the parts it filled in."
       }
     ]
   },
   "sources": [
-    { "title": "Samsung caught faking zoom photos of the Moon", "publisher": "The Verge", "url": "https://www.theverge.com/2023/3/13/23637401/samsung-fake-moon-photos-ai-galaxy-s21-s23-ultra", "year": 2023 },
-    { "title": "What a machine learning tool that turns Obama white can (and can't) tell us about AI bias", "publisher": "The Verge", "url": "https://www.theverge.com/21298762/face-depixelizer-ai-machine-learning-tool-pulse-stylegan-obama-bias", "year": 2020 },
-    { "title": "Washington state judge blocks use of AI-enhanced video as evidence in possible first-of-its-kind ruling", "publisher": "NBC News", "url": "https://www.nbcnews.com/news/us-news/washington-state-judge-blocks-use-ai-enhanced-video-evidence-rcna141932", "year": 2024 },
-    { "title": "RePaint: Inpainting using Denoising Diffusion Probabilistic Models", "publisher": "Lugmayr et al., CVPR", "url": "https://arxiv.org/abs/2201.09865", "year": 2022 }
+    {
+      "title": "Samsung caught faking zoom photos of the Moon",
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/2023/3/13/23637401/samsung-fake-moon-photos-ai-galaxy-s21-s23-ultra",
+      "year": 2023
+    },
+    {
+      "title": "What a machine learning tool that turns Obama white can (and can't) tell us about AI bias",
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/21298762/face-depixelizer-ai-machine-learning-tool-pulse-stylegan-obama-bias",
+      "year": 2020
+    },
+    {
+      "title": "Washington state judge blocks use of AI-enhanced video as evidence in possible first-of-its-kind ruling",
+      "publisher": "NBC News",
+      "url": "https://www.nbcnews.com/news/us-news/washington-state-judge-blocks-use-ai-enhanced-video-evidence-rcna141932",
+      "year": 2024
+    },
+    {
+      "title": "RePaint: Inpainting using Denoising Diffusion Probabilistic Models",
+      "publisher": "Lugmayr et al., CVPR",
+      "url": "https://arxiv.org/abs/2201.09865",
+      "year": 2022
+    }
   ],
   "docent": {
     "intro": "When AI fixes a photo, where do the new pixels come from? Let's find out.",
