@@ -3,9 +3,9 @@
 // them. Words are real text over the picture (comic-stage.js), fed the speakers' heads projected from 3D.
 // No WebGL, a missing model or a comic that fails its check: the tab opens on the text version instead.
 import { h } from '../shell.js';
-import { buildPage, layoutWords } from './comic-stage.js?v=20261217-2'; // ?v= matches LEARN_V in panel.js
-import { arrive } from './comic-motion.js?v=20261217-2';
-import { CREW, SETS, setOf, castOf, wordsIn } from './dig/rules.js?v=20261217-2';
+import { buildPage, layoutWords } from './comic-stage.js?v=20261217-3'; // ?v= matches LEARN_V in panel.js
+import { arrive } from './comic-motion.js?v=20261217-3';
+import { CREW, SETS, setOf, castOf, wordsIn } from './dig/rules.js?v=20261217-3';
 
 const MOOD_WORDS = { happy: 'looks happy', confused: 'looks confused', thinking: 'is thinking', surprised: 'looks surprised', worried: 'looks worried', proud: 'looks proud' };
 const name = (who) => CREW[who] || String(who || 'Someone');
@@ -144,7 +144,7 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
   go(0, { animate: false });
 
   // The stage loads three.js and the models; until then the frame shows its placeholder.
-  import('./dig/stage.js?v=20261217-2')
+  import('./dig/stage.js?v=20261217-3')
     .then(({ createDigStage }) => createDigStage(view, comic))
     .then(async (s) => {
       if (gone) { s.dispose(); return; }
@@ -160,9 +160,14 @@ export function renderComic(el, comic, { uid = 'cx' } = {}) {
         t.append(h('img', { src: await stage.thumb(i), alt: '' }));
         await frameOf();
       }
-    }, (err) => {
+    })
+    .catch((err) => {
+      // Also catches a stage that loaded but broke while drawing a panel.
+      stage?.dispose();
+      stage = null;
       if (gone) return;
       if (!['invalid', 'no-webgl', 'models'].includes(err?.message)) console.warn('The dig comic did not load.', err);
+      if (err?.message !== 'no-webgl') note.textContent = 'The 3D comic did not load, so here it is as text.';
       note.hidden = false;
       toggle.hidden = true;
       asText(true);

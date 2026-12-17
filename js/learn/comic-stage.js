@@ -2,7 +2,7 @@
 // layoutWords(page, width) places the caption and bubbles over the picture with tails pointing at each
 // speaker's head (projected from 3D by js/learn/dig/stage.js), or under the picture when they don't fit.
 import { h } from '../shell.js';
-import { CREW, castOf } from './dig/rules.js?v=20261217-2'; // ?v= matches LEARN_V in panel.js
+import { CREW, castOf } from './dig/rules.js?v=20261217-3'; // ?v= matches LEARN_V in panel.js
 
 const W = 800, H = 500; // stage units: the 16:10 picture (dig/stage.js heads())
 

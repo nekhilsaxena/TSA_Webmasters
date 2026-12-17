@@ -2,9 +2,9 @@
 // stage(i) shows panel i's set, puts its cast on their marks with their poses and faces; blend(k) eases
 // cast who stayed from the last panel from their old pose (k = 0) to the new one (k = 1).
 import * as THREE from 'three';
-import { loadModel } from './loader.js?v=20261217-2';
-import { CREW, setOf, castOf } from './rules.js?v=20261217-2';
-import { POSE_RIG, TOOLS, lookFor } from './pose.js?v=20261217-2';
+import { loadModel } from './loader.js?v=20261217-3';
+import { CREW, setOf, castOf } from './rules.js?v=20261217-3';
+import { POSE_RIG, TOOLS, lookFor } from './pose.js?v=20261217-3';
 
 const HOVER = 1.3; // Geode floats this far above its mark
 const LANTERN = 0xffb46a, LAMP = 7; // lantern colour and candela
