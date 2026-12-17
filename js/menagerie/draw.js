@@ -87,6 +87,32 @@ function drawFood(ctx, o, X, Y, s, P) {
   }
 }
 
+/** A food as a small picture, drawn the way it looks in the rooms. Decorative: its name sits beside it. */
+export function foodIcon(kind, size = 22) {
+  const d = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas');
+  c.width = c.height = Math.round(size * d);
+  c.style.width = c.style.height = `${size}px`;
+  c.setAttribute('aria-hidden', 'true');
+  drawFood(c.getContext('2d'), { kind, r: 0.38 }, c.width / 2, c.height / 2, c.width, palette());
+  return c;
+}
+
+/** A small picture for a goal rule that is not a food: a flag, a floor tile, a door or a thorn. Decorative: words sit beside it. */
+export function markIcon(kind, size = 22) {
+  const d = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas'), n = Math.round(size * d);
+  c.width = c.height = n;
+  c.style.width = c.style.height = `${size}px`;
+  c.setAttribute('aria-hidden', 'true');
+  const g = c.getContext('2d'), P = palette(), u = n / 10;
+  g.strokeStyle = P.ink; g.lineWidth = Math.max(1, u * 0.35); g.lineJoin = 'round';
+  const poly = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x * u, y * u) : g.moveTo(x * u, y * u))); g.closePath(); g.fillStyle = fill; g.fill(); g.stroke(); };
+  if (kind === 'flag') { g.beginPath(); g.moveTo(2.5 * u, 9 * u); g.lineTo(2.5 * u, 1 * u); g.stroke(); poly([[2.5, 1.2], [8.5, 3], [2.5, 5]], P.gilt); }
+  else if (kind === 'floor') { for (let i = 0; i < 4; i++) { g.fillStyle = (i + (i >> 1)) % 2 ? P.paperDeep : P.marble; g.fillRect((1 + (i % 2) * 4) * u, (1 + (i >> 1) * 4) * u, 4 * u, 4 * u); } g.strokeRect(1 * u, 1 * u, 8 * u, 8 * u); }
+  else if (kind === 'door') { g.beginPath(); g.moveTo(2 * u, 9.2 * u); g.lineTo(2 * u, 4 * u); g.arc(5 * u, 4 * u, 3 * u, Math.PI, 0); g.lineTo(8 * u, 9.2 * u); g.closePath(); g.fillStyle = P.walnutLift; g.fill(); g.stroke(); g.beginPath(); g.arc(6.6 * u, 6.4 * u, 0.55 * u, 0, 6.2832); g.fillStyle = P.giltBright; g.fill(); }
+  else { const pts = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, r = i % 2 ? 2.4 : 4.4; pts.push([5 + Math.cos(a) * r, 5 + Math.sin(a) * r]); } poly(pts, P.thorn); }
+  return c;
+}
+
 export function drawWorld(ctx, world, view, opt = {}) {
   const P = palette(), s = view.scale, X = (x) => view.ox + x * s, Y = (y) => view.oy + y * s, ag = opt.agent;
   const d = view.dpr || 1;

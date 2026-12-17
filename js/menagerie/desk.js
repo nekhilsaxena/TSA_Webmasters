@@ -5,8 +5,20 @@ import { settleIn, flip, rectOf, sheen } from '../motion.js';
 import { JOBS } from './jobs.js';
 import { PARTS, unlocked } from './parts.js';
 import { mountDesk3D } from './hall-desk.js';
+import { rowOf, nextScreen } from './store.js';
+import { goalText } from './points.js';
+import { kindsOf, suggestOf } from './goal.js';
 
-const pct = (x) => `${Math.round(x * 100)}%`;
+/** The goal in words, the same text the strip shows. */
+export const goalOf = (r) => goalText(r, kindsOf(r));
+export const picksText = (a) => (a.picks?.length ? `${a.picks.length} ${a.picks.length === 1 ? 'pick' : 'picks'} so far` : 'No picks yet');
+
+/** Take a letter. The first creature skips the workbench: it gets the suggested body and goes to be raised. */
+export function takeLetter(store, go, r) {
+  if (rowOf(store.load().served).body) { go('design', { request: r.id }); return; }
+  store.update((s) => store.start(s, r.id, JSON.parse(JSON.stringify(suggestOf(r).body))));
+  go('raise');
+}
 
 /** Parts a request probably needs: the job's own needs, plus what its twists call for. */
 export function needsOf(r) {
@@ -16,14 +28,11 @@ export function needsOf(r) {
   return [...new Set(out)];
 }
 
-/** Where the creature in progress should go next. */
-export function nextScreen(a) {
-  if (!a.body) return 'design';
-  if (!a.brain || !a.gen) return 'raise';
-  if (a.test == null) return 'prove';
-  return a.returned ? 'bench' : 'prove';
-}
-export const NEXT = { design: 'choose its body', raise: 'raise it', prove: 'prove it', bench: 'heal it on the bench' };
+/** In the first-letter demo only: a plain link to the sample menagerie, quieter than the letter. */
+export const fullGame = (ctx) => (ctx.demo === 'first' ? h('p', { class: 'mg-full' }, h('a', { href: 'menagerie.html?demo=1' }, 'See the full game')) : null);
+
+export { nextScreen };
+export const NEXT = { raise: 'teach it', prove: 'prove it' };
 
 export default function mount(el, ctx) {
   if (ctx.stage) return mountDesk3D(el, ctx); // the desk in 3D; below is the flat desk for browsers without WebGL
@@ -48,19 +57,17 @@ export default function mount(el, ctx) {
       h('h2', { class: 'mg-desk-active__name', id: 'mg-desk-active-h' }, a.name || 'Your creature'),
       h('p', { class: 'mg-desk-active__for' }, `${JOBS[r.job]?.name || r.job} for ${r.client.name.replace(/^The /, 'the ')}`),
       h('dl', { class: 'mg-desk-active__facts' },
-        fact('Raised', a.gen ? `${a.gen} generations` : 'Not yet'),
-        fact('Training score', a.gen ? pct(a.train || 0) : 'None yet'),
-        fact('Test score', a.test == null ? 'Not proved yet' : pct(a.test)),
+        fact('Taught', picksText(a)),
         a.returned ? fact('Sent back', `${a.returned} ${a.returned === 1 ? 'time' : 'times'}`) : null),
       status, actions);
   }
 
-  function letter(r, i, busy, rep) {
+  function letter(r, i, busy, rep, row) {
     const job = JOBS[r.job] || { name: r.job, verb: '' };
     const open = unlocked(rep), needs = needsOf(r), hid = `mg-desk-l${i}`;
     const locked = needs.filter((id) => !open.includes(id));
     const take = h('button', { class: 'btn btn--wing btn--small', type: 'button', 'aria-describedby': hid, disabled: busy,
-      onclick: () => go('design', { request: r.id }) }, 'Take this request');
+      onclick: () => takeLetter(store, go, r) }, 'Take this request');
     return h('li', { class: 'mg-desk-letter', 'data-id': r.id },
       h('article', { class: 'mg-desk-letter__paper' },
         h('header', { class: 'mg-desk-letter__from' },
@@ -70,10 +77,10 @@ export default function mount(el, ctx) {
         h('p', { class: 'mg-desk-letter__job' }, h('strong', null, job.name), `: ${job.verb}`),
         r.hints?.length ? h('ul', { class: 'mg-desk-letter__hints', 'aria-label': 'Hints' }, r.hints.map((t) => h('li', null, t))) : null,
         h('ul', { class: 'mg-desk-letter__terms' },
-          h('li', null, `Needs a score of ${pct(r.target)}`),
-          r.par ? h('li', null, `Par: ${r.par.neurons} neurons, ${r.par.energy} energy`) : null),
-        needs.length ? h('p', { class: 'mg-desk-letter__needs' }, `Probably needs: ${needs.map((id) => PARTS[id].name.toLowerCase()).join(', ')}.`) : null,
-        ...locked.map((id) => h('p', { class: 'mg-desk-letter__lock' }, `${PARTS[id].name} unlocks at reputation ${PARTS[id].unlock}.`)),
+          h('li', null, goalOf(r)),
+          row.par && r.par ? h('li', null, `Par: ${r.par.neurons} neurons, ${r.par.energy} energy`) : null),
+        row.body && needs.length ? h('p', { class: 'mg-desk-letter__needs' }, `Probably needs: ${needs.map((id) => PARTS[id].name.toLowerCase()).join(', ')}.`) : null,
+        ...(row.body ? locked : []).map((id) => h('p', { class: 'mg-desk-letter__lock' }, `${PARTS[id].name} unlocks at reputation ${PARTS[id].unlock}.`)),
         take));
   }
 
@@ -88,19 +95,19 @@ export default function mount(el, ctx) {
 
   function render(force) {
     const s = store.load();
-    const k = JSON.stringify([s.rep, s.desk.map((r) => r.id), s.active && [s.active.request.id, s.active.gen, s.active.test, s.active.returned, !!s.active.body]]);
+    const k = JSON.stringify([s.rep, s.served, s.desk.map((r) => r.id), s.active && [s.active.request.id, s.active.gen, s.active.test, s.active.returned, !!s.active.body, nextScreen(s.active)]]);
     if (!force && k === key) return;    // other saves (field notes, gallery) don't redraw the desk
     key = k;
     const busy = !!s.active;
-    const list = h('ol', { class: 'mg-desk-letters' }, s.desk.map((r, i) => letter(r, i, busy, s.rep)));
+    const list = h('ol', { class: 'mg-desk-letters' }, s.desk.map((r, i) => letter(r, i, busy, s.rep, rowOf(s.served))));
     el.replaceChildren(
       ...(busy ? [activeCard(s)] : []),
       h('div', { class: 'mg-desk-head' },
         h('h2', { class: 'mg-h2', id: 'mg-desk-h' }, 'Requests'),
         h('p', { class: 'mg-lede' }, busy
           ? 'Finish or give up on the creature in progress before taking another request.'
-          : 'Letters from around the museum. Pick one and design a creature for it.')),
-      list);
+          : s.desk[0]?.first ? 'Open the letter to start.' : 'Letters from around the museum. Pick one and design a creature for it.')),
+      list, fullGame(ctx));
     if (first) {
       settleIn([...list.children], 120);
       if (busy) sheen(el.querySelector('.mg-desk-active'), 300);

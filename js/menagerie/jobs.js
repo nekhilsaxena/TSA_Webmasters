@@ -1,4 +1,4 @@
-// Jobs, foods and grounds; the endless request generator; scoring and plain-words reports.
+// Jobs, foods and grounds; the endless request generator.
 import { rng, hashSeed, pick } from './rng.js';
 import { unlocked, energyCost } from './parts.js';
 
@@ -36,72 +36,9 @@ export const GROUNDS = {
 };
 for (const id in GROUNDS) GROUNDS[id].id = id;
 
-// Raw job score (can go below 0 or above 1); evolution selects on it, score() clamps it.
-export function raw(request, t) {
-  const prick = 0.04 * t.thorns;
-  if (request.job === 'courier') return (t.flags + t.near) / Math.max(1, t.total) - prick;
-  if (request.job === 'survey') return t.cells / Math.max(1, t.open) / 0.7 - prick; // 70% of the floor is a full score
-  // Messenger: right doors minus wrong ones, over the rounds the room allows (t.rounds); reaching any door, and heading for one, count a little
-  // toward selection only (score() leaves them out), so a guesser scores about 0 and only memory gets past it.
-  if (request.job === 'messenger') return (t.right - t.wrong + 0.3 * (t.right + t.wrong) + 0.3 * t.near) / Math.max(1, t.rounds || 3) - prick;
-  let net = 0;
-  for (const k in t.eaten) {
-    const n = t.eaten[k];
-    if (n) net += request.good.includes(k) ? n : request.bad.includes(k) ? -2 * n : -n;
-  }
-  return net / Math.min(6, Math.max(2, Math.ceil(t.avail * 0.6))) - prick; // 6 net good bites is a full score
-}
-export function score(request, t) {
-  const v = request.job === 'messenger' ? (t.right - t.wrong) / Math.max(1, t.rounds || 3) - 0.04 * t.thorns : raw(request, t);
-  return Math.max(0, Math.min(1, v));
-}
-
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-const many = (n, k) => `${n} ${n === 1 ? lower(FOODS[k].name) : FOODS[k].plural}`;
 const list = (ks, joiner) => (ks.length > 2 ? 'anything else' : ks.map((k) => FOODS[k].plural).join(joiner));
-
-export function report(request, t) {
-  const pass = score(request, t) >= request.target, site = request.site || {};
-  const say = (a, b) => (b ? `${a} ${b}` : a);
-  let tail = '';
-  if (t.thorns >= 3) tail = `It walked into thorns ${t.thorns} times.`;
-  else if (t.bumps >= 8) tail = `It bumped into walls ${t.bumps} times.`;
-  if (request.job === 'courier') {
-    const a = `It reached ${t.flags} of ${t.total} flags.`;
-    if (pass) return say(a, 'Every one in order.');
-    return say(a, t.flags === 0 ? 'It never found its way to the first flag.' : tail || 'It ran out of time between flags.');
-  }
-  if (request.job === 'survey') {
-    const a = `It looked over ${Math.round((100 * t.cells) / Math.max(1, t.open))}% of the room.`;
-    if (pass) return say(a, 'Hardly a corner missed.');
-    return say(a, t.bumps >= 8 ? 'It spent much of its time pressed against walls.' : 'It kept going over the same ground.');
-  }
-  if (request.job === 'messenger') {
-    const n = (k) => (k === 1 ? 'once' : k === 2 ? 'twice' : `${k} times`);
-    if (!t.right && !t.wrong) return say('It never reached a door.', tail || 'It wandered until time ran out.');
-    const a = !t.wrong ? `It took the right door ${n(t.right)} and never the wrong one.` : !t.right ? `It took the wrong door ${n(t.wrong)}.`
-      : `It took the right door ${n(t.right)} and the wrong one ${n(t.wrong)}.`;
-    if (pass) return say(a, t.wrong ? 'It remembered the lamp most of the time.' : 'It remembered the lamp every time.');
-    return say(a, t.wrong ? "It forgot the lamp's color halfway and guessed." : 'It was too slow to carry enough messages.');
-  }
-  let good = 0, worst = null;
-  for (const k in t.eaten) {
-    if (request.good.includes(k)) good += t.eaten[k];
-    else if (t.eaten[k] && (!worst || t.eaten[k] > t.eaten[worst])) worst = k;
-  }
-  const g0 = request.good[0];
-  const a = `It ate ${request.good.length === 1 ? many(good, g0) : `${good} good ${good === 1 ? 'bite' : 'bites'}`}${worst ? ` and ${many(t.eaten[worst], worst)}` : ''}.`;
-  if (pass) return say(a, worst ? 'Close enough to do the job.' : 'It did exactly what was asked.');
-  if (worst && t.eaten[worst] >= 2) {
-    if (FOODS[worst].spiky && !FOODS[g0].spiky) return say(a, 'It never learned that spikes were bad.');
-    if (site.light < 0.5) return say(a, 'In the dim light its eyes could not tell the food apart.');
-    return say(a, `It never learned to tell ${FOODS[worst].plural} from ${FOODS[g0].plural}.`);
-  }
-  if (good + (worst ? t.eaten[worst] : 0) === 0) return say(a, 'It never took a bite; its brain never learned when to eat.');
-  if (site.wet && site.water) return say(a, 'Much of the food floated on water it could not reach.');
-  return say(a, tail || 'It was too slow to find enough before time ran out.');
-}
 
 const CLIENTS = [
   { name: 'The archivist', role: 'Keeps the old letters',
@@ -143,7 +80,7 @@ const CLIENTS = [
 
 const BASES = {
   forage: [['orchard', 'glasshouse'], ['orchard', 'glasshouse', 'cellar', 'maze', 'pond', 'market', 'sculpture']],
-  courier: [['hall', 'orchard'], ['hall', 'orchard', 'glasshouse', 'sculpture', 'maze', 'cellar']],
+  courier: [['hall', 'orchard'], ['hall', 'orchard', 'glasshouse']],
   survey: [['hall', 'orchard'], ['hall', 'orchard', 'cellar', 'sculpture', 'glasshouse']],
   messenger: [['hall', 'orchard'], ['hall', 'orchard', 'cellar', 'glasshouse']],
 };
@@ -156,37 +93,84 @@ const TWISTS = {
     hint: (job) => (job === 'messenger' ? 'It will work in the dark, where the lamp looks dim. The cellar is just as dim, a good place to practise.'
       : 'It will work in the dark, where eyes see little. The cellar is just as dim; a nose works anywhere.') },
   newfood: { rep: 2, jobs: 'forage' },
-  thorns: { rep: 2, jobs: 'forage courier messenger', apply: (s) => { s.thorns += 6; },
-    hint: () => 'The site is thick with thorn bushes. Whiskers feel them, and the sculpture garden has plenty.' },
-  big: { rep: 3, jobs: 'forage courier survey messenger', apply: (s) => { s.size = s.size.map((v) => Math.round(v * 1.35)); for (const k in s.foods) s.foods[k] = Math.round(s.foods[k] * 1.5); },
+  // Not for messengers: their room clears 4 bushes from the doorway, so 3 more would never show.
+  thorns: { rep: 2, jobs: 'forage courier', apply: (s) => { s.thorns += EASE.twists.thorns; },
+    hint: () => 'The site has thorn bushes. Whiskers feel them, and the sculpture garden has plenty.' },
+  big: { rep: 3, jobs: 'forage courier survey', apply: (s) => { s.size = s.size.map((v) => Math.round(v * 1.35)); for (const k in s.foods) s.foods[k] = Math.round(s.foods[k] * 1.5); },
     hint: () => 'The site is a far bigger room than any it has grown up in.' },
-  maze: { rep: 3, jobs: 'forage courier survey', apply: (s) => { s.layout = 'maze'; s.walls = 0; },
+  maze: { rep: 3, jobs: 'forage survey', apply: (s) => { s.layout = 'maze'; s.walls = 0; },
     hint: () => 'The site is walled in like a maze. The hedge maze is the place to practise.' },
-  water: { rep: 4, jobs: 'forage courier', apply: (s) => { s.water = 3; s.wet = 0.6; },
+  water: { rep: 4, jobs: 'forage courier', apply: (s) => { s.water = EASE.twists.ponds; s.wet = 0.6; },
     hint: () => 'Much of it sits on ponds. Legs cannot swim but fins can, and the pond garden has water.' },
   lookalike: { rep: 6, jobs: 'forage' },
 };
-const tierOf = (rep) => (rep < 2 ? 0 : rep < 3 ? 1 : rep < 4 ? 2 : rep < 6 ? 3 : rep < 9 ? 4 : Math.min(8, 5 + Math.floor((rep - 9) / 4)));
+const tierOf = (rep) => (rep < 2 ? 0 : rep < 3 ? 1 : rep < 4 ? 2 : rep < 6 ? 3 : 4); // stops growing at reputation 6
+
+// The tuning, in one place: what each job needs and how its rooms are fitted, set with tools/menagerie-bar.mjs so 4 players in 5 pass.
+// Foragers get the first job's recipe: a small room, 10 of the good food, 6 of the first forbidden food and 4 of any other.
+export const EASE = {
+  forage: { need: 3, size: [16, 11], good: 10, bad: [6, 4], walls: 1, ponds: 1 },
+  courier: { need: 2, scale: 0.8, thorns: 5 },              // couriers and surveyors weigh thorns against the obvious good thing
+  survey: { need: 7, thorns: 5 },
+  messenger: { need: 2 },
+  twists: { thorns: 3, ponds: 2 },
+};
+const needFor = (job) => EASE[job].need;
+
+/** A copy of a ground fitted to a job. A twist's own practice ground keeps what the twist is about (thorns, water). */
+export function fitGround(request, ground) {
+  const e = EASE[request.job] || {}, out = { ...ground, size: [...ground.size], foods: { ...ground.foods } }, has = (t) => (request.twists || []).includes(t);
+  if (request.job === 'forage') {
+    const good = request.good || [], others = Object.keys(ground.foods).filter((k) => !good.includes(k));
+    let bad = (request.bad || []).filter((k) => ground.foods[k]);
+    if (!bad.length) bad = others.sort((a, b) => ground.foods[b] - ground.foods[a]).slice(0, 1); // nothing forbidden here: its most common other food
+    out.size = [...e.size]; out.foods = {};
+    good.forEach((k, i) => { out.foods[k] = Math.floor(e.good / good.length) + (i < e.good % good.length ? 1 : 0); }); // every good food, 10 in all
+    bad.forEach((k, i) => { out.foods[k] = e.bad[i ? 1 : 0]; });
+    out.walls = Math.min(e.walls, ground.walls || 0);
+    out.thorns = has('thorns') ? ground.thorns : 0;
+    out.water = Math.min(has('water') ? EASE.twists.ponds : e.ponds, ground.water || 0);
+    if (!has('water')) out.wet = 0;                          // nothing floats out of reach of legs
+    return out;
+  }
+  if (e.scale) out.size = out.size.map((v) => Math.round(v * e.scale));
+  if (e.thorns) out.thorns = Math.max(e.thorns, out.thorns || 0);
+  return out;
+}
+
+const FIRST_BODY = { senses: ['eyes', 'nose'], neurons: 6, move: 'legs' };
+/** The very first letter: a small glasshouse with ten green berries and six thistles. */
+export function firstRequest(seed) {
+  const site = { ...GROUNDS.glasshouse, size: [16, 11], foods: { greenberry: 10, thistle: 6 }, walls: 0, thorns: 0, water: 0, wet: 0 };
+  return {
+    id: `req-first-${seed}`, first: true, seed, tier: 0, rep: 0, client: { name: 'The gardener', role: 'Tends the courtyard beds' }, job: 'forage',
+    good: ['greenberry'], bad: ['thistle'], text: 'The glasshouse is full of fruit. Raise me something that eats green berries and never touches thistles.',
+    hints: [], site, twists: [], flags: 0, need: needFor('forage'), par: { neurons: 6, energy: energyCost(FIRST_BODY) },
+    suggest: { body: { ...FIRST_BODY, senses: [...FIRST_BODY.senses] }, grounds: [] },
+  };
+}
+
+const TWIST_GROUND = { dark: 'cellar', thorns: 'sculpture', maze: 'maze', water: 'pond', lookalike: 'sculpture' };
 
 export function generateRequest(seed, rep = 0) {
-  const R = rng(hashSeed('request', seed, rep)), tier = tierOf(rep), parts = unlocked(rep);
+  const R = rng(hashSeed('request', seed, rep)), tier = tierOf(rep), parts = unlocked(rep), reach = Math.min(rep, 6); // twists stop growing at 6; parts do not
   const jobs = ['forage', 'forage', 'courier', ...(parts.includes('memory') ? ['messenger', 'messenger', 'survey', 'forage'] : [])];
   const job = pick(R, jobs), client = pick(R, CLIENTS), baseId = pick(R, BASES[job][tier ? 1 : 0]), base = GROUNDS[baseId];
-  const site = JSON.parse(JSON.stringify(base));
   let good = [], bad = [];
   if (job === 'forage') {
     const kinds = Object.keys(base.foods), plain = kinds.filter((k) => !FOODS[k].spiky);
-    good = [pick(R, plain)]; bad = kinds.filter((k) => k !== good[0]);
+    good = [pick(R, plain)]; bad = kinds.filter((k) => k !== good[0]).sort((a, b) => base.foods[b] - base.foods[a]).slice(0, 1); // one forbidden food, as in the first job
   }
+  const site = fitGround({ job, good }, JSON.parse(JSON.stringify(base))); // base ground, then the job's fit, then twists
   const count = tier === 0 ? 0 : tier < 3 ? 1 : tier < 5 ? 2 : 3;
-  let pool = Object.keys(TWISTS).filter((id) => TWISTS[id].rep <= rep && TWISTS[id].jobs.includes(job) && !(id === 'dark' && base.light < 0.5) && !(id === 'maze' && base.layout === 'maze'));
+  let pool = Object.keys(TWISTS).filter((id) => TWISTS[id].rep <= reach && TWISTS[id].jobs.includes(job) && !(id === 'dark' && base.light < 0.5) && !(id === 'maze' && base.layout === 'maze'));
   const twists = [], hints = [];
   while (twists.length < count && pool.length) {
     const id = pick(R, pool);
     pool = pool.filter((x) => x !== id && !(id === 'lookalike' && x === 'newfood') && !(id === 'newfood' && x === 'lookalike'));
     if (id === 'newfood') {
       let k = LOOKALIKE[good[0]];
-      if (!k || site.foods[k]) k = Object.keys(FOODS).find((x) => !site.foods[x] && x !== good[0]);
+      if (!k || base.foods[k]) k = Object.keys(FOODS).find((x) => !base.foods[x] && x !== good[0]); // new to the base ground, not just to the fitted room
       if (!k) continue;
       site.foods[k] = 4; bad.push(k);
       hints.push(`The site also has ${FOODS[k].plural}, which ${lower(base.name)} never shows. ${where(k)}`.trim());
@@ -197,20 +181,29 @@ export function generateRequest(seed, rep = 0) {
     } else { TWISTS[id].apply(site); hints.push(TWISTS[id].hint(job)); }
     twists.push(id);
   }
-  if (!twists.length) hints.push(`The job site is just like ${lower(base.name)}.`);
+  const like = job === 'forage' ? `a small corner of ${lower(base.name)}` : job === 'courier' ? `a smaller part of ${lower(base.name)}` : `like ${lower(base.name)}`;
+  if (!twists.length) hints.push(`The job site is ${like}${site.thorns > base.thorns ? ', with thorn bushes to steer around' : ''}.`);
   if (job === 'survey') hints.push('Whiskers or eyes help it turn at walls instead of pressing against them.');
   if (job === 'messenger') hints.push('It will only see the lamp for a moment at the start, while it waits. Without a memory loop it can only guess.');
-  if (job === 'courier') hints.push('A nose smells the next flag; eyes see it as a pale pennant.');
+  if (job === 'courier') hints.push('A nose smells the next flag; whiskers feel the thorns on the way.');
   const flags = job === 'courier' ? 4 + Math.min(2, Math.floor(tier / 2)) : 0;
   const text = client[job].replace('{place}', lower(site.name)).replace('{n}', flags).replace('{good}', list(good, ' and '))
     .replace('{bad}', list(bad, ' or ')).replace('{Bad}', cap(list(bad, ' or ')));
-  const senses = job === 'courier' ? ['nose'] : job === 'survey' ? ['whiskers'] : job === 'messenger' ? ['eyes', 'memory'] : twists.includes('lookalike') ? ['nose', 'antennae'] : ['nose', 'eyes'];
-  if (twists.includes('maze') || twists.includes('thorns')) senses.push('whiskers');
+  const senses = job === 'courier' ? ['nose', 'whiskers'] : job === 'survey' ? ['whiskers'] : job === 'messenger' ? ['eyes', 'memory'] : twists.includes('lookalike') ? ['nose', 'antennae'] : ['nose', 'eyes'];
+  if ((twists.includes('maze') || twists.includes('thorns')) && !senses.includes('whiskers')) senses.push('whiskers');
   const neurons = 3 + (job === 'forage' || job === 'messenger' ? 1 : 0) + Math.floor(count / 2);
   const parBody = { senses, neurons, move: twists.includes('water') ? 'fins' : 'legs' };
+  const suggest = {
+    body: { senses: senses.filter((id) => parts.includes(id)), neurons: Math.max(6, neurons + 2), move: parBody.move === 'fins' && parts.includes('fins') ? 'fins' : 'legs' },
+    grounds: [baseId],
+  };
+  for (const id of twists) {
+    const to = id === 'newfood' ? Object.keys(GROUNDS).find((x) => x !== baseId && GROUNDS[x].foods[bad[bad.length - 1]]) : TWIST_GROUND[id];
+    if (to && !suggest.grounds.includes(to) && suggest.grounds.length < 3) suggest.grounds.push(to);
+  }
   return {
     id: `req-${hashSeed(seed, rep).toString(36)}`, seed, tier, rep, client: { name: client.name, role: client.role }, job, good, bad,
-    text, hints, site, twists, flags, target: Math.round(Math.min(0.7, 0.5 + 0.03 * tier) * 100) / 100,
+    text, hints, site, twists, flags, need: needFor(job), suggest,
     par: { neurons, energy: energyCost(parBody) },
   };
 }

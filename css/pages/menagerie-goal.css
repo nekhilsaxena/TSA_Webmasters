@@ -1,0 +1,36 @@
+/* The goal strip: the client's rules, what is needed and the steps, above every working screen. */
+.mg-play { --mg-goal-h: 0px; }
+.mg-goal {
+  position: absolute; z-index: 5; top: 4.1rem; left: var(--s-4); right: var(--s-4);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5);
+  padding: var(--s-2) var(--s-4); border-radius: var(--r-paper);
+  background: var(--hud-bg); color: var(--walnut-ink); border: 1px solid var(--gold-line); box-shadow: var(--shadow-2);
+  font: 500 var(--t-base)/1.3 var(--font-sign);
+}
+.mg-goal ul, .mg-goal ol { margin: 0; padding: 0; list-style: none; }
+.mg-goal__rules { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
+.mg-goal__rule { display: flex; align-items: center; gap: var(--s-2); min-height: 1.75rem; }
+.mg-goal__words { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); }
+.mg-goal__food { display: inline-flex; align-items: center; gap: var(--s-1); }
+.mg-goal__food canvas { flex: none; }
+.mg-goal__pts { color: var(--gold-bright); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mg-goal__need { margin: 0; }
+.mg-goal__need b { color: var(--gold-bright); }
+.mg-goal__steps { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-left: auto; font-size: var(--t-sm); color: var(--case-ink-soft); }
+.mg-goal__steps li[aria-current="step"] { color: var(--walnut-ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--gold-bright); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.mg-goal__steps li[aria-current="step"]::after { content: ' (now)'; font-weight: 400; }
+.mg-goal__steps li + li::before { content: ''; display: inline-block; width: 0.9rem; height: 1px; margin-right: var(--s-2); vertical-align: middle; background: var(--gold-line); }
+
+/* The screens' panels start below the strip (only where they float over the stage) */
+@media (min-width: 48rem) {
+  .mg-play:not(.mg-play--flat) .mg-hud--tl, .mg-play:not(.mg-play--flat) .mg-hud--tr, .mg-play:not(.mg-play--flat) .mg-hud--top { top: calc(5.5rem + var(--mg-goal-h)); }
+  .mg-play:not(.mg-play--flat) .mg-hud { max-height: calc(100% - 7rem - var(--mg-goal-h)); }
+}
+
+.mg-play--flat .mg-goal { position: relative; inset: auto; border-radius: 0; }
+/* Phones: the strip sticks to the top under the title bar, and the steps wrap below it */
+@media (max-width: 47.99rem) {
+  .mg-goal { position: sticky; inset: 0 0 auto 0; order: 0; border-radius: 0; padding: var(--s-2) var(--s-3); gap: var(--s-1) var(--s-3); font-size: var(--t-sm); }
+  .mg-goal__steps { margin-left: 0; flex-basis: 100%; font-size: var(--t-xs); gap: var(--s-1) var(--s-2); }
+  .mg-goal__steps li + li::before { width: 0.5rem; margin-right: var(--s-1); }
+}

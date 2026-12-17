@@ -76,8 +76,6 @@
 .mg-gallery__job { font: 400 italic var(--t-sm)/1.3 var(--font-wall); }
 .mg-gallery__served, .mg-gallery__scores { font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--gold-ink); }
 .mg-gallery__served { color: var(--ink); }
-.mg-gallery__scores { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 var(--s-3); }
-.mg-gallery__scores b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* The gold seal: a small embossed medallion */
 .mg-gallery__seal {
@@ -85,50 +83,6 @@
   background: var(--leaf);
   box-shadow: inset 0 0 0 1px var(--gilt-dark), inset 0 0 0 3px var(--gold-bright), inset 0 0 0 4px var(--gilt-lo), 0 1px 2px color-mix(in srgb, var(--walnut-deep) 70%, transparent);
 }
-
-/* ---------- Empty: three plinths waiting under dust covers ---------- */
-.mg-gallery__empty { display: grid; justify-items: center; gap: var(--s-5); padding-block: var(--s-4) var(--s-2); }
-.mg-gallery__plinths {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 12rem)); gap: clamp(var(--s-3), 4vw, var(--s-7));
-  margin: 0; padding: 0; list-style: none; width: 100%; justify-content: center; align-items: end;
-}
-.mg-gallery__plinth { position: relative; display: grid; justify-items: center; isolation: isolate; }
-/* A lamp overhead, waiting for something to light */
-.mg-gallery__plinth::before {
-  content: ''; position: absolute; z-index: -1; inset: -1.5rem -15% 1rem;
-  background: radial-gradient(ellipse 55% 60% at 50% 30%, color-mix(in srgb, var(--paper-lift) 90%, transparent), transparent 70%);
-}
-.mg-gallery__plinth:nth-child(2) .mg-gallery__cover { height: 8.5rem; }
-/* A linen cloth thrown over an empty case: folds falling from the top corners, gathered at the floor */
-.mg-gallery__cover {
-  position: relative; display: block; width: 78%; height: 7.5rem;
-  border-radius: 22% 22% 3% 3% / 14% 14% 2% 2%;
-  background:
-    linear-gradient(104deg, transparent 0 30%, color-mix(in srgb, var(--paper-deep) 80%, transparent) 38%, transparent 47%),
-    linear-gradient(76deg, transparent 0 55%, color-mix(in srgb, var(--paper-deep) 70%, transparent) 63%, transparent 72%),
-    linear-gradient(90deg, color-mix(in srgb, var(--paper-deep) 90%, transparent), transparent 14% 86%, color-mix(in srgb, var(--paper-deep) 90%, transparent)),
-    radial-gradient(ellipse 60% 22% at 50% 4%, var(--paper-lift), transparent 80%),
-    linear-gradient(180deg, var(--paper-lift), var(--paper) 70%, var(--paper-deep));
-  box-shadow: inset 0 -8px 10px -8px color-mix(in srgb, var(--walnut) 40%, transparent), var(--shadow-1);
-}
-.mg-gallery__cover::after { /* the hem, splaying out over the plinth */
-  content: ''; position: absolute; left: -6%; right: -6%; bottom: -5px; height: 14px;
-  border-radius: 40% 40% 50% 50% / 60% 60% 40% 40%;
-  background: linear-gradient(180deg, var(--paper), var(--paper-deep));
-  box-shadow: 0 2px 3px color-mix(in srgb, var(--walnut) 25%, transparent);
-}
-.mg-gallery__stone {
-  display: grid; place-items: center; width: 100%; height: 3.25rem;
-  background: var(--light-top), var(--veins), var(--marble);
-  border-top: 2px solid var(--gold-line);
-  border-radius: 2px;
-  box-shadow: var(--bevel), var(--shadow-2);
-}
-.mg-gallery__tag {
-  padding: 2px var(--s-2); font: 500 var(--t-xs)/1.3 var(--font-sign); color: var(--ink);
-  background: var(--gilt); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--gilt-dark);
-}
-.mg-gallery__invite { margin: 0; font: 400 italic var(--t-md)/1.4 var(--font-wall); color: var(--ink-soft); text-align: center; }
 
 /* ---------- One case inspected ---------- */
 .mg-case__head { display: grid; gap: var(--s-1); }
@@ -170,7 +124,7 @@
 }
 .mg-case__facts dt { font: 500 var(--t-xs)/1.2 var(--font-sign); color: var(--ink-faint); }
 .mg-case__facts dd { margin: 2px 0 0; font: 400 var(--t-base)/1.3 var(--font-wall); color: var(--ink); }
-.mg-case__meters { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.mg-case__score { margin: 0; font: 700 var(--t-base)/1.4 var(--font-sign); color: var(--ink); }
 .mg-case__seal { display: flex; align-items: center; gap: var(--s-2); margin: 0; font: 500 var(--t-sm)/1.4 var(--font-sign); color: var(--gold-ink); }
 .mg-case__seal .mg-gallery__seal { width: 1.4rem; height: 1.4rem; }
 .mg-case__release { margin-left: auto; }
@@ -184,8 +138,6 @@
   .mg-case__show { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 30rem) {
-  .mg-gallery__cover { height: 5.5rem; }
-  .mg-gallery__plinth:nth-child(2) .mg-gallery__cover { height: 6.25rem; }
   .mg-case__release { margin-left: 0; }
 }
 

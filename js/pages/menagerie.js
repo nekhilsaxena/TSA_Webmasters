@@ -1,6 +1,7 @@
 // The Menagerie page: routes between its screens and shows field notes. Each screen is a module in js/menagerie/
 // whose default export is mount(el, ctx) and returns a cleanup. The URL carries the screen (?screen=raise), so
-// Back works and each screen opens directly; ?demo=1 runs on a sample menagerie in memory.
+// Back works and each screen opens directly; ?demo=1 runs on a sample menagerie in memory, ?demo=first on an empty one
+// (a new player's start). Neither ever writes to the visitor's own save.
 // Contract: docs/superpowers/specs/2026-12-16-menagerie-design.md
 import { h, getJSON, isCalm } from '../shell.js';
 import { turnPage, countUp, sheen, play, EASE } from '../motion.js';
@@ -8,13 +9,14 @@ import * as store from '../menagerie/store.js';
 import { createStage, webgl } from '../menagerie/stage/stage.js';
 import { preload } from '../menagerie/stage/look.js';
 import { get as getSetting } from '../settings.js';
+import { goalStrip } from '../menagerie/goal.js';
 
 const SCREENS = ['hall', 'design', 'raise', 'prove', 'bench', 'case'];
 const host = document.querySelector('[data-screen]');
 const notesEl = document.querySelector('.mg-notes');
 const params = new URLSearchParams(location.search);
-const DEMO = params.get('demo') === '1';
-if (DEMO) store.demo();
+const DEMO = ['1', 'first'].includes(params.get('demo')) ? params.get('demo') : '';
+if (DEMO) DEMO === 'first' ? store.demoFirst() : store.demo();
 
 let cleanup = null, current = null, notes = [];
 // The 3D stage behind every screen; without WebGL (or in Low performance mode) it is null and screens show 2D instead
@@ -40,7 +42,7 @@ async function loader(screen) {
 }
 
 function urlFor(screen, p = {}) {
-  const q = new URLSearchParams({ ...(screen !== 'hall' ? { screen } : {}), ...p, ...(DEMO ? { demo: 1 } : {}) });
+  const q = new URLSearchParams({ ...(screen !== 'hall' ? { screen } : {}), ...p, ...(DEMO ? { demo: DEMO } : {}) });
   const s = q.toString();
   return `${location.pathname}${s ? `?${s}` : ''}`;
 }
@@ -58,13 +60,31 @@ async function show(screen, p = {}, { push = true, dir = 1 } = {}) {
   const old = host.firstElementChild;
   await turnPage(old, next, dir, () => {
     cleanup?.(); cleanup = null;
+    notesEl.replaceChildren();   // an open note stays with its screen
     stage?.clear();
     host.replaceChildren(next);
     current = screen;
     document.body.dataset.mgScreen = screen;
-    cleanup = mount(next, { store, go, params: p, note, calm: isCalm(), stage }) || null;
+    showGoal(screen, p);
+    cleanup = mount(next, { store, go, params: p, note, calm: isCalm(), stage, demo: DEMO }) || null;
   });
 
+}
+
+/* ---------- The goal strip: the client's rules stay on screen while the visitor works ---------- */
+const STEP = { design: 'Body', raise: 'Teach', prove: 'Prove', bench: 'Prove' };
+const playEl = document.querySelector('.mg-play');
+let goalRO = null;
+function showGoal(screen, p) {
+  goalRO?.disconnect();
+  playEl.querySelector('.mg-goal')?.remove();
+  playEl.style.removeProperty('--mg-goal-h');
+  const s = store.load(), request = s.active ? s.active.request : s.desk.find((r) => r.id === p.request);
+  if (!STEP[screen] || !request) return;
+  const strip = goalStrip(request, { served: s.served, current: screen === 'design' && s.served >= 2 ? 'Body and grounds' : STEP[screen] });
+  document.querySelector('.mg-top').after(strip);
+  goalRO = new ResizeObserver(() => playEl.style.setProperty('--mg-goal-h', `${strip.offsetHeight + 8}px`));
+  goalRO.observe(strip);
 }
 
 /** Screens call ctx.go('raise', { ... }) to move on; going to the hall turns the page back. */
@@ -78,7 +98,7 @@ addEventListener('popstate', (e) => {
 /* ---------- Field notes: a plaque the first time the visitor causes an idea ---------- */
 async function note(id) {
   const s = store.load();
-  if (s.notes.includes(id)) return;
+  if (s.notes.includes(id) || notesEl.children.length) return;   // one at a time; a waiting note is asked for again later
   const n = notes.find((x) => x.id === id);
   if (!n) { console.warn(`No field note "${id}"`); return; }
   store.update((st) => { st.notes.push(id); });

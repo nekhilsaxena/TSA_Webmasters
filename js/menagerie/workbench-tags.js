@@ -9,7 +9,7 @@ export function tags(stage, host) {
   box.setAttribute('aria-hidden', 'true');
   host.prepend(box); // under the HUD panels
   let last = '';
-  stage.onFrame(() => {
+  const off = stage.onFrame(() => {
     const r = stage.canvas.getBoundingClientRect(), o = host.getBoundingClientRect();
     const rect = `${r.left - o.left}|${r.top - o.top}|${r.width}|${r.height}`;
     if (rect !== last) {
@@ -24,13 +24,15 @@ export function tags(stage, host) {
     }
   });
   return {
-    /** A tag at a Vector3 (world) or following an Object3D. ax/ay: CSS offsets of the anchor (default centred). */
+    /** Stop following and take the tags away (screens that leave before the stage clears). */
+    dispose() { off(); box.remove(); list.length = 0; },
+    /** A tag at a Vector3 (world) or following an Object3D. ax/ay: CSS offsets of the anchor (default centred). remove() takes it away. */
     add(text, at, { cls = '', ax = '-50%', ay = '-50%' } = {}) {
       const el = document.createElement('span');
       el.className = `mg-label ${cls}`.trim();
       el.textContent = text;
       box.append(el);
-      const t = { el, ax, ay, ...(at.isObject3D ? { obj: at } : { at }) };
+      const t = { el, ax, ay, ...(at.isObject3D ? { obj: at } : { at }), remove() { el.remove(); const i = list.indexOf(t); if (i >= 0) list.splice(i, 1); } };
       list.push(t);
       return t;
     },

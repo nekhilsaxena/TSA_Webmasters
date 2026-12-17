@@ -3,7 +3,7 @@
 // with the path it took before the edit left behind as a faint trail, so cause and effect sit side by side.
 // Calm: nothing runs on its own; run() plays a whole day at once and draws its path.
 import { createWorld, createAgent, step, STEPS } from './world.js';
-import { score } from './jobs.js';
+import { points } from './points.js';
 import { rng, hashSeed } from './rng.js';
 import { drawWorld, drawCreature, fit } from './draw.js';
 
@@ -41,7 +41,7 @@ export function preview(canvas, { brain, body, request, calm, onStep }) {
     trail([...path, [agent.x, agent.y]], ink.path, 0.85, false);
     drawCreature(ctx, agent, view, { rays: body.senses.includes('eyes'), attention: body.senses.includes('antennae'), glow: 0.5 });
   }
-  const report = () => onStep(agent, score(request, agent.tally), n >= STEPS);
+  const report = () => onStep(agent, points(request, agent.tally), n >= STEPS);
 
   function frame() {
     if (n >= STEPS) { ghost = []; day++; reset(); }

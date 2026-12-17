@@ -7,19 +7,18 @@ import { PARTS, energyCost } from './parts.js';
 import { habitat, paint, paintBrain } from './gallery-sim.js';
 import { mountCase3D } from './hall-case.js';
 import { room } from './hall-room.js';
+import { pointsText } from './points.js';
 
 /** Where the hall's case was clicked, so the inspected case unfolds out of it. Set by the hall, read once here. */
 export const opening = { origin: null };
 
-export const pct = (x) => `${Math.round((x || 0) * 100)}%`;
 const lower = (s) => (s ? s[0].toLowerCase() + s.slice(1) : '');
 export const servedLine = (c) => `Served ${lower(c.request?.client?.name) || 'a visitor'}`;
 export const jobName = (c) => JOBS[c.request?.job]?.name || 'Creature';
-
-const meter = (label, value, wing) => h('div', { class: 'mg-meter' },
-  h('div', { class: 'mg-meter__label' }, h('span', null, label), h('span', null, pct(value))),
-  h('div', { class: 'mg-meter__bar', role: 'img', 'aria-label': `${label}: ${pct(value)}` },
-    h('div', { class: `mg-meter__fill${wing ? ' mg-meter__fill--wing' : ''}`, style: { width: pct(value) } })));
+/** Its proving in the words the game uses: "5 points on average. The job needed 3." Older cases saved no points: null. */
+export const scoreLine = (c) => (Number.isFinite(c.pts) && Number.isFinite(c.need)
+  ? `${pointsText(c.pts)} on average. The job needed ${Math.round(c.need * 10) / 10}.` : null);
+export const taughtLine = (c) => (Number.isFinite(c.picks) ? `${c.picks} ${c.picks === 1 ? 'pick' : 'picks'}` : null);
 
 const fact = (term, ...desc) => h('div', null, h('dt', null, term), h('dd', null, ...desc));
 
@@ -37,11 +36,9 @@ function plaque(c) {
       fact('Brain', `${b.neurons} neurons`),
       fact('Moves on', b.move === 'fins' ? 'Fins' : 'Legs'),
       fact('Energy', `${energyCost(b)} a second`),
-      fact('Raised for', `${c.gen || 0} generations`),
+      taughtLine(c) ? fact('Taught with', taughtLine(c)) : null,
       fact('Sent back', back ? `${back} ${back === 1 ? 'time' : 'times'}` : 'Never')),
-    h('div', { class: 'mg-case__meters' },
-      meter('On its grounds', c.train),
-      meter('On the job site', c.test, true)),
+    scoreLine(c) ? h('p', { class: 'mg-case__score' }, scoreLine(c)) : null,
     c.seal ? h('p', { class: 'mg-case__seal' }, h('span', { class: 'mg-gallery__seal', 'aria-hidden': 'true' }), 'Gold seal: it did the job at or under par, as small as the job needed.') : null);
 }
 

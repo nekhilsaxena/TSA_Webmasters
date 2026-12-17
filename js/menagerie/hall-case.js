@@ -9,10 +9,10 @@ import { createCreature } from './stage/creature.js';
 import { DT } from './world.js';
 import { PARTS } from './parts.js';
 import { habitat, paintBrain } from './gallery-sim.js';
-import { pct, servedLine, jobName } from './gallery-case.js';
+import { servedLine, jobName, scoreLine, taughtLine } from './gallery-case.js';
 import { room, view, fly, fit, tintOf, PLINTH } from './hall-room.js';
 
-const fact = (term, value) => h('div', null, h('dt', null, term), h('dd', null, value));
+const fact = (term, value, wide) => h('div', wide ? { class: 'mg-hall-facts__wide' } : null, h('dt', null, term), h('dd', null, value));
 const seal = () => h('span', { class: 'mg-gallery__seal', 'aria-hidden': 'true' });
 
 function plinth(stage, pw, pd, ph) {
@@ -31,9 +31,8 @@ function plaque(c) {
     h('h2', { class: 'mg-hud__title mg-hall-plaque__name', id: 'mg-case-name' }, c.name, c.seal ? seal() : null),
     c.request?.text ? h('blockquote', { class: 'mg-hall-plaque__quote' }, h('p', null, c.request.text)) : null,
     h('dl', { class: 'mg-hall-facts' },
-      fact('Test score', pct(c.test)),
-      fact('On its grounds', pct(c.train)),
-      fact('Raised for', `${c.gen || 0} generations`),
+      scoreLine(c) ? fact('Proving', scoreLine(c), true) : null,
+      taughtLine(c) ? fact('Taught with', taughtLine(c)) : null,
       fact('Sent back', back ? `${back} ${back === 1 ? 'time' : 'times'}` : 'Never'),
       fact('Senses', b.senses.map((id) => PARTS[id]?.name || id).join(', ') || 'None'),
       fact('Brain', `${b.neurons} neurons`)),

@@ -2,12 +2,12 @@
 // colour. Opening it breaks the seal, lifts the letter off the desk and turns it to the camera as its text appears;
 // putting it back reverses that. Words are painted on canvases (no image files).
 import { prop } from './stage/look.js';
-import { JOBS } from './jobs.js';
+import { goalText } from './points.js';
+import { kindsOf } from './goal.js';
 import { hashSeed } from './rng.js';
 
 const WAX = ['#8E2A22', '#2F4A7A', '#3F6B3A', '#6B2F5E', '#9A6A1E'];
 const W = 1024, H = 694, INK = '#2A2018', SOFT = '#6A5A44', GILT = '#8A6A22';
-const pct = (x) => `${Math.round(x * 100)}%`;
 
 function canvasTexture(THREE, draw) {
   const c = document.createElement('canvas');
@@ -50,9 +50,9 @@ function contents(g, r) {
   g.fillText(r.client.name, 70, 92, W - 140);
   g.fillStyle = GILT; g.fillRect(70, 116, W - 140, 3);
   g.fillStyle = INK; g.font = 'italic 36px "Libre Caslon Text", Georgia, serif';
-  const y = wrap(g, r.text, 70, 182, W - 140, 50, 8);
+  const y = wrap(g, r.text, 70, 182, W - 140, 50, 6);
   g.fillStyle = SOFT; g.font = '600 30px "Libre Franklin", Arial, sans-serif';
-  g.fillText(`${JOBS[r.job]?.name || r.job}. Needs a score of ${pct(r.target)}.`, 70, Math.min(H - 50, y + 30), W - 140);
+  wrap(g, goalText(r, kindsOf(r)), 70, Math.min(H - 150, y + 20), W - 140, 40, 3);
 }
 
 /** One letter for request r, lying flat. Returns { group, open(), close(), hover(on), frame(dt), state }. */
